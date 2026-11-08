@@ -1,0 +1,43 @@
+/* Copyright (C) 2026 OnionHEN / LightningMods
+ *
+ * Persistent decompressed bootstrapper cache under /user/data/AniketosHEN.
+ *
+ * The cache is an optimization only: callers must still be able to boot
+ * from the embedded LZMA blob when the directory is missing, the file is
+ * stale, or the write fails.
+ */
+
+#pragma once
+
+#include <onion/distribution.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define ONIONHEN_USER_DATA_DIR ONION_DIST_USER_DATA_ROOT
+#define ONIONHEN_CACHED_ELF ONION_DIST_USER_DATA_ROOT "/aniketoshen.elf"
+
+/** Create /user/data/AniketosHEN (and parents). False if it cannot exist. */
+bool bootstrap_cache_prepare_dir(void);
+
+/**
+ * Read @path into a malloc'd buffer when it is exactly @expected_size bytes
+ * and its SHA-1 matches @expected_digest / @digest_size; NULL otherwise.
+ */
+uint8_t *bootstrap_cache_load(const char *path, size_t expected_size,
+                              const uint8_t *expected_digest,
+                              size_t digest_size);
+
+/**
+ * Atomically replace @path with @elf via a temp file + rename(). False
+ * leaves any previous @path untouched.
+ */
+bool bootstrap_cache_commit(const char *path, const uint8_t *elf, size_t size);
+
+#ifdef __cplusplus
+}
+#endif

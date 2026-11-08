@@ -1,0 +1,233 @@
+/* Settings owned by the Shell Menu and the shell appearance features it
+ * controls. One row per field:
+ *   ONION_SHELL_SETTING_<KIND>(name, default)
+ * The Settings struct, the [shell_menu] parser and the serializer are all
+ * generated from this list, so a field is added in exactly one place.
+ *
+ * Out of the box the menu uses the Apparition skin and the red global theme:
+ * the colour, background, outline, panel and clock defaults below are what
+ * the global theme writes for red, 255 10 20 (apply_global_theme() in
+ * shell_menu/theme_apply.inc). */
+
+ONION_SHELL_SETTING_INT(controller_custom_a_b, 0xff)
+ONION_SHELL_SETTING_INT(controller_custom_a_g, 0x60)
+ONION_SHELL_SETTING_INT(controller_custom_a_r, 0x20)
+ONION_SHELL_SETTING_INT(controller_custom_b_b, 0xd0)
+ONION_SHELL_SETTING_INT(controller_custom_b_g, 0x30)
+ONION_SHELL_SETTING_INT(controller_custom_b_r, 0xff)
+/* strength of the Shell Menu's rumble tests, percent */
+ONION_SHELL_SETTING_INT(controller_vibration_strength, 80)
+/* the user's font in place of the system's Latin font (aniketos_theme/custom_font) */
+ONION_SHELL_SETTING_BOOL(custom_font_enabled, false)
+/* the console's sound on the DualSense speaker as well (aniketos_shell/hardware/pad_speaker) */
+ONION_SHELL_SETTING_BOOL(pad_speaker_mirror, false)
+/* its loudness, percent */
+ONION_SHELL_SETTING_INT(pad_speaker_volume, 100)
+ONION_SHELL_SETTING_STRING(custom_font_path, "")
+ONION_SHELL_SETTING_INT(overlay_display_mode, 0)
+ONION_SHELL_SETTING_BOOL(overlay_firmware, true)
+ONION_SHELL_SETTING_INT(overlay_fps_precision, 1)
+ONION_SHELL_SETTING_BOOL(overlay_free_ram, true)
+ONION_SHELL_SETTING_INT(overlay_horizontal, 2)
+ONION_SHELL_SETTING_INT(overlay_memory_unit, 1)
+ONION_SHELL_SETTING_INT(overlay_refresh_seconds, 1)
+ONION_SHELL_SETTING_BOOL(overlay_resolution, true)
+ONION_SHELL_SETTING_BOOL(overlay_storage, true)
+ONION_SHELL_SETTING_INT(overlay_temp_unit, 0)
+ONION_SHELL_SETTING_FLOAT(overlay_text_size, 20.0f)
+ONION_SHELL_SETTING_BOOL(overlay_uptime, true)
+ONION_SHELL_SETTING_INT(overlay_vertical, 1)
+ONION_SHELL_SETTING_INT(shell_background_animation, 0)
+ONION_SHELL_SETTING_INT(shell_background_animation_speed, 100)
+ONION_SHELL_SETTING_INT(shell_background_base_b, 4)
+ONION_SHELL_SETTING_INT(shell_background_base_g, 4)
+ONION_SHELL_SETTING_INT(shell_background_base_r, 17)
+ONION_SHELL_SETTING_BOOL(shell_background_enabled, true)
+ONION_SHELL_SETTING_BOOL(shell_background_force_home, false)
+ONION_SHELL_SETTING_INT(shell_background_glow_b, 20)
+ONION_SHELL_SETTING_INT(shell_background_glow_g, 10)
+ONION_SHELL_SETTING_INT(shell_background_glow_intensity, 100)
+ONION_SHELL_SETTING_INT(shell_background_glow_r, 255)
+ONION_SHELL_SETTING_BOOL(shell_background_image_enabled, false)
+ONION_SHELL_SETTING_STRING(shell_background_image_path, ONION_DIST_USER_DATA_ROOT "/ShellUI/background/background.png")
+ONION_SHELL_SETTING_INT(shell_background_image_transition, 3)
+ONION_SHELL_SETTING_INT(shell_background_particles, 0)
+ONION_SHELL_SETTING_INT(shell_background_preset, 9)
+ONION_SHELL_SETTING_BOOL(shell_background_wave_enabled, false)
+/* the PS3 XMB wave as the Home background: kept, nothing draws it for now */
+ONION_SHELL_SETTING_BOOL(shell_background_ps3_waves, false)
+ONION_SHELL_SETTING_INT(shell_clock_date_b, 20)
+ONION_SHELL_SETTING_INT(shell_clock_date_font_size, 17)
+ONION_SHELL_SETTING_INT(shell_clock_date_g, 10)
+ONION_SHELL_SETTING_INT(shell_clock_date_order, 1)
+ONION_SHELL_SETTING_INT(shell_clock_date_r, 255)
+ONION_SHELL_SETTING_INT(shell_clock_date_separator, 4)
+ONION_SHELL_SETTING_INT(shell_clock_date_spacing, -2)
+ONION_SHELL_SETTING_BOOL(shell_clock_enabled, true)
+ONION_SHELL_SETTING_INT(shell_clock_hour_format, 0)
+ONION_SHELL_SETTING_INT(shell_clock_month_style, 1)
+ONION_SHELL_SETTING_BOOL(shell_clock_show_date, true)
+ONION_SHELL_SETTING_BOOL(shell_clock_show_seconds, true)
+ONION_SHELL_SETTING_BOOL(shell_clock_show_year, true)
+ONION_SHELL_SETTING_INT(shell_clock_time_b, 20)
+ONION_SHELL_SETTING_INT(shell_clock_time_font_size, 31)
+ONION_SHELL_SETTING_INT(shell_clock_time_g, 10)
+ONION_SHELL_SETTING_BOOL(logo_color_enabled, false)
+ONION_SHELL_SETTING_INT(logo_color_r, 30)
+ONION_SHELL_SETTING_INT(logo_color_g, 110)
+ONION_SHELL_SETTING_INT(logo_color_b, 255)
+ONION_SHELL_SETTING_INT(shell_clock_time_r, 255)
+ONION_SHELL_SETTING_INT(shell_clock_weekday_style, 1)
+ONION_SHELL_SETTING_BOOL(shell_tiles_circular, true)
+/* rounding of the custom tile shape, percent of a full circle */
+ONION_SHELL_SETTING_INT(shell_tiles_corner_radius, 100)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_animation, 0)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_animation_speed, 100)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_b, 20)
+ONION_SHELL_SETTING_BOOL(shell_tiles_outline_enabled, true)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_g, 10)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_preset, 10)
+ONION_SHELL_SETTING_INT(shell_tiles_outline_r, 255)
+ONION_SHELL_SETTING_BOOL(shell_tiles_outline_sync_background, true)
+ONION_SHELL_SETTING_INT(shell_ui_panels_animation, 0)
+ONION_SHELL_SETTING_INT(shell_ui_panels_animation_speed, 100)
+ONION_SHELL_SETTING_INT(shell_ui_panels_b, 20)
+ONION_SHELL_SETTING_BOOL(shell_ui_panels_enabled, true)
+ONION_SHELL_SETTING_INT(shell_ui_panels_g, 10)
+ONION_SHELL_SETTING_INT(shell_ui_panels_opacity, 100)
+ONION_SHELL_SETTING_INT(shell_ui_panels_r, 255)
+ONION_SHELL_SETTING_INT(shell_ui_panels_strength, 100)
+ONION_SHELL_SETTING_BOOL(system_icon_color_enabled, false)
+ONION_SHELL_SETTING_INT(system_icon_color_r, 255)
+ONION_SHELL_SETTING_INT(system_icon_color_g, 255)
+ONION_SHELL_SETTING_INT(system_icon_color_b, 255)
+ONION_SHELL_SETTING_INT(system_icon_color_animation, 0)
+ONION_SHELL_SETTING_INT(system_icon_color_animation_speed, 100)
+ONION_SHELL_SETTING_INT(vsh_animation, 0)
+ONION_SHELL_SETTING_FLOAT(vsh_background_opacity, 0.75f)
+ONION_SHELL_SETTING_FLOAT(vsh_border, 4.0f)
+ONION_SHELL_SETTING_BOOL(vsh_border_enabled, true)
+ONION_SHELL_SETTING_INT(vsh_buzzer_volume, 0)
+ONION_SHELL_SETTING_INT(vsh_color_animation, 3)
+ONION_SHELL_SETTING_INT(vsh_color_animation_speed, 100)
+ONION_SHELL_SETTING_BOOL(vsh_dual_color, false)
+ONION_SHELL_SETTING_INT(vsh_font_weight, 1)
+ONION_SHELL_SETTING_BOOL(vsh_global_theme_enabled, true)
+ONION_SHELL_SETTING_INT(vsh_gradient_direction, 0)
+ONION_SHELL_SETTING_FLOAT(vsh_left_b, 0.08f)
+ONION_SHELL_SETTING_FLOAT(vsh_left_g, 0.04f)
+ONION_SHELL_SETTING_FLOAT(vsh_left_r, 1.0f)
+ONION_SHELL_SETTING_INT(vsh_menu_appearance, 0)
+ONION_SHELL_SETTING_FLOAT(vsh_menu_scale, 1.0f)
+ONION_SHELL_SETTING_BOOL(vsh_menu_sounds, true)
+ONION_SHELL_SETTING_INT(vsh_menu_theme, 5)
+ONION_SHELL_SETTING_FLOAT(vsh_menu_width, 450.0f)
+ONION_SHELL_SETTING_FLOAT(vsh_menu_x, 960.0f)
+ONION_SHELL_SETTING_FLOAT(vsh_menu_y, 540.0f)
+ONION_SHELL_SETTING_INT(vsh_power_indicator_animation, 0)
+ONION_SHELL_SETTING_INT(vsh_power_indicator_brightness, 0)
+ONION_SHELL_SETTING_INT(vsh_power_indicator_color, 0)
+ONION_SHELL_SETTING_FLOAT(vsh_right_b, 0.08f)
+ONION_SHELL_SETTING_FLOAT(vsh_right_g, 0.04f)
+ONION_SHELL_SETTING_FLOAT(vsh_right_r, 1.0f)
+ONION_SHELL_SETTING_BOOL(vsh_show_controls, true)
+ONION_SHELL_SETTING_FLOAT(vsh_text_size, 18.0f)
+
+/* Home-screen OSD drawn by the Shell Menu. Separate from the in-game monitor
+ * bar ([overlay]): this one is drawn on the home screen, that one in games. */
+ONION_SHELL_SETTING_BOOL(home_osd_enabled, true)
+ONION_SHELL_SETTING_BOOL(home_osd_fps, true)
+ONION_SHELL_SETTING_BOOL(home_osd_cpu, true)
+ONION_SHELL_SETTING_BOOL(home_osd_gpu, true)
+ONION_SHELL_SETTING_BOOL(home_osd_ram, true)
+ONION_SHELL_SETTING_BOOL(home_osd_ip, true)
+ONION_SHELL_SETTING_BOOL(home_osd_fan, true)
+
+/* A looping video behind the Home screen (shellui: aniketos_shell/home/home_video).
+ * home_video_path is the chosen file; empty means the first one found. */
+ONION_SHELL_SETTING_BOOL(home_video_enabled, false)
+ONION_SHELL_SETTING_STRING(home_video_path, "")
+ONION_SHELL_SETTING_BOOL(home_video_sound, false)
+/* How loud the video is with its sound on: percent of the player's own
+ * level, 0 counting as sound off. */
+ONION_SHELL_SETTING_INT(home_video_volume, 100)
+/* A still image in the same place, shown when no video is. */
+ONION_SHELL_SETTING_BOOL(home_image_enabled, false)
+/* the video or picture also behind Settings and the other system apps, in
+ * place of their own background; off keeps it to Home */
+ONION_SHELL_SETTING_BOOL(home_background_global, false)
+ONION_SHELL_SETTING_STRING(home_image_path, "")
+/* the signed-in user's picture replaced by a file of theirs
+   (aniketos_shell/system_ui/account_avatar) */
+ONION_SHELL_SETTING_BOOL(account_avatar_enabled, false)
+ONION_SHELL_SETTING_STRING(account_avatar_path, "")
+/* whose picture it replaces: the user id (hex) of who chose it; empty:
+   whoever is signed in. Text, as user ids are past the INT range here. */
+ONION_SHELL_SETTING_STRING(account_avatar_user, "")
+/* Home's game and app tiles show the user's own icon (GIF, WebP, PNG, JPG
+   named by title id in ShellUI/icons) in place of the system's, animated
+   while Home is in sight (aniketos_shell/system_ui/game_icons) */
+ONION_SHELL_SETTING_BOOL(game_icons_enabled, false)
+/* the DevKit/TestKit overlays on Home, drawn by the system's own widget
+   (shellui: aniketos_shell/system_ui/devkit_overlay): the System Info panel and the
+   red "DevKit/TestKit is Expired" banner */
+ONION_SHELL_SETTING_BOOL(devkit_overlay_info, false)
+ONION_SHELL_SETTING_BOOL(devkit_overlay_expired, false)
+/* Layers over the video or picture, each 0 (none) to 100 (shellui:
+ * aniketos_shell/home/home_video): dimming, haze, vignette and shading of the
+ * top and bottom. */
+ONION_SHELL_SETTING_INT(home_bg_dim, 0)
+ONION_SHELL_SETTING_INT(home_bg_haze, 0)
+ONION_SHELL_SETTING_INT(home_bg_vignette, 0)
+ONION_SHELL_SETTING_INT(home_bg_edges, 0)
+/* Drifting particles behind Home (shellui: aniketos_shell/home/home_particles). */
+ONION_SHELL_SETTING_BOOL(home_particles_enabled, false)
+ONION_SHELL_SETTING_INT(home_particles_count, 110)
+/* 0: the pictures in the particles folder; n: built-in style n - 1. */
+ONION_SHELL_SETTING_INT(home_particles_style, 0)
+/* Built-in styles: their tints turned round the colour wheel (degrees, 0 as
+ * designed), and how fast they move (percent). */
+ONION_SHELL_SETTING_INT(home_particles_hue, 0)
+ONION_SHELL_SETTING_INT(home_particles_speed, 100)
+/* The presence dot forced onto avatars in Home while not online: 0 as the
+ * system has it, 1 online, 2 busy, 3 appearing offline (shellui:
+ * aniketos_shell/rn_scripts/script_injector). */
+ONION_SHELL_SETTING_INT(home_presence_dot, 0)
+/* Names of the user's for Home's Games and Media tabs, empty for the
+ * system's own, and the glyph each shows in front of its caption (shellui:
+ * aniketos_shell/home/home_tabs). */
+ONION_SHELL_SETTING_STRING(home_tab_games_name, "")
+ONION_SHELL_SETTING_STRING(home_tab_media_name, "")
+ONION_SHELL_SETTING_STRING(home_tab_games_icon, "\xEE\xBF\x8E")
+ONION_SHELL_SETTING_STRING(home_tab_media_icon, "\xEF\xA1\xB1")
+/* The glyph in front of every tab's caption (shellui:
+ * aniketos_shell/home/home_tabs). */
+ONION_SHELL_SETTING_BOOL(home_tab_icons, true)
+ONION_SHELL_SETTING_BOOL(home_hide_apps, true)
+/* A key after Shift on the system keyboard that turns the letter keys into
+ * pages of the console's glyphs (shellui: aniketos_shell/input/osk_glyphs). */
+ONION_SHELL_SETTING_BOOL(osk_glyph_key, true)
+/* The system keyboard's own emoji key and panel in every field but a
+ * password one (shellui: aniketos_shell/input/osk_glyphs). */
+ONION_SHELL_SETTING_BOOL(osk_emoji, true)
+/* a USB mouse drives the interface, with a pointer (aniketos_shell/input/mouse_control) */
+ONION_SHELL_SETTING_BOOL(mouse_control_enabled, true)
+/* The look of the system's on/off switches: 0 the system's own, 1 and up
+ * the styles of shellui's aniketos_theme/toggle_styles. */
+ONION_SHELL_SETTING_INT(shell_toggle_style, 0)
+/* The picture on the HEN button in Home's top bar: 0 the AniketosHEN logo,
+ * 1 the system's toolbox icon, drawn like Search and Settings beside it
+ * (shellui: aniketos_shell/core/embedded_assets HenButtonGlyph). */
+ONION_SHELL_SETTING_INT(hen_button_icon, 0)
+
+/* Master switch for every change to the interface's look the menu makes
+ * (shellui: aniketos_theme/customization.hpp). The HEN button and the Home
+ * tabs stay either way. */
+ONION_SHELL_SETTING_BOOL(shell_customization_enabled, true)
+/* x5Guard (shellui: x5guard/): the PlayStation Network Blocker shield, and
+ * the guard's top banner each time it stops something. */
+ONION_SHELL_SETTING_BOOL(x5guard_psn_blocker, true)
+ONION_SHELL_SETTING_BOOL(x5guard_alerts, true)
+/* x5Guard diagnostics reports sent to the AniketosHEN team (scrubbed, only
+ * when something new is missing); on by default, apart from [reports] send. */
+ONION_SHELL_SETTING_BOOL(x5guard_diag_send, true)

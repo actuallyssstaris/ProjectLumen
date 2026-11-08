@@ -1,0 +1,111 @@
+# Contributing
+
+Keep the change small. Put it in the process that already owns that job.
+Do not invent a parallel path.
+
+The map is [docs/arch.md](docs/arch.md) (mostly in Chinese). Update that
+file when you change modules, IPC, runtime paths, or dependencies.
+
+## Runtime
+
+```
+AniketosHEN.elf (unpacker)
+  → bootstrapper.elf
+    → onion_elfldr.elf :9020
+      → util.elf → kstuff.elf → shadowmountplus.elf → daemon.elf
+        → inject shellui.elf into SceShellUI
+```
+
+The first hop still needs an external `elfldr` on **9021**. After that,
+user payloads and internal ELFs go through the private loader on **9020**.
+Startup is serial on purpose: util, then kstuff, then ShadowMountPlus, then
+daemon. kstuff and ShadowMountPlus start only when their autoload is on. Do
+not start them in parallel.
+
+## Where a change belongs
+
+| If you are changing… | Put it here |
+|---|---|
+| First boot, remount, update block, ELF launch order | `source/bootstrapper/` |
+| Toolbox inject, fan rewrite, crit IPC, app jailbreak | `source/daemon/` |
+| Cheats, heavier I/O, util IPC | `source/util/` |
+| Toolbox pages, OnPress, overlay, language list | `source/shellui/` |
+| LZMA wrap of the bootstrapper | `source/unpacker/` |
+| Shared config schema | `source/libonion_settings/` |
+| Notifications, log, small FS helpers | `source/libonion_platform/` |
+| Unix IPC client / server | `source/libonion_ipc/` |
+| User-facing strings | `source/i18n/` |
+
+Reuse `libonion_*`, `libNineS`, `libhijacker`, and `libNidResolver`.
+Do not copy a helper into a page file because it is closer.
+
+Settings persist through `onion::Settings` and the twin `config.ini` paths.
+A Toolbox save is `settings_commit` → `BREW_RELOAD_SETTINGS` → `LoadSettings`.
+That rereads config in daemon and util. It does not inject ShellUI again.
+
+## ShellUI layout
+
+OnionHEN's ShellUI files stay flat in `source/shellui/src/`. Everything of
+ours goes below one of three folders there, never loose in `src/`:
+
+| Folder | What goes in it |
+|---|---|
+| `aniketos_shell/` | Features, one folder per area: `core`, `shell_menu`, `home`, `input`, `toolbox`, `system_ui`, `games`, `hardware`, `controller`, `rn_scripts` |
+| `aniketos_theme/` | How things look, with `clock/` and `tiles/` |
+| `aniketos_ui/` | Helpers the other two share |
+
+`include/` mirrors `src/`: `src/aniketos_shell/home/web_tiles.cpp` has
+`include/aniketos_shell/home/web_tiles.hpp`, written as
+`#include "aniketos_shell/home/web_tiles.hpp"`. CMake globs the three folders,
+so a new `.c` or `.cpp` needs no CMake edit; the next build picks it up.
+
+Name a new file in lower snake case for what its code does, never `manager`,
+`utils`, `common`, `misc`, `new` or `v2`. The namespace matches the file
+(`script_injector` has `ScriptInjector`). A private header shared by a split
+is `<module>_internal.hpp`, next to the `.cpp` files. `.inc` is a piece of one
+translation unit (a Shell Menu partition, data or code for one includer) or
+injected JS (`*_inject_js.inc`, all in `rn_scripts/`).
+
+## Code
+
+- Match the `snake_case` already in `source/`.
+- Leave third-party file names as the upstream project spelled them.
+- New Toolbox UI goes through `ps5ui::Page` in `toolbox_xml.cpp` and the
+  existing OnPress tables. Do not add a second menu builder.
+- New toasts use stable `notify.*` keys via `onion_notify`. Do not pass an
+  English sentence as the key.
+
+## Strings
+
+Toolbox and notification text live in `source/i18n/*.json`. Add or change a
+key in **every** locale file, and keep the `printf` placeholders the same.
+See [source/i18n/README.md](source/i18n/README.md).
+
+A new JSON file is compiled automatically. It is not selectable until you
+also add the settings value, Toolbox list item, and `Lang` /
+`ONION_NOTIFY_LANG_*` mappings.
+
+## Build and tests
+
+```bash
+export PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk
+./scripts/build.sh
+make -C source/util/tests test
+```
+
+Host tests live in `source/util/tests/`. They cover settings, IPC, cheats,
+Toolbox routing, and i18n. Run them even if you cannot flash a console.
+
+Logic that can run off the console (parsers, file formats, policy decisions)
+gets a host test: keep it free of Mono and SDK calls, add `test_<name>.cpp` to
+that `Makefile` and its `test_<name>_suite` to `test_main.cpp`.
+
+Products go under `build/`. Downloads go under `.cache/dependencies/`.
+Do not write either into `source/`.
+
+## Pull requests
+
+Use the Bug report or Feature request form for issues. Firmware, loader,
+and logs matter more than a long write-up.
+
+Contributions are under the same [GNU GPL v3](LICENSE) as this tree.
