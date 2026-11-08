@@ -186,6 +186,12 @@ ParseResult parse_manifest(std::string_view body) {
     return result;
   }
   // Releases before signing (0.04t) have no sig: never offered again.
+  const cJSON *sig = cJSON_GetObjectItemCaseSensitive(root.get(), "sig");
+  if (!sig || cJSON_IsNull(sig) ||
+      (cJSON_IsString(sig) && (!sig->valuestring || !sig->valuestring[0]))) {
+    result.error = "unsigned";
+    return result;
+  }
   if (!field_string(root.get(), "sig", &manifest.sig) ||
       !valid_signature_text(manifest.sig)) {
     result.error = "signature";

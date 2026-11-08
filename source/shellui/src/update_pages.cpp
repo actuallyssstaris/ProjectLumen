@@ -6,6 +6,7 @@
 #include "toolbox_i18n.hpp"
 
 #include <onion/distribution.h>
+#include <onion/payload_catalog_policy.hpp>
 #include <onion/update_manifest.hpp>
 #include <onion/update_store.hpp>
 
@@ -144,7 +145,16 @@ bool hen_update_model(ps5ui::Node &model) {
   const std::string checked_at =
       have_check ? format_time(check.fetched_at) : std::string{};
   onion::update::ReadyInfo ready;
-  const bool have_ready = read_ready(&ready);
+  bool have_ready = read_ready(&ready);
+  // util deletes a staged build older than this one at load: hide it till then.
+  if (have_ready && !development && !ready.version.empty() &&
+      onion::payload_catalog::compare_versions(ready.version, "", installed,
+                                               "") < 0)
+    have_ready = false;
+  // The loader still sends an older build; the unpacker started this one.
+  const bool ready_running =
+      have_ready && !development && ready.version == installed;
+  const bool ready_pending = have_ready && !ready_running;
   const std::string rejected = have_ready ? std::string{} : read_rejected_version();
 
   page.label("id_update_installed",
@@ -162,13 +172,22 @@ bool hen_update_model(ps5ui::Node &model) {
                toolbox_i18n::format("hen_update.rejected_fmt",
                                     rejected.c_str()),
                ps5ui::Style::Center);
-  } else if (newer && !have_ready) {
+  } else if (newer && !ready_pending) {
     page.label("id_update_state",
                toolbox_i18n::format("hen_update.update_available_fmt",
                                     manifest.version.c_str()),
                ps5ui::Style::Center);
   }
-  if (have_ready) {
+  if (ready_running) {
+    page.label("id_update_ready",
+               toolbox_i18n::format("hen_update.running_ready_fmt",
+                                    ready.version.c_str()),
+               ps5ui::Style::Center)
+        .label("id_update_ready_kept",
+               toolbox_i18n::tr("hen_update.running_ready_kept"),
+               ps5ui::Style::Center);
+  }
+  if (ready_pending) {
     page.label("id_update_ready",
                toolbox_i18n::format("hen_update.ready_fmt",
                                     ready.version.c_str()),
@@ -205,6 +224,13 @@ bool hen_update_model(ps5ui::Node &model) {
     page.button("id_update_check", toolbox_i18n::tr("hen_update.check"),
                 toolbox_i18n::tr("hen_update.check.sub"));
   }
+  if (ready_running)
+    page.button("id_update_delete",
+                toolbox_i18n::tr("hen_update.delete_running"),
+                toolbox_i18n::tr("hen_update.delete_running.sub"),
+                std::nullopt, std::nullopt, ps5ui::Style::None,
+                toolbox_i18n::tr("hen_update.delete_running.confirm"),
+                toolbox_i18n::confirm_phrase());
   page.link("id_update_download_page",
             toolbox_i18n::tr("hen_update.download"),
             "hen_update_releases.xml",

@@ -54,7 +54,18 @@ int test_manifest_signature(void) {
   auto parsed = onion::update::parse_manifest(manifest_json(
       "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", ""));
   TEST_ASSERT_TRUE(!parsed.ok);
-  TEST_ASSERT_STREQ("signature", parsed.error.c_str());
+  TEST_ASSERT_STREQ("unsigned", parsed.error.c_str());
+  // Missing or empty sig is "unsigned"; a sig that is there but bad is not.
+  const std::string no_sig = manifest_json(
+      "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", "");
+  const auto error_with_sig = [&](const char *value) {
+    std::string json = no_sig;
+    json.insert(json.size() - 1, std::string(",\"sig\":") + value);
+    return onion::update::parse_manifest(json).error;
+  };
+  TEST_ASSERT_STREQ("unsigned", error_with_sig("\"\"").c_str());
+  TEST_ASSERT_STREQ("unsigned", error_with_sig("null").c_str());
+  TEST_ASSERT_STREQ("signature", error_with_sig("7").c_str());
   parsed = onion::update::parse_manifest(manifest_json(
       "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", "AAAA"));
   TEST_ASSERT_STREQ("signature", parsed.error.c_str());

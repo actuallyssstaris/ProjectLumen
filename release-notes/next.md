@@ -1,7 +1,8 @@
 ## Added
-- HEN Update Manager: a downloaded update now starts by itself the next time you load AniketosHEN, with any loader; if it fails to start your current version starts instead, and after two failed starts it waits for you to press Try again.
+- HEN Update Manager: a downloaded update now starts by itself the next time you load AniketosHEN, with any loader; if it fails to start your current version starts instead, and after two failed starts it waits for you to press Try again. While that update runs, the page says so and offers to remove it instead of a reboot.
 
 ## Changed
+- HEN Update Manager: a release without a signature now says it is not signed, instead of reporting an invalid signature.
 
 ## Fixed
 - x5Guard™ Diagnostics: the report texts say first that console IDs, IP addresses and user names are left out, so a cut-off line no longer reads as if they were sent; lookups outside a feature show as "General" instead of "unscoped".
