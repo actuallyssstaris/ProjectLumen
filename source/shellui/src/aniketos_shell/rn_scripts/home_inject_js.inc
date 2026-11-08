@@ -152,8 +152,11 @@ R"JS((function () {
         once('accessibilityLabelsBySpaceId', id);
       }
     }
+    /* an object of functions on 11.40+, a class with static methods on 5.50 */
     var accessor = o.AppBrowseItemAccessor;
-    if (accessor && typeof accessor === 'object') wrapAccessor(accessor, id);
+    if (accessor && (typeof accessor === 'object' ||
+                     typeof accessor === 'function'))
+      wrapAccessor(accessor, id);
   }
 
   /* The top bar's system icons (Search, Settings, Profile) are components
@@ -546,6 +549,7 @@ R"JS((function () {
         if (sound && typeof sound.playByID === 'function')
           sound.playByID('psfx_change_space');
       } catch (e) {}
+      log('space ' + A.space + ' -> ' + space);
       A.space = space;
       go(space);
       return false;
@@ -560,6 +564,7 @@ R"JS((function () {
           return focus;
         var right = focus.onRKeyDown, left = focus.onLKeyDown;
         var go = focus.focusSpaceDefaultPosition;
+        A.go = go; /* turnOff takes Home back to Games with it */
         /* Home's handlers keep their identity across renders; so do ours */
         if (cache.right !== right || cache.left !== left || cache.go !== go) {
           cache.right = right;
@@ -1059,11 +1064,18 @@ R"JS((function () {
   function turnOff(why) {
     if (A.off) return;
     A.off = true;
-    log('patches off: ' + why);
     var ids = A.spaceIds;
+    var space = Array.isArray(ids) ? currentSpace(ids) : null;
+    log('patches off: ' + why + ' (space ' + space + ')');
     for (var i = 0; Array.isArray(ids) && i < EXTRA.length; i++) {
       var at = ids.indexOf(EXTRA[i].id);
       if (at >= 0) ids.splice(at, 1);
+    }
+    /* in a custom tab that just left the bar, Home's own L1/R1 know only
+       Games and Media: back to Games, or the player is stuck there */
+    if (space && extraSpace(space) && typeof A.go === 'function') {
+      try { A.space = 'game'; A.go('game'); }
+      catch (e) { log('back to Games: ' + e); }
     }
   }
   /* A render error anywhere in the app: what React says and where (its
