@@ -938,7 +938,12 @@ void append_toolbox_x5guard_diag_group(ps5ui::Group& g) {
   const std::string fw = AniketosShell::Firmware::Read(firmware)
                              ? AniketosShell::Firmware::Short(firmware)
                              : std::string();
-  const std::string missing = X5Guard::Diag::MissingComponents();
+  std::string missing = X5Guard::Diag::MissingComponents();
+  /* lookups outside any feature's scope are listed as "unscoped" in the
+     report; on screen they read as general lookups */
+  for (size_t at = missing.find("unscoped"); at != std::string::npos;
+       at = missing.find("unscoped", at))
+    missing.replace(at, 8, toolbox_i18n::tr("x5guard.diag.general"));
   const auto row = [](const char* key, const std::string& value) {
     return std::string(toolbox_i18n::tr(key)) + ": " + value;
   };
