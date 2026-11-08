@@ -1,7 +1,7 @@
 /* JavaScript evaluated in Home's runtime right before its bundle (see
  * script_injector.cpp). `__aniketosConfig` is defined by the native side just
  * ahead of it: {app, tabs, tabsWatch, icon, glyph, presence, clock,
- * stockCaptions, webTiles}; app is 'home' or 'control-center', and tabs holds one
+ * stockCaptions, tileRounding, webTiles}; app is 'home' or 'control-center', and tabs holds one
  * {id, caption, label, limit} entry for every visible custom tab, after Games
  * and Media. In the Control Center only the presence dot, the clock and the
  * size limit of action cards are touched.
@@ -180,7 +180,9 @@ R"JS((function () {
     var Both = function AniketosIcon(props) {
       var search = inner(props || {});
       var React = A.React;
-      if (A.off || !cfg.icon || !React || !search || !search.type)
+      if (!React || !drawable(search))
+        return React ? React.createElement(inner, props) : null;
+      if (A.off || !cfg.icon || !search || !search.type)
         return search;
       var own = {};
       for (var key in search.props) own[key] = search.props[key];
@@ -243,6 +245,49 @@ R"JS((function () {
       } catch (e) { log('lamps not replaceable: ' + e); return; }
     }
     if (o.default === view) once('lamps', id);
+  }
+
+  /* Rounded tiles where Home is JavaScript (5.50; a Hermes Home is rounded
+     by the byte patch, homeui_tile_patch.inc). The tile constants module
+     (EXPERIENCE_SIZE, SCALED_EXP_SIZE, BORDER_RADIUS) holds the focus
+     frame's style (focusContainer); the tile's own stylesheet has
+     imageWrapper (the corner) and image (the size). Both get the user's
+     corner, and the artwork view gets the size, the corner and
+     overflow: 'hidden' itself (PUI ignores a parent's clipping). A rounded
+     frame around square artwork looks broken, so the frame waits for the
+     tile. */
+  function patchTiles(o, id) {
+    var percent = cfg.tileRounding;
+    if (!HOME || typeof percent !== 'number' || percent < 0 ||
+        A.patched.tiles || !o)
+      return;
+    var sheet = o.default;
+    if (!sheet || typeof sheet !== 'object') return;
+    if (typeof o.EXPERIENCE_SIZE === 'number' &&
+        typeof o.SCALED_EXP_SIZE === 'number' && o.EXPERIENCE_SIZE > 0 &&
+        sheet.focusContainer &&
+        typeof sheet.focusContainer.borderRadius === 'number') {
+      A.tileFocus = { style: sheet.focusContainer,
+                      scale: o.SCALED_EXP_SIZE / o.EXPERIENCE_SIZE };
+      return;
+    }
+    var wrap = sheet.imageWrapper, image = sheet.image;
+    if (!wrap || !image || typeof wrap !== 'object' ||
+        typeof image !== 'object' || typeof wrap.borderRadius !== 'number' ||
+        typeof image.width !== 'number' || typeof image.height !== 'number')
+      return;
+    if (wrap === image) { once('tiles', id + ' (byte patch)'); return; }
+    if (!A.tileFocus) { diag('tiles', false, 'focus frame style not found'); return; }
+    var radius = Math.round(percent * (image.width / 2) / 100);
+    try {
+      var round = { width: image.width, height: image.height,
+                    borderRadius: radius, overflow: 'hidden' };
+      for (var key in round) { wrap[key] = round[key]; image[key] = round[key]; }
+      A.tileFocus.style.borderRadius = radius * A.tileFocus.scale;
+    } catch (e) { diag('tiles', false, 'styles fixed: ' + e); return; }
+    if (wrap.borderRadius === radius && image.overflow === 'hidden')
+      once('tiles', id);
+    else diag('tiles', false, 'styles did not take the corner');
   }
 
   /* A custom tab's row is the native side's query, which a change of the
@@ -804,38 +849,52 @@ R"JS((function () {
     if (!CK.failed) log('clock: ' + e);
     CK.failed = true;
   }
+  /* Redraws one clock at the next change of what it shows: about 15 times a
+     second while the colour moves, else the next second or minute (Sony's
+     own minute redraws it too); never while it is Sony's clock. `redraw`
+     gets clockKey() and draws again only when it changed. Returns the stop. */
+  function tickClock(redraw) {
+    var timer = null, live = true;
+    var schedule = function () {
+      var c = CK.cfg, unit = c && c.seconds ? 1000 : 60000;
+      if (c && c.on)
+        timer = setTimeout(step, c.anim ? 66 : unit - Date.now() % unit);
+    };
+    var step = function () {
+      clearTimeout(timer);
+      timer = null;
+      if (CK.failed || A.off || !live || away(step)) return;
+      try { redraw(clockKey()); } catch (e) { clockFailed(e); return; }
+      schedule();
+    };
+    CK.shown.push(step); /* redrawn at once when the settings change */
+    schedule();
+    return function () {
+      clearTimeout(timer);
+      live = false;
+      CK.shown.splice(CK.shown.indexOf(step), 1);
+    };
+  }
+  /* What React may draw: anything else (5.50 handed back the global object)
+     restarts Home with "Objects are not valid as a React child". */
+  function drawable(element) {
+    return element === null || typeof element === 'string' ||
+           typeof element === 'number' || A.React.isValidElement(element);
+  }
   function makeClock(inner) {
     var Clock = function AniketosClock(props) {
       var React = A.React;
-      var element = inner(props); /* Sony's hooks, then ours */
+      var element = null, ok = false;
+      try {
+        element = inner(props); /* Sony's hooks, then ours */
+        ok = drawable(element);
+      } catch (e) { clockFailed(e); }
       var shown = React.useState(null);
-      React.useEffect(function () {
-        var timer = null, set = shown[1];
-        /* at the next change of what it shows: about 15 times a second
-           while the colour moves, else the next second or minute (Sony's
-           own minute redraws it too); never while it is Sony's clock */
-        var schedule = function () {
-          var c = CK.cfg, unit = c && c.seconds ? 1000 : 60000;
-          if (c && c.on)
-            timer = setTimeout(step, c.anim ? 66 : unit - Date.now() % unit);
-        };
-        var step = function () {
-          clearTimeout(timer);
-          timer = null;
-          if (CK.failed || A.off || !set || away(step)) return;
-          try {
-            set(clockKey()); /* drawn again only when it changed */
-          } catch (e) { clockFailed(e); return; }
-          schedule();
-        };
-        CK.shown.push(step); /* redrawn at once when the settings change */
-        schedule();
-        return function () {
-          clearTimeout(timer);
-          set = null;
-          CK.shown.splice(CK.shown.indexOf(step), 1);
-        };
-      }, []);
+      React.useEffect(function () { return tickClock(shown[1]); }, []);
+      if (!ok) {
+        clockFailed('not an element');
+        return React.createElement(inner, props);
+      }
       if (CK.failed || A.off) return element;
       try {
         return dressClock(element);
@@ -843,6 +902,34 @@ R"JS((function () {
       return element;
     };
     return A.React.memo(Clock);
+  }
+  /* 5.50: Sony's clock is a class (PureComponent), which must not be called
+     as a function; its render is dressed instead, and the instance redrawn
+     with forceUpdate. */
+  function dressClassClock(Stock) {
+    var proto = Stock.prototype;
+    if (proto.__aniketos) return Stock;
+    var render = proto.render, mount = proto.componentDidMount,
+        unmount = proto.componentWillUnmount;
+    proto.render = function () {
+      var element = render.apply(this, arguments);
+      if (CK.failed || A.off || !drawable(element)) return element;
+      try { return dressClock(element); } catch (e) { clockFailed(e); }
+      return element;
+    };
+    proto.componentDidMount = function () {
+      var self = this, key = null;
+      this.__aniketosStop = tickClock(function (next) {
+        if (next !== key) { key = next; self.forceUpdate(); }
+      });
+      if (mount) return mount.apply(this, arguments);
+    };
+    proto.componentWillUnmount = function () {
+      if (this.__aniketosStop) this.__aniketosStop();
+      if (unmount) return unmount.apply(this, arguments);
+    };
+    proto.__aniketos = true;
+    return Stock;
   }
   /* Asked every 2 s, and every 100 ms while the Shell Menu is open (hot),
      where the clock's colour and format are edited; a change is drawn at
@@ -903,7 +990,15 @@ R"JS((function () {
                         ? stock.type
                         : stock;
         if (typeof inner !== 'function') return stock;
-        CK.component = makeClock(inner);
+        var proto = inner.prototype;
+        if (proto && proto.isReactComponent) {
+          if (inner !== stock || typeof proto.render !== 'function')
+            return stock;
+          CK.component = dressClassClock(inner);
+          diag('clock shape', true, 'class');
+        } else {
+          CK.component = makeClock(inner);
+        }
         return CK.component;
       }
     });
@@ -940,7 +1035,7 @@ R"JS((function () {
                                   'accessor').replace('stockCaption.', 'cap.'));
             diag('fatal error', false,
                  (found ? 'child ' + found[1] : text.slice(0, 40)) +
-                 '; patched: ' + keys.join(','));
+                 '; patched: ' + keys.reverse().join(','));
           }
         } catch (e) {}
         return handler.apply(this, arguments);
@@ -1079,6 +1174,7 @@ R"JS((function () {
       patchSpaceFocus(exports, id);
       patchIcons(exports, id);
       patchLamps(exports, id);
+      patchTiles(exports, id);
       patchObject(exports, id);
       if (exports && exports.default) patchObject(exports.default, id);
     } catch (e) {
@@ -1112,6 +1208,7 @@ R"JS((function () {
         need.push('stockCaption.' + key);
     if (cfg.icon) need.push('icon');
     if (cfg.presence) need.push('lamps');
+    if (HOME && cfg.tileRounding >= 0) later.push('tiles');
     if (CK.cfg) need.push('clock');
     diag.summary(need, later);
   }

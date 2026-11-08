@@ -321,6 +321,8 @@ std::string home_script_config(bool home) {
          ", stockCaptions: {game: [" + JsString(games_name) + ", " +
          JsString(games_icon) + "], media: [" + JsString(media_name) + ", " +
          JsString(media_icon) + "]}" +
+         ", tileRounding: " +
+         std::to_string(home ? AniketosTheme::TileRoundingPercent() : -1) +
          ", webTiles: " + WebTiles::HomeState() +
          ", gameIcons: " + GameIcons::ScriptConfig() + "};";
 }

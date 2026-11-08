@@ -7,3 +7,4 @@
 ## Fixed
 - x5Guard™ Diagnostics: the report texts say first that console IDs, IP addresses and user names are left out, so a cut-off line no longer reads as if they were sent; lookups outside a feature show as "General" instead of "unscoped".
 - Start-up: loading AniketosHEN again right after the system interface restarted (for example a quick reload) no longer crashes it; Home and Control Center are refreshed only once they have finished starting, and a slow start can no longer load the Toolbox twice.
+- Home (firmware 5.50): Home no longer restarts when AniketosHEN starts; the custom clock, the HEN button in the top bar, custom tabs and rounded tiles now work there.
