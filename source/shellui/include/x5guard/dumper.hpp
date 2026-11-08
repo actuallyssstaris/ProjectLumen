@@ -20,7 +20,8 @@ int SavedCount();
    Never fails the caller. */
 void OnDecrypted(const unsigned char *data, size_t size);
 /* The app whose bundle the current thread is about to load (script_injector,
-   around the original RunScript), so its file gets the app's name; "" after. */
-void SetLoadingApp(const std::string &app);
+   around the original RunScript), so its file gets the app's name; nullptr
+   after. The string must outlive the call it is set around. */
+void SetLoadingApp(const std::string *app);
 
 } // namespace X5Guard::Dumper

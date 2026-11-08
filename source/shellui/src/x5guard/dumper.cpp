@@ -34,7 +34,10 @@ constexpr const char *kRoot = ONION_DIST_USER_DATA_ROOT "/dumps/rnps";
 std::atomic<int> s_saved{0};
 std::mutex s_mutex;
 std::set<std::string> s_seen; /* file names handled this session */
-thread_local std::string t_loading_app;
+/* trivial thread_local only: the injected module has static TLS but no
+   dynamic TLS init/destruction (a thread_local std::string crashed ShellUI
+   at its first RunScript); the caller's string outlives the original call */
+thread_local const std::string *t_loading_app = nullptr;
 
 /* "<root>/<firmware>", made once */
 const std::string &firmware_folder() {
@@ -95,13 +98,13 @@ const char *Folder() { return ONION_DIST_DATA_ROOT "/dumps/rnps"; }
 
 int SavedCount() { return s_saved.load(std::memory_order_relaxed); }
 
-void SetLoadingApp(const std::string &app) { t_loading_app = app; }
+void SetLoadingApp(const std::string *app) { t_loading_app = app; }
 
 void OnDecrypted(const unsigned char *data, size_t size) {
   if (!g_settings.x5guard_dumper || !data || !size)
     return;
   const Payload payload = Inspect(data, size);
-  const std::string app = t_loading_app;
+  const std::string app = t_loading_app ? *t_loading_app : std::string();
   const std::string name = FileName(app) + "_" + std::to_string(payload.size);
   const std::string folder = firmware_folder();
   const std::string path = folder + "/" + name + payload.extension;

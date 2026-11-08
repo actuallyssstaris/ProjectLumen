@@ -468,10 +468,10 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
            ContentInfo::InjectedScript(), "aniketos-info.js");
   /* the bundle is decrypted while the original reads it: its dump gets the
      app's name */
-  X5Guard::Dumper::SetLoadingApp(app);
+  X5Guard::Dumper::SetLoadingApp(&app);
   if (s_run_script_original)
     s_run_script_original(executor, bundle);
-  X5Guard::Dumper::SetLoadingApp(std::string());
+  X5Guard::Dumper::SetLoadingApp(nullptr);
   /* The bundle is patched while the original reads it, so only now is it
      known whether the byte patch put the icon in the bar itself. */
   if (injected && homeui_top_nav_patched()) {
