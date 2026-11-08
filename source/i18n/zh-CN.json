@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "不含主机 ID、IP 地址和用户名：发现新的缺失时自动发送。",
     "x5guard.diag.no_relay_fmt": "此版本无法发送报告。报告保存在 %s。",
     "x5guard.diag.send_failed": "无法将报告交付发送。请稍后重试。",
+    "x5guard.dump.title": "应用转储",
+    "x5guard.dump.sub": "保存系统应用包，供开发者使用",
+    "x5guard.dump.info": "每次系统加载时，以可读形式保存系统的 React Native 应用（主页、控制中心、通知、设置…），并附技术索引，供开发者使用及报告新系统软件的问题。",
+    "x5guard.dump.toggle": "保存应用包",
+    "x5guard.dump.toggle.sub": "系统加载的每个应用每个版本保存一次；调试通知会显示每个文件",
+    "x5guard.dump.now": "立即转储主页和控制中心",
+    "x5guard.dump.now.sub": "开启保存并重新加载这两个应用，立即保存",
+    "x5guard.dump.folder": "文件夹",
+    "x5guard.dump.count": "启动后已保存",
+    "x5guard.dump.reloading_fmt": "正在重新加载主页和控制中心；应用包保存在 %s。",
     "vsh.m.restart_ui": "重新启动主机界面",
     "vsh.m.reset": "恢复默认设置",
     "vsh.m.unload": "卸载 AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "无法删除已下载的更新",
     "notify.update.reboot_failed": "无法重启主机",
     "notify.x5guard.diag.sent": "x5Guard™ 诊断报告已发送。谢谢！",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ 应用转储：已保存 %s（%u KB，%s）",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ 应用转储：无法保存 %s（%s）",
     "notify.x5guard.diag.kept": "暂时无法发送 x5Guard™ 报告，将在下次启动时发送。"
   }
 }

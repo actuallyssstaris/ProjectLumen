@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Sin IDs de la consola, direcciones IP ni nombres de usuario: se envía solo cuando falta algo nuevo.",
     "x5guard.diag.no_relay_fmt": "Esta versión no puede enviar informes. El informe se guarda en %s.",
     "x5guard.diag.send_failed": "No se pudo entregar el informe para su envío. Inténtalo de nuevo en un momento.",
+    "x5guard.dump.title": "Volcado de aplicaciones",
+    "x5guard.dump.sub": "Guarda los paquetes de aplicaciones del sistema, para desarrolladores",
+    "x5guard.dump.info": "Guarda las aplicaciones React Native del sistema (inicio, centro de control, notificaciones, Ajustes…) en forma legible cada vez que el sistema las carga, con un índice técnico, para desarrolladores y para informes sobre un nuevo software del sistema.",
+    "x5guard.dump.toggle": "Guardar paquetes de aplicaciones",
+    "x5guard.dump.toggle.sub": "Cada aplicación que carga el sistema se guarda una vez por versión; una notificación de depuración muestra cada archivo",
+    "x5guard.dump.now": "Volcar ahora inicio y centro de control",
+    "x5guard.dump.now.sub": "Activa el guardado y vuelve a cargar ambas aplicaciones para guardarlas al momento",
+    "x5guard.dump.folder": "Carpeta",
+    "x5guard.dump.count": "Guardados desde el inicio",
+    "x5guard.dump.reloading_fmt": "Recargando inicio y centro de control; los paquetes se guardan en %s.",
     "vsh.m.restart_ui": "Reiniciar la interfaz de la consola",
     "vsh.m.reset": "Restaurar ajustes predeterminados",
     "vsh.m.unload": "Descargar AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "No se pudo eliminar la actualización descargada",
     "notify.update.reboot_failed": "No se pudo reiniciar la consola",
     "notify.x5guard.diag.sent": "Informe de diagnóstico de x5Guard™ enviado. ¡Gracias!",
+    "notify.x5guard.dump.saved_fmt": "Volcado de aplicaciones x5Guard™: %s guardado (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "Volcado de aplicaciones x5Guard™: no se pudo guardar %s (%s)",
     "notify.x5guard.diag.kept": "No se pudo enviar ahora el informe de x5Guard™. Se enviará en el próximo inicio."
   }
 }

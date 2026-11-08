@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "不含主機 ID、IP 位址與使用者名稱：發現新的缺失時自動傳送。",
     "x5guard.diag.no_relay_fmt": "此版本無法傳送報告。報告保存在 %s。",
     "x5guard.diag.send_failed": "無法將報告交付傳送。請稍後再試。",
+    "x5guard.dump.title": "應用程式傾印",
+    "x5guard.dump.sub": "儲存系統應用程式套件，供開發者使用",
+    "x5guard.dump.info": "每次系統載入時，以可讀形式儲存系統的 React Native 應用程式（主畫面、控制中心、通知、設定…），並附技術索引，供開發者使用及回報新系統軟體的問題。",
+    "x5guard.dump.toggle": "儲存應用程式套件",
+    "x5guard.dump.toggle.sub": "系統載入的每個應用程式每個版本儲存一次；偵錯通知會顯示每個檔案",
+    "x5guard.dump.now": "立即傾印主畫面和控制中心",
+    "x5guard.dump.now.sub": "開啟儲存並重新載入這兩個應用程式，立即儲存",
+    "x5guard.dump.folder": "資料夾",
+    "x5guard.dump.count": "啟動後已儲存",
+    "x5guard.dump.reloading_fmt": "正在重新載入主畫面和控制中心；套件儲存在 %s。",
     "vsh.m.restart_ui": "重新啟動主機介面",
     "vsh.m.reset": "恢復預設設定",
     "vsh.m.unload": "卸載 AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "無法刪除已下載的更新",
     "notify.update.reboot_failed": "無法重新啟動主機",
     "notify.x5guard.diag.sent": "x5Guard™ 診斷報告已傳送。謝謝！",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ 應用程式傾印：已儲存 %s（%u KB，%s）",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ 應用程式傾印：無法儲存 %s（%s）",
     "notify.x5guard.diag.kept": "目前無法傳送 x5Guard™ 報告，將在下次啟動時傳送。"
   }
 }

@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Sans identifiants de la console, adresses IP ni noms d'utilisateur : envoyé automatiquement quand il manque quelque chose de nouveau.",
     "x5guard.diag.no_relay_fmt": "Cette version ne peut pas envoyer de rapports. Le rapport est conservé dans %s.",
     "x5guard.diag.send_failed": "Le rapport n'a pas pu être transmis pour l'envoi. Réessayez dans un instant.",
+    "x5guard.dump.title": "Extracteur d'applications",
+    "x5guard.dump.sub": "Enregistre les paquets d'applications du système, pour les développeurs",
+    "x5guard.dump.info": "Enregistre les applications React Native du système (accueil, centre de contrôle, notifications, Paramètres…) sous forme lisible à chaque chargement, avec un index technique, pour les développeurs et les rapports sur un nouveau logiciel système.",
+    "x5guard.dump.toggle": "Enregistrer les paquets d'applications",
+    "x5guard.dump.toggle.sub": "Chaque application chargée par le système est enregistrée une fois par version ; une notification de débogage indique chaque fichier",
+    "x5guard.dump.now": "Extraire maintenant l'accueil et le centre de contrôle",
+    "x5guard.dump.now.sub": "Active l'enregistrement et recharge les deux applications pour les enregistrer tout de suite",
+    "x5guard.dump.folder": "Dossier",
+    "x5guard.dump.count": "Enregistrés depuis le démarrage",
+    "x5guard.dump.reloading_fmt": "Rechargement de l'accueil et du centre de contrôle ; les paquets sont enregistrés dans %s.",
     "vsh.m.restart_ui": "Redémarrer l'interface de la console",
     "vsh.m.reset": "Rétablir les paramètres par défaut",
     "vsh.m.unload": "Décharger AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Impossible de supprimer la mise à jour téléchargée",
     "notify.update.reboot_failed": "Impossible de redémarrer la console",
     "notify.x5guard.diag.sent": "Rapport de diagnostic x5Guard™ envoyé. Merci !",
+    "notify.x5guard.dump.saved_fmt": "Extracteur d'applications x5Guard™ : %s enregistré (%u Ko, %s)",
+    "notify.x5guard.dump.failed_fmt": "Extracteur d'applications x5Guard™ : impossible d'enregistrer %s (%s)",
     "notify.x5guard.diag.kept": "Le rapport x5Guard™ n'a pas pu être envoyé maintenant. Il sera envoyé au prochain démarrage."
   }
 }

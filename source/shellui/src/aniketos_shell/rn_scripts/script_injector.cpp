@@ -18,6 +18,7 @@
 #include "homeui_top_nav_patch.hpp"
 #include "toolbox_i18n.hpp"
 #include "x5guard/diag.hpp"
+#include "x5guard/dumper.hpp"
 #include "x5guard/guard.hpp"
 #include "x5guard/psn_shield.hpp"
 
@@ -465,8 +466,12 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
       is_app("rnps-content-information"))
     inject(executor, app, ContentInfo::ScriptConfig, "aniketos-info-config.js",
            ContentInfo::InjectedScript(), "aniketos-info.js");
+  /* the bundle is decrypted while the original reads it: its dump gets the
+     app's name */
+  X5Guard::Dumper::SetLoadingApp(app);
   if (s_run_script_original)
     s_run_script_original(executor, bundle);
+  X5Guard::Dumper::SetLoadingApp(std::string());
   /* The bundle is patched while the original reads it, so only now is it
      known whether the byte patch put the icon in the bar itself. */
   if (injected && homeui_top_nav_patched()) {

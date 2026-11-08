@@ -276,6 +276,16 @@ same problems are sent once, not at every start. Turn it off on that page and
 nothing is sent; **Send report** sends it at once. It does not depend on
 **Send error reports**. The report is kept in `/data/AniketosHEN/x5guard_diag.json`.
 
+**App Dumper** (**Toolbox → x5Guard™ → App Dumper**, off by default) is for
+developers and for reports about a new firmware. While **Save app bundles** is
+on, each React Native app the system loads (Home, Control Center,
+notifications, Settings and others) is saved once per version, decrypted and
+readable, to `/data/AniketosHEN/dumps/rnps/<firmware>/`. Each file gets a
+technical line in `index.txt` there (time, app, layout, format, SHA-1) and a
+debug notification on screen. **Dump Home and Control Center now** turns
+saving on and reloads both apps so they are saved right away. The files are
+the system's own; they stay on your console and nothing is sent.
+
 [nanoDNS](https://github.com/drakmor/nanoDNS) (in the Payload Manager
 catalog) already keeps the console off PSN's servers; x5Guard™ is about the
 interface, so nobody signs in or starts an update by accident. It works only
@@ -598,6 +608,7 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/pin_lock` | Salted hash of the PIN lock's PIN (delete it to turn the lock off) |
 | `/data/AniketosHEN/x5guard.log` | What x5Guard™ blocked (size-capped) |
 | `/data/AniketosHEN/x5guard_diag.json` | x5Guard™ Diagnostics report: firmware, model, and what was not found per feature |
+| `/data/AniketosHEN/dumps/rnps/<firmware>/` | x5Guard™ App Dumper: decrypted system app bundles and their `index.txt` |
 | `/data/AniketosHEN/x5guard_diag.log` | x5Guard™ Diagnostics log of every lookup that missed (size-capped) |
 | `/data/AniketosHEN/kstuff.elf` | Optional runtime override with priority over the embedded `kstuff` |
 | `/data/AniketosHEN/AniketosHEN.log` | Main runtime log |

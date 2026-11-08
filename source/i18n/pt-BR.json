@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Sem IDs do console, endereços IP ou nomes de usuário: enviado sozinho quando algo novo estiver faltando.",
     "x5guard.diag.no_relay_fmt": "Esta versão não pode enviar relatórios. O relatório fica em %s.",
     "x5guard.diag.send_failed": "Não foi possível entregar o relatório para envio. Tente de novo em instantes.",
+    "x5guard.dump.title": "Extrator de apps",
+    "x5guard.dump.sub": "Salva os pacotes de apps do sistema, para desenvolvedores",
+    "x5guard.dump.info": "Salva os apps React Native do sistema (tela inicial, central de controle, notificações, Configurações…) em forma legível sempre que o sistema os carrega, com um índice técnico, para desenvolvedores e para relatórios sobre um novo software do sistema.",
+    "x5guard.dump.toggle": "Salvar pacotes de apps",
+    "x5guard.dump.toggle.sub": "Cada app carregado pelo sistema é salvo uma vez por versão; uma notificação de depuração mostra cada arquivo",
+    "x5guard.dump.now": "Extrair agora tela inicial e central de controle",
+    "x5guard.dump.now.sub": "Ativa o salvamento e recarrega os dois apps para salvá-los na hora",
+    "x5guard.dump.folder": "Pasta",
+    "x5guard.dump.count": "Salvos desde o início",
+    "x5guard.dump.reloading_fmt": "Recarregando a tela inicial e a central de controle; os pacotes são salvos em %s.",
     "vsh.m.restart_ui": "Reiniciar a interface do console",
     "vsh.m.reset": "Restaurar configurações padrão",
     "vsh.m.unload": "Descarregar AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Não foi possível excluir a atualização baixada",
     "notify.update.reboot_failed": "Não foi possível reiniciar o console",
     "notify.x5guard.diag.sent": "Relatório de diagnóstico do x5Guard™ enviado. Obrigado!",
+    "notify.x5guard.dump.saved_fmt": "Extrator de apps x5Guard™: %s salvo (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "Extrator de apps x5Guard™: não foi possível salvar %s (%s)",
     "notify.x5guard.diag.kept": "Não foi possível enviar o relatório do x5Guard™ agora. Ele será enviado na próxima inicialização."
   }
 }

@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "本体ID、IPアドレス、ユーザー名は含まれません。新たに不足が見つかると自動で送信されます。",
     "x5guard.diag.no_relay_fmt": "このビルドはレポートを送信できません。レポートは %s に保存されています。",
     "x5guard.diag.send_failed": "レポートを送信に回せませんでした。しばらくしてからもう一度お試しください。",
+    "x5guard.dump.title": "アプリダンパー",
+    "x5guard.dump.sub": "システムのアプリバンドルを保存します（開発者向け）",
+    "x5guard.dump.info": "システムの React Native アプリ（ホーム、コントロールセンター、通知、設定…）を、読み込まれるたびに読める形で技術インデックスとともに保存します。開発者向けで、新しいシステムソフトウェアの報告に使えます。",
+    "x5guard.dump.toggle": "アプリバンドルを保存",
+    "x5guard.dump.toggle.sub": "システムが読み込んだアプリをバージョンごとに1回保存します。保存したファイルはデバッグ通知で表示されます",
+    "x5guard.dump.now": "今すぐホームとコントロールセンターをダンプ",
+    "x5guard.dump.now.sub": "保存をオンにして両方のアプリを再読み込みし、すぐに保存します",
+    "x5guard.dump.folder": "フォルダー",
+    "x5guard.dump.count": "起動後に保存した数",
+    "x5guard.dump.reloading_fmt": "ホームとコントロールセンターを再読み込みしています。バンドルは %s に保存されます。",
     "vsh.m.restart_ui": "本体のインターフェースを再起動",
     "vsh.m.reset": "初期設定に戻す",
     "vsh.m.unload": "AniketosHENをアンロード",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "ダウンロードしたアップデートを削除できませんでした",
     "notify.update.reboot_failed": "本体を再起動できませんでした",
     "notify.x5guard.diag.sent": "x5Guard™ 診断レポートを送信しました。ありがとうございます!",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ アプリダンパー: %s を保存しました（%u KB、%s）",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ アプリダンパー: %s を保存できませんでした（%s）",
     "notify.x5guard.diag.kept": "x5Guard™ レポートを今は送信できませんでした。次回の起動時に送信されます。"
   }
 }

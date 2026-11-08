@@ -4,6 +4,8 @@
 #include "toolbox_i18n.hpp"
 #include <onion/notify_i18n.h>
 #include "x5guard/diag.hpp"
+#include "x5guard/dumper.hpp"
+#include "aniketos_shell/rn_scripts/rn_reload.hpp"
 #include <cstdlib>
 
 #ifndef ONION_REPORT_URL
@@ -100,6 +102,29 @@ static OnPressResult id_x5guard_alerts(OnPressContext &ctx) {
     return OnPressResult::EarlyReturn;
   g_settings.x5guard_alerts = enabled;
   return OnPressResult::Handled;
+}
+
+static OnPressResult id_x5guard_dump(OnPressContext &ctx) {
+  const bool enabled = value_as_int(ctx);
+  if (enabled == g_settings.x5guard_dumper)
+    return OnPressResult::EarlyReturn;
+  g_settings.x5guard_dumper = enabled;
+  LOG_INFO("[X5GUARD:DUMP] App Dumper %s, folder %s", enabled ? "on" : "off",
+           X5Guard::Dumper::Folder());
+  return OnPressResult::Handled;
+}
+
+/* The dumper on, then Home and Control Center loaded again so the system
+   decrypts their bundles now (the same safe reload as the presence dot's:
+   never into an app still starting). */
+static OnPressResult id_x5guard_dump_now(OnPressContext &ctx) {
+  ctx.dirty = !g_settings.x5guard_dumper;
+  g_settings.x5guard_dumper = true;
+  LOG_INFO("[X5GUARD:DUMP] dump now: reloading Home and Control Center");
+  shellui_request_presence_reload(0, true);
+  notify("%s", toolbox_i18n::format("x5guard.dump.reloading_fmt",
+                                    X5Guard::Dumper::Folder()).c_str());
+  return OnPressResult::Consumed;
 }
 
 /* Shown to players: the /data view of the report diag.cpp writes. */
@@ -309,6 +334,8 @@ static const OnPressExactEntry kExact[] = {
     {"id_x5guard_diag_auto", id_x5guard_diag_auto},
     {"id_x5guard_diag_write", id_x5guard_diag_write},
     {"id_x5guard_diag_send", id_x5guard_diag_send},
+    {"id_x5guard_dump", id_x5guard_dump},
+    {"id_x5guard_dump_now", id_x5guard_dump_now},
     {"id_custom_game_opts", id_custom_game_opts},
     {"id_ui_lang", id_ui_lang},
     {"id_rest_1", id_rest_1},

@@ -190,6 +190,7 @@ TEST_CXX_SRCS := \
   test_pin_lock.cpp \
   test_x5guard_policy.cpp \
   test_x5guard_diag.cpp \
+  test_x5guard_dumper.cpp \
 	test_fps_formula.cpp \
 	test_kbm_engine.cpp \
 	test_kbm_model.cpp \

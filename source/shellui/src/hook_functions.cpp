@@ -18,6 +18,7 @@ along with this program; see the file COPYING. If not, see
 #include "homeui_top_nav_patch.hpp"
 #include "aniketos_shell/core/embedded_assets.hpp"
 #include "settings_bundle_patch.hpp"
+#include "x5guard/dumper.hpp"
 #include "toolbox_i18n.hpp"
 #include <onion/platform.h>
 #include "detour.h"
@@ -180,6 +181,8 @@ int ioctl_hook(int fd, unsigned long request, void *argp) {
                   args->buffer, args->size, b0, b1, b2, b3);
 #endif
       unsigned char *buffer = static_cast<unsigned char *>(args->buffer);
+      /* before our own patches: the system's bundle as it is */
+      X5Guard::Dumper::OnDecrypted(buffer, (size_t)args->size);
       patch_settings_bundle(buffer, args->size);
       patch_homeui_top_nav(buffer, &args->size, args->size);
   }

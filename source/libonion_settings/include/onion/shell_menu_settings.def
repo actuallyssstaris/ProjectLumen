@@ -231,3 +231,6 @@ ONION_SHELL_SETTING_BOOL(x5guard_alerts, true)
 /* x5Guard diagnostics reports sent to the AniketosHEN team (scrubbed, only
  * when something new is missing); on by default, apart from [reports] send. */
 ONION_SHELL_SETTING_BOOL(x5guard_diag_send, true)
+/* x5Guard App Dumper: save each decrypted system app bundle (shellui:
+ * x5guard/dumper.cpp); for developers, off by default. */
+ONION_SHELL_SETTING_BOOL(x5guard_dumper, false)

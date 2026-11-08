@@ -103,6 +103,8 @@ const ExactValueEntry kExactValues[] = {
      +[]() -> std::string { return bool_str(g_settings.x5guard_psn_blocker); }},
     {"id_x5guard_diag_auto",
      +[]() -> std::string { return bool_str(g_settings.x5guard_diag_send); }},
+    {"id_x5guard_dump",
+     +[]() -> std::string { return bool_str(g_settings.x5guard_dumper); }},
     {"id_x5guard_alerts",
      +[]() -> std::string { return bool_str(g_settings.x5guard_alerts); }},
     {"id_debug_plugins",

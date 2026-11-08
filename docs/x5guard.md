@@ -19,7 +19,8 @@ interface, so the user is never invited into a sign-in or an update.
 | `source/shellui/include/x5guard/native_shields.hpp`, `src/x5guard/native_shields.cpp` | Native shields: detours on managed ShellUI methods |
 | `source/libonion_settings/include/onion/shell_menu_settings.def` | `x5guard_psn_blocker` (default `true`), `x5guard_alerts` (default `true`) |
 | `source/shellui/include/x5guard/diag.hpp`, `src/x5guard/diag.cpp` | Diagnostics: `Note`, `Scope`, `FeatureOff`, `WriteReport` (see [Diagnostics](#diagnostics)) |
-| `source/shellui/src/toolbox_xml.cpp`, `toolbox_values.cpp` | Toolbox → x5Guard™ page and its Diagnostics page |
+| `source/shellui/include/x5guard/dumper.hpp`, `dumper_format.hpp`, `src/x5guard/dumper.cpp` | App Dumper (see [App Dumper](#app-dumper)); setting `x5guard_dumper` (default `false`) |
+| `source/shellui/src/toolbox_xml.cpp`, `toolbox_values.cpp` | Toolbox → x5Guard™ page and its Diagnostics and App Dumper pages |
 
 The `src/x5guard/*.cpp` files are picked up by the ShellUI CMake glob.
 
@@ -371,6 +372,40 @@ firmwares). The script stays ASCII.
   addresses, serials, paths under a user's folder, or passwords.
 - Page scripts print `ANIKETOS:diag|...` once per shape per app start, not
   per render.
+
+## App Dumper
+
+The system decrypts each React Native app bundle through one ioctl
+(`0xC0105203`, `ioctl_hook` in `hook_functions.cpp`) when it loads the app.
+With `x5guard_dumper` on, `X5Guard::Dumper::OnDecrypted` writes that output,
+before any of our own bundle patches, to
+`/data/AniketosHEN/dumps/rnps/<firmware>/<app>_<size><ext>`:
+
+- The buffer is an `RNPSHEDR` file (+0x1c payload offset, +0x24 plain size).
+  Only the payload is saved; its first bytes give the format:
+  `e5 d1 0b fb` RAM bundle (`.rambundle`), `c6 1f bc 03 …` Hermes (`.hbc`),
+  anything else plain JS (`.js`). A buffer that is not an `RNPSHEDR` file is
+  saved whole (`.bin`). `dumper_format.hpp` holds this and the file names
+  (host-tested in `util/tests/test_x5guard_dumper.cpp`).
+- `<app>` is the app RunScript is loading on that thread (script_injector sets
+  it around the original call), e.g. `rnps-home_NPXS40002`. Bundles the
+  system decrypts outside RunScript (ShellUI's own early apps, the shared
+  `NPXS40141` DLL) are named `unknown_<size>`; their content says what they
+  are. ShellUI decrypts most of those before the HEN loads, so they need a
+  reload to be seen.
+- Once per name and size per session; a file already on disk with the same
+  size is not written again.
+- Each file: a line in `index.txt` (time, app, file, format, container size,
+  payload offset and size, SHA-1), the same line in the ShellUI log under
+  `[X5GUARD:DUMP]`, and a debug toast (`notify.x5guard.dump.saved_fmt`). A
+  failure gets `notify.x5guard.dump.failed_fmt` and a `Dumper` note in
+  Diagnostics.
+- **Dump Home and Control Center now** sets the setting and asks for the same
+  reload the presence dot uses (`shellui_request_presence_reload`), which
+  never reloads an app that is still starting.
+
+A RAM bundle is an index table plus modules; unpack it with any RN RAM-bundle
+tool (the modules are `__haul_application.l(id, fn)` or `__d(fn, id)`).
 
 ## Testing
 

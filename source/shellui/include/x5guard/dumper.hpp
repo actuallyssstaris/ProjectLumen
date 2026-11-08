@@ -1,0 +1,26 @@
+#pragma once
+
+#include "x5guard/dumper_format.hpp"
+
+#include <cstddef>
+#include <string>
+
+/* x5Guard App Dumper: while Toolbox > x5Guard > App Dumper is on, every
+   React Native system app bundle the system decrypts (Home, Control Center,
+   notifications, Settings, ...) is saved readable, once per app and size, in
+   Folder()/<firmware>/, with a technical line for each in index.txt and the
+   ShellUI log, and a debug toast on screen. Implementation: dumper.cpp. */
+namespace X5Guard::Dumper {
+
+/* The /data view of the dump folder, as shown to players. */
+const char *Folder();
+/* Bundles saved since ShellUI started. */
+int SavedCount();
+/* The RNPS decrypt ioctl's output (hook_functions.cpp): saved when on.
+   Never fails the caller. */
+void OnDecrypted(const unsigned char *data, size_t size);
+/* The app whose bundle the current thread is about to load (script_injector,
+   around the original RunScript), so its file gets the app's name; "" after. */
+void SetLoadingApp(const std::string &app);
+
+} // namespace X5Guard::Dumper

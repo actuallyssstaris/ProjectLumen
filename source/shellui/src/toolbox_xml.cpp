@@ -45,6 +45,7 @@
 #include "aniketos_shell/system_ui/pin_lock.hpp"
 #include "x5guard/guard.hpp"
 #include "x5guard/diag.hpp"
+#include "x5guard/dumper.hpp"
 #include "aniketos_shell/hardware/firmware_version.hpp"
 
 #include <onion/payload_identity.h>
@@ -974,6 +975,27 @@ void append_toolbox_x5guard_diag_group(ps5ui::Group& g) {
               kIconNetwork);
 }
 
+/* Toolbox > x5Guard > App Dumper: saving the system's decrypted app
+   bundles, for developers (x5guard/dumper.cpp). */
+void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
+  const auto row = [](const char* key, const std::string& value) {
+    return std::string(toolbox_i18n::tr(key)) + ": " + value;
+  };
+  g.label("id_x5guard_dump_info", toolbox_i18n::tr("x5guard.dump.info"),
+          ps5ui::Style::Center)
+      .toggle("id_x5guard_dump", toolbox_i18n::tr("x5guard.dump.toggle"),
+              toolbox_on("id_x5guard_dump"),
+              toolbox_i18n::tr("x5guard.dump.toggle.sub"))
+      .button("id_x5guard_dump_now", toolbox_i18n::tr("x5guard.dump.now"),
+              toolbox_i18n::tr("x5guard.dump.now.sub"), std::nullopt,
+              kIconDebug)
+      .label("id_x5guard_dump_folder",
+             row("x5guard.dump.folder", X5Guard::Dumper::Folder()))
+      .label("id_x5guard_dump_count",
+             row("x5guard.dump.count",
+                 std::to_string(X5Guard::Dumper::SavedCount())));
+}
+
 /* Counters are read when the Toolbox opens (the page is built then). */
 void append_toolbox_x5guard_group(ps5ui::Group& g) {
   const std::string last = X5Guard::LastBlocked();
@@ -997,7 +1019,11 @@ void append_toolbox_x5guard_group(ps5ui::Group& g) {
           "id_x5guard_diag", toolbox_i18n::tr("x5guard.diag.title"),
           [](ps5ui::Group& d) { append_toolbox_x5guard_diag_group(d); },
           toolbox_i18n::tr("x5guard.diag.sub"), kIconDebug,
-          "id_x5guard_diag_write");
+          "id_x5guard_diag_write")
+      .group(
+          "id_x5guard_dump_group", toolbox_i18n::tr("x5guard.dump.title"),
+          [](ps5ui::Group& d) { append_toolbox_x5guard_dump_group(d); },
+          toolbox_i18n::tr("x5guard.dump.sub"), kIconDebug, "id_x5guard_dump");
 }
 
 void append_toolbox_display_group(ps5ui::Group& g) {

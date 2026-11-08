@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "콘솔 ID, IP 주소, 사용자 이름은 포함되지 않습니다. 새로 빠진 것이 있으면 자동으로 보냅니다.",
     "x5guard.diag.no_relay_fmt": "이 빌드는 보고서를 보낼 수 없습니다. 보고서는 %s 에 보관됩니다.",
     "x5guard.diag.send_failed": "보고서를 전송에 넘기지 못했습니다. 잠시 후 다시 시도하세요.",
+    "x5guard.dump.title": "앱 덤퍼",
+    "x5guard.dump.sub": "시스템 앱 번들을 저장합니다(개발자용)",
+    "x5guard.dump.info": "시스템의 React Native 앱(홈, 제어 센터, 알림, 설정…)을 시스템이 불러올 때마다 읽을 수 있는 형태로 기술 색인과 함께 저장합니다. 개발자용이며 새 시스템 소프트웨어 보고에 쓰입니다.",
+    "x5guard.dump.toggle": "앱 번들 저장",
+    "x5guard.dump.toggle.sub": "시스템이 불러온 앱을 버전마다 한 번 저장하며, 디버그 알림으로 각 파일을 표시합니다",
+    "x5guard.dump.now": "지금 홈과 제어 센터 덤프",
+    "x5guard.dump.now.sub": "저장을 켜고 두 앱을 다시 불러와 바로 저장합니다",
+    "x5guard.dump.folder": "폴더",
+    "x5guard.dump.count": "시작 후 저장한 수",
+    "x5guard.dump.reloading_fmt": "홈과 제어 센터를 다시 불러오는 중입니다. 번들은 %s에 저장됩니다.",
     "vsh.m.restart_ui": "본체 인터페이스 다시 시작",
     "vsh.m.reset": "기본 설정 복원",
     "vsh.m.unload": "AniketosHEN 언로드",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "다운로드한 업데이트를 삭제할 수 없습니다",
     "notify.update.reboot_failed": "본체를 재부팅할 수 없습니다",
     "notify.x5guard.diag.sent": "x5Guard™ 진단 보고서를 보냈습니다. 감사합니다!",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ 앱 덤퍼: %s 저장됨(%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ 앱 덤퍼: %s을(를) 저장할 수 없습니다(%s)",
     "notify.x5guard.diag.kept": "지금은 x5Guard™ 보고서를 보내지 못했습니다. 다음 시작 때 보냅니다."
   }
 }

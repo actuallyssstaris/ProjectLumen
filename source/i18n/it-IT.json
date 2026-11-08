@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Senza ID della console, indirizzi IP o nomi utente: inviato da solo quando manca qualcosa di nuovo.",
     "x5guard.diag.no_relay_fmt": "Questa versione non può inviare rapporti. Il rapporto è conservato in %s.",
     "x5guard.diag.send_failed": "Impossibile consegnare il rapporto per l'invio. Riprova tra un momento.",
+    "x5guard.dump.title": "Estrattore app",
+    "x5guard.dump.sub": "Salva i pacchetti delle app di sistema, per gli sviluppatori",
+    "x5guard.dump.info": "Salva le app React Native del sistema (schermata Home, centro di controllo, notifiche, Impostazioni…) in forma leggibile ogni volta che il sistema le carica, con un indice tecnico, per gli sviluppatori e per i rapporti su un nuovo software di sistema.",
+    "x5guard.dump.toggle": "Salva i pacchetti delle app",
+    "x5guard.dump.toggle.sub": "Ogni app caricata dal sistema viene salvata una volta per versione; una notifica di debug mostra ogni file",
+    "x5guard.dump.now": "Estrai ora Home e centro di controllo",
+    "x5guard.dump.now.sub": "Attiva il salvataggio e ricarica entrambe le app per salvarle subito",
+    "x5guard.dump.folder": "Cartella",
+    "x5guard.dump.count": "Salvati dall'avvio",
+    "x5guard.dump.reloading_fmt": "Ricaricamento di Home e centro di controllo; i pacchetti vengono salvati in %s.",
     "vsh.m.restart_ui": "Riavvia l'interfaccia della console",
     "vsh.m.reset": "Ripristina impostazioni predefinite",
     "vsh.m.unload": "Scarica AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Impossibile eliminare l'aggiornamento scaricato",
     "notify.update.reboot_failed": "Impossibile riavviare la console",
     "notify.x5guard.diag.sent": "Rapporto di diagnostica x5Guard™ inviato. Grazie!",
+    "notify.x5guard.dump.saved_fmt": "Estrattore app x5Guard™: %s salvato (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "Estrattore app x5Guard™: impossibile salvare %s (%s)",
     "notify.x5guard.diag.kept": "Impossibile inviare ora il rapporto x5Guard™. Verrà inviato al prossimo avvio."
   }
 }

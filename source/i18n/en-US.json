@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Without console IDs, IP addresses or user names: sent by itself when something new is missing.",
     "x5guard.diag.no_relay_fmt": "This build cannot send reports. The report is kept at %s.",
     "x5guard.diag.send_failed": "The report could not be handed over for sending. Try again in a moment.",
+    "x5guard.dump.title": "App Dumper",
+    "x5guard.dump.sub": "Saves the system's app bundles, for developers",
+    "x5guard.dump.info": "Saves the React Native apps of the system (Home, Control Center, notifications, Settings…) in readable form each time the system loads them, with a technical index, for developers and for reports on a new firmware.",
+    "x5guard.dump.toggle": "Save app bundles",
+    "x5guard.dump.toggle.sub": "Each app the system loads is saved once per version; a debug notification shows each file",
+    "x5guard.dump.now": "Dump Home and Control Center now",
+    "x5guard.dump.now.sub": "Turns saving on and reloads both apps so they are saved right away",
+    "x5guard.dump.folder": "Folder",
+    "x5guard.dump.count": "Saved since start",
+    "x5guard.dump.reloading_fmt": "Reloading Home and Control Center; the bundles are saved in %s.",
     "vsh.m.restart_ui": "Restart the console interface",
     "vsh.m.reset": "Restore default settings",
     "vsh.m.unload": "Unload AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Could not delete the downloaded update",
     "notify.update.reboot_failed": "Could not reboot the console",
     "notify.x5guard.diag.sent": "x5Guard™ diagnostics report sent. Thank you!",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ App Dumper: %s saved (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ App Dumper: %s could not be saved (%s)",
     "notify.x5guard.diag.kept": "The x5Guard™ report could not be sent now. It will be sent at the next start."
   }
 }

@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Bez identyfikatorów konsoli, adresów IP i nazw użytkowników: wysyłany sam, gdy czegoś nowego zabraknie.",
     "x5guard.diag.no_relay_fmt": "Ta wersja nie może wysyłać raportów. Raport zostaje w %s.",
     "x5guard.diag.send_failed": "Nie udało się przekazać raportu do wysłania. Spróbuj ponownie za chwilę.",
+    "x5guard.dump.title": "Zrzut aplikacji",
+    "x5guard.dump.sub": "Zapisuje pakiety aplikacji systemu, dla deweloperów",
+    "x5guard.dump.info": "Zapisuje aplikacje React Native systemu (ekran główny, centrum sterowania, powiadomienia, Ustawienia…) w czytelnej postaci za każdym razem, gdy system je wczytuje, razem z indeksem technicznym, dla deweloperów i raportów z nowego oprogramowania systemowego.",
+    "x5guard.dump.toggle": "Zapisuj pakiety aplikacji",
+    "x5guard.dump.toggle.sub": "Każda aplikacja wczytana przez system jest zapisywana raz na wersję; powiadomienie debugowe pokazuje każdy plik",
+    "x5guard.dump.now": "Zrzuć teraz ekran główny i centrum sterowania",
+    "x5guard.dump.now.sub": "Włącza zapisywanie i ponownie wczytuje obie aplikacje, aby od razu zostały zapisane",
+    "x5guard.dump.folder": "Folder",
+    "x5guard.dump.count": "Zapisane od uruchomienia",
+    "x5guard.dump.reloading_fmt": "Ponowne wczytywanie ekranu głównego i centrum sterowania; pakiety zostaną zapisane w %s.",
     "vsh.m.restart_ui": "Uruchom ponownie interfejs konsoli",
     "vsh.m.reset": "Przywróć ustawienia domyślne",
     "vsh.m.unload": "Wyładuj AniketosHEN",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Nie można usunąć pobranej aktualizacji",
     "notify.update.reboot_failed": "Nie można ponownie uruchomić konsoli",
     "notify.x5guard.diag.sent": "Raport diagnostyczny x5Guard™ wysłany. Dziękujemy!",
+    "notify.x5guard.dump.saved_fmt": "Zrzut aplikacji x5Guard™: zapisano %s (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "Zrzut aplikacji x5Guard™: nie udało się zapisać %s (%s)",
     "notify.x5guard.diag.kept": "Nie udało się teraz wysłać raportu x5Guard™. Zostanie wysłany przy następnym uruchomieniu."
   }
 }

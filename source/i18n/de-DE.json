@@ -708,6 +708,16 @@
     "x5guard.diag.auto.sub": "Ohne Konsolen-IDs, IP-Adressen und Benutzernamen: wird automatisch gesendet, wenn etwas Neues fehlt.",
     "x5guard.diag.no_relay_fmt": "Diese Version kann keine Berichte senden. Der Bericht liegt unter %s.",
     "x5guard.diag.send_failed": "Der Bericht konnte nicht zum Senden übergeben werden. Versuche es gleich noch einmal.",
+    "x5guard.dump.title": "App-Dumper",
+    "x5guard.dump.sub": "Speichert die App-Pakete des Systems, für Entwickler",
+    "x5guard.dump.info": "Speichert die React-Native-Apps des Systems (Startbildschirm, Kontrollzentrum, Benachrichtigungen, Einstellungen…) bei jedem Laden lesbar, mit einem technischen Index, für Entwickler und für Berichte zu einer neuen Systemsoftware.",
+    "x5guard.dump.toggle": "App-Pakete speichern",
+    "x5guard.dump.toggle.sub": "Jede vom System geladene App wird einmal pro Version gespeichert; eine Debug-Benachrichtigung zeigt jede Datei",
+    "x5guard.dump.now": "Startbildschirm und Kontrollzentrum jetzt sichern",
+    "x5guard.dump.now.sub": "Schaltet das Speichern ein und lädt beide Apps neu, damit sie sofort gespeichert werden",
+    "x5guard.dump.folder": "Ordner",
+    "x5guard.dump.count": "Seit dem Start gespeichert",
+    "x5guard.dump.reloading_fmt": "Startbildschirm und Kontrollzentrum werden neu geladen; die Pakete werden in %s gespeichert.",
     "vsh.m.restart_ui": "Konsolenoberfläche neu starten",
     "vsh.m.reset": "Standardeinstellungen wiederherstellen",
     "vsh.m.unload": "AniketosHEN entladen",
@@ -1614,6 +1624,8 @@
     "notify.update.delete_failed": "Das heruntergeladene Update konnte nicht gelöscht werden",
     "notify.update.reboot_failed": "Die Konsole konnte nicht neu gestartet werden",
     "notify.x5guard.diag.sent": "x5Guard™-Diagnosebericht gesendet. Danke!",
+    "notify.x5guard.dump.saved_fmt": "x5Guard™ App-Dumper: %s gespeichert (%u KB, %s)",
+    "notify.x5guard.dump.failed_fmt": "x5Guard™ App-Dumper: %s konnte nicht gespeichert werden (%s)",
     "notify.x5guard.diag.kept": "Der x5Guard™-Bericht konnte jetzt nicht gesendet werden. Er wird beim nächsten Start gesendet."
   }
 }

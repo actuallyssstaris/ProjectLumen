@@ -74,6 +74,7 @@ extern "C" int test_settings_page_update_suite(void);
 extern "C" int test_plugin_manager_suite(void);
 extern "C" int test_x5guard_policy_suite(void);
 extern "C" int test_x5guard_diag_suite(void);
+extern "C" int test_x5guard_dumper_suite(void);
 
 int main() {
   int failures = 0;
@@ -152,6 +153,7 @@ int main() {
   failures += test_plugin_manager_suite();
   failures += test_x5guard_policy_suite();
   failures += test_x5guard_diag_suite();
+  failures += test_x5guard_dumper_suite();
 
   if (failures == 0) {
     std::fprintf(stderr, "All util host tests passed.\n");
