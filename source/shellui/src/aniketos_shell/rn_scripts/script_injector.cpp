@@ -405,6 +405,8 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     shellui_note_control_center_start();
     note_app_start(s_control_center_starts, "Control Center");
   }
+  if (is_app("rnps-notification-overlay"))
+    shellui_note_overlay_start();
   /* the custom tabs of the Home that is starting */
   if (scripts_allowed() && ((home && HomeRows::Ready()) || control_center)) {
     {

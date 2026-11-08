@@ -114,16 +114,33 @@ static OnPressResult id_x5guard_dump(OnPressContext &ctx) {
   return OnPressResult::Handled;
 }
 
-/* The dumper on, then Home and Control Center loaded again so the system
-   decrypts their bundles now (the same safe reload as the presence dot's:
-   never into an app still starting). */
+/* The dumper on, then Home, Control Center and the notification overlay
+   loaded again so the system decrypts their bundles now (the presence dot's
+   safe reload: on the UI thread, never into an app still starting). The
+   overlay goes last, after this toast has been shown, since it draws it. */
 static OnPressResult id_x5guard_dump_now(OnPressContext &ctx) {
   ctx.dirty = !g_settings.x5guard_dumper;
   g_settings.x5guard_dumper = true;
-  LOG_INFO("[X5GUARD:DUMP] dump now: reloading Home and Control Center");
+  LOG_INFO("[X5GUARD:DUMP] dump now: reloading Home, Control Center and the "
+           "notification overlay");
   shellui_request_presence_reload(0, true);
+  shellui_request_overlay_reload(6000);
   notify("%s", toolbox_i18n::format("x5guard.dump.reloading_fmt",
                                     X5Guard::Dumper::Folder()).c_str());
+  return OnPressResult::Consumed;
+}
+
+/* Asked to confirm by the button itself (toolbox_xml.cpp). */
+static OnPressResult id_x5guard_dump_delete(OnPressContext &ctx) {
+  ctx.dirty = false;
+  unsigned long long bytes = 0;
+  int files = 0;
+  const char *key = "x5guard.dump.delete_failed";
+  if (X5Guard::Dumper::FolderUsage(&bytes, &files) && files == 0)
+    key = "x5guard.dump.delete_empty";
+  else if (X5Guard::Dumper::DeleteAll())
+    key = "x5guard.dump.deleted";
+  notify("%s", toolbox_i18n::tr(key));
   return OnPressResult::Consumed;
 }
 
@@ -336,6 +353,7 @@ static const OnPressExactEntry kExact[] = {
     {"id_x5guard_diag_send", id_x5guard_diag_send},
     {"id_x5guard_dump", id_x5guard_dump},
     {"id_x5guard_dump_now", id_x5guard_dump_now},
+    {"id_x5guard_dump_delete", id_x5guard_dump_delete},
     {"id_custom_game_opts", id_custom_game_opts},
     {"id_ui_lang", id_ui_lang},
     {"id_rest_1", id_rest_1},

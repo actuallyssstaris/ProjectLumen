@@ -5,6 +5,8 @@
 #include <cstring>
 #include <string>
 
+#include "onion_cjson.hpp"
+
 /* x5Guard App Dumper: what a decrypted RNPS buffer holds and the name its
    file gets. Pure, host-tested (util/tests/test_x5guard_dumper.cpp). */
 namespace X5Guard::Dumper {
@@ -73,6 +75,55 @@ inline std::string FileName(const std::string &app) {
   if (out.size() > 64)
     out.resize(64);
   return out.empty() ? "unknown" : out;
+}
+
+/* 'rnps-home (NPXS40002) [guid]' -> 'NPXS40002': four capitals and five
+   digits in parentheses before the guid; "" when there are none. */
+inline std::string TitleId(const std::string &app) {
+  const std::string name = app.substr(0, app.find(" ["));
+  for (size_t open = name.find('('); open != std::string::npos;
+       open = name.find('(', open + 1)) {
+    if (open + 11 > name.size() || name[open + 10] != ')')
+      continue;
+    bool ok = true;
+    for (size_t i = 0; i < 9 && ok; i++) {
+      const char c = name[open + 1 + i];
+      ok = i < 4 ? (c >= 'A' && c <= 'Z') : (c >= '0' && c <= '9');
+    }
+    if (ok)
+      return name.substr(open + 1, 9);
+  }
+  return std::string();
+}
+
+/* /system_ex/rnps/apps/<title>/manifest.json: the fields the dumper keeps.
+   Empty strings for what the file does not say. */
+struct Manifest {
+  std::string name, version, rnps, commit;
+};
+
+/* False unless the text is JSON with applicationName and applicationVersion
+   strings. */
+inline bool ParseManifest(const char *text, size_t length, Manifest *out) {
+  onion_cjson::Root root(text, length);
+  const char *name = onion_cjson::string_item(root.get(), "applicationName");
+  const char *version =
+      onion_cjson::string_item(root.get(), "applicationVersion");
+  if (!out || !name || !*name || !version || !*version)
+    return false;
+  out->name = name;
+  out->version = version;
+  out->rnps = onion_cjson::string_item(root.get(),
+                                       "reactNativePlaystationVersion", "");
+  out->commit = onion_cjson::string_item(root.get(), "commitHash", "");
+  return true;
+}
+
+/* 'rnps-home', 'NPXS40002', '5.1.1+13983' -> 'rnps-home_NPXS40002_5.1.1_13983'
+   (FileName's characters: '+' becomes '_'). */
+inline std::string VersionedName(const Manifest &manifest,
+                                 const std::string &title) {
+  return FileName(manifest.name + " " + title + " " + manifest.version);
 }
 
 } // namespace X5Guard::Dumper

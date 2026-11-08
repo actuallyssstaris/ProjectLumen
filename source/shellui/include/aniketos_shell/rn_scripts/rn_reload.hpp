@@ -24,6 +24,8 @@ void shellui_request_home_reload_after(int delay_ms);
 void shellui_note_home_start(void);
 /* The same for Control Center (NPXS40003). */
 void shellui_note_control_center_start(void);
+/* The same for the notification overlay (NPXS40011). */
+void shellui_note_overlay_start(void);
 /* Our hooks went live (prx.cpp): the start of an app whose start we did not
  * see. */
 void shellui_note_hooks_published(void);
@@ -35,5 +37,9 @@ bool shellui_home_reload_held(std::atomic<bool> &pending);
  * after the last request, so stepping through the choices reloads once, and
  * never before Control Center has been up kRnAppSettleMs. */
 void shellui_request_presence_reload(int delay_ms, bool home_too);
+/* Reload the notification overlay delay_ms after the last request, never
+ * before it has been up kRnAppSettleMs nor on the tick of the Control
+ * Center's reload. Applied by shellui_poll_presence_reload. */
+void shellui_request_overlay_reload(int delay_ms);
 /** UI thread only. */
 void shellui_poll_presence_reload(void);

@@ -102,7 +102,7 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **Controller tools** — light bar colours and animations, player lights, vibration test, console sound mirrored to the DualSense speaker
 - **Console tools** — power LED colour, buzzer, live hardware information, fan threshold from the Shell Menu
 - **Error reports** — failed starts, crashes and failed imports are kept, scrubbed of IDs, and can be sent to the publisher's relay
-- **x5Guard™** — AniketosHEN's guard; its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner; see [x5Guard™](#x5guard)
+- **x5Guard™** — AniketosHEN's blockers, App Dumper and diagnostics: its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner, the App Dumper saves the system's apps for developers, and Diagnostics reports what broke on a firmware; see [x5Guard™](#x5guard)
 - **PIN lock** (off by default) — a PIN before the Toolbox, the Shell Menu and the HEN button menu open, for consoles children use; see [PIN lock](#pin-lock)
 - **Debug toggles** — the system's DevKit/TestKit info overlay and the "expired" banner
 - **Translations** — the Shell Menu, keyboard & mouse, Payload Manager, HEN Update Manager and the other new pages in all 14 language catalogs
@@ -186,6 +186,11 @@ measurements are in [docs/shell-menu.md](docs/shell-menu.md).
 2. Send `AniketosHEN.elf` through the loader your exploit host provides.
 3. Wait for the utility daemon and the main daemon. When their autoload is enabled, `kstuff` and ShadowMountPlus start between them in that order (with a 2-second pause after `kstuff`). On a new install both are off and can be enabled in **Payload Manager → Included payloads** or with `[kstuff] autoload=true` / `[shadowmount] autoload=true`; a `config.ini` from before they became optional keeps them on. A `kstuff` that is already running (from the exploit chain or a kstuff payload) counts as loaded, and ShadowMountPlus waits for a `kstuff` payload from your autostart when the built-in one is off. Neither starts twice.
 4. Use the **HEN** button on Home, or open PS5 Settings and enter the AniketosHEN Toolbox.
+
+If a start crashed the system interface and AniketosHEN never came up, just
+send it again: the stuck start is unloaded (the system interface restarts once)
+and AniketosHEN loads in about 1.5 minutes. With AniketosHEN running normally,
+a second send is still refused.
 
 Startup is sequential. After the first hop, AniketosHEN uses its own
 `onion_elfldr.elf` on port **9020** and keeps **9021** only as a fallback.
@@ -281,10 +286,13 @@ developers and for reports about a new firmware. While **Save app bundles** is
 on, each React Native app the system loads (Home, Control Center,
 notifications, Settings and others) is saved once per version, decrypted and
 readable, to `/data/AniketosHEN/dumps/rnps/<firmware>/`. Each file gets a
-technical line in `index.txt` there (time, app, layout, format, SHA-1) and a
-debug notification on screen. **Dump Home and Control Center now** turns
-saving on and reloads both apps so they are saved right away. The files are
-the system's own; they stay on your console and nothing is sent.
+technical line in `index.txt` there (time, app, version, layout, format, SHA-1), and an
+x5Guard™ banner at the top of the screen says what was saved. **Dump system apps now** turns saving on and
+reloads Home, Control Center and the notifications so they are saved right
+away; other apps (Settings, Trophies, Library and so on) are saved when you
+open them while saving is on. The page shows the folder's size, and
+**Delete saved bundles** empties it after you confirm. The files are the
+system's own; they stay on your console and nothing is sent.
 
 [nanoDNS](https://github.com/drakmor/nanoDNS) (in the Payload Manager
 catalog) already keeps the console off PSN's servers; x5Guard™ is about the

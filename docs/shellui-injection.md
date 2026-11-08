@@ -143,6 +143,25 @@ An injection failure has these observable results:
 
 The injector does not kill or respawn ShellUI as part of this operation.
 
+The live module checks every 2 s that the `toolbox` marker (and its
+`toolbox_claim_<pid>`) still names its own pid and writes them again if not:
+the daemon clears the markers when it sees a ShellUI start, and that event can
+arrive after the module is already up. A new ShellUI is a new process without
+the old module, so nothing stale is ever restored.
+
+When a start crashes ShellUI and the daemon's own retries run out, the daemon
+stays up with no Toolbox in the new ShellUI. Sending `AniketosHEN.elf` again
+then recovers instead of refusing (`unload_stale_stack` in
+`source/bootstrapper/source/main.cpp`): if the daemon runs, ShellUI is found,
+the `toolbox` marker does not hold the current ShellUI pid and no game or app
+is open (a copy still starting there first gets 45 s to come up), the
+bootstrapper sends the old stack the shutdown command on :9048 (the same frame
+as `scripts/shutdown_aniketoshen.py`). That stops util and the daemon and
+restarts ShellUI, leaving kstuff. It waits up to 15 s for the daemon to exit
+(never killing it itself), then 65 s so the new injection lands about 75 s
+after the ShellUI restart, clears the restarted ShellUI pid's one-copy claim
+and starts normally. Otherwise it refuses as before.
+
 ## Source map
 
 | Responsibility | Source |

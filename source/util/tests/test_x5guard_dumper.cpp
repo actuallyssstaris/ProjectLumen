@@ -89,6 +89,53 @@ int test_file_names_from_app_names() {
   return 0;
 }
 
+int test_title_ids_from_app_names() {
+  const std::string home = TitleId("rnps-home (NPXS40002) [941db455-23f6-415f-a8d2-ac8387e4c761]");
+  TEST_ASSERT_STREQ("NPXS40002", home.c_str());
+  const std::string none = TitleId("TTPoolInstance [757a34e1]");
+  TEST_ASSERT_STREQ("", none.c_str());
+  /* only in parentheses, before the guid, exact shape */
+  const std::string guid = TitleId("x [(NPXS40002)]"), shape = TitleId("x (npxs40002) (NPXS4000) (../../a)");
+  TEST_ASSERT_STREQ("", guid.c_str());
+  TEST_ASSERT_STREQ("", shape.c_str());
+  const std::string second = TitleId("a (b) (CUSA12345)");
+  TEST_ASSERT_STREQ("CUSA12345", second.c_str());
+  return 0;
+}
+
+int test_manifest_names_the_file() {
+  const std::string json =
+      "{\"applicationName\": \"rnps-home\", \"applicationVersion\": \"5.1.1+13983\","
+      " \"commitHash\": \"d57929d51c98777e82993b3837a80fe37da68bd7\","
+      " \"enableAccessibility\": [\"textToSpeech\"], \"titleId\": \"NPXS40002\","
+      " \"reactNativePlaystationVersion\": \"0.63.4-2.18\", \"twinTurbo\": true}";
+  Manifest m;
+  TEST_ASSERT_TRUE(ParseManifest(json.data(), json.size(), &m));
+  TEST_ASSERT_STREQ("5.1.1+13983", m.version.c_str());
+  TEST_ASSERT_STREQ("0.63.4-2.18", m.rnps.c_str());
+  TEST_ASSERT_STREQ("d57929d51c98777e82993b3837a80fe37da68bd7", m.commit.c_str());
+  const std::string name = VersionedName(m, "NPXS40002");
+  TEST_ASSERT_STREQ("rnps-home_NPXS40002_5.1.1_13983", name.c_str());
+
+  /* a hostile name stays one plain file name */
+  const std::string evil = "{\"applicationName\":\"../../x\",\"applicationVersion\":\"1/2\"}";
+  TEST_ASSERT_TRUE(ParseManifest(evil.data(), evil.size(), &m));
+  TEST_ASSERT_STREQ("", m.rnps.c_str());
+  const std::string flat = VersionedName(m, "NPXS40002");
+  TEST_ASSERT_STREQ(".._.._x_NPXS40002_1_2", flat.c_str());
+
+  /* without both fields, or not JSON: no manifest */
+  const std::string no_version = "{\"applicationName\":\"rnps-home\"}";
+  const std::string number = "{\"applicationName\":\"a\",\"applicationVersion\":5}";
+  const std::string cut = json.substr(0, 40);
+  TEST_ASSERT_TRUE(!ParseManifest(no_version.data(), no_version.size(), &m));
+  TEST_ASSERT_TRUE(!ParseManifest(number.data(), number.size(), &m));
+  TEST_ASSERT_TRUE(!ParseManifest(cut.data(), cut.size(), &m));
+  TEST_ASSERT_TRUE(!ParseManifest("", 0, &m));
+  TEST_ASSERT_TRUE(!ParseManifest(json.data(), json.size(), nullptr));
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_x5guard_dumper_suite(void) {
@@ -101,5 +148,9 @@ extern "C" int test_x5guard_dumper_suite(void) {
                              test_wild_header_fields_stay_in_bounds);
   failures += onion_test_run("x5guard_dumper.file_names_from_app_names",
                              test_file_names_from_app_names);
+  failures += onion_test_run("x5guard_dumper.title_ids_from_app_names",
+                             test_title_ids_from_app_names);
+  failures += onion_test_run("x5guard_dumper.manifest_names_the_file",
+                             test_manifest_names_the_file);
   return failures;
 }

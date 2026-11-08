@@ -29,6 +29,12 @@ along with this program; see the file COPYING. If not, see
 #include <onion/conflict.h>
 #include <onion/log.h>
 #include <onion/proc_query.h>
+#include <elfldr_remote.h>
+#include <msg.hpp>
+#include <cstdio>
+#include <unistd.h>
+
+extern "C" int sceSystemServiceGetAppIdOfRunningBigApp(void);
 
 namespace {
 
@@ -46,6 +52,55 @@ void wait_toolbox_ready() {
   if (!ready)
     LOG_WARN("Toolbox not ready after %d s; starting payloads anyway",
              kWaitMs / 1000);
+}
+
+/* The stack of an earlier start still runs, but its Toolbox is not in the
+   ShellUI that runs now: that start crashed the system interface, which came
+   back without our module, and the old daemon gave up on it. Its own
+   shutdown (:9048, as scripts/shutdown_aniketoshen.py) stops util and the
+   daemon and restarts ShellUI, so no copy of the module is left; kstuff
+   stays. False, and this start refuses as before, when the Toolbox is up, a
+   game is open, :9048 does not answer or the old daemon does not exit. */
+bool unload_stale_stack() {
+  /* inject ~75 s after the ShellUI restart: at 25-32 s the fat 13.42 froze,
+     75-84 s was clean on both consoles; the rest of the start is ~10 s */
+  constexpr unsigned kShellUiSettleSeconds = 65;
+  const pid_t shellui = onion_find_pid("SceShellUI");
+  if (shellui <= 1 || onion_ready_matches_pid(ONION_READY_TOOLBOX, shellui) ||
+      sceSystemServiceGetAppIdOfRunningBigApp() >= 0)
+    return false;
+  /* a copy still starting in this ShellUI gets the daemon's own ready time */
+  if (onion_ready_matches_pid(ONION_READY_TOOLBOX_LOADING, shellui) &&
+      onion_ready_wait_pid(ONION_READY_TOOLBOX, shellui, 45 * 1000, 250))
+    return false;
+  LOG_WARN("running " ONION_DIST_NAME " has no Toolbox in SceShellUI pid=%d; "
+           "unloading it",
+           (int)shellui);
+  bootstrap_notify("notify.boot.reload_stale");
+  const uint32_t frame[2] = {ONION_CTRL_TCP_MAGIC, ONION_CTRL_TCP_CMD_SHUTDOWN};
+  if (!elfldr_remote_send_bytes_to(ONION_CTRL_TCP_PORT,
+                                   reinterpret_cast<const uint8_t *>(frame),
+                                   sizeof(frame))) {
+    LOG_ERROR("stale stack: the shutdown command was not taken");
+    return false;
+  }
+  for (int ms = 0; ms < 15000 && bootstrap_stack_running(); ms += 250)
+    usleep(250 * 1000);
+  if (bootstrap_stack_running()) {
+    LOG_ERROR("stale stack: the old daemon did not exit");
+    bootstrap_notify("notify.boot.stale_stuck");
+    return false;
+  }
+  LOG_INFO("stale stack unloaded; waiting %u s for the system interface",
+           kShellUiSettleSeconds);
+  for (unsigned left = kShellUiSettleSeconds; left;)
+    left = sleep(left);
+  /* the old daemon cannot clear the one-copy claim of a ShellUI pid any more */
+  char claim[64];
+  snprintf(claim, sizeof(claim), ONION_READY_TOOLBOX_CLAIM_FMT,
+           (int)onion_find_pid("SceShellUI"));
+  onion_ready_clear(claim);
+  return true;
 }
 
 } // namespace
@@ -72,7 +127,7 @@ int main(void) {
   /* The stack can be stopped from here, but the module of the running start
      stays in ShellUI, and a second one on top of it can panic the console:
      it has to be unloaded first. */
-  if (bootstrap_stack_running()) {
+  if (bootstrap_stack_running() && !unload_stale_stack()) {
     LOG_ERROR("refusing start: " ONION_DIST_NAME " is already running");
     bootstrap_notify("notify.boot.conflict", ONION_DIST_NAME);
     return 0;

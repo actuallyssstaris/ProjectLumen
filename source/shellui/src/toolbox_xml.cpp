@@ -981,6 +981,15 @@ void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
   const auto row = [](const char* key, const std::string& value) {
     return std::string(toolbox_i18n::tr(key)) + ": " + value;
   };
+  /* read when the page opens, like the count */
+  unsigned long long bytes = 0;
+  int files = 0;
+  const std::string usage =
+      X5Guard::Dumper::FolderUsage(&bytes, &files)
+          ? toolbox_i18n::format("x5guard.dump.size_fmt",
+                                 static_cast<double>(bytes) / (1024.0 * 1024.0),
+                                 files)
+          : std::string(toolbox_i18n::tr("x5guard.dump.size_unknown"));
   g.label("id_x5guard_dump_info", toolbox_i18n::tr("x5guard.dump.info"),
           ps5ui::Style::Center)
       .toggle("id_x5guard_dump", toolbox_i18n::tr("x5guard.dump.toggle"),
@@ -993,7 +1002,14 @@ void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
              row("x5guard.dump.folder", X5Guard::Dumper::Folder()))
       .label("id_x5guard_dump_count",
              row("x5guard.dump.count",
-                 std::to_string(X5Guard::Dumper::SavedCount())));
+                 std::to_string(X5Guard::Dumper::SavedCount())))
+      .label("id_x5guard_dump_size",
+             row("x5guard.dump.size", usage))
+      .button("id_x5guard_dump_delete", toolbox_i18n::tr("x5guard.dump.delete"),
+              toolbox_i18n::tr("x5guard.dump.delete.sub"), std::nullopt,
+              std::nullopt, ps5ui::Style::None,
+              toolbox_i18n::tr("x5guard.dump.delete.confirm"),
+              toolbox_i18n::confirm_phrase());
 }
 
 /* Counters are read when the Toolbox opens (the page is built then). */

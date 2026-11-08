@@ -113,7 +113,8 @@ constexpr int kProtRwx = 0x7; // PROT_READ | PROT_WRITE | PROT_EXEC
 constexpr uint32_t kFw3xxMaxExclusive = 0x4000042;
 constexpr uint32_t kFw6xxMin = 0x6000000;
 // Same magnitude as the previous sleep(0x100000) keep-alive.
-constexpr unsigned kKeepAliveSleepSec = 0x100000;
+/* how often the live module checks that its ready markers are still there */
+constexpr unsigned kMarkerCheckSec = 2;
 
 // XOR key material used for version string + toolbox XML (base64 of "SISTR0_I_SEE_YOU").
 constexpr const char* kXorKeyB64 = "U0lTVFIwX0lfU0VFX1lPVQ==";
@@ -896,11 +897,25 @@ int start_failed(const char* reason) {
 void run_keep_alive() {
   // Publish the initialized SceShellUI process instance.  The daemon keeps
   // this marker so a restart cannot inject a second Toolbox into the same PID.
-  onion_ready_signal_pid(ONION_READY_TOOLBOX, getpid());
+  const pid_t self = getpid();
+  onion_ready_signal_pid(ONION_READY_TOOLBOX, self);
 
+  /* The daemon clears the markers of a ShellUI it sees start; that event can
+     reach it after this copy is already up (seen on the slim: Toolbox never
+     "online", a later send taking a running HEN for a stuck one). While this
+     copy lives the markers are true, so it puts them back. A new ShellUI is a
+     new process without this copy, so nothing stale is ever restored. */
+  unsigned restored = 0;
   while (true) {
-    LOG_DEBUG("sleeping ....");
-    sleep(kKeepAliveSleepSec);
+    sleep(kMarkerCheckSec);
+    if (!onion_ready_matches_pid(ONION_READY_TOOLBOX, self)) {
+      onion_ready_signal_pid(ONION_READY_TOOLBOX, self);
+      if (s_claim_name[0])
+        (void)onion_ready_claim(s_claim_name);
+      if (restored++ < 3)
+        LOG_WARN("Toolbox marker of pid %d was cleared; published it again",
+                 static_cast<int>(self));
+    }
   }
 }
 

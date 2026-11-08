@@ -3,6 +3,7 @@
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "hooked_funcs.hpp"
 #include "x5guard/diag.hpp"
+#include "x5guard/dumper.hpp"
 #include "x5guard/guard.hpp"
 #include "x5guard/guard_banner.hpp"
 
@@ -60,6 +61,7 @@ std::string ScriptConfig(const std::string &app) {
    and the guard banner go through the shield. UI thread (ReloadRNPSApp). */
 void Tick() {
   PlayPendingAlertSound(); /* the banner's warning sound, UI thread */
+  Dumper::ShowPendingBanner(); /* App Dumper's saves, UI thread */
   static int64_t due_ms = 0;
   static bool done = false;
   if (done)

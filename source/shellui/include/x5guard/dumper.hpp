@@ -9,7 +9,7 @@
    React Native system app bundle the system decrypts (Home, Control Center,
    notifications, Settings, ...) is saved readable, once per app and size, in
    Folder()/<firmware>/, with a technical line for each in index.txt and the
-   ShellUI log, and a debug toast on screen. Implementation: dumper.cpp. */
+   ShellUI log, and an x5Guard banner on screen. Implementation: dumper.cpp. */
 namespace X5Guard::Dumper {
 
 /* The /data view of the dump folder, as shown to players. */
@@ -23,5 +23,17 @@ void OnDecrypted(const unsigned char *data, size_t size);
    around the original RunScript), so its file gets the app's name; nullptr
    after. The string must outlive the call it is set around. */
 void SetLoadingApp(const std::string *app);
+/* Forget what this session saved (after the folder was emptied), so the next
+   decrypt of an app writes it again. dumper.cpp. */
+void ForgetSaved();
+/* Bytes and files under the dump folder (all firmwares); false when it
+   cannot be read. dumper_storage.cpp. */
+bool FolderUsage(unsigned long long *bytes, int *files);
+/* Removes everything under the dump folder and ForgetSaved(); false on a
+   failure. dumper_storage.cpp. */
+bool DeleteAll();
+/* The x5Guard banner for what was saved (or failed) since the last one; a
+   burst of apps is one banner. UI thread (PsnShield::Tick). dumper.cpp. */
+void ShowPendingBanner();
 
 } // namespace X5Guard::Dumper
