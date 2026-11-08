@@ -119,6 +119,13 @@ bool onion_boot_guard_mark_step(const char *state_path, const char *step);
  * start keeps its level. A start that already reached "running" stays so. */
 bool onion_boot_guard_mark_ended(const char *state_path);
 
+/* True when the start recorded in @state_path never reached "running", was
+ * not ended on purpose, and the console restarted since (@session_path is
+ * gone): a panic, a crash or a power loss cut it short. Only reads; for the
+ * unpacker, which runs before the next start is recorded. */
+bool onion_boot_guard_previous_cut_short(const char *state_path,
+                                         const char *session_path);
+
 const char *onion_boot_level_name(onion_boot_level level);
 
 #ifdef __cplusplus

@@ -10,13 +10,14 @@ component.
 | Path | Form | Role in AniketosHEN | License |
 |------|------|---------------------|---------|
 | [`7zip_sdk/`](7zip_sdk/) | Vendored source, LZMA SDK 24.09 | LZMA decompression in the unpacker | public domain |
-| [`cheat_support/`](cheat_support/) | Vendored source | `aes.c` + `mc4/aes.h` (tiny-AES-c), `base64.c` + `mc4/base64.h` (hostap), `miniz.*`, `sha256.*` (Brad Conte), used by the cheat parsers | Unlicense, BSD-3-Clause, MIT, public domain |
+| [`cheat_support/`](cheat_support/) | Vendored source | `aes.c` + `mc4/aes.h` (tiny-AES-c), `base64.c` + `mc4/base64.h` (hostap), `miniz.*`, `sha256.*` (Brad Conte), used by the cheat parsers; `base64.c` and `sha256.c` also by the unpacker's update check | Unlicense, BSD-3-Clause, MIT, public domain |
 | [`cjson/`](cjson/) | Vendored source, cJSON 1.7.17 (`onion_cjson.hpp` is the project's own wrapper) | JSON parsing and serialization | MIT |
 | [`keystone/`](keystone/) | Headers + prebuilt archive | ShnExt cheat assembly; see [its README](keystone/README.md) | GPL-2.0 + FOSS License Exception |
 | [`kstuff-lite/`](kstuff-lite/) | Git submodule (commit `aaf921e`) | Produces the embedded `kstuff.elf` | payload unlicensed; loader GPL-3.0-or-later |
 | [`licenses/`](licenses/) | License texts | the texts THIRD_PARTY_LICENSES.md points to | — |
 | [`msf_gif/`](msf_gif/) | Vendored header, msf_gif 2.4 | Animated GIF encoding for avatar fitting | MIT or public domain |
 | [`sha1/`](sha1/) | Vendored header (Steve Reid's SHA-1, via libhijacker) | NID hashing in libhijacker | public domain |
+| [`tweetnacl/`](tweetnacl/) | Vendored source, TweetNaCl 20140427, unmodified | Ed25519 signature check of a staged update in the unpacker | public domain |
 | [`stb/`](stb/) | Vendored headers, stb_image 2.30, stb_image_resize2 2.50 | GIF decoding and resizing for avatar fitting | MIT or public domain |
 
 Third-party code that lives under `source/` because it is built as one of the

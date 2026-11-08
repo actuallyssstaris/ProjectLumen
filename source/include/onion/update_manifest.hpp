@@ -31,6 +31,9 @@ struct Manifest {
   std::string url;
   std::string sha256;
   std::string summary;
+  // Base64 Ed25519 signature of "AniketosHEN|version|size|sha256"; util
+  // checks it (update_signature.hpp), parse_manifest() only its form.
+  std::string sig;
   std::uint64_t size = 0;
 };
 
@@ -56,6 +59,8 @@ bool development_version(std::string_view version);
 bool update_host_url(std::string_view url);
 bool valid_manifest_url(std::string_view url);
 bool valid_sha256(std::string_view sha256);
+// 88 base64 characters: a 64-byte signature.
+bool valid_signature_text(std::string_view sig);
 
 ReleaseResult parse_latest_release(std::string_view body);
 ParseResult parse_manifest(std::string_view body);

@@ -17,6 +17,9 @@ PYTHON ?= python3
 KEYSTONE_PREFIX ?= /opt/homebrew
 KEYSTONE_CFLAGS := -I$(THIRD_PARTY_ROOT)/keystone/include
 KEYSTONE_LDFLAGS := -L$(KEYSTONE_PREFIX)/lib -lkeystone
+# Update signatures (util's check and the tests' throwaway keys).
+OPENSSL_CFLAGS ?=
+OPENSSL_LIBS ?= -lcrypto
 
 DEPFLAGS := -MMD -MP
 COMMON_FLAGS := -Wall -Wextra -g -O0 $(DEPFLAGS) -DONION_HOST_TEST=1 -DCBC=1 \
@@ -47,7 +50,7 @@ COMMON_FLAGS := -Wall -Wextra -g -O0 $(DEPFLAGS) -DONION_HOST_TEST=1 -DCBC=1 \
 	-I$(THIRD_PARTY_ROOT)/cheat_support \
 	-I$(REPO_ROOT)/source/shellui/include \
 	-I$(BUILD_DIR)/generated \
-	$(KEYSTONE_CFLAGS)
+	$(KEYSTONE_CFLAGS) $(OPENSSL_CFLAGS)
 
 I18N_DIR := $(REPO_ROOT)/source/i18n
 I18N_JSON := $(wildcard $(I18N_DIR)/*.json)
@@ -59,7 +62,7 @@ COMMON_FLAGS += -I$(REPO_ROOT)/source/include
 
 CFLAGS := $(COMMON_FLAGS) -std=c11 -D_DEFAULT_SOURCE
 CXXFLAGS := $(COMMON_FLAGS) -std=c++20 -D_DEFAULT_SOURCE
-LDFLAGS := $(KEYSTONE_LDFLAGS) -pthread
+LDFLAGS := $(KEYSTONE_LDFLAGS) $(OPENSSL_LIBS) -pthread
 
 # Production sources under test
 PROD_C_SRCS := \
@@ -101,6 +104,7 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/cheats/sync/http_transport_ps5.cpp \
 	$(UTIL_ROOT)/source/cheats/sync/zip_archive.cpp \
 	$(UTIL_ROOT)/source/update/update_manifest.cpp \
+	$(UTIL_ROOT)/source/update/update_signature.cpp \
 	$(UTIL_ROOT)/source/x5guard_diag_send.cpp \
 	$(THIRD_PARTY_ROOT)/cjson/cJSON.cpp \
 	$(REPO_ROOT)/source/libonion_settings/source/settings.cpp \
@@ -160,6 +164,7 @@ TEST_CXX_SRCS := \
 	test_payload_catalog.cpp \
 	test_payload_version.cpp \
 	test_update_manifest.cpp \
+	test_update_chain.cpp \
 	test_payload_install.cpp \
 	test_app_jailbreak_policy.cpp \
 	test_big_app_collect_policy.cpp \
@@ -222,6 +227,8 @@ PROD_C_OBJS += $(BUILD_DIR)/prod/libonion_payload/payload.o
 PROD_C_OBJS += $(BUILD_DIR)/prod/libonion_payload/payload_config.o
 PROD_C_OBJS += $(BUILD_DIR)/prod/libonion_conflict/conflict.o
 PROD_C_OBJS += $(BUILD_DIR)/prod/libonion_detour/hde64.o
+PROD_C_OBJS += $(BUILD_DIR)/prod/unpacker/update_chain.o
+PROD_C_OBJS += $(BUILD_DIR)/prod/third_party/tweetnacl.o
 
 CHEAT_SUPPORT_SRCS := $(wildcard $(THIRD_PARTY_ROOT)/cheat_support/*.c)
 CHEAT_SUPPORT_OBJS := $(patsubst $(THIRD_PARTY_ROOT)/cheat_support/%.c,$(BUILD_DIR)/prod/third_party/cheat_support/%.o,$(CHEAT_SUPPORT_SRCS))
@@ -266,6 +273,7 @@ PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_xml.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_runtime.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/progress_auto_return.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/particle_sim.o
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_payload_catalog/version_compare.o
 
 TEST_C_OBJS := $(patsubst %.c,$(BUILD_DIR)/tests/%.o,$(TEST_C_SRCS))
 TEST_CXX_OBJS := $(patsubst %.cpp,$(BUILD_DIR)/tests/%.o,$(TEST_CXX_SRCS))
@@ -509,6 +517,20 @@ $(BUILD_DIR)/tests/%.o: %.c | $(BUILD_DIR)
 	$(HOST_CC) $(CFLAGS) -c -o $@ $<
 
 $(BUILD_DIR)/tests/test_payload_autostart.o: CFLAGS += -I$(REPO_ROOT)/source/bootstrapper/include
+
+# The unpacker's chain-load decisions (update_chain.c) with the vendored
+# TweetNaCl it verifies signatures with.
+UNPACKER_FLAGS := -I$(REPO_ROOT)/source/unpacker/include -I$(THIRD_PARTY_ROOT)/tweetnacl
+
+$(BUILD_DIR)/prod/unpacker/update_chain.o: $(REPO_ROOT)/source/unpacker/source/update_chain.c | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CC) $(CFLAGS) $(UNPACKER_FLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/prod/third_party/tweetnacl.o: $(THIRD_PARTY_ROOT)/tweetnacl/tweetnacl.c | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CC) $(CFLAGS) $(THIRD_PARTY_FLAGS) -w -c -o $@ $<
+
+$(BUILD_DIR)/tests/test_update_chain.o: CXXFLAGS += $(UNPACKER_FLAGS)
 
 $(BUILD_DIR)/tests/%.o: %.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)

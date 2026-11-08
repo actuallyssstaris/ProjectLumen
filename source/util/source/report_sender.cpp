@@ -3,6 +3,7 @@
 #include "report_sender.hpp"
 
 #include "cheats/sync/http_transport_ps5.hpp"
+#include "update/update_service.hpp"
 #include "x5guard_diag_send.hpp"
 
 #include <onion/boot_safety.h>
@@ -332,6 +333,7 @@ void *sender_thread(void *) {
   /* The stack has been up this long: the start finished. */
   if (!onion_boot_guard_mark_running(ONION_BOOT_STATE_PATH))
     LOG_WARN("could not mark this start as running");
+  onion::update::finish_update_attempt();
   if (!send_pending()) {
     sleep(kRetryAfterSeconds);
     (void)send_pending();

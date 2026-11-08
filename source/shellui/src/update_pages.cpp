@@ -93,6 +93,20 @@ bool read_ready(onion::update::ReadyInfo *info) {
   return stat(elf.c_str(), &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0;
 }
 
+// The version the unpacker set aside after it did not start or verify.
+std::string read_rejected_version() {
+  std::string body;
+  if (!read_update_text(onion::update::kUpdateRejectedPath, &body,
+                        static_cast<std::size_t>(64 * 1024)))
+    return {};
+  onion_cjson::Root root(body);
+  const char *version =
+      root && cJSON_IsObject(root.get())
+          ? onion_cjson::string_item(root.get(), "version", "")
+          : "";
+  return version ? version : "";
+}
+
 std::string format_time(long long stamp) {
   if (stamp <= 0)
     return {};
@@ -131,6 +145,7 @@ bool hen_update_model(ps5ui::Node &model) {
       have_check ? format_time(check.fetched_at) : std::string{};
   onion::update::ReadyInfo ready;
   const bool have_ready = read_ready(&ready);
+  const std::string rejected = have_ready ? std::string{} : read_rejected_version();
 
   page.label("id_update_installed",
              toolbox_i18n::format("hen_update.installed_fmt",
@@ -142,7 +157,12 @@ bool hen_update_model(ps5ui::Node &model) {
                  : toolbox_i18n::format("hen_update.last_check_fmt",
                                         checked_at.c_str()),
              ps5ui::Style::Center);
-  if (newer && !have_ready) {
+  if (!rejected.empty()) {
+    page.label("id_update_rejected",
+               toolbox_i18n::format("hen_update.rejected_fmt",
+                                    rejected.c_str()),
+               ps5ui::Style::Center);
+  } else if (newer && !have_ready) {
     page.label("id_update_state",
                toolbox_i18n::format("hen_update.update_available_fmt",
                                     manifest.version.c_str()),
@@ -157,8 +177,8 @@ bool hen_update_model(ps5ui::Node &model) {
                toolbox_i18n::format("hen_update.ready_path_fmt",
                                     onion::update::kUpdateElfPath),
                ps5ui::Style::Center)
-        .label("id_update_ready_ftp",
-               toolbox_i18n::tr("hen_update.ready_ftp"),
+        .label("id_update_ready_next_load",
+               toolbox_i18n::tr("hen_update.ready_next_load"),
                ps5ui::Style::Center)
         .button("id_update_reboot",
                 toolbox_i18n::tr("hen_update.reboot"),
@@ -172,6 +192,10 @@ bool hen_update_model(ps5ui::Node &model) {
                 std::nullopt, ps5ui::Style::None,
                 toolbox_i18n::tr("hen_update.delete.confirm"),
                 toolbox_i18n::confirm_phrase());
+  } else if (newer && manifest.version == rejected) {
+    page.button("id_update_download", toolbox_i18n::tr("hen_update.try_again"),
+                toolbox_i18n::format("hen_update.try_again.sub",
+                                     manifest.version.c_str()));
   } else if (newer) {
     page.button("id_update_download",
                 toolbox_i18n::format("hen_update.download_fmt",

@@ -1,4 +1,5 @@
 #include <onion/payload_catalog_policy.hpp>
+#include <onion/version_compare.h>
 
 #include <algorithm>
 #include <array>
@@ -9,70 +10,7 @@
 namespace onion::payload_catalog {
 namespace {
 
-bool is_separator(char c) {
-  const unsigned char uc = static_cast<unsigned char>(c);
-  return std::isspace(uc) || c == '-' || c == '_' || c == '.' || c == '+' ||
-         c == '/' || c == ':' || c == '~';
-}
-
 bool is_digit(char c) { return c >= '0' && c <= '9'; }
-
-bool is_alpha(char c) {
-  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
-}
-
-std::vector<std::string> version_tokens(std::string_view text) {
-  std::string value = trim(text);
-  if (!value.empty() && (value.front() == 'v' || value.front() == 'V'))
-    value.erase(value.begin());
-  std::vector<std::string> tokens;
-  std::size_t at = 0;
-  while (at < value.size()) {
-    if (is_separator(value[at])) {
-      ++at;
-      continue;
-    }
-    const std::size_t begin = at;
-    const bool numeric = is_digit(value[at]);
-    while (at < value.size() &&
-           ((numeric && is_digit(value[at])) ||
-            (!numeric && is_alpha(value[at])))) {
-      ++at;
-    }
-    if (at == begin)
-      ++at;
-    else
-      tokens.emplace_back(value.substr(begin, at - begin));
-  }
-  return tokens;
-}
-
-int numeric_compare(const std::string &first, const std::string &second) {
-  std::size_t a = first.find_first_not_of('0');
-  std::size_t b = second.find_first_not_of('0');
-  const std::string_view av =
-      a == std::string::npos ? std::string_view{} : std::string_view(first).substr(a);
-  const std::string_view bv = b == std::string::npos
-                                  ? std::string_view{}
-                                  : std::string_view(second).substr(b);
-  if (av.size() != bv.size())
-    return av.size() < bv.size() ? -1 : 1;
-  if (av < bv)
-    return -1;
-  if (av > bv)
-    return 1;
-  return 0;
-}
-
-int alpha_compare(const std::string &first, const std::string &second) {
-  const std::string a = ascii_lower(first);
-  const std::string b = ascii_lower(second);
-  if (a < b)
-    return -1;
-  if (a > b)
-    return 1;
-  return 0;
-}
 
 bool date_key(std::string_view value, std::string *out) {
   std::string digits;
@@ -277,32 +215,8 @@ std::string slug(std::string_view name) {
 }
 
 int version_compare(std::string_view first, std::string_view second) {
-  const std::vector<std::string> a = version_tokens(first);
-  const std::vector<std::string> b = version_tokens(second);
-  const std::size_t count = std::min(a.size(), b.size());
-  for (std::size_t i = 0; i < count; ++i) {
-    const bool an = !a[i].empty() && is_digit(a[i][0]);
-    const bool bn = !b[i].empty() && is_digit(b[i][0]);
-    if (an && bn) {
-      const int cmp = numeric_compare(a[i], b[i]);
-      if (cmp != 0)
-        return cmp;
-    } else if (!an && !bn) {
-      const int cmp = alpha_compare(a[i], b[i]);
-      if (cmp != 0)
-        return cmp;
-    } else {
-      return an ? 1 : -1;
-    }
-  }
-  if (a.size() == b.size())
-    return 0;
-  const bool first_remains = a.size() > b.size();
-  const std::vector<std::string> &remaining = first_remains ? a : b;
-  const bool numeric = is_digit(remaining[count][0]);
-  if (!numeric)
-    return first_remains ? -1 : 1;
-  return first_remains ? 1 : -1;
+  return onion_version_compare(std::string(first).c_str(),
+                               std::string(second).c_str());
 }
 
 int compare_versions(std::string_view first, std::string_view first_update,

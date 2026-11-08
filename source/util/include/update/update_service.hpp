@@ -59,6 +59,12 @@ private:
   std::uint32_t next_task_id_ = 0;
 };
 
+// At util start: drops a staged build that is older than this one or has no
+// signature (0.04t), and announces the first start of a handed-over build.
+void reconcile_staged_update();
+// Once this start reached "running": the handed-over build's attempt is done.
+void finish_update_attempt();
+// reconcile_staged_update(), then the boot check thread.
 void start_boot_check();
 
 } // namespace onion::update

@@ -12,8 +12,9 @@ Usage: scripts/release_hen.sh <version> [summary|summary-file]
 
 Builds AniketosHEN Release, generates update.json and publishes the release
 (tag v<version>) on git.etawen.dev/Alex0/AniketosHEN through the Forgejo API.
-FORGEJO_TOKEN (a token with write:repository) and ANIKETOSHEN_REPORT_URL (the
-crash-report relay baked into the build) are required. The release is tagged
+FORGEJO_TOKEN (a token with write:repository), ANIKETOSHEN_REPORT_URL (the
+crash-report relay baked into the build) and HEN_SIGNING_KEY (path to the
+Ed25519 release key, a PEM kept outside the repository) are required. The release is tagged
 at the current HEAD, which must already be pushed. NOTES_FILE (default
 release-notes/next.md) is the Markdown release notes; "## Added" / "## Fixed"
 sections with "- " items are what the Discord bot announces. Without it the notes are the summary.
@@ -32,6 +33,7 @@ SUMMARY_ARG="${2:-}"
 export ANIKETOSHEN_REPORT_URL
 
 [[ "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]] || die "invalid version: $VERSION"
+[[ "$VERSION" != [vV]* ]] || die "version without the leading v: ${VERSION#[vV]}"
 [[ ${#VERSION} -le 32 ]] || die "version is longer than 32 characters"
 [[ "$VERSION" =~ [0-9] ]] || die "version must contain a digit"
 [[ -n "${FORGEJO_TOKEN:-}" ]] || die "FORGEJO_TOKEN is required"
@@ -39,6 +41,13 @@ command -v curl >/dev/null 2>&1 || die "curl is required"
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required"
 [[ -n "${PS5_PAYLOAD_SDK:-}" ]] || die "PS5_PAYLOAD_SDK is required"
+# Updates are signed; consoles trust only the key in update_key.h.
+[[ -n "${HEN_SIGNING_KEY:-}" && -f "$HEN_SIGNING_KEY" ]] || die "HEN_SIGNING_KEY must name the release key (.pem)"
+[[ -z "${ANIKETOSHEN_UPDATE_PUBKEY:-}" && -z "${ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES:-}" ]] ||
+  die "ANIKETOSHEN_UPDATE_PUBKEY / ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES are for test builds only"
+RELEASE_PUBKEY="$(grep -oE '"[0-9a-fA-F]{64}"' "${ROOT}/source/include/onion/update_key.h" | head -n 1 | tr -d '"')"
+[[ -n "$RELEASE_PUBKEY" && ! "$RELEASE_PUBKEY" =~ ^0+$ ]] ||
+  die "the release key in source/include/onion/update_key.h is still the placeholder"
 
 if [[ -n "$SUMMARY_ARG" && -f "$SUMMARY_ARG" ]]; then
   SUMMARY="$(tr '\n' ' ' < "$SUMMARY_ARG" | sed 's/[[:space:]]\+/ /g; s/^ //; s/ $//')"
@@ -89,6 +98,11 @@ cp "$ELF" "${STAGE}/AniketosHEN.elf"
 
 SIZE="$(stat -c '%s' "${STAGE}/AniketosHEN.elf")"
 SHA256="$(sha256sum "${STAGE}/AniketosHEN.elf" | awk '{print $1}')"
+log "Signing ${VERSION}"
+SIG="$(python3 "${ROOT}/tools/sign_update.py" --expect-pubkey "$RELEASE_PUBKEY" \
+  "${STAGE}/AniketosHEN.elf" "$VERSION" "$HEN_SIGNING_KEY" |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["sig"])')"
+[[ ${#SIG} -eq 88 ]] || die "signing failed"
 
 if [[ -n "${SOURCE_DATE_EPOCH:-}" ]]; then
   PUBLISHED_AT="$(date -u -d "@${SOURCE_DATE_EPOCH}" +%Y-%m-%dT%H:%M:%SZ)"
@@ -96,12 +110,12 @@ else
   PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fi
 
-python3 - "$VERSION" "$TAG" "$CHANNEL" "$PUBLISHED_AT" "$ASSET_URL" "$SHA256" "$SIZE" "$SUMMARY" \
+python3 - "$VERSION" "$TAG" "$CHANNEL" "$PUBLISHED_AT" "$ASSET_URL" "$SHA256" "$SIZE" "$SUMMARY" "$SIG" \
   > "${STAGE}/update.json" <<'PY'
 import json
 import sys
 
-version, tag, channel, published_at, url, sha256, size, summary = sys.argv[1:]
+version, tag, channel, published_at, url, sha256, size, summary, sig = sys.argv[1:]
 data = {
     "version": version,
     "tag": tag,
@@ -111,6 +125,7 @@ data = {
     "sha256": sha256,
     "size": int(size),
     "summary": summary,
+    "sig": sig,
 }
 json.dump(data, sys.stdout, ensure_ascii=False, indent=2)
 sys.stdout.write("\n")

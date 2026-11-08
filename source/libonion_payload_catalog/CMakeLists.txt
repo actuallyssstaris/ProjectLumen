@@ -11,6 +11,7 @@ add_library(${PROJECT_NAME} STATIC
   source/payload_catalog.cpp
   source/payload_catalog_policy.cpp
   source/payload_sources_json.cpp
+  source/version_compare.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}")
 

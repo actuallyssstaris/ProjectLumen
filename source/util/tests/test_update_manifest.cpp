@@ -1,4 +1,7 @@
 #include "test_harness.h"
+#include "test_ed25519.hpp"
+
+#include "update/update_signature.hpp"
 
 #include <onion/update_manifest.hpp>
 #include <onion/update_store.hpp>
@@ -10,6 +13,8 @@ namespace {
 
 constexpr const char *kHash =
     "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+// Well-formed only; the signature tests below sign for real.
+const std::string kSig = std::string(86, 'A') + "==";
 
 std::string manifest_json(const std::string &version = "0.05a",
                           const std::string &tag = "v0.05a",
@@ -19,12 +24,14 @@ std::string manifest_json(const std::string &version = "0.05a",
                               "releases/download/v0.05a/AniketosHEN.elf",
                           const std::string &hash = kHash,
                           int size = 1024,
-                          const std::string &summary = "A new build") {
+                          const std::string &summary = "A new build",
+                          const std::string &sig = kSig) {
   return std::string("{\"version\":\"") + version + "\",\"tag\":\"" + tag +
          "\",\"channel\":\"" + channel +
          "\",\"published_at\":\"2026-11-07T12:00:00Z\",\"url\":\"" + url +
          "\",\"sha256\":\"" + hash + "\",\"size\":" + std::to_string(size) +
-         ",\"summary\":\"" + summary + "\"}";
+         ",\"summary\":\"" + summary + "\"" +
+         (sig.empty() ? std::string{} : ",\"sig\":\"" + sig + "\"") + "}";
 }
 
 int test_accepts_valid_manifest(void) {
@@ -36,6 +43,52 @@ int test_accepts_valid_manifest(void) {
   TEST_ASSERT_STREQ("stable", parsed.manifest.channel.c_str());
   TEST_ASSERT_STREQ(kHash, parsed.manifest.sha256.c_str());
   TEST_ASSERT_EQ_U64(1024, parsed.manifest.size);
+  return 0;
+}
+
+// Releases are signed: a manifest without sig (0.04t) is not offered.
+int test_manifest_signature(void) {
+  const std::string url =
+      "https://git.etawen.dev/Alex0/AniketosHEN/releases/download/v0.05a/"
+      "AniketosHEN.elf";
+  auto parsed = onion::update::parse_manifest(manifest_json(
+      "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", ""));
+  TEST_ASSERT_TRUE(!parsed.ok);
+  TEST_ASSERT_STREQ("signature", parsed.error.c_str());
+  parsed = onion::update::parse_manifest(manifest_json(
+      "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", "AAAA"));
+  TEST_ASSERT_STREQ("signature", parsed.error.c_str());
+
+  TestSigner signer;
+  TEST_ASSERT_TRUE(signer.key != nullptr);
+  const std::string message =
+      onion::update::signed_message("0.05a", 1024, kHash);
+  const std::string expected = "AniketosHEN|0.05a|1024|" + std::string(kHash);
+  TEST_ASSERT_STREQ(expected.c_str(), message.c_str());
+  const std::string sig = TestSigner::base64(signer.sign(message));
+  parsed = onion::update::parse_manifest(manifest_json(
+      "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", sig));
+  TEST_ASSERT_TRUE(parsed.ok);
+  TEST_ASSERT_STREQ(sig.c_str(), parsed.manifest.sig.c_str());
+  TEST_ASSERT_TRUE(onion::update::signature_valid(signer.pub, parsed.manifest));
+
+  // Every signed field counts.
+  onion::update::Manifest changed = parsed.manifest;
+  changed.version = "0.05b";
+  TEST_ASSERT_TRUE(!onion::update::signature_valid(signer.pub, changed));
+  changed = parsed.manifest;
+  changed.size = 1025;
+  TEST_ASSERT_TRUE(!onion::update::signature_valid(signer.pub, changed));
+  changed = parsed.manifest;
+  changed.sha256[0] = 'f';
+  TEST_ASSERT_TRUE(!onion::update::signature_valid(signer.pub, changed));
+  // Another key, and the all-zero placeholder, reject it.
+  TestSigner other;
+  TEST_ASSERT_TRUE(!onion::update::signature_valid(other.pub, parsed.manifest));
+  const std::uint8_t zero[32] = {};
+  TEST_ASSERT_TRUE(!onion::update::signature_valid(zero, parsed.manifest));
+  // This test build trusts the placeholder only, so nothing verifies.
+  TEST_ASSERT_TRUE(!onion::update::release_signature_valid(parsed.manifest));
   return 0;
 }
 
@@ -200,6 +253,7 @@ extern "C" int test_update_manifest_suite(void) {
   int failures = 0;
   failures += onion_test_run("update.manifest_valid", test_accepts_valid_manifest);
   failures += onion_test_run("update.manifest_rejects", test_rejects_bad_manifest);
+  failures += onion_test_run("update.manifest_signature", test_manifest_signature);
   failures += onion_test_run("update.version_helpers", test_version_helpers);
   failures += onion_test_run("update.channel_paths", test_channel_and_paths);
   failures += onion_test_run("update.latest_release", test_latest_release);

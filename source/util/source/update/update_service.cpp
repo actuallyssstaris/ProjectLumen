@@ -1,8 +1,9 @@
 #include "update/update_service.hpp"
 
 #include "cheats/sync/http_transport_ps5.hpp"
-#include "update/update_service.hpp"
+#include "update/update_signature.hpp"
 
+#include <onion/log.h>
 #include <onion/net.h>
 #include <onion/payload_catalog_policy.hpp>
 #include <onion/platform.h>
@@ -185,6 +186,11 @@ bool fetch_checked_manifest(const std::string &channel, Manifest *manifest,
       *error = "channel";
     return false;
   }
+  if (!release_signature_valid(parsed.manifest)) {
+    if (error)
+      *error = "signature";
+    return false;
+  }
   *manifest = std::move(parsed.manifest);
   if (body)
     *body = std::move(fetched);
@@ -198,7 +204,8 @@ bool load_cached_manifest(const std::string &channel, Manifest *manifest,
                          kMaxManifestBytes))
     return false;
   ParseResult parsed = parse_manifest(cached);
-  if (!parsed.ok || parsed.manifest.channel != channel)
+  if (!parsed.ok || parsed.manifest.channel != channel ||
+      !release_signature_valid(parsed.manifest))
     return false;
   *manifest = std::move(parsed.manifest);
   if (body)
@@ -557,6 +564,7 @@ void Service::worker_download(std::string channel, std::uint32_t task_id) {
   ReadyInfo ready;
   ready.version = manifest.version;
   ready.sha256 = manifest.sha256;
+  ready.sig = manifest.sig;
   ready.summary = manifest.summary;
   ready.size = manifest.size;
   ready.downloaded_at = static_cast<long long>(std::time(nullptr));
@@ -565,6 +573,8 @@ void Service::worker_download(std::string channel, std::uint32_t task_id) {
     finish(Status::State::Error, "io");
     return;
   }
+  // A version set aside before is tried again: "Try again" is a download.
+  clear_rejection();
   {
     std::lock_guard<std::mutex> lock(mu_);
     status_.downloaded = true;
@@ -575,7 +585,44 @@ void Service::worker_download(std::string channel, std::uint32_t task_id) {
   finish(Status::State::Ok, {});
 }
 
+void reconcile_staged_update() {
+  const std::string installed = installed_version();
+  ReadyInfo ready;
+  std::string error;
+  if (read_ready_info(&ready, &error)) {
+    // A build older than the one running is never started again.
+    if (!development_version(installed) &&
+        onion::payload_catalog::compare_versions(ready.version, "", installed,
+                                                 "") < 0) {
+      LOG_INFO("update: staged %s is older than %s; deleting it",
+               ready.version.c_str(), installed.c_str());
+      (void)remove_downloaded_update();
+    }
+  } else if (error == "protocol") {
+    // Written by 0.04t (no format, no sig): the unpacker cannot use it.
+    LOG_INFO("update: deleting a staged update without a signature");
+    (void)remove_downloaded_update();
+  }
+
+  // The unpacker handed this build over: say so the first time.
+  std::string applied;
+  if (!development_version(installed) && attempt_version() == installed &&
+      (!read_text_limited(kUpdateAppliedPath, &applied, 64) ||
+       applied != installed)) {
+    onion_notify(true, "notify.update.applied", installed.c_str());
+    (void)write_text_atomic(kUpdateAppliedPath, installed);
+  }
+}
+
+void finish_update_attempt() {
+  // Reached "running": the handed-over build works, its counters start over.
+  if (attempt_version() == installed_version() &&
+      unlink(kUpdateAttemptPath) == 0)
+    sync_directory(kUpdateDir);
+}
+
 void start_boot_check() {
+  reconcile_staged_update();
   pthread_t thread;
   if (pthread_create(&thread, nullptr, boot_thread, nullptr) != 0)
     return;

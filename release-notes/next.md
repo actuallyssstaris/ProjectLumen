@@ -1,4 +1,5 @@
 ## Added
+- HEN Update Manager: a downloaded update now starts by itself the next time you load AniketosHEN, with any loader; if it fails to start your current version starts instead, and after two failed starts it waits for you to press Try again.
 
 ## Changed
 

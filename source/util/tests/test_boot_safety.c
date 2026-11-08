@@ -361,6 +361,35 @@ static int test_garbage_state_is_treated_as_clean(void) {
   return 0;
 }
 
+/* The unpacker's read-only look at the last start (update rollback). */
+static int test_previous_cut_short_peek(void) {
+  Paths p;
+  TEST_ASSERT_TRUE(make_paths(&p));
+  /* No state yet: nothing was cut short. */
+  TEST_ASSERT_TRUE(!onion_boot_guard_previous_cut_short(p.state, p.session));
+  OnionBootGuard guard;
+  TEST_ASSERT_TRUE(onion_boot_guard_begin(p.state, p.session, &guard));
+  /* Same session, still starting: a reload, not a crash. */
+  TEST_ASSERT_TRUE(!onion_boot_guard_previous_cut_short(p.state, p.session));
+  restart(&p);
+  TEST_ASSERT_TRUE(onion_boot_guard_previous_cut_short(p.state, p.session));
+  /* The peek changes nothing: asked again, same answer, and begin() still
+     sees the unfinished start. */
+  TEST_ASSERT_TRUE(onion_boot_guard_previous_cut_short(p.state, p.session));
+  TEST_ASSERT_TRUE(onion_boot_guard_begin(p.state, p.session, &guard));
+  TEST_ASSERT_TRUE(guard.previous_unfinished && guard.previous_rebooted);
+  /* Reached "running", or ended on purpose: not cut short. */
+  TEST_ASSERT_TRUE(onion_boot_guard_mark_running(p.state));
+  restart(&p);
+  TEST_ASSERT_TRUE(!onion_boot_guard_previous_cut_short(p.state, p.session));
+  TEST_ASSERT_TRUE(onion_boot_guard_begin(p.state, p.session, &guard));
+  TEST_ASSERT_TRUE(onion_boot_guard_mark_ended(p.state));
+  restart(&p);
+  TEST_ASSERT_TRUE(!onion_boot_guard_previous_cut_short(p.state, p.session));
+  remove_paths(&p);
+  return 0;
+}
+
 int test_boot_safety_suite(void) {
   int failures = 0;
   failures += onion_test_run("boot_lock_second_instance_refused",
@@ -388,6 +417,8 @@ int test_boot_safety_suite(void) {
                              test_unfinished_start_keeps_its_last_step);
   failures += onion_test_run("boot_state_syncs_directory",
                              test_state_write_syncs_its_directory);
+  failures += onion_test_run("boot_guard_previous_cut_short",
+                             test_previous_cut_short_peek);
   failures += onion_test_run("boot_level_garbage_state",
                              test_garbage_state_is_treated_as_clean);
   return failures;

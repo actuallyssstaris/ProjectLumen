@@ -13,8 +13,11 @@
 #include <onion/payload_config.h>
 #include <onion/platform.h>
 #include <onion/proc_query.h>
+#include <onion/update_files.h>
 
 #include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -144,6 +147,35 @@ static void scan_payload_directory(PayloadList *list, const char *directory,
   }
 }
 
+/* True when @path carries the AniketosHEN version tag: a copy of the HEN
+ * itself, which would start a second bootstrapper. Read in pieces that
+ * overlap by the tag length, so a tag across two reads is still found. */
+static bool is_hen_copy(const char *path) {
+  static const char kTag[] = ONION_HEN_VERSION_TAG_PREFIX;
+  enum { kTagLength = sizeof(kTag) - 1, kChunk = 64 * 1024 };
+  const int fd = open(path, O_RDONLY);
+  if (fd < 0)
+    return false;
+  char *buffer = malloc(kChunk + kTagLength);
+  size_t kept = 0;
+  bool found = false;
+  while (buffer && !found) {
+    const ssize_t n = read(fd, buffer + kept, kChunk);
+    if (n < 0 && errno == EINTR)
+      continue;
+    if (n <= 0)
+      break;
+    const size_t length = kept + (size_t)n;
+    for (size_t i = 0; i + kTagLength <= length && !found; ++i)
+      found = buffer[i] == kTag[0] && memcmp(buffer + i, kTag, kTagLength) == 0;
+    kept = length < kTagLength - 1 ? length : kTagLength - 1;
+    memmove(buffer, buffer + length - kept, kept);
+  }
+  free(buffer);
+  close(fd);
+  return found;
+}
+
 static int compare_payload_entries(const void *a, const void *b) {
   const PayloadEntry *first = (const PayloadEntry *)a;
   const PayloadEntry *second = (const PayloadEntry *)b;
@@ -194,6 +226,13 @@ void bootstrap_payload_autostart(bool enabled) {
     const PayloadEntry *entry = &list.entries[i];
     if (strcasestr(entry->filename, "elfldr") != NULL)
       continue;
+    /* A copy of AniketosHEN (an old build, a staged update) would start a
+       second bootstrapper; updates start through the unpacker instead. */
+    if (is_hen_copy(entry->path)) {
+      LOG_WARN("Auto-start skips %s: it is a copy of " ONION_DIST_NAME,
+               entry->path);
+      continue;
+    }
     /* The same file on internal storage and a drive starts once, the copy
        first in the order. */
     bool started_name = false;

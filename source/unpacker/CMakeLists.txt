@@ -36,6 +36,11 @@ set(SrcFiles
 	${D_SRC}/bootstrap_payload.c
 	${D_SRC}/bootstrap_cache.c
 	${D_SRC}/sha1.c
+	${D_SRC}/update_chain.c
+	${D_SRC}/update_chain_run.c
+	${ONIONHEN_THIRD_PARTY_DIR}/tweetnacl/tweetnacl.c
+	${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/sha256.c
+	${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/base64.c
 	${ONIONHEN_COMMON_DIR}/elfldr_remote.c
 	${LZMA_LIB})
 
@@ -49,14 +54,21 @@ set_source_files_properties(
 	PROPERTIES OBJECT_DEPENDS
 		"${ONIONHEN_OUT_BIN}/bootstrapper.elf.lzma;${ONIONHEN_OUT_BIN}/bootstrapper.elf.lzma.size;${ONIONHEN_OUT_BIN}/bootstrapper.elf.sha1"
 )
+# Vendored as published: their warnings are not ours to fix.
+set_source_files_properties(
+	${ONIONHEN_THIRD_PARTY_DIR}/tweetnacl/tweetnacl.c
+	${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/base64.c
+	PROPERTIES COMPILE_OPTIONS "-w")
 onion_target_debug_define(${PROJECT_NAME})
 target_include_directories(${PROJECT_NAME} PRIVATE
 	"${D_CWD}/include"
 	"${LZMA_ROOT}"
 	"${PROJECT_ROOT}/libonion_platform/include"
+	"${ONIONHEN_THIRD_PARTY_DIR}/tweetnacl"
+	"${ONIONHEN_THIRD_PARTY_DIR}/cheat_support"
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE onion_platform onion_conflict)
-add_dependencies(${PROJECT_NAME} onion_platform onion_conflict)
+target_link_libraries(${PROJECT_NAME} PRIVATE onion_platform onion_conflict onion_payload_catalog)
+add_dependencies(${PROJECT_NAME} onion_platform onion_conflict onion_payload_catalog onion_version)
 set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
 	ONIONHEN_BOOTSTRAPPER_LZMA="${ONIONHEN_OUT_BIN}/bootstrapper.elf.lzma"

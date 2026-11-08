@@ -311,6 +311,15 @@ bool onion_boot_guard_begin(const char *state_path, const char *session_path,
                      (long long)time(NULL), NULL, -1);
 }
 
+bool onion_boot_guard_previous_cut_short(const char *state_path,
+                                         const char *session_path) {
+  if (!state_path || !session_path)
+    return false;
+  const BootState state = read_state(state_path);
+  return state.present && !state.running && !state.ended &&
+         !path_exists(session_path);
+}
+
 bool onion_boot_guard_mark_step(const char *state_path, const char *step) {
   if (!state_path || !step)
     return false;

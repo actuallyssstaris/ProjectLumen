@@ -96,6 +96,17 @@ bool valid_sha256(std::string_view sha256) {
   return onion::payload_catalog::valid_checksum(sha256);
 }
 
+bool valid_signature_text(std::string_view sig) {
+  if (sig.size() != 88 || !sig.ends_with("=="))
+    return false;
+  for (const char c : sig.substr(0, 86)) {
+    const unsigned char uc = static_cast<unsigned char>(c);
+    if (!std::isalnum(uc) && c != '+' && c != '/')
+      return false;
+  }
+  return true;
+}
+
 bool update_host_url(std::string_view url) {
   return onion::payload_catalog::is_https_url(url) &&
          onion::payload_catalog::valid_url(url) &&
@@ -172,6 +183,12 @@ ParseResult parse_manifest(std::string_view body) {
       !field_string(root.get(), "sha256", &manifest.sha256) ||
       !field_string(root.get(), "summary", &manifest.summary)) {
     result.error = "protocol";
+    return result;
+  }
+  // Releases before signing (0.04t) have no sig: never offered again.
+  if (!field_string(root.get(), "sig", &manifest.sig) ||
+      !valid_signature_text(manifest.sig)) {
+    result.error = "signature";
     return result;
   }
 

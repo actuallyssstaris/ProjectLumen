@@ -91,7 +91,7 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **System look customization** — global colour theme, system background, focus outlines, interface panels, toggle-switch styles and a custom system font
 - **Home screen customization** — video or picture background with effects and PlayStation particles, clock and date, circular or rounded game tiles, custom (also animated GIF/WebP) game icons, custom (also animated GIF/WebP) account avatar, avatar status dot
 - **Payload Manager** - installed payloads, a curated online catalog with icons, categories, search, installs and updates over HTTPS, included payloads (kstuff, ShadowMountPlus) and an Autostart list you rearrange in place; see [docs/payload-center.md](docs/payload-center.md)
-- **HEN Update Manager** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 check and reboots to apply it; see [docs/update.md](docs/update.md)
+- **HEN Update Manager** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 and signature check, and the downloaded build starts the next time you load AniketosHEN, whatever loader you use; see [docs/update.md](docs/update.md)
 - **HEN button menu** — the top-bar button now opens a menu: HEN Toolbox, package install from `/data` and USB, payloads, cheats, Internet connection switch, unload; the button also appears on firmware the byte patch has no profile for
 - **Home tabs** - Games, Media and up to two custom tabs, all renameable and each with a system glyph icon; show, hide, reorder and delete custom tabs, L1/R1 step through every visible tab in the bar's order, and copy or move titles between tabs from a game's Options menu
 - **Game Options menu** — Cheats, trophy unlock, **Copy / Move** and **Hide App** on a game's or app's Options menu, with a Hidden apps page that brings hidden tiles back
@@ -346,11 +346,21 @@ shows the installed and latest versions. It checks once at boot when
 version. Downloads are always started manually.
 
 The downloaded ELF is written to `/data/AniketosHEN/update/AniketosHEN.elf`
-after its SHA-256 and ELF header are verified; `ready.json` records the version.
-**Reboot to apply** restarts the console through the system service. AniketosHEN
-does not restart itself: after the reboot, retrieve the saved ELF over FTP and
-send it with the external `:9021` loader. The full format, security rules and
-release process are in [docs/update.md](docs/update.md).
+after its SHA-256, its Ed25519 release signature and its ELF header are
+verified; `ready.json` records the version. You keep loading AniketosHEN the
+way you always do (autoloader, Payload Manager, a PC or phone sender): the
+AniketosHEN you load checks the downloaded build again and starts it instead
+of itself, and **Updated to** *version* tells you the first time. **Reboot to
+apply** restarts the console for a clean start.
+
+If a downloaded build does not start (the console restarts during its start),
+your own build starts the next time and the update is tried once more; after
+two failed starts in a row it is no longer tried and the HEN Update Manager
+offers **Try again**. A file named `skip_update` in `/data/AniketosHEN/` or in
+`AniketosHEN/` on a USB drive turns the automatic start off. A copy of
+AniketosHEN placed among the autostart payloads is never started. The full
+format, security rules and release process are in
+[docs/update.md](docs/update.md).
 
 Plugins are listed under **Toolbox > Content Install & Management > Plugins**
 and belong in `/data/AniketosHEN/plugins/`.
@@ -497,7 +507,8 @@ format. The release notes are the changes gathered in
 
 ### Tests
 
-Host tests cover settings, IPC, payload helpers, update manifest validation,
+Host tests cover settings, IPC, payload helpers, update manifest validation
+and signatures, the unpacker's update decisions,
 cheat parsers, relocation, Toolbox routing, migration, keyboard and mouse, the
 SPRX catalog, the plugin manager, the overlay and shared platform code:
 

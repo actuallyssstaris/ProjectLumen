@@ -2,6 +2,7 @@
 
 #include <onion/distribution.h>
 #include <onion/fs.h>
+#include <onion/update_files.h>
 #include <onion/update_manifest.hpp>
 
 #include <onion_cjson.hpp>
@@ -19,12 +20,13 @@
 
 namespace onion::update {
 
-inline constexpr const char *kUpdateDir = ONION_DIST_DATA_ROOT "/update";
-inline constexpr const char *kUpdateTmpDir = ONION_DIST_DATA_ROOT "/update/tmp";
-inline constexpr const char *kUpdateElfPath =
-    ONION_DIST_DATA_ROOT "/update/AniketosHEN.elf";
-inline constexpr const char *kUpdateReadyPath =
-    ONION_DIST_DATA_ROOT "/update/ready.json";
+inline constexpr const char *kUpdateDir = ONION_UPDATE_DIR;
+inline constexpr const char *kUpdateTmpDir = ONION_UPDATE_DIR "/tmp";
+inline constexpr const char *kUpdateElfPath = ONION_UPDATE_ELF_PATH;
+inline constexpr const char *kUpdateReadyPath = ONION_UPDATE_READY_PATH;
+inline constexpr const char *kUpdateAttemptPath = ONION_UPDATE_ATTEMPT_PATH;
+inline constexpr const char *kUpdateRejectedPath = ONION_UPDATE_REJECTED_PATH;
+inline constexpr const char *kUpdateAppliedPath = ONION_UPDATE_APPLIED_PATH;
 inline constexpr const char *kUpdateCheckPath =
     ONION_DIST_DATA_ROOT "/update/check.json";
 /* The version the boot check last announced: told once, not every boot. */
@@ -34,6 +36,7 @@ inline constexpr const char *kUpdateNotifiedPath =
 struct ReadyInfo {
   std::string version;
   std::string sha256;
+  std::string sig;
   std::string summary;
   std::uint64_t size = 0;
   long long downloaded_at = 0;
@@ -152,11 +155,14 @@ inline bool write_ready_info(const ReadyInfo &info) {
   if (!root) {
     return false;
   }
+  // The unpacker reads this file (update_chain.c): keep its fields.
   const bool ok =
+      cJSON_AddNumberToObject(root, "format", ONION_UPDATE_FORMAT) &&
       cJSON_AddStringToObject(root, "version", info.version.c_str()) &&
       cJSON_AddStringToObject(root, "sha256", info.sha256.c_str()) &&
       cJSON_AddNumberToObject(root, "size",
                               static_cast<double>(info.size)) &&
+      cJSON_AddStringToObject(root, "sig", info.sig.c_str()) &&
       cJSON_AddStringToObject(root, "summary", info.summary.c_str()) &&
       cJSON_AddNumberToObject(root, "downloaded_at",
                               static_cast<double>(info.downloaded_at));
@@ -188,10 +194,13 @@ inline bool read_ready_info(ReadyInfo *out, std::string *error) {
   const char *version = onion_cjson::string_item(root.get(), "version", "");
   const char *sha256 = onion_cjson::string_item(root.get(), "sha256", "");
   const char *summary = onion_cjson::string_item(root.get(), "summary", "");
+  const char *sig = onion_cjson::string_item(root.get(), "sig", "");
   const int size = onion_cjson::int_item(root.get(), "size", 0);
   const long long downloaded_at =
       static_cast<long long>(onion_cjson::int_item(root.get(), "downloaded_at", 0));
-  if (!version || !version[0] || !sha256 || !sha256[0] || size <= 0) {
+  // 0.04t wrote no format and no sig: such a file is not a ready update.
+  if (!version || !version[0] || !sha256 || !sha256[0] || size <= 0 ||
+      !sig || !sig[0] || onion_cjson::int_item(root.get(), "format", 0) < 1) {
     if (error)
       *error = "protocol";
     return false;
@@ -199,6 +208,7 @@ inline bool read_ready_info(ReadyInfo *out, std::string *error) {
   out->version = version;
   out->sha256 = sha256;
   out->summary = summary ? summary : "";
+  out->sig = sig;
   out->size = static_cast<std::uint64_t>(size);
   out->downloaded_at = downloaded_at;
   return true;
@@ -239,6 +249,32 @@ inline bool read_check_info(CheckInfo *out) {
   out->fetched_at =
       static_cast<long long>(onion_cjson::int_item(root.get(), "fetched_at", 0));
   return true;
+}
+
+// "version" of a JSON file under update/ ("" when it is missing or broken).
+inline std::string version_in(const char *path) {
+  std::string body;
+  if (!read_text_limited(path, &body, static_cast<std::size_t>(64 * 1024)))
+    return {};
+  onion_cjson::Root root(body);
+  const char *version =
+      root && cJSON_IsObject(root.get())
+          ? onion_cjson::string_item(root.get(), "version", "")
+          : "";
+  return version ? version : "";
+}
+
+// The version the unpacker set aside (rejected.json), "" when none.
+inline std::string rejected_version() { return version_in(kUpdateRejectedPath); }
+
+// The version the unpacker last handed over (attempt), "" when none.
+inline std::string attempt_version() { return version_in(kUpdateAttemptPath); }
+
+// A fresh download or "Try again" starts the counting over.
+inline void clear_rejection() {
+  unlink(kUpdateRejectedPath);
+  unlink(kUpdateAttemptPath);
+  sync_directory(kUpdateDir);
 }
 
 inline bool remove_downloaded_update() {

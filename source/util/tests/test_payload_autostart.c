@@ -4,6 +4,7 @@
 #include <onion/platform.h>
 #include <elfldr_remote.h>
 #include <dirent.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -82,6 +83,12 @@ static void fixture_notify(const char *key, ...) {
 
 static void fixture_step(const char *format, ...) { (void)format; }
 
+static int fixture_open(const char *path, int flags, ...) {
+  char local[512];
+  local_path(path, local, sizeof(local));
+  return open(local, flags);
+}
+
 /* Run the production scanner and loop against temporary files and a fake clock. */
 #define opendir fixture_opendir
 #define if_exists fixture_exists
@@ -92,7 +99,9 @@ static void fixture_step(const char *format, ...) { (void)format; }
 #define bootstrap_notify fixture_notify
 #define sleep fixture_sleep
 #define bootstrap_step fixture_step
+#define open fixture_open
 #include "../../bootstrapper/source/payload_autostart.c"
+#undef open
 #undef opendir
 #undef if_exists
 #undef onion_payload_config_load
@@ -130,6 +139,23 @@ static int test_autostart_schedule(void) {
   TEST_ASSERT_EQ_INT(0, add_payload("disabled.elf", 999, 300, false));
   TEST_ASSERT_EQ_INT(0, add_payload("elfldr.elf", 999, 300, true));
   TEST_ASSERT_EQ_INT(0, add_payload("running.elf", 999, 300, true));
+  /* A copy of AniketosHEN itself, its tag across the scanner's 64 KiB
+     pieces: never started (it would bring a second bootstrapper). */
+  TEST_ASSERT_EQ_INT(0, add_payload("hen.elf", 999, 300, true));
+  {
+    char path[512];
+    local_path("hen.elf", path, sizeof(path));
+    FILE *file = fopen(path, "wb");
+    TEST_ASSERT_TRUE(file != NULL);
+    fputs("\177ELF", file);
+    for (int i = 4; i < 64 * 1024 - 6; ++i)
+      fputc('x', file);
+    fputs(ONION_HEN_VERSION_TAG_PREFIX "0.05a;", file);
+    fclose(file);
+    TEST_ASSERT_TRUE(is_hen_copy("/data/AniketosHEN/payloads/hen.elf"));
+    TEST_ASSERT_TRUE(!is_hen_copy("/data/AniketosHEN/payloads/c.elf"));
+    TEST_ASSERT_TRUE(!is_hen_copy("/data/AniketosHEN/payloads/missing.elf"));
+  }
 
   loader_available = false;
   wait_count = launch_count = event_count = 0;
@@ -192,6 +218,9 @@ static int test_autostart_directory_policy(void) {
   TEST_ASSERT_TRUE(!scans("/data/OnionHEN/payloads"));
   TEST_ASSERT_TRUE(!scans("/user/data/OnionHEN/payloads"));
   TEST_ASSERT_TRUE(!scans("/data/onionhen/payloads"));
+  /* The staged update is started by the unpacker, never as a payload. */
+  TEST_ASSERT_TRUE(!scans("/data/AniketosHEN/update"));
+  TEST_ASSERT_TRUE(!scans("/user/data/AniketosHEN/update"));
   char path[64];
   for (int usb = 0; usb < 4; ++usb) {
     snprintf(path, sizeof(path), "/mnt/usb%d/AniketosHEN/payloads", usb);

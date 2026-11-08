@@ -127,6 +127,8 @@ std::string error_text(const std::string &error) {
     key = "hen_update.error.hash";
   else if (error == "elf")
     key = "hen_update.error.elf";
+  else if (error == "signature")
+    key = "hen_update.error.signature";
   else if (error == "io")
     key = "hen_update.error.io";
   else if (error == "space")

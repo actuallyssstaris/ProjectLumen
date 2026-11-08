@@ -6,6 +6,7 @@
  *   bootstrap_payload — embedded blob, size, SHA-1, LZMA
  *   bootstrap_cache   — /user/data/AniketosHEN/aniketoshen.elf
  *   elfldr_remote     — 9021 memory send
+ *   update_chain      — a newer staged build starts instead (docs/update.md)
  *
  * A cache hit skips LZMA but is still sent as raw ELF bytes: elfldr builds
  * older than Feb 2026 (shipped with some exploit hosts) drop file: URIs
@@ -25,6 +26,7 @@
 
 #include "bootstrap_cache.h"
 #include "bootstrap_payload.h"
+#include "update_chain_run.h"
 
 int32_t sceKernelSendNotificationRequest(int32_t device, void *req, size_t size,
                                          int32_t blocking);
@@ -58,6 +60,9 @@ int main(void) {
              "another bootstrapper");
     return 0;
   }
+
+  if (update_chain_run())
+    return 0;
 
   uint8_t expected_sha1[SHA1_DIGEST_SIZE];
   const bool have_sha1 = bootstrap_payload_expected_sha1(expected_sha1);
