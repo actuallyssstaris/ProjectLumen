@@ -40,6 +40,7 @@ along with this program; see the file COPYING. If not, see
 #include <onion/ready.h>
 
 #include <atomic>
+#include <cerrno>
 #include <cstdio>
 #include <cstring>
 #include <cstdint>
@@ -825,13 +826,19 @@ void setup_proc_hooks() {
 
 /* One copy of this module per ShellUI. A second one (a repeated or retried
    injection) would hook everything again on top of the first: its detours
-   find "already hooked" and it turns features off. The mark is a variable
-   in ShellUI's own environment (its libc, not this module's), so it lives
-   exactly as long as this process image: a restarted ShellUI starts clean. */
+   find "already hooked" and it turns features off. The claim is a file per
+   ShellUI pid created with O_EXCL, so of two copies starting together only
+   one gets it; the daemon removes it when a new ShellUI image starts. The
+   second line is a variable in ShellUI's own environment (its libc, not
+   this module's), which lives exactly as long as this process image and
+   also stops a copy from a build without the claim file. */
 constexpr char kModuleActiveEnv[] = "ANIKETOSHEN_SHELLUI_MODULE";
 using GetEnvFn = char* (*)(const char*);
 using SetEnvFn = int (*)(const char*, const char*, int);
 SetEnvFn s_shellui_setenv = nullptr;
+char s_claim_name[64] = {};
+/* Why claim_shellui refused, logged once the log is configured. */
+const char* s_claim_refused = nullptr;
 /* Set once this copy may have changed ShellUI: from then on a failure keeps
    the marks, so no second copy is injected over a half-done first. */
 bool s_shellui_touched = false;
@@ -843,15 +850,26 @@ bool claim_shellui(pid_t pid) {
       kernel_dynlib_dlsym(-1, libc, "getenv"));
   s_shellui_setenv = reinterpret_cast<SetEnvFn>(
       kernel_dynlib_dlsym(-1, libc, "setenv"));
-  if (!get || !s_shellui_setenv) {
+  if (!get || !s_shellui_setenv)
     s_shellui_setenv = nullptr;
-    LOG_WARN("ShellUI libc getenv/setenv not found: second-copy check off");
-    return true;
-  }
-  const char* active = get(kModuleActiveEnv);
-  if (active && active[0] == '1')
+  const char* active = s_shellui_setenv ? get(kModuleActiveEnv) : nullptr;
+  if (active && active[0] == '1') {
+    s_claim_refused = "ShellUI's environment marks a running copy";
     return false;
-  s_shellui_setenv(kModuleActiveEnv, "1", 1);
+  }
+  snprintf(s_claim_name, sizeof(s_claim_name), ONION_READY_TOOLBOX_CLAIM_FMT,
+           static_cast<int>(pid));
+  if (!onion_ready_claim(s_claim_name)) {
+    if (errno == EEXIST) {
+      s_claim_name[0] = '\0'; /* the other copy's, not ours to remove */
+      s_claim_refused = "the claim file is taken";
+      return false;
+    }
+    /* Cannot create it at all: the environment check alone guards. */
+    s_claim_name[0] = '\0';
+  }
+  if (s_shellui_setenv)
+    s_shellui_setenv(kModuleActiveEnv, "1", 1);
   return true;
 }
 
@@ -861,6 +879,8 @@ void release_shellui() {
     return;
   if (s_shellui_setenv)
     s_shellui_setenv(kModuleActiveEnv, "0", 1);
+  if (s_claim_name[0])
+    onion_ready_clear(s_claim_name);
   onion_ready_clear(ONION_READY_TOOLBOX_LOADING);
 }
 
@@ -917,10 +937,17 @@ int main(int argc, char const* argv[]) {
   onion_log_configure(ONION_DIST_NAME " shellui", ONION_DIST_SHELLUI_LOG_PATH);
   if (!first_copy) {
     LOG_ERROR("another " ONION_DIST_NAME " ShellUI module already runs in "
-              "this ShellUI (pid %d): this copy does nothing",
-              static_cast<int>(pid));
+              "this ShellUI (pid %d; %s): this copy does nothing",
+              static_cast<int>(pid), s_claim_refused);
     return 0;
   }
+  if (!s_claim_name[0])
+    LOG_WARN("one-copy claim file not available; ShellUI's environment "
+             "alone guards against a second copy");
+  if (!s_shellui_setenv)
+    LOG_WARN("ShellUI libc getenv/setenv not found: environment check off");
+  LOG_INFO("claimed ShellUI pid %d for this module copy",
+           static_cast<int>(pid));
   LOG_INFO("=========== " ONION_DIST_NAME " ShellUI module starting ===========");
   ConsoleExports::LogResolved();
   LOG_DEBUG("Starting ShellUI Module ....");
@@ -1003,6 +1030,9 @@ int main(int argc, char const* argv[]) {
   toolbox_i18n::apply_system_or_ui_lang(g_settings.ui_lang);
 
   shellui_hooks_publish_ready();
+  /* Home and Control Center may have started before our hooks could see
+     it: their reloads below wait until both have been up the settle time. */
+  shellui_note_hooks_published();
   /* From here on this process logs from the render thread, which must never
      wait for I/O: hand records to the background writer. Start-up above stays
      synchronous on purpose, so if ShellUI dies while the hooks are being
@@ -1018,8 +1048,9 @@ int main(int argc, char const* argv[]) {
   shellui_request_home_reload();
   /* Control Center hosts the browser's card and does not restart by itself;
      it has to, for the script that sizes the card, forces the dot and draws
-     the custom clock to get in. */
-  shellui_request_presence_reload(4000, false);
+     the custom clock to get in. Home's reload above now waits the 4 s
+     settle time too: 6 s keeps the two off the same tick. */
+  shellui_request_presence_reload(6000, false);
   hooked = true;
   run_keep_alive();
   return 0;

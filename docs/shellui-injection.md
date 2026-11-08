@@ -22,7 +22,21 @@ daemon: cmd_enable_toolbox()          [daemon/source/daemon_inject.cpp]
 ```
 
 The remote stager terminates with `int3`. `pt_call2` waits for that stop before
-restoring the interrupted ShellUI registers.
+restoring the interrupted ShellUI registers. A different stop that comes first
+(a signal for another ShellUI thread) is passed back to its thread (SIGSTOP and
+foreign SIGTRAPs are dropped) and `pt_call2` waits again; only the stager's own
+`int3` (rip just past it, inside the stager) is the point where the hijacked
+thread is the one stopped and its registers can be written back.
+
+`inject_elf` reports how far it got (`onion_inject_stage`, `onion/inject_stage.h`):
+attach, ELF load, bootstrap, thread start, done. The daemon retries a failure
+only before the thread-start stage (up to 3 attempts, 2 s apart). From the
+moment the stager is handed to ShellUI the module's thread may run, possibly
+seconds later on a busy ShellUI, so the daemon never injects again and waits
+for the ready marker with the normal 45 s timeout. Log lines:
+`toolbox injection attempt N failed at <stage>, retrying` and
+`toolbox injection attempt N failed at thread start; the module may be
+starting, waiting for it instead of injecting again`.
 
 ## Readiness identity
 
@@ -43,11 +57,20 @@ The first thing `shellui.elf` does is write its PID to
 `/system_tmp/onionhen/ready/toolbox_loading`. A matching PID means a copy
 already runs in that ShellUI: the daemon waits for it and never injects a
 second one, also when an injection attempt reported a failure after the
-module thread started. In the process, the module sets
+module thread started.
+
+The module claims its ShellUI before anything else by creating
+`/system_tmp/onionhen/ready/toolbox_claim_<pid>` with `O_CREAT|O_EXCL`
+(`onion_ready_claim`): of two copies starting together only one can create it.
+The daemon removes that file when SceSysCore reports a new ShellUI image for
+the pid (`NOTE_EXEC`). As a second line the module also sets
 `ANIKETOSHEN_SHELLUI_MODULE=1` in ShellUI's own environment (looked up in
-`libSceLibcInternal.sprx`); a second copy that finds it logs that and exits
-without hooking anything. A failure before the module changes ShellUI clears
-both marks so a later request can try again.
+`libSceLibcInternal.sprx`), which also stops a copy from an older build. A copy
+that loses either check logs `another AniketosHEN ShellUI module already runs
+in this ShellUI (pid N; <reason>): this copy does nothing` and returns before
+any hook; the winner logs `claimed ShellUI pid N for this module copy`. A
+failure before the module changes ShellUI clears the marks and the claim file
+so a later request can try again.
 
 While a Big App (game or app) runs, the daemon holds the injection back and
 shows `notify.toolbox.waiting_for_app` until it closes (cold start, rest
@@ -92,6 +115,21 @@ keep callbacks coherent during that window:
 
 Controller, navigation, render, registry, capture, and resource hooks call
 their original functions until the lifecycle barrier reaches `Ready`.
+
+## Home and Control Center reloads after injection
+
+After the hooks are published the module reloads Home (`NPXS40002`) and
+Control Center (`NPXS40003`, requested for 6 s after publish so it never lands
+on Home's tick) so their scripts get in. Neither is reloaded
+before it has been up 4 s (`kRnAppSettleMs`): its start is the last time our
+`RunScript` hook saw its bundle start, or, when that was never seen (we came
+into a ShellUI that was still starting and the bundle already ran), the moment
+the hooks were published. Reloading Home a second into its start hung ShellUI.
+A held reload is retried every UI tick. Expected log order on a fresh inject:
+`queued NPXS40002 home reload for next UI tick`, then about 4 s later
+`applying NPXS40002 home reload on UI thread`, about 2 s after that
+`applying NPXS40003 Control Center reload (presence dot, clock)`, each followed
+by `[HOMEJS] RunScript in '...rnps-home...'` / `'...rnps-control-center...'`.
 
 ## Failure behavior
 

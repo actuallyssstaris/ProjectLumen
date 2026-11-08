@@ -17,15 +17,32 @@ void shellui_request_home_reload_after(int delay_ms) {
   s_home_reload_due_ms.store(now_ms() + delay_ms, std::memory_order_release);
 }
 
-/* When Home's bundle last started to run; 0 before the first time. A
-   reload asked for while Home is still starting waits until it has been up
-   kHomeSettleMs: three switches flipped in a row once reloaded Home a second
-   into its start, and ShellUI hung (2026-10-17, slim 11.40). */
+/* When Home's bundle last started to run; 0 when not seen. A reload asked
+   for while Home is still starting waits until it has been up
+   kRnAppSettleMs: three switches flipped in a row once reloaded Home a
+   second into its start, and ShellUI hung (2026-10-17, slim 11.40). When we
+   come into a ShellUI that is still starting, Home's bundle already runs and
+   its start is never seen: then the moment our hooks went live counts. */
 static std::atomic<int64_t> s_home_started_ms{0};
-static constexpr int64_t kHomeSettleMs = 4000;
+static std::atomic<int64_t> s_control_center_started_ms{0};
+static std::atomic<int64_t> s_hooks_published_ms{0};
 
 void shellui_note_home_start(void) {
   s_home_started_ms.store(now_ms(), std::memory_order_release);
+}
+
+void shellui_note_control_center_start(void) {
+  s_control_center_started_ms.store(now_ms(), std::memory_order_release);
+}
+
+void shellui_note_hooks_published(void) {
+  s_hooks_published_ms.store(now_ms(), std::memory_order_release);
+}
+
+static bool settling(const std::atomic<int64_t> &started) {
+  return rn_app_settling(now_ms(), started.load(std::memory_order_acquire),
+                         s_hooks_published_ms.load(std::memory_order_acquire),
+                         kRnAppSettleMs);
 }
 
 bool shellui_home_reload_held(std::atomic<bool> &pending) {
@@ -36,8 +53,7 @@ bool shellui_home_reload_held(std::atomic<bool> &pending) {
     pending.store(true, std::memory_order_release);
   if (!pending.load(std::memory_order_acquire))
     return true;
-  const int64_t started = s_home_started_ms.load(std::memory_order_acquire);
-  return started != 0 && now_ms() - started < kHomeSettleMs;
+  return settling(s_home_started_ms);
 }
 
 /* When the presence-dot reload is due; 0 when none is. */
@@ -56,11 +72,14 @@ void shellui_poll_presence_reload(void) {
   const int64_t due = s_presence_reload_due_ms.load(std::memory_order_acquire);
   if (due == 0 || now_ms() < due)
     return;
+  /* kept due: tried again each tick until Control Center has settled */
+  if (settling(s_control_center_started_ms))
+    return;
   s_presence_reload_due_ms.store(0, std::memory_order_release);
   const bool home =
       s_presence_reload_home_too.exchange(false, std::memory_order_acq_rel);
-  LOG_INFO("reloading %sControl Center for its script (presence dot, clock)",
-           home ? "Home and " : "");
+  LOG_INFO("applying NPXS40003 Control Center reload%s (presence dot, clock)",
+           home ? ", Home queued too" : "");
   /* Home through its own queue: one reload however many asked, never into a
      Home still starting, and not on the same tick as the Control Center. */
   if (home)

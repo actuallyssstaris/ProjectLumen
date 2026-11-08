@@ -14,8 +14,11 @@
 
 #include <dlfcn.h>
 
-bool Inject_Toolbox(int pid, uint8_t * elf)
-{                                  
+/* stage_out (may be NULL): how far the injection got, also on failure */
+bool Inject_Toolbox(int pid, uint8_t * elf, onion_inject_stage * stage_out)
+{
+    if (stage_out)
+        *stage_out = ONION_INJECT_ATTACH;                                  
     if(pid < 0 || !elf){
         notify_send("Invalid ToolBox arguments");
         return false;
@@ -25,7 +28,7 @@ bool Inject_Toolbox(int pid, uint8_t * elf)
     if (target_proc)
     {
         /* the caller reports a failure: KB+M only logs it, Toolbox notifies */
-        success = inject_elf(target_proc, elf);
+        success = inject_elf(target_proc, elf, stage_out);
 
         free(target_proc);
     }

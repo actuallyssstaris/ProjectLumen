@@ -93,6 +93,24 @@ bool onion_ready_clear(const char *name) {
   return true;
 }
 
+bool onion_ready_claim(const char *name) {
+  char path[256];
+  if (!onion_ready_path(name, path, sizeof(path))) {
+    errno = EINVAL;
+    return false;
+  }
+  ensure_root();
+  int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0666);
+  if (fd < 0) {
+    return false;
+  }
+  if (write(fd, "1", 1) != 1) {
+    /* the file existing is the claim; its contents are informational */
+  }
+  close(fd);
+  return true;
+}
+
 bool onion_ready_is_set(const char *name) {
   char path[256];
   if (!onion_ready_path(name, path, sizeof(path))) {

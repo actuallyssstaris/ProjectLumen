@@ -205,6 +205,7 @@ TEST_CXX_SRCS := \
 	test_plugin_manager.cpp \
 	test_trampoline_arena.cpp \
 	test_hook_lifecycle.cpp \
+	test_rn_reload_policy.cpp \
 	test_hotpatch.cpp \
 	test_x64_relocator.cpp \
 	test_main.cpp

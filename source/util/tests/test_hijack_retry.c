@@ -2,6 +2,7 @@
 #include "test_harness.h"
 
 #include <onion/hijack_retry.h>
+#include <onion/inject_stage.h>
 
 static int test_alive_retries_until_max(void) {
   /* Process alive → keep retrying until attempt reaches max. */
@@ -31,6 +32,17 @@ static int test_inverted_legacy_bug_regression(void) {
   return 0;
 }
 
+static int test_inject_retry_only_before_thread(void) {
+  /* nothing of the module runs yet: safe to inject again */
+  TEST_ASSERT_TRUE(onion_inject_failure_retryable(ONION_INJECT_ATTACH));
+  TEST_ASSERT_TRUE(onion_inject_failure_retryable(ONION_INJECT_LOAD));
+  TEST_ASSERT_TRUE(onion_inject_failure_retryable(ONION_INJECT_BOOTSTRAP));
+  /* the stager ran or may have: a retry would load a second copy */
+  TEST_ASSERT_TRUE(!onion_inject_failure_retryable(ONION_INJECT_THREAD));
+  TEST_ASSERT_TRUE(!onion_inject_failure_retryable(ONION_INJECT_DONE));
+  return 0;
+}
+
 int test_hijack_retry_suite(void) {
   int failures = 0;
   failures +=
@@ -39,5 +51,7 @@ int test_hijack_retry_suite(void) {
       onion_test_run("hijack_retry.dead_stops", test_dead_process_stops_immediately);
   failures += onion_test_run("hijack_retry.alive_not_abort",
                              test_inverted_legacy_bug_regression);
+  failures += onion_test_run("inject_retry.only_before_thread",
+                             test_inject_retry_only_before_thread);
   return failures;
 }

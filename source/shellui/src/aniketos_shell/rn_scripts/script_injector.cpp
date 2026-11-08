@@ -399,6 +399,7 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     shellui_note_home_start();
     note_app_start(s_home_starts, "Home");
   } else if (control_center) {
+    shellui_note_control_center_start();
     note_app_start(s_control_center_starts, "Control Center");
   }
   /* the custom tabs of the Home that is starting */

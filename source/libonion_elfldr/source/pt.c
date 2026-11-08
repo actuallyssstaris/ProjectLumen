@@ -334,22 +334,56 @@ pt_call2(pid_t pid, intptr_t addr, ...)
   /*
    * CRITICAL (kylin-core): wait for the target to actually stop on int3 before
    * restoring registers. Without waitpid, bak_reg is restored while bootstrap
-   * is still running inside SceShellUI → crash / freeze / hard reboot.
+   * is still running inside SceShellUI -> crash / freeze / hard reboot.
+   *
+   * Another stop can come first on a busy ShellUI (a signal for one of its
+   * threads). Returning there left the hijacked thread running the stager
+   * with no tracer and the saved registers never restored, so ShellUI died
+   * later. Instead: hand that signal back to its thread (SIGSTOP and a
+   * SIGTRAP that is not the stager's are dropped), continue, and wait again
+   * until the stager's int3, which is the only stop where the hijacked
+   * thread is the one stopped and bak_reg can be written back. On exit or a
+   * fatal signal there is nothing left to restore.
    */
-  int status = 0;
-  if (waitpid(pid, &status, 0) == -1) {
-    return -1;
-  }
+  for(int stops = 0; ; ++stops) {
+    int status = 0;
+    if (waitpid(pid, &status, 0) == -1) {
+      return -1;
+    }
+    if (!WIFSTOPPED(status)) {
+      LOG_ERROR("[DEBUG-PT] target ended during stager status=0x%x", status);
+      errno = ESRCH;
+      return -1;
+    }
 
-  /* Only the stager's terminal INT3 is a valid synchronization point.  If
-   * another stop/termination is observed, fail closed and never restore the
-   * old register set while bootstrap code may still be executing. */
-  if (!WIFSTOPPED(status) || WSTOPSIG(status) != SIGTRAP) {
-    LOG_ERROR("[DEBUG-PT] unexpected stager wait status=0x%x stopped=%d sig=%d",
-                status, WIFSTOPPED(status),
-                WIFSTOPPED(status) ? WSTOPSIG(status) : -1);
-    errno = EPROTO;
-    return -1;
+    int sig = WSTOPSIG(status);
+    if (sig == SIGTRAP) {
+      struct reg now;
+      /* int3 leaves rip one past it, inside the stager (a few bytes, mapped
+         alone) */
+      if (pt_getregs(pid, &now) == 0 &&
+          (uintptr_t)now.r_rip > (uintptr_t)addr &&
+          (uintptr_t)now.r_rip <= (uintptr_t)addr + 0x4000) {
+        break;
+      }
+      sig = 0;
+    } else if (sig == SIGSTOP) {
+      sig = 0;
+    }
+    /* shortcut: bounded so a target that never reaches the int3 cannot hold
+       the daemon's injection lock forever; registers stay unrestored then */
+    if (stops >= 256) {
+      LOG_ERROR("[DEBUG-PT] stager never reached its int3 (last sig=%d)",
+                WSTOPSIG(status));
+      errno = EPROTO;
+      return -1;
+    }
+    LOG_WARN("[DEBUG-PT] stop sig=%d before the stager's int3; %s and "
+             "waiting again", WSTOPSIG(status),
+             sig ? "passed through" : "dropped");
+    if (pt_continue(pid, sig) != 0) {
+      return -1;
+    }
   }
 
   if (pt_setregs(pid, &bak_reg) != 0) {

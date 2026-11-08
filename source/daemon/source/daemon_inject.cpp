@@ -16,11 +16,14 @@
 #include <ps5/kernel.h>
 #include <atomic>
 #include <cstdint>
+#include <cstdio>
 #include <pthread.h>
 #include <unistd.h>
 
+#include <onion/inject_stage.h>
+
 extern "C" {
-bool Inject_Toolbox(int pid, uint8_t *elf);
+bool Inject_Toolbox(int pid, uint8_t *elf, onion_inject_stage *stage_out);
 extern uint8_t shellui_elf_start[];
 int sceSystemServiceGetAppIdOfRunningBigApp(void);
 }
@@ -232,28 +235,35 @@ bool toolbox_inject_immediate(pid_t expected_pid = 0) {
         /* the last line before a panic inside the injection must be on disk */
         onion_log_sync();
         /* Right after a cold boot the first try can fail (kernel mprotect
-           refused): try again a couple of times before giving up. */
+           refused): try again a couple of times, but only while the failure
+           came before the module's thread could start. After that a busy
+           ShellUI can start it seconds later, and a retry loaded a second
+           copy (13.60: "already hooked" detours, RunScript not hooked). */
         constexpr int kAttempts = 3;
         for (int attempt = 1; attempt <= kAttempts; ++attempt) {
+          onion_inject_stage stage = ONION_INJECT_ATTACH;
           {
             /* libNineS keeps global ptrace state: one injection at a time */
             std::lock_guard<std::mutex> lock(onion::daemon::inject_mutex());
-            if (Inject_Toolbox(static_cast<int>(pid), shellui_elf_start))
+            if (Inject_Toolbox(static_cast<int>(pid), shellui_elf_start,
+                               &stage))
               return true;
+          }
+          if (!onion_inject_failure_retryable(stage)) {
+            LOG_WARN("toolbox injection attempt %d failed at %s; the module "
+                     "may be starting, waiting for it instead of injecting "
+                     "again",
+                     attempt, onion_inject_stage_name(stage));
+            onion_log_sync();
+            /* the caller waits for the ready marker with its full timeout */
+            return true;
           }
           if (attempt == kAttempts || !isProcessAlive(pid))
             break;
-          sleep(2);
-          /* A failure reported after the module's thread was started (a late
-             ptrace step) leaves it running: a retry would load it twice. */
-          if (onion_ready_matches_pid(ONION_READY_TOOLBOX_LOADING, pid)) {
-            LOG_WARN("toolbox injection attempt %d reported a failure, but "
-                     "the module started; not injecting again",
-                     attempt);
-            return true;
-          }
-          LOG_WARN("toolbox injection attempt %d failed, retrying", attempt);
+          LOG_WARN("toolbox injection attempt %d failed at %s, retrying",
+                   attempt, onion_inject_stage_name(stage));
           onion_log_sync();
+          sleep(2);
         }
         return false;
       },
@@ -362,6 +372,11 @@ void toolbox_on_new_shellui(pid_t pid) {
   /* NOTE_EXEC denotes a new image, even when the kernel reuses the PID. */
   onion_ready_clear(ONION_READY_TOOLBOX);
   onion_ready_clear(ONION_READY_TOOLBOX_LOADING);
+  /* the module's one-copy claim belongs to the old image of this pid */
+  char claim[64];
+  snprintf(claim, sizeof(claim), ONION_READY_TOOLBOX_CLAIM_FMT,
+           static_cast<int>(pid));
+  onion_ready_clear(claim);
   if (daemon_power_state_is_sleeping()) {
     toolbox_remember_pid(pid);
     LOG_INFO("rest: NOTE_EXEC during standby; defer ShellUI injection pid=%d",

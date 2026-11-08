@@ -41,6 +41,7 @@ extern "C" int test_ipc_client_suite(void);
 extern "C" int test_toolbox_injection_suite(void);
 extern "C" int test_trampoline_arena_suite(void);
 extern "C" int test_hook_lifecycle_suite(void);
+extern "C" int test_rn_reload_policy_suite(void);
 extern "C" int test_hijack_retry_suite(void);
 extern "C" int test_ps5_settings_ui_suite(void);
 extern "C" int test_toolbox_route_suite(void);
@@ -118,6 +119,7 @@ int main() {
   failures += test_toolbox_injection_suite();
   failures += test_trampoline_arena_suite();
   failures += test_hook_lifecycle_suite();
+  failures += test_rn_reload_policy_suite();
   failures += test_hijack_retry_suite();
   failures += test_ps5_settings_ui_suite();
   failures += test_toolbox_route_suite();

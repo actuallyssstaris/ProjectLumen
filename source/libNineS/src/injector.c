@@ -98,9 +98,12 @@ void init_remote_function_pointers(pid_t pid)
 }
 
 
-int inject_elf(struct proc* proc, void* elf)
+int inject_elf(struct proc* proc, void* elf, onion_inject_stage* stage_out)
 {
     int status = true;
+    onion_inject_stage stage_local;
+    onion_inject_stage* stage = stage_out ? stage_out : &stage_local;
+    *stage = ONION_INJECT_ATTACH;
     uint64_t original_authid = 0;
     int ptrace_authid_changed = 0;
     uint64_t sce_ptr_mem;
@@ -138,6 +141,7 @@ int inject_elf(struct proc* proc, void* elf)
 
     LOG_DEBUG("[+] Attached to %d! [+]", proc->pid);
     attached = true;
+    *stage = ONION_INJECT_LOAD;
 
     init_remote_function_pointers(proc->pid);
 
@@ -152,6 +156,7 @@ int inject_elf(struct proc* proc, void* elf)
         goto detach;
     }
     LOG_DEBUG("[+] elfldr_load ok entry=%#lx", (unsigned long)entry);
+    *stage = ONION_INJECT_BOOTSTRAP;
 
     LOG_DEBUG("[+] Allocating payload args on %d...[+]", proc->pid);
     intptr_t args = elfldr_payload_args(proc->pid);
@@ -216,6 +221,9 @@ int inject_elf(struct proc* proc, void* elf)
     }
 
     LOG_DEBUG("[+] Triggering entrypoint... [+]");
+    /* From here the stager may create the module's thread, even when
+       pt_call2 reports a failure: the caller must not inject again. */
+    *stage = ONION_INJECT_THREAD;
     //
     // Call until hit a breakpoint (stager ends with int3; pt_call2 waits)
     //
@@ -225,6 +233,7 @@ int inject_elf(struct proc* proc, void* elf)
         status = false;
         goto detach;
     }
+    *stage = ONION_INJECT_DONE;
 
 detach:
     if (pt_detach(proc->pid, 0) == 0)

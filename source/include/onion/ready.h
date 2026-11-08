@@ -31,6 +31,10 @@ extern "C" {
 /* PID of the ShellUI the Toolbox module started in (written first thing, long
  * before "toolbox"): the daemon injects no second copy into that process. */
 #define ONION_READY_TOOLBOX_LOADING "toolbox_loading"
+/* Per ShellUI pid ("toolbox_claim_<pid>"): created with O_EXCL by the one
+ * Toolbox module copy that may run in that process; the daemon removes it
+ * when a new ShellUI image starts under the pid. */
+#define ONION_READY_TOOLBOX_CLAIM_FMT "toolbox_claim_%d"
 
 /*
  * Runtime flags (same storage as ready markers; typed names replace ad-hoc
@@ -48,6 +52,10 @@ extern "C" {
 bool onion_ready_signal(const char *name);
 bool onion_ready_clear(const char *name);
 bool onion_ready_is_set(const char *name);
+/* Atomically create the marker: true only for the one caller that created
+ * it. False with errno EEXIST when it already exists; other errno when it
+ * could not be created at all. */
+bool onion_ready_claim(const char *name);
 
 /*
  * Process-instance readiness.

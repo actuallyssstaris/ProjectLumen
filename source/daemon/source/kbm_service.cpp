@@ -33,8 +33,10 @@
 #include <sys/user.h>
 #include <unistd.h>
 
+#include <onion/inject_stage.h>
+
 extern "C" {
-bool Inject_Toolbox(int pid, uint8_t *elf);
+bool Inject_Toolbox(int pid, uint8_t *elf, onion_inject_stage *stage_out);
 extern const uint8_t kbm_agent_elf_start[];
 extern const int kbm_agent_elf_size;
 }
@@ -217,7 +219,8 @@ uint64_t inject_agent(const Game &game, uint32_t gen, bool replacing) {
       s_injected_at = time(nullptr);
     }
     injected = Inject_Toolbox(static_cast<int>(pid),
-                              const_cast<uint8_t *>(kbm_agent_elf_start));
+                              const_cast<uint8_t *>(kbm_agent_elf_start),
+                              nullptr);
   }
   if (!injected) {
     LOG_ERROR("[kbm] %s pid=%d: agent injection failed", game.title_id.c_str(),

@@ -2,6 +2,7 @@
 #include "test_harness.h"
 #include <onion/ready.h>
 
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -110,6 +111,22 @@ static int test_process_instance_rejects_plain_marker_value(void) {
   return 0;
 }
 
+static int test_ready_claim_once(void) {
+  char name[64];
+  snprintf(name, sizeof(name), ONION_READY_TOOLBOX_CLAIM_FMT, 4242);
+  onion_ready_clear(name);
+  TEST_ASSERT_TRUE(onion_ready_claim(name));
+  errno = 0;
+  TEST_ASSERT_TRUE(!onion_ready_claim(name));
+  TEST_ASSERT_EQ_INT(EEXIST, errno);
+  /* cleared for a new ShellUI image: claimable again */
+  onion_ready_clear(name);
+  TEST_ASSERT_TRUE(onion_ready_claim(name));
+  onion_ready_clear(name);
+  TEST_ASSERT_TRUE(!onion_ready_claim("../evil"));
+  return 0;
+}
+
 int test_ready_suite(void) {
   int failures = 0;
   failures += onion_test_run("ready_signal_wait_clear", test_ready_signal_wait_clear);
@@ -124,5 +141,6 @@ int test_ready_suite(void) {
                              test_process_instance_marker);
   failures += onion_test_run("ready_process_plain_marker_value",
                              test_process_instance_rejects_plain_marker_value);
+  failures += onion_test_run("ready_claim_once", test_ready_claim_once);
   return failures;
 }
