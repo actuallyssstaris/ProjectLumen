@@ -92,6 +92,7 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **Home screen customization** — video or picture background with effects and PlayStation particles, clock and date, circular or rounded game tiles, custom (also animated GIF/WebP) game icons, custom (also animated GIF/WebP) account avatar, avatar status dot
 - **Payload Manager** - installed payloads, a curated online catalog with icons, categories, search, installs and updates over HTTPS, included payloads (kstuff, ShadowMountPlus) and an Autostart list you rearrange in place; see [docs/payload-center.md](docs/payload-center.md)
 - **HEN Update Manager** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 and signature check, and the downloaded build starts the next time you load AniketosHEN, whatever loader you use; see [docs/update.md](docs/update.md)
+- **Connect from PC & Phone** — a web server on the console with its address and a QR code to scan; see [Connect from PC & Phone](#connect-from-pc--phone)
 - **HEN button menu** — the top-bar button now opens a menu: HEN Toolbox, package install from `/data` and USB, payloads, cheats, Internet connection switch, unload; the button also appears on firmware the byte patch has no profile for
 - **Home tabs** - Games, Media and up to two custom tabs, all renameable and each with a system glyph icon; show, hide, reorder and delete custom tabs, L1/R1 step through every visible tab in the bar's order, and copy or move titles between tabs from a game's Options menu
 - **Game Options menu** — Cheats, trophy unlock, **Copy / Move** and **Hide App** on a game's or app's Options menu, with a Hidden apps page that brings hidden tiles back
@@ -102,7 +103,7 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **Controller tools** — light bar colours and animations, player lights, vibration test, console sound mirrored to the DualSense speaker
 - **Console tools** — power LED colour, buzzer, live hardware information, fan threshold from the Shell Menu
 - **Error reports** — failed starts, crashes and failed imports are kept, scrubbed of IDs, and can be sent to the publisher's relay
-- **x5Guard™** — AniketosHEN's blockers, App Dumper and diagnostics: its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner, the App Dumper saves the system's apps for developers, and Diagnostics reports what broke on a firmware; see [x5Guard™](#x5guard)
+- **x5Guard™** — AniketosHEN's blockers, System UI Dumper and diagnostics: its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner, the System UI Dumper saves the PS5's own interface apps (never games) for developers, and Diagnostics reports what broke on a firmware; see [x5Guard™](#x5guard)
 - **PIN lock** (off by default) — a PIN before the Toolbox, the Shell Menu and the HEN button menu open, for consoles children use; see [PIN lock](#pin-lock)
 - **Debug toggles** — the system's DevKit/TestKit info overlay and the "expired" banner
 - **Translations** — the Shell Menu, keyboard & mouse, Payload Manager, HEN Update Manager and the other new pages in all 14 language catalogs
@@ -210,8 +211,8 @@ never start while it is being loaded.
 
 ### Toolbox
 
-The Toolbox opens with two direct entries, **HEN Update Manager** and
-**Payload Manager**, followed by the groups: Content Install & Management
+The Toolbox opens with three direct entries, **HEN Update Manager**,
+**Payload Manager** and **Connect from PC & Phone**, followed by the groups: Content Install & Management
 (Package Installer, Add-on Content Manager, Plugins), Game Tools, Account &
 Remote Play, Monitoring & Display, System & Hardware, Preferences, Advanced
 Debug and About.
@@ -234,6 +235,147 @@ Forgot the PIN? Delete that file over FTP, or put an empty file named
 `no_pin_lock` on the first USB drive (`/mnt/usb0`): while it is plugged in the
 lock is off, and **Set or change PIN** / **Remove PIN** work without the old
 PIN.
+
+### Connect from PC & Phone
+
+**Toolbox → Connect from PC & Phone** starts a small web server on the
+console. The page shows the address (`http://<network name>.local:<port>/`)
+in big type with the console's IP address under it and a QR code to scan with
+a phone, the server's state (off, running, port in use, no network) and five
+rows: a **Web server** switch, a **Port** (1024 to 65535, default 5055; 9020,
+9021, 9047 and 9048 are AniketosHEN's own), a **Network name**, a **PIN**
+(empty for none, or 4 to 8 digits) and **Access without approval** (off by
+default; see below). The `.local` name stays the same when the router gives
+the console a new IP address, so a bookmark or a home-screen icon keeps
+working. **Network name** is empty by default (automatic: `ps5-` and the
+console's name); your own may use a-z, 0-9 and `-` (not first or last), up to
+40 characters. While the server is not running the card shows the IP address.
+
+The console's web page is a remote control for AniketosHEN, with five tabs
+(top bar on a computer, with Settings and Power at its right end and the live
+readings in a small bar at the bottom; bottom bar on a phone, the readings under
+the title), updated live while it is open. It speaks the language AniketosHEN
+uses (the Toolbox language, or the console's); **Settings & About → Language**
+picks another one for that browser:
+
+- **Console**: model, firmware, IP address and which AniketosHEN parts run
+  under the AniketosHEN version; a pencil on the Home look at the top picks
+  the Home background (video, picture or none, and the particles) from the
+  Shell Menu's choices or uploads a new file, and the TV changes with it; the
+  running game on its own background picture with its frame rate; the update
+  button next to the version (check, download with progress and restart to
+  finish) and a power button (Rest Mode, restart and power off); the
+  **Console**, **Customize**, **Overlay** and **Misc** sections open the Shell
+  Menu's own pages right there (console information, hidden apps, power, fan,
+  power indicator, buzzer; Home screen and system look; Home and in-game
+  overlays; controller, keyboard, debug), next to pages for live readings
+  (temperatures, fan, memory, storage), AniketosHEN and console details:
+  serial number, console IDs, MAC address,
+  console name and account only after you choose **Allow** on the PS5 (they
+  hide again after 10 minutes); and **Games & apps**: your
+  installed games, apps and homebrew with their icons, versions and sizes,
+  search, filters (hidden ones too) and every detail of a title, to start one
+  on the TV or close the one that runs.
+- **Payloads**: run and stop payloads, send an `.elf` from the phone or PC
+  (up to 64 MB, saved in `/data/AniketosHEN/payloads`), choose what starts with
+  AniketosHEN and drag to set the order and delay, install and update from the
+  catalog, add or remove catalog sources, and manage ELF plugins and game
+  plugins.
+- **Toolbox** and **Shell Menu**: every page and option of the Toolbox and the
+  Shell Menu, in the console's language, changed exactly as on the console,
+  including plugins' own settings pages, the cheat collection download and
+  the update check with their progress, adding and deleting keyboard & mouse
+  profiles, layers and bindings, and creating, renaming, giving an icon to
+  (picked from a grid of the console's own glyphs) and deleting Home tabs.
+  In the Shell Menu the menu's position is set by dragging it on a picture of
+  the screen, the switch styles and fonts show a preview of each, the serial
+  number shows after the same **Allow** as the Console tab, and every folder
+  row (Home videos and pictures, avatars, game icons, particle pictures,
+  fonts) takes an upload from the phone or PC into that folder, which the
+  menu then lists. Toolbox rows that need the controller or the TV (the
+  Toolbox PIN lock, capturing a key, Package Installer) say **On PS5**.
+- **Logs**: AniketosHEN's log files, with a filter, follow mode, copy and save.
+
+The page also lists the installed games and apps (PS5, PS4 and homebrew) with
+their icons, versions, sizes and whether they are hidden on Home, and can start
+one on the TV or close the game that runs (unsaved progress is lost, as with
+**Close game** on the console).
+
+The trophy sets of the signed-in user (PS5 and PS4 games, as the Trophies app
+lists them) can be read with every trophy's grade, description, icon and
+unlock time, hidden ones too, and unlocked or locked again from the web: a few
+chosen trophies or the whole set (when unlocking, the platinum comes by itself
+once the others are unlocked; when locking, it is locked first). The TV shows
+one notification per job.
+
+Save games: the page lists every user's PS5 and PS4 saves per game (name,
+icon, slots, size, last change) and backs up one game, one user's games or
+everything into `/data/AniketosHEN/saves/<date>/<user>/<TITLE>.zip` with
+progress. A backup can be downloaded to the phone or PC, a `.zip` can be
+uploaded back (checked first: only that game's save files), and a backup can
+be restored or deleted. Save files are sealed for the console and the user
+that made them, so a backup goes back only to the same user on the same PS5;
+a game must not be running, the user must have saved the game once, and the
+current save is backed up first (`-auto`) so a restore can be undone.
+Restoring, uploading and deleting backups ask for the PIN or on the TV.
+
+**Cheats** lists the installed games that have cheat files in
+`/data/AniketosHEN/cheats` (with the version the files are for), and the
+running game's cheats with switches that work at once, the same as the in-game
+cheats menu (a switch moved on the TV shows on the page too). Cheats change the
+running game's memory, so they can only be switched while that game runs and
+for the version they were made for; every cheat is off again when the game
+closes. The page also downloads the cheat collection.
+
+Packages and game images can be managed from the page too. It lists the
+`.pkg` files the HEN button's **Install packages** sees (`/data`, `/data/pkg`
+and the root of each USB drive and extended storage) with their names, title
+IDs, versions, sizes and icons, and installs one exactly as that menu does
+(the progress is in the console's Downloads). A package can be uploaded from
+the phone or PC into `/data/pkg` (no size limit; the console needs the file's
+size plus 1 GB free), downloaded by the console itself from an `http://` or
+`https://` link (with progress and Cancel, then installed), or deleted from
+the internal storage. Game images for ShadowMountPlus (`.ffpkg`, `.exfat`,
+`.ffpfs`) are listed from the folders ShadowMountPlus scans (its own
+`/data/shadowmount/config.ini` or its defaults), with whether each one is
+mounted and the game inside; an uploaded image goes to its first internal
+folder (by default `/data/homebrew`) and ShadowMountPlus mounts it by itself,
+and an image can be deleted (a mounted one only after a second confirmation).
+
+With a PIN set the page asks for it first; after five wrong tries it waits
+before it lets you try again. Without a PIN, sending or running payloads,
+turning on autostart or plugins, plugin settings, downloading an AniketosHEN
+update, starting or closing a game, unlocking or locking trophies, restoring, uploading or deleting save backups, uploading, installing or deleting packages and images, deleting and power actions ask on the TV first (**Allow** / **Deny** on the
+Home screen). **Access without approval** skips that question for every
+browser: anyone on your network can then see the console's IDs and send or run
+payloads without asking (a PIN, when set, is still asked for). Turning it on
+asks you to confirm on the PS5, and only the PS5 can turn it on or off; the web
+page shows it as **On PS5**. The page works best added to the phone's home screen, where it
+opens like an app (Console → **Install the app** shows every step): on an
+iPhone in Safari Share → Add to Home Screen → Add, on Android in Chrome the ⋮
+menu (top right) → Add to Home screen → Install. The server is off by default; when you leave it on it starts again the
+next time AniketosHEN loads. Anyone on your network can open the page while it
+is on and no PIN is set. The QR picture is kept in
+`/data/AniketosHEN/connect/`.
+
+**Discord Rich Presence** (the last row of the page, off by default) shows the
+game you play on your Discord profile, with its name and how long you have
+been playing. It needs a PC on the same network running the Discord desktop
+app and a companion app that asks the console what runs: AniketosHEN's own
+([tools/discord-presence](tools/discord-presence/))
+reads the name from the console (homebrew too) through the web page's API, so
+**Web server** must be on as well; clients made for etaHEN's `discord_rpc`
+work too (the console answers on TCP port 8000, which does not need the web
+server). Turning it off stops port 8000 and tells the companion app to clear
+your Discord status. Under it, **Show on Discord** chooses what your friends see:
+*Game and trophies* (the game, its icon and version, your trophy progress such
+as "🏆 34/78 · 45%" and, for about 20 seconds, the trophy you just unlocked),
+*Game only*, or *Just "Playing on PS5"* (no name, picture or trophies).
+**Hidden games** keeps chosen games (up to 20) at "Playing on PS5": pick them
+with the switches the web page's Toolbox shows on this row; on the PS5 the row
+shows how many are hidden and pressing it shows them all again. The console
+leaves out what you hide before anything goes to the PC. For retail games the
+companion app adds a "View on PlayStation Store" button.
 
 ### Remote Play
 
@@ -281,8 +423,9 @@ same problems are sent once, not at every start. Turn it off on that page and
 nothing is sent; **Send report** sends it at once. It does not depend on
 **Send error reports**. The report is kept in `/data/AniketosHEN/x5guard_diag.json`.
 
-**App Dumper** (**Toolbox → x5Guard™ → App Dumper**, off by default) is for
-developers and for reports about a new firmware. While **Save app bundles** is
+**System UI Dumper** (**Toolbox → x5Guard™ → System UI Dumper**, off by default) is for
+developers and for reports about a new firmware. It saves the apps the PS5's own
+interface is made of; games are never touched or copied. While **Save app bundles** is
 on, each React Native app the system loads (Home, Control Center,
 notifications, Settings and others) is saved once per version, decrypted and
 readable, to `/data/AniketosHEN/dumps/rnps/<firmware>/`. Each file gets a
@@ -611,12 +754,13 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/kbm/` | Keyboard and mouse settings, default template and per-game profiles |
 | `/data/AniketosHEN/ShellUI/` | Shell Menu media: `videos/`, `background/`, `particles/`, `avatars/`, `icons/` |
 | `/data/AniketosHEN/fonts/` | Custom system fonts |
+| `/data/AniketosHEN/connect/` | QR picture of the Connect from PC & Phone address |
 | `/data/AniketosHEN/home_tabs.json` | Home's custom tabs, their names, icons and titles (v2) |
 | `/data/AniketosHEN/reports/` | Scrubbed error reports |
 | `/data/AniketosHEN/pin_lock` | Salted hash of the PIN lock's PIN (delete it to turn the lock off) |
 | `/data/AniketosHEN/x5guard.log` | What x5Guard™ blocked (size-capped) |
 | `/data/AniketosHEN/x5guard_diag.json` | x5Guard™ Diagnostics report: firmware, model, and what was not found per feature |
-| `/data/AniketosHEN/dumps/rnps/<firmware>/` | x5Guard™ App Dumper: decrypted system app bundles and their `index.txt` |
+| `/data/AniketosHEN/dumps/rnps/<firmware>/` | x5Guard™ System UI Dumper: decrypted system app bundles and their `index.txt` |
 | `/data/AniketosHEN/x5guard_diag.log` | x5Guard™ Diagnostics log of every lookup that missed (size-capped) |
 | `/data/AniketosHEN/kstuff.elf` | Optional runtime override with priority over the embedded `kstuff` |
 | `/data/AniketosHEN/AniketosHEN.log` | Main runtime log |

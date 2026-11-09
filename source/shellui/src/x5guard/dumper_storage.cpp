@@ -1,4 +1,4 @@
-/* x5Guard App Dumper: the size of the dump folder and emptying it, for the
+/* x5Guard System UI Dumper: the size of the dump folder and emptying it, for the
    Toolbox page (see x5guard/dumper.hpp). */
 #include "x5guard/dumper.hpp"
 

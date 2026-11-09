@@ -33,6 +33,7 @@ RouteResult resolve_resource(const RouteInput &in) {
   out.flags.is_plugin_progress = (in.resource == kPluginProgressXml);
   out.flags.is_remote_play = (in.resource == kRemotePlayXml);
   out.flags.is_su_menu = (in.resource == kSuperuserXml);
+  out.flags.is_connect = (in.resource == kConnectXml);
   const PayloadCenterPage pldc =
       parse_payload_center_resource(in.resource);
   out.flags.is_payload_center = pldc == PayloadCenterPage::Center;
@@ -118,6 +119,8 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::HenUpdateReleases;
   } else if (out.flags.is_hen_update_progress) {
     out.page = Page::HenUpdateProgress;
+  } else if (out.flags.is_connect) {
+    out.page = Page::Connect;
   } else {
     out.page = Page::None;
   }

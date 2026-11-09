@@ -298,6 +298,14 @@ static int test_remote_play_page(void) {
   return 0;
 }
 
+static int test_connect_page(void) {
+  RouteResult r = resolve_resource(make_in(kConnectXml));
+  TEST_ASSERT_TRUE(r.page == Page::Connect);
+  TEST_ASSERT_TRUE(r.flags.is_connect);
+  TEST_ASSERT_TRUE(restores_parent_on_pop(r.page));
+  return 0;
+}
+
 static int test_superuser_pass_through(void) {
   RouteResult r = resolve_resource(make_in(kSuperuserXml));
   TEST_ASSERT_TRUE(r.page == Page::SuperuserPass);
@@ -553,6 +561,7 @@ extern "C" int test_toolbox_route_suite(void) {
   fails += onion_test_run("payload.detail_restores_parent",
                           test_payload_detail_restores_parent);
   fails += onion_test_run("route.remote_play", test_remote_play_page);
+  fails += onion_test_run("route.connect", test_connect_page);
   fails += onion_test_run("route.superuser", test_superuser_pass_through);
   fails += onion_test_run("route.og_debug", test_og_debug_redirect);
   fails += onion_test_run("route.shortcut_force", test_shortcut_force_cheats);

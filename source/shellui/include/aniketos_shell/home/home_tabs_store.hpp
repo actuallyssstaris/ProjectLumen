@@ -56,6 +56,14 @@ bool HandleUri(const std::string &uri, const std::string &menu_title);
 void Tick();
 bool ConsumeUiChange();
 
+/* The web remote's create/rename/icon/delete: the text comes with the call
+ * instead of from a TV prompt (UI thread). False: the slot is taken or gone,
+ * or the icon is not one of the console's glyphs. Home reloads after. */
+bool CreateNamed(int slot, const std::string &name);
+bool RenameSlot(int slot, const std::string &name);
+bool SetSlotIcon(int slot, const std::string &icon);
+bool DeleteSlot(int slot);
+
 void RequestCreate(int slot);
 void RequestRename(int slot);
 void RequestIcon(int slot);

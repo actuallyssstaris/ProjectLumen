@@ -310,6 +310,7 @@ static int test_legacy_user_custom_page(void) {
           .root_list_size("1340,740")
           .root_restorable(false)
           .user_custom("custom_progress")
+          .user_custom("custom_card", "440")
           .build();
 
   TEST_ASSERT_TRUE(xml.find("list_size=\"1340,740\"") != std::string::npos);
@@ -317,6 +318,8 @@ static int test_legacy_user_custom_page(void) {
   TEST_ASSERT_TRUE(xml.find("<user_custom id=\"custom_progress\"/>") !=
                    std::string::npos);
   TEST_ASSERT_TRUE(xml.find("<user_custom id=\"custom_progress\" title=") ==
+                   std::string::npos);
+  TEST_ASSERT_TRUE(xml.find("<user_custom id=\"custom_card\" height=\"440\"/>") !=
                    std::string::npos);
   return 0;
 }

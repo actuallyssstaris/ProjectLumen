@@ -88,6 +88,17 @@ bool IPC_Client::PayloadInstallStatus(std::string &out) {
   return true;
 }
 
+bool IPC_Client::ConnectStatus(std::string &out) {
+  if (!require_util("ConnectStatus"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_CONNECT_STATUS, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to query the Connect server status");
+    return false;
+  }
+  return true;
+}
+
 bool IPC_Client::CancelPayloadInstall(uint32_t task_id, std::string &out) {
   if (!require_util("CancelPayloadInstall"))
     return false;

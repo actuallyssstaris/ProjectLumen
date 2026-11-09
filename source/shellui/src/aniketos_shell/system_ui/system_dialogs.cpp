@@ -13,6 +13,7 @@ namespace {
 constexpr const char *kPuiImage = "Sce.PlayStation.PUI.dll";
 
 uint32_t s_alert_handle = 0;  /* the alert PollAlert watches */
+uint64_t s_alert_serial = 0;
 uint32_t s_prompt_handle = 0; /* the prompt PollPrompt watches */
 uint64_t s_prompt_token = 0;
 uint64_t s_prompt_next_token = 0;
@@ -234,6 +235,7 @@ bool ShowAlert(const AlertOptions &options, std::string *failure,
                     {"set_CheckBoxTitle", options.check_box}},
                    scene, s_alert_handle, result))
     return false;
+  ++s_alert_serial;
   LOG_INFO("[SYSDIALOG] alert opened style=%d", style);
   return true;
 }
@@ -249,6 +251,14 @@ bool PollAlert(int *result) {
   Reflect::Release(s_alert_handle);
   return true;
 }
+
+bool AlertPending() {
+  int32_t button = 0;
+  MonoObject *alert = Reflect::Target(s_alert_handle);
+  return alert && !property_value(alert, "get_Result", &button);
+}
+
+uint64_t AlertSerial() { return s_alert_serial; }
 
 bool ShowPrompt(const PromptOptions &options, std::string *failure,
                 MonoObject *scene, uint64_t *token) {

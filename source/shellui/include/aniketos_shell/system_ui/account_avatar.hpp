@@ -24,6 +24,11 @@ void Tick();
 std::string SignedInUser();
 /* The setting changed: load every avatar on screen again. UI thread. */
 void Refresh();
+/* For the web remote, UI thread: the file shown in place of the user's
+   picture ("" when the system's own shows), and the system's own picture of
+   the signed-in user (<profile cache>/avatar.png; "" when it has none). */
+std::string ChosenFile();
+std::string SystemPicture();
 
 /* For other pictures swapped in the same ImageBox.LoadAsync hook
    (game_icons.cpp): loads past the hook, with `option` (or new options) set

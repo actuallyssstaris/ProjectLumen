@@ -2,6 +2,7 @@
 
 #include <onion/ready.h>
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -91,6 +92,28 @@ bool onion_ready_clear(const char *name) {
   }
   unlink(path);
   return true;
+}
+
+int onion_ready_clear_stale_claims(pid_t keep) {
+  static const char kPrefix[] = "toolbox_claim_";
+  DIR *dir = opendir(ONION_READY_ROOT);
+  if (!dir)
+    return 0;
+  int cleared = 0;
+  struct dirent *entry;
+  while ((entry = readdir(dir)) != NULL) {
+    if (strncmp(entry->d_name, kPrefix, sizeof(kPrefix) - 1) != 0)
+      continue;
+    char *end = NULL;
+    const long pid = strtol(entry->d_name + sizeof(kPrefix) - 1, &end, 10);
+    if (!end || *end != '\0' || (keep > 0 && pid == (long)keep))
+      continue;
+    char path[256];
+    if (onion_ready_path(entry->d_name, path, sizeof(path)) && unlink(path) == 0)
+      ++cleared;
+  }
+  closedir(dir);
+  return cleared;
 }
 
 bool onion_ready_claim(const char *name) {

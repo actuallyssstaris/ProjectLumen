@@ -4,6 +4,7 @@
 
 #include <ps5/net_ctl.h>
 
+#include <stdio.h>
 #include <string.h>
 
 static void write_placeholder(char *out, size_t out_size) {
@@ -52,4 +53,21 @@ onion_net_ip_status onion_net_get_ip_address(char *out, size_t out_size) {
 bool onion_net_has_ipv4(void) {
   char ip[ONION_NET_IP_ADDRESS_SIZE];
   return onion_net_get_ip_address(ip, sizeof(ip)) == ONION_NET_IP_OK;
+}
+
+bool onion_net_get_mac_address(char *out, size_t out_size) {
+  SceNetCtlInfo info;
+
+  if (out == NULL || out_size == 0)
+    return false;
+  out[0] = '\0';
+  if (out_size < ONION_NET_MAC_ADDRESS_SIZE)
+    return false;
+  memset(&info, 0, sizeof(info));
+  if (sceNetCtlGetInfo(SCE_NET_CTL_INFO_ETHER_ADDR, &info) < 0)
+    return false;
+  const uint8_t *m = info.ether_addr.data;
+  snprintf(out, out_size, "%02x:%02x:%02x:%02x:%02x:%02x", m[0], m[1], m[2],
+           m[3], m[4], m[5]);
+  return true;
 }

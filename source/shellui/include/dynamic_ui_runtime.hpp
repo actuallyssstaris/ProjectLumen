@@ -46,8 +46,14 @@ void append_plugin_links(
     const std::vector<PluginSettingsLink> &settings,
     const std::vector<std::string> &matched_link_ids);
 bool render_resource(std::string_view resource, std::string &out_xml);
+/** render_resource without making the page the TV's active one (web remote). */
+bool render_resource_detached(std::string_view resource, std::string &out_xml);
 DispatchResult dispatch_control(std::string_view control_id,
                                 std::string_view value);
+/** dispatch_control on @resource's page instead of the TV's active page. */
+DispatchResult dispatch_control_on(std::string_view resource,
+                                   std::string_view control_id,
+                                   std::string_view value);
 /** Resolve the current value of the active page's control by its XML id. */
 bool resolve_control_value(std::string_view xml_control_id,
                            std::string &out_value);

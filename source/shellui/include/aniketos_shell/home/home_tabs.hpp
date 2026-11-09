@@ -49,6 +49,11 @@ std::string TabName(StockTab tab);
 void RequestRename(StockTab tab);
 /* Asks for a new icon for a stock tab (from the Shell Menu). Any thread. */
 void RequestIcon(StockTab tab);
+/* The web remote's rename and icon, without the TV prompt (UI thread); an
+ * empty text restores the system's name / the default icon. SetStockIcon is
+ * false when the text is not one of the console's glyphs. */
+void RenameStock(StockTab tab, const std::string &name);
+bool SetStockIcon(StockTab tab, const std::string &icon);
 /* Games and Media back to the system's captions and every tab's icon back to
  * its default (from the Shell Menu; UI thread). */
 void RestoreDefaults();

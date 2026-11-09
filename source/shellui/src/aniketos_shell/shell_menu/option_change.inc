@@ -6,12 +6,9 @@ void leave_global_theme(OptionId id) {
   }
 }
 
-/* Writes the colour at a gradient-slider position to whatever the slider
-   edits, and shows it there at once where that is not left to the common
-   handling in change_option(). */
-void write_slider_color(OptionId id, int position) {
-  const AniketosTheme::RGB rgb =
-      color_with(color_of(id), color_mode(id), position);
+/* Writes a colour to whatever a colour slider edits, and shows it there at
+   once where that is not left to the common handling in change_option(). */
+void write_color(OptionId id, const AniketosTheme::RGB &rgb) {
   const int r = theme_channel(rgb.r), g = theme_channel(rgb.g), b = theme_channel(rgb.b);
   const auto put = [&](int &out_r, int &out_g, int &out_b) {
     out_r = r;
@@ -85,6 +82,11 @@ void write_slider_color(OptionId id, int position) {
   default:
     break;
   }
+}
+
+/* The colour at a gradient-slider position. */
+void write_slider_color(OptionId id, int position) {
+  write_color(id, color_with(color_of(id), color_mode(id), position));
 }
 
 /* The file `direction` steps from `index`, stopping at either end. Null when

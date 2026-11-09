@@ -45,6 +45,7 @@ enum class Page : unsigned char {
   HenUpdateOptions,
   HenUpdateReleases,
   HenUpdateProgress,
+  Connect,            /**< Connect from PC & Phone (connect.xml) */
 };
 
 struct ResourceNames {
@@ -91,6 +92,7 @@ struct RouteFlags {
   bool is_hen_update_options = false;
   bool is_hen_update_releases = false;
   bool is_hen_update_progress = false;
+  bool is_connect = false;
 };
 
 struct RouteResult {
@@ -113,7 +115,8 @@ constexpr bool restores_parent_on_pop(Page page) {
          page == Page::PayloadDetail || page == Page::PayloadAdd ||
          page == Page::PayloadPostInstall ||
          page == Page::PayloadProgress || page == Page::HenUpdateOptions ||
-         page == Page::HenUpdateReleases || page == Page::HenUpdateProgress;
+         page == Page::HenUpdateReleases || page == Page::HenUpdateProgress ||
+         page == Page::Connect;
 }
 
 enum class PayloadCenterPage : unsigned char {
@@ -144,6 +147,8 @@ inline constexpr std::string_view kPluginProgressXml =
     "Sce.Vsh.ShellUI.Legacy.src.Sce.Vsh.ShellUI.Settings.Plugins.plugin_progress.xml";
 inline constexpr std::string_view kRemotePlayXml =
     "Sce.Vsh.ShellUI.Legacy.src.Sce.Vsh.ShellUI.Settings.Plugins.remote_play.xml";
+inline constexpr std::string_view kConnectXml =
+    "Sce.Vsh.ShellUI.Legacy.src.Sce.Vsh.ShellUI.Settings.Plugins.connect.xml";
 inline constexpr std::string_view kSuperuserXml =
     "Sce.Vsh.ShellUI.Legacy.src.Sce.Vsh.ShellUI.Settings.Plugins.superuser.xml";
 inline constexpr std::string_view kOgDebugXml =

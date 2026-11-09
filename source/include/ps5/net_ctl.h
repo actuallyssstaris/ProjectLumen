@@ -30,7 +30,8 @@ extern "C" {
 #define SCE_NET_CTL_HOSTNAME_LEN (255 + 1)
 #define SCE_NET_CTL_IPV4_ADDR_STR_LEN (16)
 
-/* `code` argument to sceNetCtlGetInfo for the IPv4 address field. */
+/* `code` arguments to sceNetCtlGetInfo: the MAC address, the IPv4 address. */
+#define SCE_NET_CTL_INFO_ETHER_ADDR 2
 #define SCE_NET_CTL_INFO_IP_ADDRESS 14
 
 /*

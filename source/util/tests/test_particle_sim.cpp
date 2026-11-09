@@ -2,6 +2,7 @@
 #include "test_harness.h"
 
 #include "aniketos_shell/home/particle_sim.hpp"
+#include "onion_cjson.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -104,6 +105,62 @@ int test_hue_turns_colours_and_tints_white() {
   return 0;
 }
 
+/* The page's copy of a style (remote look.get) has every field the
+   simulation reads, exactly. */
+int test_preset_json_carries_every_field() {
+  static const char *const kAreas[] = {"screen", "top", "bottom", "left", "right", "box"};
+  for (int index = 0; index < PresetCount(); ++index) {
+    const Preset &preset = PresetAt(index);
+    onion_cjson::Root root(PresetJson(preset));
+    TEST_ASSERT_TRUE(root.get() != nullptr);
+    TEST_ASSERT_TRUE(std::strcmp(onion_cjson::string_item(root.get(), "key", ""), preset.key) == 0);
+    const cJSON *layers = onion_cjson::item(root.get(), "layers");
+    int used = 0;
+    while (used < 3 && preset.layers[used].share > 0)
+      ++used;
+    TEST_ASSERT_TRUE(cJSON_GetArraySize(layers) == used);
+    for (int l = 0; l < used; ++l) {
+      const Layer &layer = preset.layers[l];
+      const cJSON *json = cJSON_GetArrayItem(layers, l);
+      const auto same = [&](const char *name, float value) {
+        const cJSON *item = onion_cjson::item(json, name);
+        return cJSON_IsNumber(item) && static_cast<float>(item->valuedouble) == value;
+      };
+      TEST_ASSERT_TRUE(same("share", layer.share) && same("x0", layer.x0) &&
+                       same("y0", layer.y0) && same("x1", layer.x1) && same("y1", layer.y1) &&
+                       same("direction", layer.direction) && same("spread", layer.spread) &&
+                       same("speed_min", layer.speed_min) && same("speed_max", layer.speed_max) &&
+                       same("gravity_x", layer.gravity_x) && same("gravity_y", layer.gravity_y) &&
+                       same("sway", layer.sway) && same("sway_hz", layer.sway_hz) &&
+                       same("size_min", layer.size_min) && same("size_max", layer.size_max) &&
+                       same("opacity_min", layer.opacity_min) &&
+                       same("opacity_max", layer.opacity_max) && same("twinkle", layer.twinkle) &&
+                       same("twinkle_hz", layer.twinkle_hz) && same("life_min", layer.life_min) &&
+                       same("life_max", layer.life_max) && same("fade_in", layer.fade_in) &&
+                       same("fade_out", layer.fade_out) && same("spin_min", layer.spin_min) &&
+                       same("spin_max", layer.spin_max) && same("rock", layer.rock) &&
+                       same("depth_power", layer.depth_power));
+      TEST_ASSERT_TRUE(cJSON_IsTrue(onion_cjson::item(json, "additive")) == layer.additive);
+      TEST_ASSERT_TRUE(cJSON_IsTrue(onion_cjson::item(json, "align")) == layer.align);
+      TEST_ASSERT_TRUE(std::strcmp(onion_cjson::string_item(json, "area", ""),
+                                   kAreas[static_cast<int>(layer.area)]) == 0);
+      const cJSON *textures = onion_cjson::item(json, "textures");
+      int texture = 0;
+      for (; texture < 4 && layer.textures[texture]; ++texture)
+        TEST_ASSERT_TRUE(std::strcmp(cJSON_GetArrayItem(textures, texture)->valuestring,
+                                     layer.textures[texture]) == 0);
+      TEST_ASSERT_TRUE(cJSON_GetArraySize(textures) == texture);
+      const cJSON *colors = onion_cjson::item(json, "colors");
+      int color = 0;
+      for (; color < 6 && layer.colors[color]; ++color)
+        TEST_ASSERT_TRUE(static_cast<uint32_t>(cJSON_GetArrayItem(colors, color)->valuedouble) ==
+                         layer.colors[color]);
+      TEST_ASSERT_TRUE(cJSON_GetArraySize(colors) == color);
+    }
+  }
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_particle_sim_suite(void) {
@@ -116,5 +173,7 @@ extern "C" int test_particle_sim_suite(void) {
                              test_layers_split_by_share);
   failures += onion_test_run("particle_sim.hue_turns_colours_and_tints_white",
                              test_hue_turns_colours_and_tints_white);
+  failures += onion_test_run("particle_sim.preset_json_carries_every_field",
+                             test_preset_json_carries_every_field);
   return failures;
 }

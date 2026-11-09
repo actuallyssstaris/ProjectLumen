@@ -90,6 +90,20 @@ static int test_has_ipv4_follows_get_info(void) {
   return 0;
 }
 
+static int test_mac_address(void) {
+  char buf[ONION_NET_MAC_ADDRESS_SIZE];
+
+  onion_test_netctl_set_result(0, "\x01\x23\x45\x67\x89\xab");
+  TEST_ASSERT_TRUE(onion_net_get_mac_address(buf, sizeof(buf)));
+  TEST_ASSERT_TRUE(strcmp(buf, "01:23:45:67:89:ab") == 0);
+  TEST_ASSERT_TRUE(!onion_net_get_mac_address(buf, sizeof(buf) - 1));
+  TEST_ASSERT_EQ_INT('\0', buf[0]);
+  onion_test_netctl_set_result((int32_t)SCE_NET_CTL_ERROR_NOT_CONNECTED, NULL);
+  TEST_ASSERT_TRUE(!onion_net_get_mac_address(buf, sizeof(buf)));
+  TEST_ASSERT_EQ_INT('\0', buf[0]);
+  return 0;
+}
+
 int test_platform_net_suite(void) {
   int failures = 0;
   failures += onion_test_run("net.ip_ok", test_ip_ok);
@@ -101,5 +115,6 @@ int test_platform_net_suite(void) {
   failures +=
       onion_test_run("net.terminates_field", test_terminates_unterminated_field);
   failures += onion_test_run("net.has_ipv4", test_has_ipv4_follows_get_info);
+  failures += onion_test_run("net.mac_address", test_mac_address);
   return failures;
 }

@@ -269,6 +269,40 @@ static int test_builtin_identity_payloads_allowed(void) {
   return 0;
 }
 
+/* The launch checks the 4-byte magic only; the loader reads the file. */
+static int test_load_checks_header_only(void) {
+  char path[256];
+  char pid_path[256];
+  const char key[] = "p00000000000000aa";
+  const unsigned char magic[4] = {0x7F, 'E', 'L', 'F'};
+  const unsigned char text[6] = {'M', 'Z', 'n', 'o', 'p', 'e'};
+  const unsigned char short_file[2] = {0x7F, 'E'};
+
+  onion_test_elfldr_reset();
+  onion_test_elfldr_configure(true, 9191);
+  TEST_ASSERT_EQ_INT(0, onion_test_write_temp_file(
+                            ".elf", magic, sizeof(magic), path, sizeof(path)));
+  TEST_ASSERT_TRUE(onion_payload_load_with_key(path, NULL, key));
+  onion_payload_pid_path(pid_path, sizeof(pid_path), key);
+  onion_test_remove_file(pid_path);
+  onion_test_remove_file(path);
+
+  TEST_ASSERT_EQ_INT(0, onion_test_write_temp_file(
+                            ".elf", text, sizeof(text), path, sizeof(path)));
+  TEST_ASSERT_TRUE(!onion_payload_load_with_key(path, NULL, key));
+  onion_test_remove_file(path);
+  TEST_ASSERT_EQ_INT(0, onion_test_write_temp_file(".elf", short_file,
+                                                   sizeof(short_file), path,
+                                                   sizeof(path)));
+  TEST_ASSERT_TRUE(!onion_payload_load_with_key(path, NULL, key));
+  onion_test_remove_file(path);
+  TEST_ASSERT_TRUE(!onion_payload_load_with_key("/tmp/onion-missing-payload-xyz.elf",
+                                                NULL, key));
+  TEST_ASSERT_EQ_INT(1, onion_test_elfldr_launch_calls());
+  onion_test_elfldr_reset();
+  return 0;
+}
+
 int test_payload_suite(void) {
   int failures = 0;
   failures += onion_test_run("payload.is_elf", test_is_elf);
@@ -279,6 +313,8 @@ int test_payload_suite(void) {
   failures += onion_test_run("payload.pid_file_roundtrip",
                              test_pid_file_roundtrip);
   failures += onion_test_run("payload.read_file", test_read_file);
+  failures += onion_test_run("payload.load_checks_header_only",
+                             test_load_checks_header_only);
   failures += onion_test_run("payload.strict_private_loader_policy",
                              test_strict_private_loader_policy);
   failures += onion_test_run("payload.load_requires_real_pid",

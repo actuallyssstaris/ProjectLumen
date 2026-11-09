@@ -58,7 +58,18 @@ static pid_t owned_service_pid(const char *ready_name,
 }
 
 bool bootstrap_stack_running(void) {
-  return owned_service_pid(ONION_READY_DAEMON, "onion_daemon.elf") > 0;
+  if (owned_service_pid(ONION_READY_DAEMON, "onion_daemon.elf") > 0)
+    return true;
+  /* Its marker can be missing while it runs: a full /system_tmp kept the
+     slim's daemon from writing it, and a second start then ran a second
+     daemon next to it. The process itself decides. */
+  const pid_t pid = onion_find_pid("onion_daemon.elf");
+  if (pid > 1) {
+    LOG_WARN("onion_daemon.elf pid=%d runs without its ready marker",
+             (int)pid);
+    return true;
+  }
+  return false;
 }
 
 static void stop_owned_service(const char *ready_name,

@@ -1,0 +1,225 @@
+/* App shell: header (centred word on phones, navbar with tabs on desktop), views, bottom nav bar. */
+.wrap{width:100%;max-width:64rem;margin:0 auto;padding:0 max(1rem,var(--safe-r)) 0 max(1rem,var(--safe-l))}
+@media (min-width:640px){.wrap{padding-left:max(1.5rem,var(--safe-l));padding-right:max(1.5rem,var(--safe-r))}}
+
+header.top{position:sticky;top:0;z-index:40;padding-top:var(--safe-t);background:var(--head-bg);
+  -webkit-backdrop-filter:saturate(1.4) blur(.875rem);backdrop-filter:saturate(1.4) blur(.875rem);border-bottom-width:1px}
+header.top .hrow{height:var(--head-row);display:flex;align-items:center;justify-content:center;gap:.75rem}
+/* live readings strip, one line; scrolls sideways (no scrollbar) only when a phone is too narrow */
+.hstats{display:flex;align-items:center;gap:.875rem;height:var(--strip);padding-bottom:.375rem;overflow-x:auto;scrollbar-width:none;
+  font:400 .78125rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted-fg);transition:opacity .2s}
+.hstats::-webkit-scrollbar{display:none}
+.hstats>:first-child{margin-inline-start:auto}.hstats>:last-child{margin-inline-end:auto} /* centred, but never cut on the left */
+.hstats .hs{display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap;flex-shrink:0}
+.hstats svg.i{width:.875rem;height:.875rem}
+.hstats b{font-weight:400;color:var(--fg);min-width:3ch} /* room for the usual value, so the strip does not move when readings arrive */
+.hstats .hs:nth-child(n+5) b{min-width:6ch}
+.hstats .hot b,.hstats .hot{color:var(--warn)}
+.hstats.stale{opacity:.45}
+@media (max-width:419px){.hstats{gap:.625rem;font-size:.75rem}.hstats .hs{gap:.1875rem}.hstats svg.i{width:.8125rem;height:.8125rem}}
+@media (max-width:374px){.hstats{gap:.375rem;padding-left:.625rem;padding-right:.625rem}.hstats .hs{gap:2px}}
+.brand{display:flex;align-items:center;gap:.625rem;min-width:0}
+
+/* desktop navbar and mobile bottom bar: the pre-v7 look, theme colours only */
+nav.tabs{display:none}
+nav.tabs a{position:relative;display:flex;align-items:center;gap:.5rem;height:2.25rem;padding:0 .75rem;border-radius:.625rem;
+  color:var(--muted-fg);font-weight:600;font-size:.9375rem;letter-spacing:.02em;transition:color .15s,background-color .15s;white-space:nowrap}
+nav.tabs a svg.i{width:1rem;height:1rem}
+nav.tabs a.on{color:var(--fg);background:var(--press)}
+@media (hover:hover){nav.tabs a:hover{color:var(--fg)}}
+.hacts,.fpill{display:none}
+@media (min-width:900px){
+  :root{--head-row:3.5rem;--head:var(--head-row)}
+  /* word left, tabs centred, Settings & Power right (never overlapping when the bar is tight) */
+  header.top .hrow{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+  nav.tabs{display:flex;gap:2px;min-width:0}
+  .hacts{display:flex;gap:.25rem;justify-self:end}
+  header.top .brand{justify-self:start} /* the consoles chevron stays next to the word */
+  /* the live readings: a pill at the bottom centre on every tab instead of the header strip; it steps aside while the
+     Console hero shows the same readings (hero.js puts .hero-stats on <html>) */
+  header .hstats{display:none}
+  .fpill{position:fixed;z-index:35;left:50%;bottom:calc(1rem + var(--safe-b));display:flex;height:2.25rem;padding:0 1rem;gap:.75rem;
+    border-radius:9999px;background:var(--head-bg);-webkit-backdrop-filter:saturate(1.4) blur(.875rem);backdrop-filter:saturate(1.4) blur(.875rem);
+    box-shadow:0 0 0 1px var(--border),0 .375rem 1.25rem rgba(0,0,0,.18);font-size:.75rem;overflow:visible;
+    transform:translateX(-50%);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+  .fpill>:first-child,.fpill>:last-child{margin:0}
+  .fpill svg.i{width:.8125rem;height:.8125rem}
+  .hero-stats .fpill{opacity:0;transform:translate(-50%,.625rem);visibility:hidden;
+    transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s}
+  nav.bar{display:none!important}
+  main{padding-bottom:calc(5.25rem + var(--safe-b))!important} /* the pill never covers the end of a page */
+}
+
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 var(--safe-r) var(--safe-b) var(--safe-l);
+  background:var(--head-bg);-webkit-backdrop-filter:saturate(1.4) blur(.875rem);backdrop-filter:saturate(1.4) blur(.875rem);border-top-width:1px}
+nav.bar .in{display:grid;grid-template-columns:repeat(5,1fr);height:var(--bar);max-width:34rem;margin:0 auto}
+nav.bar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-width:0;color:var(--muted-fg);
+  font-size:.6875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:color .15s;touch-action:manipulation}
+nav.bar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+nav.bar a svg.i{width:1.375rem;height:1.375rem;transition:transform .25s var(--ease)}
+nav.bar a.on{color:var(--fg)}
+nav.bar a.on svg.i{transform:translateY(-1px) scale(1.06)}
+nav.bar a::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:0 0 2px 2px;background:var(--fg);
+  transform:scaleX(0);transition:transform .25s var(--ease)}
+nav.bar a.on::before{transform:scaleX(1)}
+@media (max-width:359px){nav.bar a{font-size:.625rem;letter-spacing:.04em}}
+
+main{padding-bottom:calc(var(--bar) + var(--safe-b) + 1.5rem);min-height:calc(100svh - var(--head))}
+.view{display:none;padding-top:.75rem}
+.view.on{display:block} /* tabs switch at once, like native tab bars: no fade or slide that reads as a flash */
+@keyframes view-in{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+@media (min-width:640px){.view{padding-top:2rem}}
+
+/* page header inside a tab: big Pixel title */
+.ph{position:relative;display:flex;justify-content:center;margin:.5rem 0 1.5rem;min-width:0;text-align:center}
+.ph .tx{flex:1;min-width:0}
+.ph:has(.acts) .tx{padding:0 3.25rem} /* stays centred clear of the button on the right */
+.ph .sk{display:block;margin-left:auto;margin-right:auto}
+.ph .eyebrow{margin-bottom:.375rem}
+.ph .lead{margin-top:.5rem;text-wrap:balance}
+.ph .acts{position:absolute;top:.25rem;inset-inline-end:0;display:flex;gap:.5rem}
+/* Console hero (js/tabs/console/hero.js): the user's Home look (video, picture or particles) fading into the page, the hand-drawn PS5
+   (img/ps5-hero-*.svg) on top, the account on its core. Sizes follow the PS5's width --w, so nothing moves when data arrives. */
+.chero{--w:min(100cqw,28.75rem);--av:calc(var(--w) * .25);position:relative;isolation:isolate;container-type:inline-size;margin:.5rem 0 1.75rem;
+  padding-top:calc(var(--w) * .205);text-align:center}
+.stage:has(>.pg>.chero){overflow-x:visible} /* the look runs edge to edge; body clips it */
+.hbg{position:absolute;z-index:-2;top:-1.25rem;bottom:-3.5rem;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 28%,rgba(0,0,0,.5) 62%,transparent);mask-image:linear-gradient(#000 28%,rgba(0,0,0,.5) 62%,transparent)}
+@media (min-width:640px){.hbg{top:-2rem}}
+.hbg .m,.hbg .ptc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s var(--ease)}
+.hbg .m.on,.hbg .ptc.on{opacity:1}
+.hbg.pt .m.on{opacity:.9}
+:root[data-theme=light] .hbg .m.on{opacity:.88}
+/* the PS5 */
+.hart{position:absolute;z-index:-1;top:0;left:0;right:0;margin:0 auto;width:var(--w);aspect-ratio:3/2;pointer-events:none;
+  background:var(--art-d,url(../img/ps5-hero-dark.svg)) center top/100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(#000 42%,transparent 90%);mask-image:linear-gradient(#000 42%,transparent 90%)}
+:root[data-theme=light] .hart{background-image:var(--art-l,url(../img/ps5-hero-light.svg))}
+/* this model's light strip breathes (dark theme), a soft glint crosses the console now and then; opacity/transform only,
+   running only while the hero is seen (.run) and motion is allowed. --art-* are set by hero.js setArt(). */
+.hled,.hsw{position:absolute;inset:0;pointer-events:none;opacity:0}
+.hled{background:var(--art-led) center top/100% auto no-repeat}
+:root:not([data-theme=light]) .hart[data-kind] .hled{opacity:.35}
+.hsw{overflow:hidden;-webkit-mask:var(--art-d,url(../img/ps5-hero-dark.svg)) center top/100% auto no-repeat;mask:var(--art-d,url(../img/ps5-hero-dark.svg)) center top/100% auto no-repeat}
+:root[data-theme=light] .hsw{-webkit-mask-image:var(--art-l,url(../img/ps5-hero-light.svg));mask-image:var(--art-l,url(../img/ps5-hero-light.svg))}
+.hsw::before{content:"";position:absolute;top:0;bottom:0;left:-50%;width:50%;transform:translateX(-10%);
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 45%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.08) 55%,transparent 70%)}
+:root[data-theme=light] .hsw::before{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%)}
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-theme=light]) .hart[data-kind] .hled{animation:ps5-led 5.6s ease-in-out infinite paused}
+  .hart .hsw{opacity:1}
+  .hsw::before{animation:ps5-glint 12s cubic-bezier(.45,0,.25,1) 2s infinite paused}
+  :root:not([data-theme=light]) .chero.run .hart[data-kind] .hled,.chero.run .hsw::before{animation-play-state:running}
+}
+@keyframes ps5-led{0%,100%{opacity:.15}50%{opacity:.75}}
+@keyframes ps5-glint{0%{transform:translateX(-10%)}18%,100%{transform:translateX(310%)}}
+.hart::after{content:"";position:absolute;inset:0;background:url(../img/ps5-dust.svg) center top/100% auto no-repeat;opacity:.8;transition:opacity .6s}
+:root[data-theme=light] .hart::after{opacity:.55}
+.chero.look .hart::after{opacity:0}
+@media (prefers-reduced-motion:no-preference){.hart::after{animation:ps5-dust 9s ease-in-out infinite alternate}}
+@keyframes ps5-dust{from{transform:translateY(.25rem);opacity:.45}to{transform:translateY(-.5rem)}}
+.chero>.acts{position:absolute;top:0;inset-inline-end:0;display:flex;gap:.5rem}
+.chero.media>.acts .btn{color:#fff;filter:drop-shadow(0 1px .375rem rgba(0,0,0,.7))}
+@media (min-width:900px){.chero>.acts{display:none}} /* Settings & Power live in the navbar there */
+/* account on the core (dark in both themes) */
+.hav{position:relative;width:var(--av);height:var(--av);margin:0 auto;border-radius:50%;
+  box-shadow:0 0 0 .1875rem rgba(255,255,255,.12),0 .875rem 2.125rem rgba(0,0,0,.55)}
+.hav.sk{border-radius:50%;background:#26262c}
+.hav>.pic,.hav>.sil{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.hav>.pic{opacity:0;transition:opacity .35s var(--ease)}
+.hav>.pic.on{opacity:1}
+.hav>.sil{background:linear-gradient(#3a3a42,#24242a);fill:#8d8d97;overflow:hidden}
+.haved{position:absolute;z-index:1;inset-inline-end:-2px;bottom:-2px;display:grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:.625rem;
+  background:#fff;color:#111114;box-shadow:0 0 0 .1875rem #141417,0 .25rem .75rem rgba(0,0,0,.4);transition:transform .2s var(--ease)}
+.haved svg.i{width:1rem;height:1rem}
+.haved:active{transform:scale(.92)}
+@media (hover:hover){.haved:hover{transform:scale(1.06)}}
+.hbged{top:.3125rem;inset-inline-end:auto;bottom:auto;inset-inline-start:2px;box-shadow:0 2px .625rem rgba(0,0,0,.35)} /* the background's own pencil, level with the buttons on the right */
+.hwho{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:3.875rem;margin-top:.875rem}
+.hnm{font-size:1.875rem;font-weight:700;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+.hsys{font-size:1rem;line-height:1.5;color:var(--muted-fg);overflow-wrap:anywhere}
+.hwho .sk{display:block;border-radius:.5rem}
+.hwho .hl1{width:9.5rem;height:1.75rem}
+.hwho .hl2{width:6.5rem;height:.875rem;margin-top:.625rem}
+.hver{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:.625rem;min-height:2rem;font-size:1rem;font-weight:600}
+.hver .hl3{display:inline-block;width:9rem;height:.875rem;border-radius:.4375rem}
+.hrf{display:grid;place-items:center;width:2rem;height:2rem;margin-inline-end:-2.125rem;border-radius:.625rem;color:var(--muted-fg);transition:color .15s,background-color .15s}
+.hrf svg.i{width:1.125rem;height:1.125rem}
+.hrf.spin svg.i{animation:hrf-spin .9s linear infinite}
+@keyframes hrf-spin{to{transform:rotate(360deg)}}
+@media (hover:hover){.hrf:hover{color:var(--fg);background:var(--hover)}}
+.hrf:active{background:var(--press)}
+.hmeta{min-height:1.3125rem;padding:0 .5rem;font-size:.875rem;color:var(--muted-fg);text-wrap:balance;overflow-wrap:anywhere}
+/* HEN parts as dots under the model line (hero.js paintParts) */
+.hparts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px .75rem;min-height:1.25rem;margin-top:.25rem;padding:0 .5rem;font-size:.8125rem;line-height:1.25rem;color:var(--muted-fg)}
+.hparts .hp{display:inline-flex;align-items:center;gap:.3125rem;white-space:nowrap}
+.hparts .hp.on{color:var(--fg)}
+.hparts .dot{width:.4375rem;height:.4375rem;animation:none}
+/* the header's live readings under the model line, desktop only (hero.js; the navbar's copy hides while this one is seen) */
+.chst{display:none;height:auto;margin-top:.75rem;padding-bottom:0;font-size:.84375rem}
+@media (min-width:900px){.chst{display:flex}}
+:root:not([data-theme=light]) .chero.media .hcol{text-shadow:0 1px .875rem rgba(0,0,0,.9)}
+:root[data-theme=light] .chero.media .hcol{text-shadow:0 0 .875rem rgba(243,243,246,.95)}
+@media (min-width:640px){.chero{margin-top:0}.hnm{font-size:2.375rem}.hwho{min-height:4.5rem}.hwho .hl1{height:2.125rem}}
+/* avatar choices sheet */
+.avsheet{display:flex;flex-direction:column;gap:1rem}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.25rem,1fr));gap:.875rem .625rem}
+.avgrid[aria-busy]{opacity:.6;pointer-events:none;transition:opacity .2s}
+.avt{display:flex;flex-direction:column;align-items:center;gap:.375rem;min-width:0;padding:.25rem 2px;border-radius:.875rem}
+.avt .pic{position:relative;display:block;width:4.5rem;height:4.5rem;border-radius:50%;overflow:hidden;background:var(--surface-2);
+  box-shadow:0 0 0 2px transparent;transition:box-shadow .2s,transform .2s var(--ease)}
+.avt .pic>img,.avt .pic>svg{width:100%;height:100%;object-fit:cover;display:block}
+.avt .pic>svg{background:linear-gradient(#3a3a42,#24242a);fill:#8d8d97}
+.avt.on .pic{box-shadow:0 0 0 .1875rem var(--bg),0 0 0 .3125rem var(--fg)}
+.avt:active .pic{transform:scale(.94)}
+.avt .nm{max-width:100%;font-size:.8125rem;line-height:1.25;color:var(--muted-fg);overflow-wrap:anywhere}
+.avt.on .nm{color:var(--fg);font-weight:700}
+.crumb{display:flex;align-items:center;gap:.375rem;margin-bottom:.75rem;min-width:0}
+.crumb .btn{margin-inline-start:-.5rem;flex-shrink:0}
+.crumb .path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9375rem;color:var(--muted-fg)}
+
+/* push/pop between sub-pages of one tab: app.js slides the .stage once per navigation (pages drawn into it do not animate) */
+.stage{position:relative;overflow-x:clip}
+.stage>.pg{animation:none}
+
+.section{margin-top:2rem}
+.section:first-child{margin-top:0}
+.section>.eyebrow{display:block;margin:0 .5rem .75rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr)}
+.grid2>div>.section:first-child{margin-top:2rem}
+@media (min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.5rem;align-items:start}}
+@media (max-width:899.98px){.cmain>div{display:contents}} /* one column: the Console page's sections follow their order (console.js) */
+
+/* thin banner under the header (connection lost, console menu busy) */
+.banner{position:sticky;top:calc(var(--head) + var(--safe-t));z-index:30;background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--bg);color:var(--warn);
+  font-size:.875rem;font-weight:700;line-height:1.3;animation:banner-in .25s var(--ease)}
+.banner .wrap{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:1.875rem;padding-top:.25rem;padding-bottom:.25rem;text-align:center}
+.banner svg.i{width:.9375rem;height:.9375rem}
+.banner span{min-width:0;overflow-wrap:anywhere}
+@keyframes banner-in{from{opacity:0;transform:translateY(-.375rem)}to{opacity:1;transform:none}}
+
+/* Desktop (>=900 px): the page grows with the window (1rem grows too, base.css), sections flow into 2-4 columns.
+   Columns: 2 below 1400 px, 3 from 1400 px, 4 when the window is also 2:1 or wider (21:9); in rem that is ~80 and ~110rem of room. */
+@media (min-width:900px){
+  .wrap{max-width:150rem;padding-left:max(1.5rem,4vw,var(--safe-l));padding-right:max(1.5rem,4vw,var(--safe-r))}
+  .chero{--w:min(100cqw,32rem)}
+  .cmain{column-gap:clamp(1.5rem,2vw,2.5rem)}
+  /* grouped lists on the sub-pages: rows side by side (at most 3), one column wherever a column is narrow */
+  .view .pg .list:not(.opts,.ord,.kv,.cons){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(26rem,calc((100% - 4px) / 3))),1fr))}
+  .view .pg .list:not(.opts,.ord,.kv,.cons)>.row{border-radius:4px}
+  .view .pg .help,.view .pg .note,.view .pg .ph .lead{max-width:72ch}
+  .view .pg .ph .lead{margin-left:auto;margin-right:auto}
+}
+@media (min-width:1400px){
+  .cmain>div{display:contents}
+  .cmain{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto 1fr}
+  .cmain>div>.section{margin-top:2rem}
+  .cmain .o1{grid-area:1/1}.cmain .o4{grid-area:2/1}.cmain .o5{grid-area:3/1}
+  .cmain .o2{grid-area:1/2/-1}.cmain .o3{grid-area:1/3/-1}
+  .cmain:not(:has(.o3)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1400px) and (min-aspect-ratio:2/1){
+  .cmain{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto 1fr}
+  .cmain .o4{grid-area:1/4}.cmain .o5{grid-area:2/4}
+  .cmain .o1{grid-area:1/1/-1}
+}

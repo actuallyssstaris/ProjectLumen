@@ -54,17 +54,22 @@
 #include "aniketos_shell/hardware/telemetry.hpp"
 #include "toolbox_i18n.hpp"
 #include "aniketos_shell/controller/controller_tools.hpp"
+#include "onion_cjson.hpp"
 
 #include <onion/platform.h>
 #include <onion/settings.hpp>
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <cstdio>
+#include <pthread.h>
 #include <string>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <vector>
 
 /* Per-frame code: resolve each managed property once and reuse the compiled
@@ -627,5 +632,7 @@ bool IsVisible() {
 }
 
 bool IsAttached() { return s_attached; }
+
+#include "remote.inc"
 
 } // namespace AniketosShell::ShellMenu

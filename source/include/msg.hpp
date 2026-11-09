@@ -90,6 +90,11 @@ enum DaemonCommands : unsigned int {
   // Toolbox > x5Guard > Diagnostics > Send report: util packs the x5Guard
   // diagnostics into an error report and sends it through the report relay.
   BREW_UTIL_SEND_X5GUARD_DIAG = 0x8000024u,
+  // Toolbox > Connect from PC & Phone: state of util's own web server.
+  BREW_UTIL_CONNECT_STATUS = 0x8000025u,
+  // Remote control: ShellUI's own connection becomes the remote bridge
+  // (include/remote_protocol.hpp) after util's ok; it never returns to IPC.
+  BREW_UTIL_REMOTE_ATTACH = 0x8000026u,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

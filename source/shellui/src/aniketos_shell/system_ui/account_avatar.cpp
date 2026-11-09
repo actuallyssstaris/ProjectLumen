@@ -772,6 +772,55 @@ void Refresh() {
   refresh_cache();
 }
 
+std::string ChosenFile() { return chosen_path(); }
+
+std::string SystemPicture() {
+  const int user = static_cast<int>(foreground_user());
+  /* The profile cache keeps it per user id; 11.40 has no answer from
+     GetCacheDirectory below, so look there first. */
+  if (user > 0) {
+    char direct[64];
+    std::snprintf(direct, sizeof(direct), "/system_data/priv/cache/profile/0x%08X/avatar.png",
+                  static_cast<unsigned>(user));
+    if (is_nonempty_file(direct))
+      return direct;
+  }
+  static MonoMethod *method = nullptr;
+  static bool looked = false;
+  if (!looked) {
+    looked = true;
+    MonoImage *image = getDLLimage("Sce.Vsh.ProfileCache.dll");
+    MonoClass *files = image ? mono_class_from_name(image, "Sce.Vsh.ProfileCache",
+                                                    "FileCommonUtility")
+                             : nullptr;
+    method = files ? mono_class_get_method_from_name(files, "GetCacheDirectory", 1)
+                   : nullptr;
+    LOG_INFO("[AVATAR] ProfileCache.FileCommonUtility.GetCacheDirectory=%p",
+             static_cast<void *>(method));
+  }
+  if (!method || user <= 0)
+    return {};
+  int argument = user;
+  void *arguments[1] = {&argument};
+  MonoObject *exception = nullptr;
+  MonoObject *folder = mono_runtime_invoke(method, nullptr, arguments, &exception);
+  if (exception || !folder)
+    return {};
+  std::string path = Mono_to_String(reinterpret_cast<MonoString *>(folder));
+  if (path.empty())
+    return {};
+  if (path.back() != '/')
+    path += '/';
+  path += "avatar.png";
+  static std::string logged;
+  if (path != logged) {
+    logged = path;
+    LOG_INFO("[AVATAR] system picture %s exists=%d", path.c_str(),
+             is_nonempty_file(path) ? 1 : 0);
+  }
+  return is_nonempty_file(path) ? path : std::string();
+}
+
 void LoadImage(MonoObject *box, const std::string &uri, MonoObject *action,
                MonoObject *option, bool set_image, bool animated) {
   if (!s_options_class)

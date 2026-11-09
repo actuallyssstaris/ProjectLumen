@@ -343,6 +343,26 @@ int test_registry_and_renderer(void) {
   TEST_ASSERT_TRUE(onion::shellui::dynamic_ui::leave_active_page());
   TEST_ASSERT_TRUE(!onion::shellui::dynamic_ui::leave_active_page());
 
+  /* web remote: a page renders and acts without joining the TV's stack */
+  std::string detached_xml;
+  TEST_ASSERT_TRUE(onion::shellui::dynamic_ui::render_resource_detached(
+      advanced_resource, detached_xml));
+  TEST_ASSERT_TRUE(detached_xml == runtime_xml);
+  TEST_ASSERT_EQ_INT(
+      static_cast<int>(onion::shellui::dynamic_ui::DispatchResult::NotOwned),
+      static_cast<int>(onion::shellui::dynamic_ui::dispatch_control(reload_id, "")));
+  g_action_received = false;
+  TEST_ASSERT_EQ_INT(
+      static_cast<int>(onion::shellui::dynamic_ui::DispatchResult::Accepted),
+      static_cast<int>(onion::shellui::dynamic_ui::dispatch_control_on(
+          advanced_resource, reload_id, "")));
+  TEST_ASSERT_TRUE(g_action_received);
+  TEST_ASSERT_EQ_INT(
+      static_cast<int>(onion::shellui::dynamic_ui::DispatchResult::NotOwned),
+      static_cast<int>(onion::shellui::dynamic_ui::dispatch_control_on(
+          root_resource, reload_id, "")));
+  TEST_ASSERT_TRUE(!onion::shellui::dynamic_ui::leave_active_page());
+
   TEST_ASSERT_EQ_INT(
       static_cast<int>(onion::plugin_ui::Status::Ok),
       static_cast<int>(registry.set_value("TEST00001", registered.handle,

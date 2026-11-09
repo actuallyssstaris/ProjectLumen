@@ -400,11 +400,7 @@ void open_rename_prompt(StockTab tab) {
   s_renaming = index_of(tab);
 }
 
-void finish_rename(bool confirmed, const std::string &typed) {
-  const StockTab tab = s_renaming == 0 ? StockTab::Games : StockTab::Media;
-  s_renaming = -1;
-  if (!confirmed)
-    return;
+void rename_stock(StockTab tab, const std::string &typed) {
   std::string name = HomeTabsStore::CleanName(typed);
   /* The system's own caption is not kept as a name: without one the tab
      follows the console's language. */
@@ -454,24 +450,18 @@ void open_icon_prompt(StockTab tab) {
   s_icon_setting = index_of(tab);
 }
 
-void finish_icon(bool confirmed, const std::string &typed) {
-  const StockTab tab = s_icon_setting == 0 ? StockTab::Games : StockTab::Media;
-  s_icon_setting = -1;
-  if (!confirmed)
-    return;
+bool set_stock_icon(StockTab tab, const std::string &typed) {
   std::string glyph;
   const HomeTabsStore::IconText result =
       HomeTabsStore::ParseIconText(typed, &glyph);
-  if (result == HomeTabsStore::IconText::Invalid) {
-    notify("%s", toolbox_i18n::tr("home_tabs.icon_invalid"));
-    return;
-  }
+  if (result == HomeTabsStore::IconText::Invalid)
+    return false;
   if (result == HomeTabsStore::IconText::Empty)
     glyph = default_icon(tab);
   std::string &setting = tab == StockTab::Games ? g_settings.home_tab_games_icon
                                                 : g_settings.home_tab_media_icon;
   if (glyph == setting)
-    return;
+    return true;
   setting = glyph;
   if (!SaveSettings())
     LOG_WARN("[HOMETABS] the tab's icon was not saved");
@@ -479,6 +469,21 @@ void finish_icon(bool confirmed, const std::string &typed) {
   LOG_INFO("[HOMETABS] %s tab icon changed",
            tab == StockTab::Games ? "games" : "media");
   shellui_request_home_reload();
+  return true;
+}
+
+void finish_rename(bool confirmed, const std::string &typed) {
+  const StockTab tab = s_renaming == 0 ? StockTab::Games : StockTab::Media;
+  s_renaming = -1;
+  if (confirmed)
+    rename_stock(tab, typed);
+}
+
+void finish_icon(bool confirmed, const std::string &typed) {
+  const StockTab tab = s_icon_setting == 0 ? StockTab::Games : StockTab::Media;
+  s_icon_setting = -1;
+  if (confirmed && !set_stock_icon(tab, typed))
+    notify("%s", toolbox_i18n::tr("home_tabs.icon_invalid"));
 }
 
 /* The rename and icon prompts asked for from the Shell Menu, and their
@@ -598,6 +603,14 @@ std::string TabName(StockTab tab) {
   }
   return toolbox_i18n::tr(tab == StockTab::Games ? "home_tabs.games"
                                                  : "home_tabs.media");
+}
+
+void RenameStock(StockTab tab, const std::string &name) {
+  rename_stock(tab, name);
+}
+
+bool SetStockIcon(StockTab tab, const std::string &icon) {
+  return set_stock_icon(tab, icon);
 }
 
 void RequestRename(StockTab tab) {

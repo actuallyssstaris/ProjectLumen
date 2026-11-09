@@ -19,8 +19,8 @@ interface, so the user is never invited into a sign-in or an update.
 | `source/shellui/include/x5guard/native_shields.hpp`, `src/x5guard/native_shields.cpp` | Native shields: detours on managed ShellUI methods |
 | `source/libonion_settings/include/onion/shell_menu_settings.def` | `x5guard_psn_blocker` (default `true`), `x5guard_alerts` (default `true`) |
 | `source/shellui/include/x5guard/diag.hpp`, `src/x5guard/diag.cpp` | Diagnostics: `Note`, `Scope`, `FeatureOff`, `WriteReport` (see [Diagnostics](#diagnostics)) |
-| `source/shellui/include/x5guard/dumper.hpp`, `dumper_format.hpp`, `src/x5guard/dumper.cpp`, `dumper_storage.cpp` | App Dumper (see [App Dumper](#app-dumper)); setting `x5guard_dumper` (default `false`) |
-| `source/shellui/src/toolbox_xml.cpp`, `toolbox_values.cpp` | Toolbox → x5Guard™ page and its Diagnostics and App Dumper pages |
+| `source/shellui/include/x5guard/dumper.hpp`, `dumper_format.hpp`, `src/x5guard/dumper.cpp`, `dumper_storage.cpp` | System UI Dumper (see [System UI Dumper](#app-dumper)); setting `x5guard_dumper` (default `false`) |
+| `source/shellui/src/toolbox_xml.cpp`, `toolbox_values.cpp` | Toolbox → x5Guard™ page and its Diagnostics and System UI Dumper pages |
 
 The `src/x5guard/*.cpp` files are picked up by the ShellUI CMake glob.
 
@@ -373,7 +373,7 @@ firmwares). The script stays ASCII.
 - Page scripts print `ANIKETOS:diag|...` once per shape per app start, not
   per render.
 
-## App Dumper
+## System UI Dumper
 
 The system decrypts each React Native app bundle through one ioctl
 (`0xC0105203`, `ioctl_hook` in `hook_functions.cpp`) when it loads the app.
@@ -406,7 +406,7 @@ mode 0644):
   and an 8-character `commit=`), the same line in the ShellUI log under
   `[X5GUARD:DUMP]`, and the x5Guard banner (`ShowBanner`): the saves are
   collected and `ShowPendingBanner` (UI thread, from `PsnShield::Tick`) shows
-  one banner per burst, "App Dumper: rnps-home 13.0.0 saved (1.8 MB, Hermes)"
+  one banner per burst, "System UI Dumper: rnps-home 13.0.0 saved (1.8 MB, Hermes)"
   or "4 apps saved, last …" (`x5guard.dump.banner_*_fmt`). A failure gets
   `x5guard.dump.banner_failed_fmt` and a `Dumper` note in
   Diagnostics.

@@ -1,6 +1,7 @@
 #include "plugin_ui_bridge_client.hpp"
 
 #include "dynamic_ui_runtime.hpp"
+#include "remote/registry.hpp"
 
 #include <onion/ipc_server.hpp>
 #include <onion/log.h>
@@ -83,6 +84,8 @@ bool receive_snapshots(int socket) {
       return false;
     }
     dynamic_ui::replace_snapshot(std::move(snapshot));
+    /* a web page showing a plugin page fetches the new values */
+    remote_emit("changed", "{\"domain\":\"toolbox\"}");
   }
 }
 

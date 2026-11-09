@@ -70,3 +70,7 @@ docs/legacy-settings-refresh.md
 *.p12
 id_rsa*
 id_ed25519*
+
+# Python bytecode (tools/)
+**/__pycache__/
+*.pyc

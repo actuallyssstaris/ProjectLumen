@@ -46,6 +46,7 @@ struct Attrs {
   std::optional<std::string> list_size;
   std::optional<std::string> list_highlight;
   std::optional<std::string> raw_title;
+  std::optional<std::string> height;
   std::optional<bool> restorable;
   Style style = Style::None;
   bool operator==(const Attrs &) const = default;
@@ -138,8 +139,10 @@ public:
                       std::optional<std::string> value = std::nullopt,
                       std::optional<std::string> icon = std::nullopt);
 
-  /** Legacy Settings placeholder whose real Panel is appended during Reset. */
-  Derived& user_custom(std::string id);
+  /** Legacy Settings placeholder whose real Panel is appended during Reset;
+      `height` (px) sizes the row. */
+  Derived& user_custom(std::string id,
+                       std::optional<std::string> height = std::nullopt);
 
   /** Options-button context menu container (page level). */
   Derived& option(std::string id,
@@ -319,10 +322,12 @@ Derived& GroupT<Derived>::text_field(std::string id, std::string title,
 }
 
 template <typename Derived>
-Derived& GroupT<Derived>::user_custom(std::string id) {
+Derived& GroupT<Derived>::user_custom(std::string id,
+                                      std::optional<std::string> height) {
   Node n;
   n.kind = Node::Kind::UserCustom;
   n.attrs.id = std::move(id);
+  n.attrs.height = std::move(height);
   return add(std::move(n));
 }
 

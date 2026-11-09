@@ -1,0 +1,116 @@
+/* GoodFeelings monochrome identity, Pixel / Material You components. Plain CSS so the PS5 serves it offline.
+   Theme: <html data-theme="light|dark"> (set before paint in index.html, js/theme.js afterwards). */
+@font-face{font-family:Rajdhani;font-weight:500;font-display:swap;src:url(../fonts/rajdhani-500.woff2) format("woff2")}
+@font-face{font-family:Rajdhani;font-weight:600 700;font-display:swap;src:url(../fonts/rajdhani-700.woff2) format("woff2")}
+@font-face{font-family:Poggers;font-weight:700;font-display:swap;src:url(../fonts/poggers.ttf) format("truetype")}
+@font-face{font-family:"Geist Mono";font-weight:100 900;font-display:swap;src:url(../fonts/geist-mono.woff2) format("woff2")}
+
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0c;--surface:#18181b;--surface-2:#222226;--tonal:#2b2b30;--tonal-on:#36363c;
+  --fg:#f4f4f5;--muted-fg:#a8a8b0;--on-fg:#0b0b0c;--muted:#323237;--range-fill:#8b8b94;
+  --platinum:#9fc3e0;--gold:#e5b94b;--silver:#c3c7cf;--bronze:#d08f5f;
+  --border:rgba(255,255,255,.08);--input:rgba(255,255,255,.18);--ring:#f4f4f5;
+  --hover:rgba(255,255,255,.05);--press:rgba(255,255,255,.09);
+  --destructive:#ff7a7c;--on-danger:#1a0505;--ok:#4ade80;--warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);
+  --head-bg:rgba(11,11,12,.82);--scrim:rgba(0,0,0,.6);--shadow:0 .75rem 2.5rem rgba(0,0,0,.55);
+  --art-plate:#ececf0;--art-core:#0b0b0c;--art-line:#9a9aa3;--art-screen:#1c1c21;--art-card:#34343b;
+  /* old names, still used by tab code */
+  --card:var(--surface);--card-2:var(--surface-2);--popover:#1c1c20;
+  --radius:.75rem;--radius-lg:1.5rem;--radius-xl:1.75rem;
+  --sans:Rajdhani,ui-sans-serif,system-ui,sans-serif;
+  --display:Poggers,Rajdhani,ui-sans-serif,system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --head-row:2.75rem;--strip:1.75rem;--head:calc(var(--head-row) + var(--strip));--bar:4rem;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f3f3f6;--surface:#fff;--surface-2:#e9e9ee;--tonal:#e2e2e8;--tonal-on:#d6d6de;
+  --fg:#17171b;--muted-fg:#5b5b66;--on-fg:#fff;--muted:#dcdce2;--range-fill:var(--fg);
+  --platinum:#4f7ea6;--gold:#a67a06;--silver:#6f7680;--bronze:#9a5a2b;
+  --border:rgba(0,0,0,.08);--input:rgba(0,0,0,.2);--ring:#17171b;
+  --hover:rgba(0,0,0,.04);--press:rgba(0,0,0,.08);
+  --destructive:#c42b31;--on-danger:#fff;--ok:#15803d;--warn:#8a5a00;--warn-bg:rgba(234,179,8,.16);
+  --head-bg:rgba(243,243,246,.86);--scrim:rgba(0,0,0,.36);--shadow:0 .75rem 2.5rem rgba(0,0,0,.14);
+  --art-plate:#fff;--art-core:#17171b;--art-line:#8c8c96;--art-screen:#fff;--art-card:#e2e2e8;
+  --popover:#fff;
+}
+*,*::before,*::after{box-sizing:border-box;border:0 solid var(--border)}
+/* 1rem = 16px on phones and small windows (every size is in rem); on desktop it grows with the window, held by the height too
+   so a 21:9 screen gets more columns rather than bigger type: 1440x900 = 16px, 1920x1080 = 19.2px, 2560x1440 and 3440x1440 = 25.6px */
+html{font-size:16px}
+@media (min-width:900px){html{font-size:clamp(16px,min(1.1111vw,1.7778vh),28px)}}
+html{-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--bg)}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:500;font-size:1.0625rem;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;overscroll-behavior-y:none}
+::selection{background:var(--fg);color:var(--on-fg)}
+h1,h2,h3,p,dl,dd,ul,ol,figure,pre{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;background:none;margin:0}
+button{cursor:pointer;padding:0;text-align:inherit}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:.5rem}
+[hidden]{display:none!important}
+svg.i{width:1.125rem;height:1.125rem;fill:currentColor;flex-shrink:0;display:block}
+svg.i.ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round} /* tab bar line icons */
+.mono{font-family:var(--mono);font-weight:400;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted-fg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* type */
+.eyebrow{font-size:.9375rem;font-weight:700;line-height:1.3;letter-spacing:.01em;color:var(--muted-fg)}
+.h1{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+@media (min-width:640px){.h1{font-size:2.75rem}}
+.lead{font-size:1.0625rem;color:var(--muted-fg);text-wrap:pretty}
+.word{font-family:var(--display);font-weight:700;font-size:1.0625rem;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--fg)}
+
+/* buttons: Material pills */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.5rem;padding:0 1.125rem;border:1px solid transparent;border-radius:9999px;
+  font:700 .9375rem/1 var(--sans);letter-spacing:.02em;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:transform .12s var(--ease),opacity .15s,background-color .15s;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn svg.i{width:1.125rem;height:1.125rem}
+.btn.primary{background:var(--fg);color:var(--on-fg)}
+.btn.outline{background:transparent;border-color:var(--input)}
+.btn.tonal{background:var(--tonal)}
+.btn.ghost{color:var(--muted-fg)}
+.btn.danger{background:var(--destructive);color:var(--on-danger)}
+.btn.danger-o{color:var(--destructive);border-color:var(--destructive)}
+.btn.lg{height:3rem;padding:0 1.375rem;font-size:1rem}
+.btn.sm{height:2rem;padding:0 .75rem;font-size:.875rem}
+.btn.icon{width:2.5rem;padding:0}
+.btn.icon.outline{border-color:transparent} /* Pixel icon button: a bare icon, only the hover/press tint is round */
+.btn.icon svg.i{width:1.375rem;height:1.375rem}
+.btn.icon.sm{width:2rem}
+.btn.icon.sm svg.i{width:1.25rem;height:1.25rem}
+.btn.block{width:100%}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+@media (hover:hover){
+  .btn.primary:hover{opacity:.88}
+  .btn.outline:hover,.btn.ghost:hover,.btn.tonal:hover{background:var(--press);color:var(--fg)}
+}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:.375rem;height:1.5rem;padding:0 .625rem;border-radius:9999px;background:var(--tonal);
+  font-family:var(--mono);font-weight:400;font-size:.75rem;white-space:nowrap;color:var(--fg);max-width:100%}
+.badge.solid{background:var(--fg);color:var(--on-fg)}
+.badge.warn{color:var(--warn);background:var(--warn-bg)}
+.badge.bad{color:var(--destructive)}
+.dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--muted-fg);flex-shrink:0}
+.dot.on{background:var(--ok);animation:ping 2.4s ease-out infinite}
+.dot.wait{background:var(--warn)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%,100%{box-shadow:0 0 0 .375rem rgba(74,222,128,0)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Right-to-left (Arabic): the layout mirrors through logical properties; arrows and the switch thumb follow */
+[dir=rtl] svg.flip{transform:scaleX(-1)}
+[dir=rtl] .sw[aria-checked=true] .th{transform:translateX(-1.25rem)}
+[dir=rtl] .sw[aria-checked=true]:active .th{transform:translateX(-1.25rem) scale(1.08)}
+[dir=rtl] .hstats b,[dir=rtl] .row .v{unicode-bidi:plaintext} /* "312 GB" keeps its order between Arabic words */

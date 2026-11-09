@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 /* The built-in particle styles behind Home: what each one looks like and how
  * its particles move. Plain arithmetic, nothing of ShellUI's, so the same code
@@ -84,5 +85,10 @@ float Opacity(const Particle &particle, const Preset &preset);
 /* A tint `degrees` round the colour wheel; 0 keeps it. White and grey,
    which have no hue to turn, take on that of the angle. */
 uint32_t ShiftHue(uint32_t rgb, int degrees);
+
+/* The preset as JSON, every field the simulation reads, under the member
+   names above ("area" by name, the used layers, textures and colours only):
+   the web page runs the same simulation from it (remote look.get). */
+std::string PresetJson(const Preset &preset);
 
 } // namespace ParticleSim

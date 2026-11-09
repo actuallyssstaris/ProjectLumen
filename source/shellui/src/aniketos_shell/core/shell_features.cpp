@@ -28,6 +28,8 @@
 #include "aniketos_shell/system_ui/popup_menu.hpp"
 #include "aniketos_shell/toolbox/kbm_toolbox.hpp"
 #include "payload_center.hpp"
+#include "connect_page.hpp"
+#include "remote/remote_bridge.hpp"
 #include "aniketos_theme/clock/shell_clock.hpp"
 #include "aniketos_theme/custom_font.hpp"
 #include "aniketos_theme/icon_color.hpp"
@@ -100,6 +102,8 @@ void BeforeNativeFrame() {
     HomeTabsStore::Tick();
     WebTiles::Tick();
     onion::shellui::payload_center::Tick();
+    ConnectPage::Tick();
+    RemoteBridge::Tick();
   }
   {
     OskGlyphs::Tick();

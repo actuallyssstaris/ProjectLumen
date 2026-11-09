@@ -11,7 +11,9 @@
 #include "payload_center.hpp"
 #include "payload_progress.hpp"
 #include "remote_play.hpp"
+#include "connect_page.hpp"
 #include "toolbox_route.hpp"
+#include "toolbox_dispatch.hpp"
 #include "update_pages.hpp"
 #include "update_progress.hpp"
 #include "dynamic_ui_runtime.hpp"
@@ -44,6 +46,129 @@ void generate_cheats_xml(std::string &new_xml, std::string &not_open_tid,
 static MonoDomain *current_mono_domain() {
   MonoDomain *domain = (mono_domain_get ? mono_domain_get() : nullptr);
   return domain ? domain : Root_Domain;
+}
+
+bool toolbox_render_page(const toolbox::RouteResult &route,
+                         const std::string &resource, bool cheats_shortcut,
+                         bool cheats_shortcut_not_open, std::string &xml) {
+  switch (route.page) {
+  case toolbox::Page::DebugSettings:
+    generate_toolbox_xml(xml);
+    break;
+  case toolbox::Page::PayloadCenter:
+    onion::shellui::payload_center::generate_center_xml(xml);
+    break;
+  case toolbox::Page::Payloads:
+    onion::shellui::payload_center::generate_installed_xml(xml);
+    break;
+  case toolbox::Page::PayloadConfig: {
+    std::string payload_id;
+    toolbox::parse_payload_config_resource(resource, &payload_id);
+    generate_payload_config_xml(xml, payload_id);
+    break;
+  }
+  case toolbox::Page::OverlayMetrics:
+    generate_overlay_metrics_xml(xml);
+    break;
+  case toolbox::Page::OverlayMetricConfig: {
+    std::string metric_id;
+    toolbox::parse_overlay_metric_resource(resource, &metric_id);
+    generate_overlay_metric_xml(xml, metric_id);
+    break;
+  }
+  case toolbox::Page::Plugins:
+    generate_plugins_xml(xml);
+    break;
+  case toolbox::Page::Sprx:
+    generate_sprx_xml(xml);
+    break;
+  case toolbox::Page::SprxConfig: {
+    std::string sprx_id;
+    toolbox::parse_sprx_config_resource(resource, &sprx_id);
+    onion::shellui::external_sprx::generate_config_xml(xml, sprx_id);
+    break;
+  }
+  case toolbox::Page::PluginConfig: {
+    std::string plugin_id;
+    if (toolbox::parse_external_plugin_config_resource(resource, &plugin_id)) {
+      g_ui.active_plugin = plugin_id;
+      onion::shellui::external_plugins::generate_config_xml(xml, plugin_id);
+      break;
+    }
+    const onion::plugins::Descriptor *d =
+        onion::plugins::find_by_config_xml_resource(resource);
+    g_ui.active_plugin =
+        d ? std::string(d->key) : std::string(onion::plugins::default_key());
+    generate_plugin_config_xml(xml);
+    break;
+  }
+  case toolbox::Page::Cheats:
+    generate_cheats_xml(xml, g_ui.current_menu_tid, cheats_shortcut,
+                        cheats_shortcut_not_open);
+    if (route.clear_cheat_shortcuts_after)
+      g_ui.clear_cheat_shortcuts();
+    break;
+  case toolbox::Page::AutoPayloads:
+    generate_payload_xml(xml);
+    break;
+  case toolbox::Page::Account:
+    generate_account_xml(xml);
+    break;
+  case toolbox::Page::CheatProgress:
+    generate_cheat_progress_xml(xml);
+    break;
+  case toolbox::Page::PluginProgress:
+    generate_plugin_progress_xml(xml);
+    break;
+  case toolbox::Page::PayloadAutostart:
+    onion::shellui::payload_center::generate_autostart_xml(xml);
+    break;
+  case toolbox::Page::PayloadAdd:
+    onion::shellui::payload_center::generate_add_payload_xml(xml);
+    break;
+  case toolbox::Page::PayloadBrowse:
+    onion::shellui::payload_center::generate_browse_xml(xml);
+    break;
+  case toolbox::Page::PayloadDetail:
+    onion::shellui::payload_center::generate_detail_xml(xml);
+    break;
+  case toolbox::Page::PayloadSettings:
+    onion::shellui::payload_center::generate_settings_xml(xml);
+    break;
+  case toolbox::Page::PayloadIncluded:
+    onion::shellui::payload_center::generate_included_xml(xml);
+    break;
+  case toolbox::Page::PayloadPostInstall:
+    onion::shellui::payload_center::generate_post_install_xml(xml);
+    break;
+  case toolbox::Page::PayloadProgress:
+    generate_payload_progress_xml(xml);
+    break;
+  case toolbox::Page::HenUpdate:
+    generate_hen_update_xml(xml);
+    break;
+  case toolbox::Page::HenUpdateOptions:
+    generate_hen_update_options_xml(xml);
+    break;
+  case toolbox::Page::HenUpdateReleases:
+    generate_hen_update_releases_xml(xml);
+    break;
+  case toolbox::Page::HenUpdateProgress:
+    generate_hen_update_progress_xml(xml);
+    break;
+  case toolbox::Page::Kbm:
+    kbm_toolbox::generate_xml(xml, resource);
+    break;
+  case toolbox::Page::RemotePlay:
+    generate_remote_play_xml(xml);
+    break;
+  case toolbox::Page::Connect:
+    generate_connect_xml(xml);
+    break;
+  default:
+    return false;
+  }
+  return true;
 }
 
 uint64_t GetManifestResourceStream_Hook(uint64_t inst, MonoString *FileName) {
@@ -131,123 +256,11 @@ uint64_t GetManifestResourceStream_Hook(uint64_t inst, MonoString *FileName) {
   if (pin_locked) {
     new_xml_string = PinLock::LockedPageXml(resourceName);
   } else if (!dynamic_page) {
-    switch (route.page) {
-  case toolbox::Page::DebugSettings:
-    LoadSettings();
-    generate_toolbox_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadCenter:
-    onion::shellui::payload_center::generate_center_xml(new_xml_string);
-    break;
-  case toolbox::Page::Payloads:
-    onion::shellui::payload_center::generate_installed_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadConfig: {
-    std::string payload_id;
-    toolbox::parse_payload_config_resource(resourceName, &payload_id);
-    generate_payload_config_xml(new_xml_string, payload_id);
-    break;
-  }
-  case toolbox::Page::OverlayMetrics:
-    generate_overlay_metrics_xml(new_xml_string);
-    break;
-  case toolbox::Page::OverlayMetricConfig: {
-    std::string metric_id;
-    toolbox::parse_overlay_metric_resource(resourceName, &metric_id);
-    generate_overlay_metric_xml(new_xml_string, metric_id);
-    break;
-  }
-  case toolbox::Page::Plugins:
-    generate_plugins_xml(new_xml_string);
-    break;
-  case toolbox::Page::Sprx:
-    generate_sprx_xml(new_xml_string);
-    break;
-  case toolbox::Page::SprxConfig: {
-    std::string sprx_id;
-    toolbox::parse_sprx_config_resource(resourceName, &sprx_id);
-    onion::shellui::external_sprx::generate_config_xml(new_xml_string, sprx_id);
-    break;
-  }
-  case toolbox::Page::PluginConfig: {
-    std::string plugin_id;
-    if (toolbox::parse_external_plugin_config_resource(resourceName,
-                                                       &plugin_id)) {
-      g_ui.active_plugin = plugin_id;
-      onion::shellui::external_plugins::generate_config_xml(new_xml_string,
-                                                            plugin_id);
-      break;
-    }
-    const onion::plugins::Descriptor *d =
-        onion::plugins::find_by_config_xml_resource(resourceName);
-    g_ui.active_plugin =
-        d ? std::string(d->key) : std::string(onion::plugins::default_key());
-    generate_plugin_config_xml(new_xml_string);
-    break;
-  }
-  case toolbox::Page::Cheats:
-    generate_cheats_xml(new_xml_string, g_ui.current_menu_tid, shortcut,
-                        shortcut_not_open);
-    if (route.clear_cheat_shortcuts_after)
-      g_ui.clear_cheat_shortcuts();
-    break;
-  case toolbox::Page::AutoPayloads:
-    generate_payload_xml(new_xml_string);
-    break;
-  case toolbox::Page::Account:
-    generate_account_xml(new_xml_string);
-    break;
-  case toolbox::Page::CheatProgress:
-    generate_cheat_progress_xml(new_xml_string);
-    break;
-  case toolbox::Page::PluginProgress:
-    generate_plugin_progress_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadAutostart:
-    onion::shellui::payload_center::generate_autostart_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadAdd:
-    onion::shellui::payload_center::generate_add_payload_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadBrowse:
-    onion::shellui::payload_center::generate_browse_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadDetail:
-    onion::shellui::payload_center::generate_detail_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadSettings:
-    onion::shellui::payload_center::generate_settings_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadIncluded:
-    onion::shellui::payload_center::generate_included_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadPostInstall:
-    onion::shellui::payload_center::generate_post_install_xml(new_xml_string);
-    break;
-  case toolbox::Page::PayloadProgress:
-    generate_payload_progress_xml(new_xml_string);
-    break;
-  case toolbox::Page::HenUpdate:
-    generate_hen_update_xml(new_xml_string);
-    break;
-  case toolbox::Page::HenUpdateOptions:
-    generate_hen_update_options_xml(new_xml_string);
-    break;
-  case toolbox::Page::HenUpdateReleases:
-    generate_hen_update_releases_xml(new_xml_string);
-    break;
-  case toolbox::Page::HenUpdateProgress:
-    generate_hen_update_progress_xml(new_xml_string);
-    break;
-  case toolbox::Page::Kbm:
-    kbm_toolbox::generate_xml(new_xml_string, resourceName);
-    break;
-  case toolbox::Page::RemotePlay:
-    generate_remote_play_xml(new_xml_string);
-    break;
-  default:
-    return GetManifestResourceStream_Original(inst, FileName);
-    }
+    if (route.page == toolbox::Page::DebugSettings)
+      LoadSettings();
+    if (!toolbox_render_page(route, resourceName, shortcut, shortcut_not_open,
+                             new_xml_string))
+      return GetManifestResourceStream_Original(inst, FileName);
   }
 
   MemoryStream_Instance = New_Mono_XML_From_String(new_xml_string, domain);

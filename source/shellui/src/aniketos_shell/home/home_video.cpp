@@ -703,6 +703,13 @@ const std::vector<std::string> &Videos(bool rescan) {
   return s_videos;
 }
 
+std::string Shown(bool *video) {
+  const std::string file = wanted();
+  /* not held: the look Home has, also while a game keeps the decoder */
+  *video = video_on_screen(file, false);
+  return *video ? file : shown_picture(false);
+}
+
 void Restart() {
   reset_playback();
   s_played_checks = 0;

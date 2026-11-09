@@ -244,12 +244,15 @@ void onion_test_netctl_set_result(int32_t ret, const char *ip_address) {
 }
 
 int32_t sceNetCtlGetInfo(int32_t code, SceNetCtlInfo *info) {
-  if (code != SCE_NET_CTL_INFO_IP_ADDRESS || info == NULL) {
+  if ((code != SCE_NET_CTL_INFO_IP_ADDRESS &&
+       code != SCE_NET_CTL_INFO_ETHER_ADDR) ||
+      info == NULL) {
     return -1;
   }
   if (g_netctl_ret < 0) {
     return g_netctl_ret;
   }
+  /* one buffer for both: ether_addr is the union's first 6 bytes too */
   memcpy(info->ip_address, g_netctl_ip, sizeof(info->ip_address));
   return 0;
 }

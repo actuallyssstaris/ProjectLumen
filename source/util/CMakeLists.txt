@@ -26,6 +26,8 @@ file(GLOB SrcFiles CONFIGURE_DEPENDS
   ${D_SRC}/cheats/*.cpp
   ${D_SRC}/cheats/sync/*.cpp
   ${D_SRC}/payload_center/*.cpp
+  ${D_SRC}/connect/*.cpp
+  ${D_SRC}/connect/api/*.cpp
   ${D_SRC}/update/*.cpp
   ${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/*.c
   ${D_SRC}/../include/*.h
@@ -43,7 +45,10 @@ set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "-Os -DNDEBUG")
 
 target_sources(${PROJECT_NAME} PRIVATE ${SrcFiles}
-  "${ONIONHEN_COMMON_DIR}/elfldr_remote.c")
+  "${ONIONHEN_COMMON_DIR}/elfldr_remote.c"
+  # the daemon's own checks for web uploads (connect/api/payload_upload.cpp)
+  "${PROJECT_ROOT}/libonion_plugin_manager/source/plugin_descriptor.cpp"
+  "${PROJECT_ROOT}/libonion_sprx/source/plugin_folder.cpp")
 onion_target_debug_define(${PROJECT_NAME})
 target_include_directories(${PROJECT_NAME} PRIVATE
   "${D_CWD}/include"
@@ -59,6 +64,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   "${PROJECT_ROOT}/libonion_platform/include"
   "${PROJECT_ROOT}/libonion_payload/include"
   "${PROJECT_ROOT}/libonion_elfldr/include"
+  "${PROJECT_ROOT}/libonion_fps/include"
+  "${PROJECT_ROOT}/libonion_plugin_manager/include"
+  "${PROJECT_ROOT}/libonion_sprx/include"
   "${PROJECT_ROOT}/include"
 )
 # CBC for MC4 / ShnExt AES
@@ -130,11 +138,56 @@ set_source_files_properties(
 # miniz.h ships static-inline helpers that trip PS5's global -Werror in C++.
 set_source_files_properties(
   ${D_SRC}/cheats/sync/zip_archive.cpp
+  ${D_SRC}/connect/saves_archive.cpp
   PROPERTIES COMPILE_FLAGS "-Wno-error -Wno-unused-function -Wno-sign-compare -Wno-unused-parameter"
 )
 file(GLOB CHEAT_ENGINE_SRCS CONFIGURE_DEPENDS ${D_SRC}/cheats/*.c)
 set_source_files_properties(${CHEAT_ENGINE_SRCS} PROPERTIES
   COMPILE_FLAGS "-Wno-error -Wno-unused-parameter -Wno-sign-compare"
 )
+
+# Connect from PC & Phone: every file under assets/connect_site (subfolders
+# too) is embedded with a table of paths (connect_site_files.inc:
+# CONNECT_SITE_FILE("css/app.css", symbol)); the server looks paths up exactly.
+# The Toolbox row icons join them as icons/toolbox/<name>.svg (.png for the
+# raster-only ones), the same files the bootstrapper rasterizes for the TV.
+set(CONNECT_SITE_ROOT "${D_CWD}/assets/connect_site")
+file(GLOB_RECURSE CONNECT_SITE_FILES CONFIGURE_DEPENDS "${CONNECT_SITE_ROOT}/*")
+list(FILTER CONNECT_SITE_FILES EXCLUDE REGEX "/\\.[^/]*$")
+set(TOOLBOX_ICON_ROOT "${PROJECT_ROOT}/bootstrapper/assets")
+file(GLOB TOOLBOX_ICON_FILES CONFIGURE_DEPENDS "${TOOLBOX_ICON_ROOT}/icons/icon_xml_*.svg")
+# drakmor (77 KB) is a credits picture, no Toolbox row shows it
+list(FILTER TOOLBOX_ICON_FILES EXCLUDE REGEX "/icon_xml_drakmor\\.svg$")
+list(APPEND TOOLBOX_ICON_FILES
+	"${TOOLBOX_ICON_ROOT}/icon_xml_monitor.png" "${TOOLBOX_ICON_ROOT}/icon_xml_network.png")
+list(APPEND CONNECT_SITE_FILES ${TOOLBOX_ICON_FILES})
+list(SORT CONNECT_SITE_FILES)
+set(CONNECT_SITE_DIR "${CMAKE_CURRENT_BINARY_DIR}/connect_site")
+set(connect_site_assembly ".section .rodata\n")
+set(connect_site_table "")
+set(connect_site_index 0)
+foreach(site_file IN LISTS CONNECT_SITE_FILES)
+	if(site_file IN_LIST TOOLBOX_ICON_FILES)
+		get_filename_component(icon_file "${site_file}" NAME)
+		string(REGEX REPLACE "^icon_xml_" "" icon_file "${icon_file}")
+		set(site_name "icons/toolbox/${icon_file}")
+	else()
+		file(RELATIVE_PATH site_name "${CONNECT_SITE_ROOT}" "${site_file}")
+	endif()
+	set(symbol "connect_site_${connect_site_index}")
+	string(APPEND connect_site_assembly
+		".p2align 4\n.global ${symbol}_start\n${symbol}_start:\n"
+		".incbin \"${site_file}\"\n${symbol}_end:\n"
+		".p2align 3\n.global ${symbol}_size\n${symbol}_size:\n"
+		".quad ${symbol}_end - ${symbol}_start\n")
+	string(APPEND connect_site_table "CONNECT_SITE_FILE(\"${site_name}\", ${symbol})\n")
+	math(EXPR connect_site_index "${connect_site_index} + 1")
+endforeach()
+file(CONFIGURE OUTPUT "${CONNECT_SITE_DIR}/connect_site.s" CONTENT "${connect_site_assembly}")
+file(CONFIGURE OUTPUT "${CONNECT_SITE_DIR}/connect_site_files.inc" CONTENT "${connect_site_table}")
+target_sources(${PROJECT_NAME} PRIVATE "${CONNECT_SITE_DIR}/connect_site.s")
+target_include_directories(${PROJECT_NAME} PRIVATE "${CONNECT_SITE_DIR}")
+set_source_files_properties("${CONNECT_SITE_DIR}/connect_site.s" PROPERTIES
+	OBJECT_DEPENDS "${CONNECT_SITE_FILES}")
 
 onion_strip_debug(${PROJECT_NAME})

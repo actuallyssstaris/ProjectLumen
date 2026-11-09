@@ -103,9 +103,18 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/cheats/sync/cheat_sync_service.cpp \
 	$(UTIL_ROOT)/source/cheats/sync/http_transport_ps5.cpp \
 	$(UTIL_ROOT)/source/cheats/sync/zip_archive.cpp \
+	$(UTIL_ROOT)/source/connect/saves_archive.cpp \
 	$(UTIL_ROOT)/source/update/update_manifest.cpp \
 	$(UTIL_ROOT)/source/update/update_signature.cpp \
 	$(UTIL_ROOT)/source/x5guard_diag_send.cpp \
+	$(UTIL_ROOT)/source/connect/http_message.cpp \
+	$(UTIL_ROOT)/source/connect/router.cpp \
+	$(UTIL_ROOT)/source/connect/session.cpp \
+	$(UTIL_ROOT)/source/connect/security.cpp \
+	$(UTIL_ROOT)/source/connect/static_files.cpp \
+	$(UTIL_ROOT)/source/connect/sse.cpp \
+	$(UTIL_ROOT)/source/connect/http_server.cpp \
+	$(UTIL_ROOT)/source/connect/mdns.cpp \
 	$(THIRD_PARTY_ROOT)/cjson/cJSON.cpp \
 	$(REPO_ROOT)/source/libonion_settings/source/settings.cpp \
 	$(REPO_ROOT)/source/libonion_ipc/source/ipc_server.cpp \
@@ -191,6 +200,21 @@ TEST_CXX_SRCS := \
   test_x5guard_policy.cpp \
   test_x5guard_diag.cpp \
   test_x5guard_dumper.cpp \
+  test_connect_core.cpp \
+  test_remote_toolbox_policy.cpp \
+  test_remote_protocol.cpp \
+  test_remote_api.cpp \
+  test_remote_apps.cpp \
+  test_remote_presence.cpp \
+  test_remote_trophies.cpp \
+  test_remote_saves.cpp \
+  test_remote_sysicons.cpp \
+  test_remote_packages.cpp \
+  test_remote_media.cpp \
+  test_remote_look.cpp \
+  test_remote_cheats.cpp \
+  test_connect_http.cpp \
+  test_connect_mdns.cpp \
 	test_fps_formula.cpp \
 	test_kbm_engine.cpp \
 	test_kbm_model.cpp \
@@ -275,6 +299,9 @@ PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_xml.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_runtime.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/progress_auto_return.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/particle_sim.o
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/connect_core.o
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/remote_toolbox_policy.o
+PROD_C_OBJS += $(BUILD_DIR)/prod/third_party/qrcodegen.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_payload_catalog/version_compare.o
 
 TEST_C_OBJS := $(patsubst %.c,$(BUILD_DIR)/tests/%.o,$(TEST_C_SRCS))
@@ -527,6 +554,18 @@ UNPACKER_FLAGS := -I$(REPO_ROOT)/source/unpacker/include -I$(THIRD_PARTY_ROOT)/t
 $(BUILD_DIR)/prod/unpacker/update_chain.o: $(REPO_ROOT)/source/unpacker/source/update_chain.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(HOST_CC) $(CFLAGS) $(UNPACKER_FLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/prod/third_party/qrcodegen.o: $(THIRD_PARTY_ROOT)/qrcodegen/qrcodegen.c | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CC) $(CFLAGS) $(THIRD_PARTY_FLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/prod/shellui/remote_toolbox_policy.o: $(REPO_ROOT)/source/shellui/src/remote/toolbox_policy.cpp | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/prod/shellui/connect_core.o: $(REPO_ROOT)/source/shellui/src/connect_core.cpp | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(CXXFLAGS) -I$(THIRD_PARTY_ROOT)/qrcodegen -c -o $@ $<
 
 $(BUILD_DIR)/prod/third_party/tweetnacl.o: $(THIRD_PARTY_ROOT)/tweetnacl/tweetnacl.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)

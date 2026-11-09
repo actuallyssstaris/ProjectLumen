@@ -10,6 +10,7 @@
 #include "aniketos_shell/input/kbm_capture.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "kbm_toolbox_internal.hpp"
+#include "remote/toolbox_remote.hpp"
 #include "settings_page_refresh.hpp"
 #include "toolbox_navigation.hpp"
 
@@ -132,16 +133,20 @@ OnPressResult on_press(OnPressContext &ctx) {
   }
   if (f.starts_with("add")) {
     Path created;
-    if (add_item(p, f.substr(3), &created))
-      toolbox_push_resource(resource(created).c_str());
-    else
+    if (!add_item(p, f.substr(3), &created))
       notify("notify.kbm.limit");
+    else if (toolbox_remote_pressing()) /* the web opens it, not the TV */
+      toolbox_remote_open(resource(created));
+    else
+      toolbox_push_resource(resource(created).c_str());
     return OnPressResult::Consumed;
   }
   if (f.starts_with("del")) {
     const int pages = delete_item(p);
     if (pages == 0) {
       notify("notify.kbm.gone");
+    } else if (toolbox_remote_pressing()) {
+      toolbox_remote_back(pages); /* the TV's pages redraw as "deleted" */
     } else {
       s_pops = pages;
       s_pop_deadline = AniketosUI::MonotonicMs() + kPopGiveUpMs;

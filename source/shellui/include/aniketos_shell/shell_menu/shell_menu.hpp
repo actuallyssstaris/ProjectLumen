@@ -3,6 +3,7 @@
 #include "aniketos_shell/core/diagnostics.hpp"
 
 #include <cstdint>
+#include <string>
 
 struct MonoObject;
 
@@ -24,5 +25,34 @@ void Tick();
 void HandleInput(uint32_t buttons_down, uint32_t repeated = 0);
 bool IsVisible();
 bool IsAttached();
+
+/* The web remote (remote/shellmenu_remote.cpp). UI thread. On false `error`
+ * is the reason: not_found, row_gone, bad_request, console_only,
+ * approval_required, not_actionable, in_game, unavailable, or retry (the TV
+ * is between two pages). */
+struct RemoteChange {
+  std::string page;  /* "root", or a submenu row's target */
+  std::string row;   /* the row's id */
+  std::string value; /* toggle 1/0, slider number, choice index, "#rrggbb" */
+  bool action = false;
+  bool trusted = false; /* a PIN session, or one approved on the TV */
+};
+enum class RemotePowerAction { Rest, Reboot, PowerOff, RestartUi, Unload };
+/* `page` as JSON: {page,title,rev,rows:[...]}. */
+bool RemotePage(const std::string &page, std::string &json, std::string &error);
+/* One change; `json` is the page afterwards. */
+bool RemoteApply(const RemoteChange &change, std::string &json,
+                 std::string &error);
+/* A media upload landed in the folder of `kind` (video, picture, avatar,
+ * icon, particle, font): lists it again. False for an unknown kind. */
+bool RemoteRescan(const std::string &kind);
+/* Home profile > account avatar, as if its two rows were set from the web:
+ * `file` is a full path from AccountAvatar::Files(), "" for the PS5's own
+ * picture (the toggle off). Errors as RemoteApply, not_found for a file not
+ * in the list. */
+bool RemoteAccountAvatar(const std::string &file, bool trusted,
+                         std::string &error);
+/* Saves, closes the menu, then acts half a second later (after the reply). */
+bool RemotePower(RemotePowerAction action, std::string &error);
 
 } // namespace AniketosShell::ShellMenu

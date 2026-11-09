@@ -141,6 +141,8 @@ void tick_image(bool video_shown) {
 
 MonoObject *picture_widget() { return Reflect::Target(s_image_widget); }
 
+std::string shown_picture(bool video_shown) { return wanted_image(video_shown); }
+
 const std::vector<std::string> &Images(bool rescan) {
   if (rescan || !s_images_scanned)
     scan_images();

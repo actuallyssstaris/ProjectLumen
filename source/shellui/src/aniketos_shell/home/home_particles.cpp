@@ -948,6 +948,27 @@ void animate_sprites(float seconds) {
 
 int StyleCount() { return 1 + ParticleSim::PresetCount(); }
 
+int Style() { return current_style(); }
+int Count() { return wanted_count(); }
+
+std::vector<std::string> Textures(int style) {
+  if (style <= 0)
+    return picture_paths();
+  std::vector<std::string> found;
+  const ParticleSim::Preset &preset = ParticleSim::PresetAt(style - 1);
+  for (const ParticleSim::Layer &layer : preset.layers)
+    for (const char *name : layer.textures) {
+      if (layer.share <= 0 || !name)
+        continue;
+      const std::string path = std::string(kBuiltinDirectory) + "/" + name + ".png";
+      struct stat info {};
+      if (std::find(found.begin(), found.end(), path) == found.end() &&
+          stat(path.c_str(), &info) == 0)
+        found.push_back(path);
+    }
+  return found;
+}
+
 const char *StyleName(int style) {
   static std::vector<std::string> keys;
   if (keys.empty()) {

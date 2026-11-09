@@ -54,6 +54,16 @@ onion_net_ip_status onion_net_get_ip_address(char *out, size_t out_size);
  */
 bool onion_net_has_ipv4(void);
 
+/** Size of the buffer onion_net_get_mac_address() needs ("aa:bb:..:ff"). */
+#define ONION_NET_MAC_ADDRESS_SIZE 18
+
+/**
+ * The console's MAC address as lower-case "aa:bb:cc:dd:ee:ff". False (and
+ * `out` empty when it fits a byte) when it cannot be read or out_size is
+ * smaller than ONION_NET_MAC_ADDRESS_SIZE.
+ */
+bool onion_net_get_mac_address(char *out, size_t out_size);
+
 #ifdef __cplusplus
 }
 #endif

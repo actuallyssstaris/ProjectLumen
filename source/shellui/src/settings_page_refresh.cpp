@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <vector>
 
 namespace onion::shellui::settings {
 namespace {
@@ -315,6 +316,35 @@ std::string page_id(MonoObject *page) { return id(page, "SettingList"); }
 std::string focused(MonoObject *page) {
   Pinned item(get(page, "SettingList", "GetFocusedItem"));
   return id(item.get(), "SettingElement");
+}
+
+void refresh_shown() {
+  std::vector<MonoObject *> bound;
+  {
+    std::lock_guard lock(bindings_mutex);
+    for (const auto &entry : pages)
+      bound.push_back(entry.first);
+  }
+  for (MonoObject *page : bound)
+    refresh(page); /* returns at once for every page but the current one */
+}
+
+bool set_value(MonoObject *page, const std::string &element_id,
+               const std::string &value) {
+  Pinned owner(page);
+  Pinned name(text(element_id));
+  void *args[] = {name.get()};
+  MonoObject *found = nullptr;
+  if (!owner.get() || !name.get() ||
+      !invoke(method("SettingList", "get_Item", 1), page, args, &found))
+    return false;
+  Pinned element(found);
+  Pinned text_value(text(value));
+  void *value_args[] = {text_value.get()};
+  if (!element.get() || !text_value.get() ||
+      !invoke(method("SettingElement", "set_Value", 1), element.get(), value_args))
+    return false;
+  return success_code(string_overload("ResetElement"), page, args);
 }
 
 void release(MonoObject *page) {

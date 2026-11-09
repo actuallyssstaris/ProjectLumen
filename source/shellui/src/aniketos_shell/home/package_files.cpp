@@ -1,9 +1,13 @@
 #include "aniketos_shell/home/package_files.hpp"
 
 #include "aniketos_ui/small_file.hpp"
+#include "hooked_funcs.hpp"
+#include "pkg_meta.hpp"
+#include "toolbox_i18n.hpp"
 #include "x5guard/diag.hpp"
 
 #include <onion/distribution.h>
+#include <onion/log.h>
 
 #include <algorithm>
 #include <cctype>
@@ -181,80 +185,15 @@ uint32_t app_inst_util_module() {
 
 /* ---- what a package says about itself -----------------------------------
    The install call shows the name and icon it is given, and takes neither
-   from the package. Both come from the plain entries of the CNT table: at
-   the start of a PS4 package, and in a PS5 one where the FIH header's
-   little-endian offset at 0x58 says, with the entry offsets counted from
-   there (ps5upload pkg_info.c). The file is untrusted: reads past its end
-   fail, sizes are capped, and what a wild offset finds fails the magic checks.
-   Whatever is missing leaves the name to the file and the icon empty. */
+   from the package. Both come from the plain entries of the CNT table
+   (pkg_meta.hpp). Whatever is missing leaves the name to the file and the
+   icon empty. */
 
-constexpr uint32_t kPackageSfo = 0x1000;
-constexpr uint32_t kPackagePng = 0x1200;
-constexpr uint32_t kPackageJson = 0x2000;
-constexpr size_t kMaxPackageEntries = 1024;
-constexpr size_t kMaxPackageMeta = 256 * 1024;
-constexpr size_t kMaxPackageIcon = 1024 * 1024;
 constexpr size_t kMaxPackageTitle = 127; /* APP_INSTALL_TITLE_SIZE with its end */
 constexpr const char *kPackageIcons =
     ONION_DIST_USER_DATA_ROOT "/ShellUI/PackageIcons";
 
-constexpr uint32_t be32(const uint8_t *bytes) {
-  return static_cast<uint32_t>(bytes[0]) << 24 |
-         static_cast<uint32_t>(bytes[1]) << 16 |
-         static_cast<uint32_t>(bytes[2]) << 8 | bytes[3];
-}
-constexpr uint32_t le32(const uint8_t *bytes) {
-  return static_cast<uint32_t>(bytes[3]) << 24 |
-         static_cast<uint32_t>(bytes[2]) << 16 |
-         static_cast<uint32_t>(bytes[1]) << 8 | bytes[0];
-}
-constexpr uint8_t kCntMagic[] = {0x7F, 'C', 'N', 'T'};
-constexpr uint8_t kFihMagic[] = {0x7F, 'F', 'I', 'H'};
-static_assert(be32(kCntMagic) == 0x7F434E54, "be32");
-static_assert(le32(kCntMagic) == 0x544E437F, "le32");
-
-bool read_at(int fd, uint64_t offset, void *out, size_t size) {
-  return pread(fd, out, size, static_cast<off_t>(offset)) ==
-         static_cast<ssize_t>(size);
-}
-
-/* The entry table, 0x20 bytes a row; empty if this is no package. `head`
-   gets the CNT header and `base` where it starts. */
-std::vector<uint8_t> package_table(int fd, uint8_t (&head)[0x70],
-                                   uint64_t &base) {
-  if (!read_at(fd, 0, head, sizeof(head)))
-    return {};
-  if (be32(head) == be32(kFihMagic)) {
-    base = le32(head + 0x58) | static_cast<uint64_t>(le32(head + 0x5C)) << 32;
-    if (!read_at(fd, base, head, sizeof(head)))
-      return {};
-  }
-  const uint32_t count = be32(head + 0x10);
-  if (be32(head) != be32(kCntMagic) || count > kMaxPackageEntries)
-    return {};
-  std::vector<uint8_t> table(count * size_t{0x20});
-  if (!read_at(fd, base + be32(head + 0x18), table.data(), table.size()))
-    return {};
-  return table;
-}
-
-/* An entry's bytes; empty if it is missing, over `limit` or cut off. */
-std::vector<uint8_t> package_entry(int fd, uint64_t base,
-                                   const std::vector<uint8_t> &table,
-                                   uint32_t id, size_t limit) {
-  for (size_t row = 0; row + 0x20 <= table.size(); row += 0x20) {
-    if (be32(&table[row]) != id)
-      continue;
-    const uint32_t size = be32(&table[row + 0x14]);
-    if (size == 0 || size > limit)
-      return {};
-    std::vector<uint8_t> data(size);
-    if (!read_at(fd, base + be32(&table[row + 0x10]), data.data(), size))
-      return {};
-    return data;
-  }
-  return {};
-}
+using pkg_meta::le32;
 
 /* TITLE of a param.sfo, the name a PS4 package goes by. */
 std::string sfo_title(const std::vector<uint8_t> &sfo) {
@@ -334,9 +273,7 @@ std::string json_title(const std::string &json) {
    path, the same in ShellUI and in the installer, or empty. */
 std::string store_package_icon(const uint8_t *content_id,
                                const std::vector<uint8_t> &png) {
-  constexpr uint8_t kPng[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
-  if (png.size() < sizeof(kPng) ||
-      std::memcmp(png.data(), kPng, sizeof(kPng)) != 0)
+  if (!pkg_meta::is_png(png))
     return {};
   /* "EP1004-CUSA08519_00-...": it names a file, so only letters and digits */
   const std::string title_id(reinterpret_cast<const char *>(content_id) + 7, 9);
@@ -366,17 +303,16 @@ void read_package(const std::string &path, std::string &title,
   const int fd = open(path.c_str(), O_RDONLY);
   if (fd < 0)
     return;
-  uint8_t head[0x70] = {};
-  uint64_t base = 0;
-  const std::vector<uint8_t> table = package_table(fd, head, base);
-  title = sfo_title(package_entry(fd, base, table, kPackageSfo, kMaxPackageMeta));
+  const pkg_meta::ReadAt read = pkg_meta::fd_reader(fd);
+  const pkg_meta::Table table = pkg_meta::read_table(read);
+  title = sfo_title(pkg_meta::entry(read, table, pkg_meta::kSfo, pkg_meta::kMaxMeta));
   if (title.empty()) {
     const std::vector<uint8_t> json =
-        package_entry(fd, base, table, kPackageJson, kMaxPackageMeta);
+        pkg_meta::entry(read, table, pkg_meta::kParamJson, pkg_meta::kMaxMeta);
     title = json_title(std::string(json.begin(), json.end()));
   }
   const std::vector<uint8_t> png =
-      package_entry(fd, base, table, kPackagePng, kMaxPackageIcon);
+      pkg_meta::entry(read, table, pkg_meta::kIcon, pkg_meta::kMaxIcon);
   close(fd);
   if (title.size() > kMaxPackageTitle) {
     size_t end = kMaxPackageTitle;
@@ -384,7 +320,7 @@ void read_package(const std::string &path, std::string &title,
       --end;
     title.resize(end);
   }
-  icon = store_package_icon(head + 0x40, png);
+  icon = store_package_icon(table.head + 0x40, png);
 }
 
 } // namespace
@@ -446,6 +382,19 @@ int Install(const std::string &path) {
   meta.content_name = title.empty() ? name.c_str() : title.c_str();
   meta.icon_url = icon.c_str();
   return install(&meta, &package, &playgo);
+}
+
+int Start(const std::string &path) {
+  const int result = Install(path);
+  LOG_INFO("[HOMEMENU] install '%s' -> 0x%x", path.c_str(),
+           static_cast<unsigned>(result));
+  const std::string name = AniketosUI::FileName(path);
+  if (result == 0)
+    notify(toolbox_i18n::tr("home_menu.packages.started"), name.c_str());
+  else
+    notify(toolbox_i18n::tr("home_menu.packages.failed"), name.c_str(),
+           static_cast<unsigned>(result));
+  return result;
 }
 
 } // namespace PackageFiles

@@ -149,6 +149,14 @@ void onion_notify_apply_ui_language(int ui_language, int system_language) {
       onion_notify_resolve_language(ui_language, system_language));
 }
 
+const char *onion_notify_locale_tag(void) {
+  static const char *const kTags[] = {"zh-CN", "en-US", "ar-SA", "zh-TW", "ja-JP", "fr-FR", "de-DE",
+                                      "ko-KR", "es-ES", "pt-BR", "it-IT", "ru-RU", "pl-PL", "th-TH"};
+  _Static_assert(sizeof(kTags) / sizeof(kTags[0]) == ONION_NOTIFY_LANG_TH + 1, "one tag per language");
+  const onion_notify_language_t language = onion_notify_get_language();
+  return language_is_known(language) ? kTags[language] : "en-US";
+}
+
 const char *onion_notify_tr(const char *key) {
   const int idx = locale_index_for_language(onion_notify_get_language());
   size_t i;

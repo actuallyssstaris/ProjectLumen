@@ -43,7 +43,7 @@ void information_page(std::vector<Option> &options) {
     options.push_back(row);
   };
 
-  if (telemetry.system_name_valid)
+  if (telemetry.system_name_valid && !s_remote_view)
     reading(tr("vsh.info.system_name"), telemetry.system_name);
   if (telemetry.model_valid)
     reading(tr("vsh.info.model"), telemetry.model);

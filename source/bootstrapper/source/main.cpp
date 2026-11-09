@@ -69,6 +69,16 @@ bool unload_stale_stack() {
   if (shellui <= 1 || onion_ready_matches_pid(ONION_READY_TOOLBOX, shellui) ||
       sceSystemServiceGetAppIdOfRunningBigApp() >= 0)
     return false;
+  /* A module copy claims its ShellUI first thing; with the claim there it
+     runs even when its ready marker is missing (a full /system_tmp left the
+     marker unwritten on the slim while the HEN worked). */
+  char claim[64];
+  snprintf(claim, sizeof(claim), ONION_READY_TOOLBOX_CLAIM_FMT, (int)shellui);
+  if (onion_ready_is_set(claim)) {
+    LOG_WARN("SceShellUI pid=%d holds a module copy's claim; not unloading",
+             (int)shellui);
+    return false;
+  }
   /* a copy still starting in this ShellUI gets the daemon's own ready time */
   if (onion_ready_matches_pid(ONION_READY_TOOLBOX_LOADING, shellui) &&
       onion_ready_wait_pid(ONION_READY_TOOLBOX, shellui, 45 * 1000, 250))
@@ -96,7 +106,6 @@ bool unload_stale_stack() {
   for (unsigned left = kShellUiSettleSeconds; left;)
     left = sleep(left);
   /* the old daemon cannot clear the one-copy claim of a ShellUI pid any more */
-  char claim[64];
   snprintf(claim, sizeof(claim), ONION_READY_TOOLBOX_CLAIM_FMT,
            (int)onion_find_pid("SceShellUI"));
   onion_ready_clear(claim);
@@ -113,6 +122,10 @@ int main(void) {
   if (!bootstrap_runtime_prepare())
     return -1;
   bootstrap_runtime_enable_remote_logging();
+  /* claims of ShellUI processes that are gone fill the small /system_tmp */
+  const pid_t shellui_now = onion_find_pid("SceShellUI");
+  if (const int stale = onion_ready_clear_stale_claims(shellui_now > 1 ? shellui_now : 0))
+    LOG_INFO("removed %d stale Toolbox claim(s)", stale);
 
   if (!bootstrap_safety_lock())
     return 0;

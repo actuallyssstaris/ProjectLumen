@@ -74,6 +74,8 @@ static int test_page_domain_matrix(void) {
                    OnPressDomain::Update);
   TEST_ASSERT_TRUE(toolbox::onpress_domain_for_page(Page::HenUpdateProgress) ==
                    OnPressDomain::Update);
+  TEST_ASSERT_TRUE(toolbox::onpress_domain_for_page(Page::Connect) ==
+                   OnPressDomain::Connect);
   TEST_ASSERT_TRUE(toolbox::onpress_domain_for_page(Page::Payloads) ==
                    OnPressDomain::PayloadCenter);
   TEST_ASSERT_TRUE(toolbox::onpress_domain_for_page(Page::PayloadAutostart) ==

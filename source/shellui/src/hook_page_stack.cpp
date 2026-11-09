@@ -15,6 +15,7 @@
 #include "plugin_progress.hpp"
 #include "payload_progress.hpp"
 #include "remote_play.hpp"
+#include "connect_page.hpp"
 #include "shellui_state.hpp"
 #include "update_progress.hpp"
 #include "dynamic_ui_runtime.hpp"
@@ -45,6 +46,9 @@ void SettingPageStackOnPopping_Hook(MonoObject *instance,
     } else if (remote_play_handle_popping(outgoing)) {
       g_ui.leave_page(toolbox::Page::RemotePlay);
       LOG_DEBUG("remote_play_xml: page popped and parent route restored");
+    } else if (connect_handle_popping(outgoing)) {
+      g_ui.leave_page(toolbox::Page::Connect);
+      LOG_DEBUG("connect.xml: page popped and card released");
     } else if (g_ui.active_page == toolbox::Page::DynamicPlugin) {
       const bool dynamic_parent =
           onion::shellui::dynamic_ui::leave_active_page();

@@ -14,6 +14,7 @@
 #include "payload_progress.hpp"
 #include "shellui_state.hpp"
 #include "update_progress.hpp"
+#include "connect_page.hpp"
 #include "x5guard/diag.hpp"
 
 namespace {
@@ -60,7 +61,8 @@ void UserCustomElementReset_Hook(MonoObject *instance, MonoObject *item) {
   if (g_ui.active_page != toolbox::Page::CheatProgress &&
       g_ui.active_page != toolbox::Page::PluginProgress &&
       g_ui.active_page != toolbox::Page::PayloadProgress &&
-      g_ui.active_page != toolbox::Page::HenUpdateProgress) {
+      g_ui.active_page != toolbox::Page::HenUpdateProgress &&
+      g_ui.active_page != toolbox::Page::Connect) {
     return;
   }
 
@@ -83,6 +85,8 @@ void UserCustomElementReset_Hook(MonoObject *instance, MonoObject *item) {
     payload_progress_attach_panel(id, item);
   } else if (g_ui.active_page == toolbox::Page::HenUpdateProgress) {
     update_progress_attach_panel(id, item);
+  } else if (g_ui.active_page == toolbox::Page::Connect) {
+    connect_attach_card(id, item);
   }
 }
 

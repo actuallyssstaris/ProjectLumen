@@ -7,7 +7,7 @@
 
 #include "onion_cjson.hpp"
 
-/* x5Guard App Dumper: what a decrypted RNPS buffer holds and the name its
+/* x5Guard System UI Dumper: what a decrypted RNPS buffer holds and the name its
    file gets. Pure, host-tested (util/tests/test_x5guard_dumper.cpp). */
 namespace X5Guard::Dumper {
 

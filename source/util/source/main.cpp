@@ -20,6 +20,8 @@ along with this program; see the file COPYING. If not, see
 #include "util_language.h"
 #include "util_toolbox.h"
 #include "report_sender.hpp"
+#include "connect_server.hpp"
+#include "connect/presence.hpp"
 #include "update/update_service.hpp"
 #include <onion/settings.hpp>
 #include <onion/log_settings.hpp>
@@ -94,6 +96,13 @@ bool LoadSettings() {
 
     g_settings.store(s);
     util_apply_ui_language(s.ui_lang);
+    /* Before the web server: its mDNS TXT says whether presence is on. */
+    web::presence_apply(s.discord_presence_enabled, s.discord_presence_show,
+                        s.discord_presence_hidden);
+    /* Toolbox > Connect from PC & Phone: start, move or stop the web server. */
+    connect_server_apply(s.connect_server_enabled, s.connect_server_port,
+                         s.connect_server_pin, s.connect_server_trust_all,
+                         s.connect_server_hostname);
 
     /* Missing file is not an error — defaults were applied. */
     return true;

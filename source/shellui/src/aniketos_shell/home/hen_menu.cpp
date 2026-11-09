@@ -216,15 +216,7 @@ void install_package(int number) {
     return;
   const std::string path = s_listing.packages[static_cast<size_t>(number)];
   close_menu();
-  const int result = PackageFiles::Install(path);
-  LOG_INFO("[HOMEMENU] install '%s' -> 0x%x", path.c_str(),
-           static_cast<unsigned>(result));
-  const std::string name = AniketosUI::FileName(path);
-  if (result == 0)
-    notify(tr("home_menu.packages.started"), name.c_str());
-  else
-    notify(tr("home_menu.packages.failed"), name.c_str(),
-           static_cast<unsigned>(result));
+  (void)PackageFiles::Start(path);
 }
 
 /* A package chosen in a place's submenu: the row's id is its number. A

@@ -37,4 +37,7 @@ const std::vector<std::string> &Videos(bool rescan = false);
 const std::vector<std::string> &Images(bool rescan = false);
 /* Show the picture anew (after the settings were changed by the user). */
 void RestartImage();
+/* The file behind Home (as ShellUI sees it), "" for none; *video says
+ * whether it is the video or the picture. UI thread. */
+std::string Shown(bool *video);
 }

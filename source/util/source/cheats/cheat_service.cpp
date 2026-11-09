@@ -211,7 +211,7 @@ int CheatService::ensureRuntimeLocked(const CheatRequest &request) {
 int CheatService::writeListJson(
     const CheatListMetadata &metadata,
     const std::vector<std::unique_ptr<LoadedCheatFile>> &files,
-    const std::string &out_path) const {
+    std::string &body) const {
   cJSON *root = cJSON_CreateObject();
   cJSON *authors = nullptr;
   cJSON *cheats = nullptr;
@@ -305,8 +305,14 @@ int CheatService::writeListJson(
     }
   }
 
-  const std::string body = onion_cjson::print_owned(root);
-  if (body.empty()) {
+  body = onion_cjson::print_owned(root);
+  return body.empty() ? -1 : 0;
+}
+
+int CheatService::exportList(const CheatRequest &request,
+                             const std::string &out_path) {
+  std::string body;
+  if (exportListJson(request, body) < 0) {
     return -1;
   }
   std::ofstream output(out_path, std::ios::trunc);
@@ -317,8 +323,8 @@ int CheatService::writeListJson(
   return output.good() ? 0 : -1;
 }
 
-int CheatService::exportList(const CheatRequest &request,
-                             const std::string &out_path) {
+int CheatService::exportListJson(const CheatRequest &request,
+                                 std::string &body) {
   std::lock_guard<std::mutex> lock(mu_);
   if (runtime_ && !onion_proc_is_alive(runtime_->process.pid)) {
     LOG_INFO("[service] runtime process pid=%d is gone; clearing session=%s",
@@ -340,13 +346,13 @@ int CheatService::exportList(const CheatRequest &request,
     if (load_sources(sources, files) < 0) {
       return -1;
     }
-    return writeListJson({CheatViewMode::Browse, {}, false}, files, out_path);
+    return writeListJson({CheatViewMode::Browse, {}, false}, files, body);
   }
   if (ensureRuntimeLocked(request) < 0) {
     return -1;
   }
   return writeListJson({CheatViewMode::Runtime, runtime_->session_id, true},
-                       runtime_->files, out_path);
+                       runtime_->files, body);
 }
 
 int CheatService::toggle(const std::string &session_id,

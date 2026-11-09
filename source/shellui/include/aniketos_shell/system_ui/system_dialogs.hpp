@@ -34,6 +34,12 @@ bool ShowAlert(const AlertOptions &options, std::string *failure = nullptr,
  * 2 neutral, 3 second neutral, 4 dismissed. False while it is still open (or
  * none was opened). Reports each alert once. */
 bool PollAlert(int *result);
+/* The alert opened last is still on screen: one more would take over the
+ * slot PollAlert reports. An answered one counts as closed even before its
+ * owner polled it, so wait a frame more before opening another. */
+bool AlertPending();
+/* Counts the alerts opened: a change means the one opened last is another. */
+uint64_t AlertSerial();
 
 /* A line of text from the user: PUI's prompt dialog (a message, a text field
  * that opens the system keyboard, OK and Cancel). */

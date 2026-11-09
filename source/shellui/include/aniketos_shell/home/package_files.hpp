@@ -33,5 +33,9 @@ std::string Label(const std::string &place, const std::string &path);
 /* The system's result, 0 when it took the package; -1 when the call cannot be
  * reached. */
 int Install(const std::string &path);
+/* Install, then the TV notice "Installation started: <file>" or the error,
+ * as the Aniketos button menu shows it; returns Install's result. UI thread
+ * (the menu and the web remote's packages.install). */
+int Start(const std::string &path);
 
 }

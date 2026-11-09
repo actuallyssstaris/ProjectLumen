@@ -46,6 +46,9 @@ onion_notify_language_t onion_notify_resolve_language(int ui_language,
 /** Select a language from the shared setting and PS5 system language. */
 void onion_notify_apply_ui_language(int ui_language, int system_language);
 
+/** The current language as its locale file name in source/i18n ("pl-PL"). */
+const char *onion_notify_locale_tag(void);
+
 /** Translate a stable notification key; unknown keys are returned unchanged. */
 const char *onion_notify_tr(const char *key);
 

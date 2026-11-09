@@ -76,6 +76,7 @@ const OnPressExactEntry *onpress_payload_center_exact(size_t *count);
 const OnPressPrefixEntry *onpress_payload_center_prefix(size_t *count);
 
 const OnPressExactEntry *onpress_update_exact(size_t *count);
+const OnPressExactEntry *onpress_connect_exact(size_t *count);
 const OnPressPrefixEntry *onpress_update_prefix(size_t *count);
 
 /** Enable/disable a payload's .auto_start marker. Enabling appends it last;

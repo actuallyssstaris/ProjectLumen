@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 /* Drifting particles behind Home.
  *
  * The console's own background particles are drawn by native code from
@@ -21,4 +24,10 @@ void Tick();
 /* The menu's styles: the folder's pictures, then the built-in ones. */
 int StyleCount();
 const char *StyleName(int style); /* an i18n key */
+/* For the web remote: the style and count the settings give, and the
+ * picture files a style draws (as ShellUI sees them; built-in ones only once
+ * the style has been shown). UI thread. */
+int Style();
+int Count();
+std::vector<std::string> Textures(int style);
 }

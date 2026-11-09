@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace ParticleSim {
 namespace {
@@ -234,6 +235,62 @@ uint32_t ShiftHue(uint32_t rgb, int degrees) {
     shifted = (shifted << 8) |
               static_cast<uint32_t>(std::lround((channel + m) * 255.0f));
   return shifted;
+}
+
+std::string PresetJson(const Preset &preset) {
+  static const char *const kAreas[] = {"screen", "top",   "bottom",
+                                       "left",   "right", "box"};
+  std::string out = "{\"key\":\"" + std::string(preset.key) + "\",\"layers\":[";
+  char text[64];
+  const auto number = [&](const char *name, float value) {
+    std::snprintf(text, sizeof(text), "\"%s\":%.9g,", name, value);
+    out += text;
+  };
+  for (int index = 0; index < 3 && preset.layers[index].share > 0; ++index) {
+    const Layer &layer = preset.layers[index];
+    out += index ? ",{" : "{";
+    number("share", layer.share);
+    out += "\"textures\":[";
+    for (int texture = 0; texture < filled(layer.textures); ++texture)
+      out += (texture ? ",\"" : "\"") + std::string(layer.textures[texture]) + "\"";
+    out += "],\"colors\":[";
+    for (int color = 0; color < filled(layer.colors); ++color) {
+      std::snprintf(text, sizeof(text), "%s%u", color ? "," : "",
+                    static_cast<unsigned>(layer.colors[color]));
+      out += text;
+    }
+    out += "],\"area\":\"" +
+           std::string(kAreas[static_cast<int>(layer.area)]) + "\",";
+    number("x0", layer.x0);
+    number("y0", layer.y0);
+    number("x1", layer.x1);
+    number("y1", layer.y1);
+    number("direction", layer.direction);
+    number("spread", layer.spread);
+    number("speed_min", layer.speed_min);
+    number("speed_max", layer.speed_max);
+    number("gravity_x", layer.gravity_x);
+    number("gravity_y", layer.gravity_y);
+    number("sway", layer.sway);
+    number("sway_hz", layer.sway_hz);
+    number("size_min", layer.size_min);
+    number("size_max", layer.size_max);
+    number("opacity_min", layer.opacity_min);
+    number("opacity_max", layer.opacity_max);
+    number("twinkle", layer.twinkle);
+    number("twinkle_hz", layer.twinkle_hz);
+    number("life_min", layer.life_min);
+    number("life_max", layer.life_max);
+    number("fade_in", layer.fade_in);
+    number("fade_out", layer.fade_out);
+    number("spin_min", layer.spin_min);
+    number("spin_max", layer.spin_max);
+    number("rock", layer.rock);
+    number("depth_power", layer.depth_power);
+    out += std::string("\"additive\":") + (layer.additive ? "true" : "false") +
+           ",\"align\":" + (layer.align ? "true" : "false") + "}";
+  }
+  return out + "]}";
 }
 
 } // namespace ParticleSim

@@ -192,11 +192,30 @@ uint8_t *onion_payload_read_file(const char *path, size_t *out_size) {
   return buf;
 }
 
+/* The first bytes only: the loader reads the file itself, so reading a large
+   payload whole here would only cost its size in RAM a second time. */
+static bool read_head(const char *path, unsigned char *head, size_t size) {
+  const int fd = path ? open(path, O_RDONLY) : -1;
+  if (fd < 0) {
+    LOG_ERROR("Failed to open file %s (%s)", path ? path : "(null)",
+              strerror(errno));
+    return false;
+  }
+  const ssize_t got = read(fd, head, size);
+  close(fd);
+  if (got <= 0) {
+    LOG_WARN("Empty payload file %s", path);
+    return false;
+  }
+  if ((size_t)got < size)
+    memset(head + got, 0, size - (size_t)got);
+  return true;
+}
+
 bool onion_payload_load_with_key(const char *path, const char *filename,
                                  const char *requested_key) {
-  size_t size = 0;
-  uint8_t *buf = onion_payload_read_file(path, &size);
-  if (!buf)
+  unsigned char head[4];
+  if (!read_head(path, head, sizeof(head)))
     return false;
 
   char name_buf[256];
@@ -211,14 +230,12 @@ bool onion_payload_load_with_key(const char *path, const char *filename,
       onion_elf_name_stem_n(base, base_len) == 0) {
     LOG_WARN("Not a .elf payload: %s", base);
     onion_notify(1, "notify.payload.elf_only", base);
-    free(buf);
     return false;
   }
 
-  if (!onion_payload_is_elf(buf, size)) {
+  if (!onion_payload_is_elf(head, sizeof(head))) {
     LOG_ERROR("Invalid ELF file: %s", base);
     onion_notify(1, "notify.payload.invalid_elf", base);
-    free(buf);
     return false;
   }
 
@@ -228,7 +245,6 @@ bool onion_payload_load_with_key(const char *path, const char *filename,
   } else if (!onion_payload_elf_key_from_name(base, key, sizeof(key))) {
     LOG_ERROR("Invalid ELF basename (empty stem): %s", base);
     onion_notify(1, "notify.payload.invalid_name", base);
-    free(buf);
     return false;
   }
 
@@ -239,19 +255,16 @@ bool onion_payload_load_with_key(const char *path, const char *filename,
   if (onion_payload_running(key)) {
     LOG_INFO("Payload %s is already running; keeping the recorded instance",
              key);
-    free(buf);
     return true;
   }
 
   if (!elfldr_remote_onion_available()) {
     LOG_WARN("Private elfldr :%u unavailable; payload %s not started",
              ONION_ELFLDR_PORT, key);
-    free(buf);
     return false;
   }
 
   const pid_t pid = onion_payload_launch_elfldr(key, path);
-  free(buf);
   /* Only persist real pids; never write 0/1 (PID 1 would hit system init). */
   if (pid > 1)
     onion_payload_write_pid_file(pid_path, pid);

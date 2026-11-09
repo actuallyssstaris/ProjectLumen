@@ -68,6 +68,8 @@ bool stage_wanted();
 
 /* home_picture.cpp */
 bool load_image(MonoObject *box, const char *path);
+/* The picture wanted now (see tick_image), "" for none. */
+std::string shown_picture(bool video_shown);
 void tick_image(bool video_shown);
 MonoObject *picture_widget();
 

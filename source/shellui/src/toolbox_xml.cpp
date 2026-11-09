@@ -975,7 +975,7 @@ void append_toolbox_x5guard_diag_group(ps5ui::Group& g) {
               kIconNetwork);
 }
 
-/* Toolbox > x5Guard > App Dumper: saving the system's decrypted app
+/* Toolbox > x5Guard > System UI Dumper: saving the system's decrypted app
    bundles, for developers (x5guard/dumper.cpp). */
 void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
   const auto row = [](const char* key, const std::string& value) {
@@ -1331,6 +1331,8 @@ void generate_toolbox_xml(std::string& new_xml) {
       .link("id_payload_manager", toolbox_i18n::tr("payload_center.title"),
             "pldc_center.xml", toolbox_i18n::tr("payload_manager.sub"),
             kIconPlugins)
+      .link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
+            toolbox_i18n::tr("connect.sub"), kIconNetwork)
       .group(
           "id_group_pkg", toolbox_i18n::tr("group.pkg"),
           [](ps5ui::Group& g) { append_toolbox_pkg_group(g); },

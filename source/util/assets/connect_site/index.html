@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="light dark">
+<script>/* theme before first paint; js/theme.js takes over */try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aniketos">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="preload" href="/fonts/rajdhani-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/rajdhani-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/sheets.css">
+<link rel="modulepreload" href="/js/api.js">
+<link rel="modulepreload" href="/js/ui/dom.js">
+<title>AniketosHEN</title>
+</head>
+<body>
+<header class="top"><div class="wrap hrow">
+  <a class="brand" href="#/console" aria-label="AniketosHEN">
+    <span class="word">Aniketos</span>
+  </a>
+  <nav class="tabs" id="tabs" data-aria="app.nav"></nav>
+  <div class="hacts" id="hacts"></div>
+</div><div class="wrap hstats" id="hstats" role="group" data-aria="live.title"></div></header>
+<div id="banner" role="status" hidden></div>
+
+<main>
+  <div class="wrap" id="views">
+    <div id="boot"><span class="word">Aniketos</span><p class="eyebrow"></p></div>
+  </div>
+</main>
+
+<div class="hstats fpill" id="fstats" role="group" data-aria="live.title"></div>
+<nav class="bar" id="bar" data-aria="app.nav"><div class="in"></div></nav>
+<div id="toasts" aria-live="polite"></div>
+<div id="layer"></div>
+
+<noscript><p style="padding:24px">This page needs JavaScript.</p></noscript>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

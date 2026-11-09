@@ -31,6 +31,8 @@ public:
 
   void ensureDir();
   int exportList(const CheatRequest &request, const std::string &out_path);
+  /** exportList's JSON as a string (the web remote). 0 = ok. */
+  int exportListJson(const CheatRequest &request, std::string &json);
 
   int toggle(const std::string &session_id, const std::string &cheat_key,
              bool enabled, std::string &status);
@@ -53,7 +55,7 @@ private:
 
   int writeListJson(const CheatListMetadata &metadata,
                     const std::vector<std::unique_ptr<LoadedCheatFile>> &files,
-                    const std::string &out_path) const;
+                    std::string &body) const;
   int ensureRuntimeLocked(const CheatRequest &request);
   bool disableRuntimeLocked(const char *reason);
   void clearRuntimeLocked();

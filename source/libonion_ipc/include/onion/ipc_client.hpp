@@ -133,6 +133,8 @@ public:
   bool InstallPayloadFromUrl(const std::string &url, bool replace,
                              std::string &out);
   bool PayloadInstallStatus(std::string &out);
+  /* Connect from PC & Phone: util's web server state as JSON. */
+  bool ConnectStatus(std::string &out);
   bool CancelPayloadInstall(uint32_t task_id, std::string &out);
   bool RemovePayload(const std::string &identity, std::string &out);
   bool UpdateCheck(const std::string &channel, std::string &out);

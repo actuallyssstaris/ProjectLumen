@@ -563,6 +563,9 @@ bool s_moving = false;
    pressed once, until the cursor or the page moves on. */
 OptionId s_armed_option{};
 bool s_show_serial = false;
+/* A page built for the web remote: the console's name stays off it too
+   (identifiers are the Console tab's, after an approval on the TV). */
+bool s_remote_view = false;
 /* The player LEDs and light brightness last chosen on the LEDs page (not
    saved: the system keeps its own, and "restore" returns to it). */
 int s_player_leds = 0;

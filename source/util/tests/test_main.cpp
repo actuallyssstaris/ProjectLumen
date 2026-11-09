@@ -75,6 +75,21 @@ extern "C" int test_plugin_manager_suite(void);
 extern "C" int test_x5guard_policy_suite(void);
 extern "C" int test_x5guard_diag_suite(void);
 extern "C" int test_x5guard_dumper_suite(void);
+extern "C" int test_connect_core_suite(void);
+extern "C" int test_remote_toolbox_policy_suite(void);
+extern "C" int test_remote_protocol_suite(void);
+extern "C" int test_remote_api_suite(void);
+extern "C" int test_remote_apps_suite(void);
+extern "C" int test_remote_presence_suite(void);
+extern "C" int test_remote_trophies_suite(void);
+extern "C" int test_remote_saves_suite(void);
+extern "C" int test_remote_sysicons_suite(void);
+extern "C" int test_remote_packages_suite(void);
+extern "C" int test_remote_media_suite(void);
+extern "C" int test_remote_look_suite(void);
+extern "C" int test_remote_cheats_suite(void);
+extern "C" int test_connect_http_suite(void);
+extern "C" int test_connect_mdns_suite(void);
 
 int main() {
   int failures = 0;
@@ -154,6 +169,21 @@ int main() {
   failures += test_x5guard_policy_suite();
   failures += test_x5guard_diag_suite();
   failures += test_x5guard_dumper_suite();
+  failures += test_connect_core_suite();
+  failures += test_remote_toolbox_policy_suite();
+  failures += test_remote_protocol_suite();
+  failures += test_remote_api_suite();
+  failures += test_remote_apps_suite();
+  failures += test_remote_presence_suite();
+  failures += test_remote_trophies_suite();
+  failures += test_remote_saves_suite();
+  failures += test_remote_sysicons_suite();
+  failures += test_remote_packages_suite();
+  failures += test_remote_media_suite();
+  failures += test_remote_look_suite();
+  failures += test_remote_cheats_suite();
+  failures += test_connect_http_suite();
+  failures += test_connect_mdns_suite();
 
   if (failures == 0) {
     std::fprintf(stderr, "All util host tests passed.\n");

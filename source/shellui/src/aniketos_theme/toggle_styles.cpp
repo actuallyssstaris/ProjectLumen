@@ -11,7 +11,10 @@
 
 #include <onion/log.h>
 
+#include "onion_cjson.hpp"
+
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -557,6 +560,56 @@ const char *Name(int style) {
   return style >= 1 && style <= static_cast<int>(all.size())
              ? all[static_cast<size_t>(style - 1)].name
              : nullptr;
+}
+
+cJSON *PreviewJson() {
+  const auto argb = [](uint32_t value) {
+    char text[10];
+    std::snprintf(text, sizeof(text), "#%08x", value);
+    return cJSON_CreateString(text);
+  };
+  const auto look = [&argb](const Look &l) {
+    cJSON *out = cJSON_CreateArray();
+    for (const float n : {l.x, l.y, l.w, l.h})
+      cJSON_AddItemToArray(out, cJSON_CreateNumber(n));
+    cJSON_AddItemToArray(out, argb(l.fill));
+    cJSON_AddItemToArray(out, argb(l.border));
+    return out;
+  };
+  cJSON *all = cJSON_CreateArray();
+  cJSON_AddItemToArray(all, cJSON_CreateNull());
+  for (const Style &style : styles()) {
+    cJSON *out = cJSON_CreateObject();
+    cJSON_AddStringToObject(out, "name", style.name);
+    cJSON_AddNumberToObject(out, "w", style.width);
+    cJSON_AddNumberToObject(out, "h", style.height);
+    cJSON_AddBoolToObject(out, "clip", style.clip);
+    cJSON *pieces = cJSON_AddArrayToObject(out, "pieces");
+    for (const Piece &p : style.pieces) {
+      cJSON *piece = cJSON_CreateObject();
+      cJSON_AddItemToObject(piece, "off", look(p.off));
+      cJSON_AddItemToObject(piece, "on", look(p.on));
+      cJSON_AddNumberToObject(piece, "bw", p.border_width);
+      cJSON_AddNumberToObject(piece, "s", p.seconds);
+      cJSON_AddNumberToObject(piece, "d", p.delay);
+      cJSON_AddItemToObject(piece, "curve", cJSON_CreateFloatArray(p.curve, 4));
+      cJSON_AddNumberToObject(piece, "cs", p.color_seconds);
+      cJSON_AddNumberToObject(piece, "cd", p.color_delay);
+      cJSON *path = cJSON_AddArrayToObject(piece, "path");
+      for (const Key &key : p.path) {
+        cJSON *k = cJSON_CreateArray();
+        cJSON_AddItemToArray(k, cJSON_CreateNumber(key.at));
+        cJSON_AddItemToArray(k, cJSON_CreateNumber(key.dx));
+        cJSON_AddItemToArray(path, k);
+      }
+      cJSON_AddNumberToObject(piece, "ps", p.path_seconds);
+      cJSON_AddBoolToObject(piece, "dip", p.dip);
+      cJSON_AddBoolToObject(piece, "snap", p.snap_off);
+      cJSON_AddItemToArray(pieces, piece);
+    }
+    cJSON_AddItemToArray(all, out);
+  }
+  return all;
 }
 
 bool OnPanelBackground(MonoObject *panel, UIColor &color) {

@@ -16,6 +16,7 @@ component.
 | [`kstuff-lite/`](kstuff-lite/) | Git submodule (commit `aaf921e`) | Produces the embedded `kstuff.elf` | payload unlicensed; loader GPL-3.0-or-later |
 | [`licenses/`](licenses/) | License texts | the texts THIRD_PARTY_LICENSES.md points to | — |
 | [`msf_gif/`](msf_gif/) | Vendored header, msf_gif 2.4 | Animated GIF encoding for avatar fitting | MIT or public domain |
+| [`qrcodegen/`](qrcodegen/) | Vendored source, QR Code generator 1.8.0 (C), unmodified | QR code of the address on the Toolbox page Connect from PC & Phone | MIT |
 | [`sha1/`](sha1/) | Vendored header (Steve Reid's SHA-1, via libhijacker) | NID hashing in libhijacker | public domain |
 | [`tweetnacl/`](tweetnacl/) | Vendored source, TweetNaCl 20140427, unmodified | Ed25519 signature check of a staged update in the unpacker | public domain |
 | [`stb/`](stb/) | Vendored headers, stb_image 2.30, stb_image_resize2 2.50 | GIF decoding and resizing for avatar fitting | MIT or public domain |

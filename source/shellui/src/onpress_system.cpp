@@ -109,7 +109,7 @@ static OnPressResult id_x5guard_dump(OnPressContext &ctx) {
   if (enabled == g_settings.x5guard_dumper)
     return OnPressResult::EarlyReturn;
   g_settings.x5guard_dumper = enabled;
-  LOG_INFO("[X5GUARD:DUMP] App Dumper %s, folder %s", enabled ? "on" : "off",
+  LOG_INFO("[X5GUARD:DUMP] System UI Dumper %s, folder %s", enabled ? "on" : "off",
            X5Guard::Dumper::Folder());
   return OnPressResult::Handled;
 }

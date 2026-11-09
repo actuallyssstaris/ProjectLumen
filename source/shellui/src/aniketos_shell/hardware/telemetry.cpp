@@ -56,6 +56,8 @@ std::atomic<bool> s_started{false};
 std::atomic<int> s_refresh_seconds{1};
 /* A menu page showing live readings is open: sample twice a second. */
 std::atomic<bool> s_live_view{false};
+/* MonotonicMs until which a web page reads the live feed (KeepRemoteLive). */
+std::atomic<uint64_t> s_remote_until_ms{0};
 std::atomic<uint64_t> s_frame_count{0};
 /* GetSnapshot calls: none for a whole period means nothing shows the
    readings (a game is in front), so the worker stops sampling. */
@@ -335,8 +337,19 @@ void sample_local_ip(Snapshot &next) {
   next.local_ip = have_ip ? ip : "";
 }
 
+/* The user can rename the console in Settings while the HEN runs. */
+void sample_system_name(Snapshot &next) {
+  char nickname[65]{};
+  if (sceRegMgrGetStr(kConsoleNicknameRegistry, nickname, sizeof(nickname)) == 0 &&
+      valid_kernel_text(nickname)) {
+    next.system_name = nickname;
+    next.system_name_valid = true;
+  }
+}
+
 void sample(Snapshot &next, float fps) {
   sample_thermals(next);
+  sample_system_name(next);
   sample_memory(next);
   sample_storage(next);
   sample_uptime(next);
@@ -363,7 +376,8 @@ void *worker(void *) {
       std::unique_lock<std::mutex> lock(s_wake_mutex);
       const uint64_t generation = s_wake_generation;
       const uint64_t period_ms =
-          s_live_view.load(std::memory_order_acquire)
+          s_live_view.load(std::memory_order_acquire) ||
+                  AniketosUI::MonotonicMs() < s_remote_until_ms.load()
               ? 500
               : static_cast<uint64_t>(
                     s_refresh_seconds.load(std::memory_order_acquire)) * 1000;
@@ -466,6 +480,12 @@ void ReportShellFrame() {
 void SetLiveView(bool live) {
   if (s_live_view.exchange(live, std::memory_order_acq_rel) != live)
     wake_worker();
+}
+
+void KeepRemoteLive() {
+  const uint64_t now = AniketosUI::MonotonicMs();
+  if (s_remote_until_ms.exchange(now + 3000) <= now)
+    wake_worker(); /* cut a long overlay period short */
 }
 
 void SetRefreshSeconds(int seconds) {

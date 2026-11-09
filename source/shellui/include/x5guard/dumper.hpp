@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <string>
 
-/* x5Guard App Dumper: while Toolbox > x5Guard > App Dumper is on, every
+/* x5Guard System UI Dumper: while Toolbox > x5Guard > System UI Dumper is on, every
    React Native system app bundle the system decrypts (Home, Control Center,
    notifications, Settings, ...) is saved readable, once per app and size, in
    Folder()/<firmware>/, with a technical line for each in index.txt and the

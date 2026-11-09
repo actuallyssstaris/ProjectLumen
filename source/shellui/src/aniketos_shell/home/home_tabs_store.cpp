@@ -487,15 +487,14 @@ void open_prompt(Step step, int slot, const std::string &text) {
   s_step_slot = slot;
 }
 
-void create_from_prompt(int slot, const std::string &typed) {
+/* A new tab in @slot named @typed; @title (a game the TV's menu was opened
+   on, or empty) goes into it, moved there when @moved. */
+void create_tab(int slot, const std::string &typed, const std::string &title,
+                bool moved) {
   if (slot < 0 || slot >= kMaxCustomTabs) {
     notify("%s", tr("home_tabs.tab_full"));
     return;
   }
-  const std::string title = s_pending_title;
-  const bool moved = s_pending_moved;
-  s_pending_title.clear();
-  s_pending_moved = false;
   std::string name = clean_name(typed);
   if (name.empty())
     name = default_tab_name(slot);
@@ -540,6 +539,64 @@ void create_from_prompt(int slot, const std::string &typed) {
   reload_home();
 }
 
+void create_from_prompt(int slot, const std::string &typed) {
+  const std::string title = std::move(s_pending_title);
+  const bool moved = s_pending_moved;
+  s_pending_title.clear();
+  s_pending_moved = false;
+  create_tab(slot, typed, title, moved);
+}
+
+/* A custom tab's name from typed text (empty: the default name). */
+bool rename_tab(int slot, const std::string &typed) {
+  std::string name = clean_name(typed);
+  if (name.empty())
+    name = default_tab_name(slot);
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_mutex);
+    load_locked();
+    Tab *tab = find_tab_locked(slot);
+    if (!tab)
+      return false;
+    if (tab->name == name)
+      return true;
+    tab->name = name;
+    text = changed_locked();
+  }
+  save(text);
+  LOG_INFO("[HOMETABS] renamed tab %d", slot + 1);
+  reload_home();
+  return true;
+}
+
+/* A custom tab's icon from typed text (empty: the default icon); false when
+   the text is not one of the console's glyphs or the tab is gone. */
+bool set_tab_icon(int slot, const std::string &typed) {
+  std::string glyph;
+  const IconText result = ParseIconText(typed, &glyph);
+  if (result == IconText::Invalid)
+    return false;
+  if (result == IconText::Empty)
+    glyph = kDefaultCustomIcon;
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_mutex);
+    load_locked();
+    Tab *tab = find_tab_locked(slot);
+    if (!tab)
+      return false;
+    if (tab->icon == glyph)
+      return true;
+    tab->icon = glyph;
+    text = changed_locked();
+  }
+  save(text);
+  LOG_INFO("[HOMETABS] tab %d icon changed", slot + 1);
+  reload_home();
+  return true;
+}
+
 void finish_prompt(bool confirmed, const std::string &typed) {
   const Step step = s_step;
   const int slot = s_step_slot;
@@ -554,47 +611,14 @@ void finish_prompt(bool confirmed, const std::string &typed) {
     create_from_prompt(slot, typed);
     return;
   }
-  std::string text;
   if (step == Step::Rename) {
-    std::string name = clean_name(typed);
-    if (name.empty())
-      name = default_tab_name(slot);
-    {
-      std::lock_guard<std::mutex> lock(s_mutex);
-      load_locked();
-      Tab *tab = find_tab_locked(slot);
-      if (!tab || tab->name == name)
-        return;
-      tab->name = name;
-      text = changed_locked();
-    }
-    save(text);
-    LOG_INFO("[HOMETABS] renamed tab %d", slot + 1);
-    reload_home();
+    rename_tab(slot, typed);
     return;
   }
-  if (step == Step::Icon) {
-    std::string glyph;
-    const IconText result = ParseIconText(typed, &glyph);
-    if (result == IconText::Invalid) {
-      notify("%s", tr("home_tabs.icon_invalid"));
-      return;
-    }
-    if (result == IconText::Empty)
-      glyph = kDefaultCustomIcon;
-    {
-      std::lock_guard<std::mutex> lock(s_mutex);
-      load_locked();
-      Tab *tab = find_tab_locked(slot);
-      if (!tab || tab->icon == glyph)
-        return;
-      tab->icon = glyph;
-      text = changed_locked();
-    }
-    save(text);
-    LOG_INFO("[HOMETABS] tab %d icon changed", slot + 1);
-    reload_home();
-  }
+  if (step == Step::Icon && ParseIconText(typed, nullptr) == IconText::Invalid)
+    notify("%s", tr("home_tabs.icon_invalid"));
+  else if (step == Step::Icon)
+    set_tab_icon(slot, typed);
 }
 
 void destroy_tab(int slot) {
@@ -1053,6 +1077,28 @@ bool HandleUri(const std::string &uri, const std::string &menu_title) {
   request.title = menu_title;
   std::lock_guard<std::mutex> lock(s_request_mutex);
   s_request = request;
+  return true;
+}
+
+bool CreateNamed(int slot, const std::string &name) {
+  if (slot < 0 || slot >= kMaxCustomTabs || SlotUsed(slot))
+    return false;
+  create_tab(slot, name, {}, false);
+  return SlotUsed(slot);
+}
+
+bool RenameSlot(int slot, const std::string &name) {
+  return rename_tab(slot, name);
+}
+
+bool SetSlotIcon(int slot, const std::string &icon) {
+  return set_tab_icon(slot, icon);
+}
+
+bool DeleteSlot(int slot) {
+  if (!SlotUsed(slot))
+    return false;
+  destroy_tab(slot);
   return true;
 }
 

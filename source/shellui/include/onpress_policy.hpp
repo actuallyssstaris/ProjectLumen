@@ -26,6 +26,7 @@ enum class OnPressDomain : unsigned char {
   DynamicPlugin,
   PayloadCenter,
   Update,
+  Connect,
 };
 
 /**
@@ -79,6 +80,8 @@ constexpr OnPressDomain onpress_domain_for_page(Page page) {
   case Page::HenUpdateReleases:
   case Page::HenUpdateProgress:
     return OnPressDomain::Update;
+  case Page::Connect:
+    return OnPressDomain::Connect;
   case Page::Kbm:
     return OnPressDomain::Root;
   case Page::None:

@@ -1,6 +1,7 @@
 #pragma once
 
 struct MonoImage;
+struct cJSON;
 struct MonoObject;
 namespace AniketosUI {
 struct UIColor;
@@ -32,5 +33,11 @@ void Tick();
 /* Number of styles, the system's own included, and their names. */
 int Count();
 const char *Name(int style);
+
+/* Every style's pieces for the web remote's preview (shell_menu/remote.inc):
+ * [null (the system's own), {name,w,h,clip,pieces:[{off,on,bw,s,d,curve,
+ * cs,cd,path,ps,dip,snap}]}, ...], looks as [x,y,w,h,"#aarrggbb" fill,
+ * border]. The caller owns it. */
+cJSON *PreviewJson();
 
 } // namespace AniketosTheme::ToggleStyles

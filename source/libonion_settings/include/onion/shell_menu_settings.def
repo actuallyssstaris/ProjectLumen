@@ -234,3 +234,23 @@ ONION_SHELL_SETTING_BOOL(x5guard_diag_send, true)
 /* x5Guard App Dumper: save each decrypted system app bundle (shellui:
  * x5guard/dumper.cpp); for developers, off by default. */
 ONION_SHELL_SETTING_BOOL(x5guard_dumper, false)
+/* Connect from PC & Phone (Toolbox): the console's own small web server
+ * (util daemon) and its port; off by default, started again at load when on. */
+ONION_SHELL_SETTING_BOOL(connect_server_enabled, false)
+ONION_SHELL_SETTING_INT(connect_server_port, 5055) /* 8080 is websrv's */
+/* "" = no PIN; else 4-8 digits the web page asks for */
+ONION_SHELL_SETTING_STRING(connect_server_pin, "")
+/* every browser counts as approved on the TV (no dialog); a PIN still applies */
+ONION_SHELL_SETTING_BOOL(connect_server_trust_all, false)
+/* mDNS host name (<name>.local): "" = automatic from the console name; else
+ * 1-40 of a-z, 0-9 and '-', not first or last */
+ONION_SHELL_SETTING_STRING(connect_server_hostname, "")
+/* Discord Rich Presence: util serves the running title on TCP 8000 for PC
+ * companion apps (etaHEN-compatible); off by default. */
+ONION_SHELL_SETTING_BOOL(discord_presence_enabled, false)
+/* What Discord shows (remote_presence::Show): 0 game and trophies, 1 game
+ * only, 2 just "Playing on PS5". */
+ONION_SHELL_SETTING_INT(discord_presence_show, 0)
+/* Games Discord shows only as "Playing on PS5": title ids, comma separated,
+ * at most 20 (remote_presence::kMaxHidden; one config.ini line). */
+ONION_SHELL_SETTING_STRING(discord_presence_hidden, "")

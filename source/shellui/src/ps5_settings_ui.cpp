@@ -114,6 +114,7 @@ std::vector<std::pair<std::string, std::string>> node_attributes(const Node &nod
   optional("list_size", a.list_size);
   optional("list_highlight", a.list_highlight);
   optional("raw_title", a.raw_title);
+  optional("height", a.height);
   if (a.restorable)
     result.emplace_back("restorable", *a.restorable ? "true" : "false");
   if (const char *style = style_attr(a.style)) result.emplace_back("style", style);

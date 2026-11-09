@@ -115,22 +115,67 @@ void append_plugin_links(
   }
 }
 
+namespace {
+
+/* Renders @resource; the page it names in *page_id. Lock held by the caller. */
+const plugin_ui::ContributionSnapshot *render_locked(RuntimeState &runtime,
+                                                     std::string_view resource,
+                                                     std::string &page_id,
+                                                     std::string &out_xml) {
+  const plugin_ui::ContributionSnapshot *entry =
+      resolve_resource(runtime.snapshot, resource, &page_id);
+  if (!entry || !entry->document) return nullptr;
+  RenderResult rendered = render_page(*entry->document, page_id, runtime.profile);
+  if (rendered.status != RenderStatus::Ok) return nullptr;
+  out_xml = std::move(rendered.xml);
+  return entry;
+}
+
+/* Hands a control of @page to the plugin; the sink runs without the lock
+   (it writes to the plugin's socket). */
+DispatchResult dispatch_unlocked(std::unique_lock<std::mutex> &lock,
+                                 RuntimeState &runtime,
+                                 const plugin_ui::ContributionSnapshot &page,
+                                 std::string_view page_id,
+                                 std::string_view control_id_value,
+                                 std::string_view value) {
+  if (!page.document) return DispatchResult::NotOwned;
+  const plugin_ui::Node *found =
+      resolve_control(*page.document, page_id, control_id_value);
+  if (!found || !interactive(*found)) return DispatchResult::NotOwned;
+  /* copies: the snapshot may be replaced once the lock is gone */
+  const plugin_ui::Handle handle = page.handle;
+  const plugin_ui::Node node = *found;
+  ActionSink sink = runtime.action_sink;
+  void *context = runtime.action_context;
+  lock.unlock();
+  if (!sink) return DispatchResult::Unavailable;
+  return sink(handle, node, value, context) ? DispatchResult::Accepted
+                                            : DispatchResult::Unavailable;
+}
+
+} // namespace
+
 bool render_resource(std::string_view resource, std::string &out_xml) {
   RuntimeState &runtime = state();
   std::lock_guard<std::mutex> lock(runtime.mutex);
   std::string page_id;
   const plugin_ui::ContributionSnapshot *entry =
-      resolve_resource(runtime.snapshot, resource, &page_id);
-  if (!entry || !entry->document) return false;
-  RenderResult rendered = render_page(*entry->document, page_id, runtime.profile);
-  if (rendered.status != RenderStatus::Ok) return false;
-  out_xml = std::move(rendered.xml);
+      render_locked(runtime, resource, page_id, out_xml);
+  if (!entry) return false;
   const bool already_active = !runtime.page_stack.empty() &&
       runtime.page_stack.back().contribution.handle == entry->handle &&
       runtime.page_stack.back().page_id == page_id;
   if (!already_active)
     runtime.page_stack.push_back({*entry, std::move(page_id)});
   return true;
+}
+
+bool render_resource_detached(std::string_view resource, std::string &out_xml) {
+  RuntimeState &runtime = state();
+  std::lock_guard<std::mutex> lock(runtime.mutex);
+  std::string page_id;
+  return render_locked(runtime, resource, page_id, out_xml) != nullptr;
 }
 
 bool resolve_control_value(std::string_view xml_control_id,
@@ -158,28 +203,25 @@ bool resolve_control_value(std::string_view xml_control_id,
 
 DispatchResult dispatch_control(std::string_view control_id_value,
                                 std::string_view value) {
-  plugin_ui::ContributionSnapshot active;
-  ActionSink sink = nullptr;
-  void *context = nullptr;
-  const plugin_ui::Node *node = nullptr;
-  {
-    RuntimeState &runtime = state();
-    std::lock_guard<std::mutex> lock(runtime.mutex);
-    if (runtime.page_stack.empty() ||
-        !runtime.page_stack.back().contribution.document)
-      return DispatchResult::NotOwned;
-    const RuntimeState::ActivePage &page = runtime.page_stack.back();
-    node = resolve_control(*page.contribution.document, page.page_id,
-                           control_id_value);
-    if (!node || !interactive(*node)) return DispatchResult::NotOwned;
-    active = page.contribution;
-    sink = runtime.action_sink;
-    context = runtime.action_context;
-  }
-  if (!sink) return DispatchResult::Unavailable;
-  return sink(active.handle, *node, value, context)
-             ? DispatchResult::Accepted
-             : DispatchResult::Unavailable;
+  RuntimeState &runtime = state();
+  std::unique_lock<std::mutex> lock(runtime.mutex);
+  if (runtime.page_stack.empty()) return DispatchResult::NotOwned;
+  const RuntimeState::ActivePage &page = runtime.page_stack.back();
+  return dispatch_unlocked(lock, runtime, page.contribution, page.page_id,
+                           control_id_value, value);
+}
+
+DispatchResult dispatch_control_on(std::string_view resource,
+                                   std::string_view control_id_value,
+                                   std::string_view value) {
+  RuntimeState &runtime = state();
+  std::unique_lock<std::mutex> lock(runtime.mutex);
+  std::string page_id;
+  const plugin_ui::ContributionSnapshot *entry =
+      resolve_resource(runtime.snapshot, resource, &page_id);
+  if (!entry) return DispatchResult::NotOwned;
+  return dispatch_unlocked(lock, runtime, *entry, page_id, control_id_value,
+                           value);
 }
 
 bool leave_active_page() {

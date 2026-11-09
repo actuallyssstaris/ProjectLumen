@@ -35,6 +35,10 @@ extern "C" {
  * Toolbox module copy that may run in that process; the daemon removes it
  * when a new ShellUI image starts under the pid. */
 #define ONION_READY_TOOLBOX_CLAIM_FMT "toolbox_claim_%d"
+/* Removes every toolbox claim except the one of ShellUI pid @keep (0: all).
+ * Each reload left one behind and the tiny /system_tmp ran out of space,
+ * so the daemons could not create their sockets. Returns how many went. */
+int onion_ready_clear_stale_claims(pid_t keep);
 
 /*
  * Runtime flags (same storage as ready markers; typed names replace ad-hoc

@@ -127,6 +127,22 @@ static int test_ready_claim_once(void) {
   return 0;
 }
 
+static int test_ready_clear_stale_claims(void) {
+  char keep[64], old1[64], old2[64];
+  snprintf(keep, sizeof(keep), ONION_READY_TOOLBOX_CLAIM_FMT, 604);
+  snprintf(old1, sizeof(old1), ONION_READY_TOOLBOX_CLAIM_FMT, 59);
+  snprintf(old2, sizeof(old2), ONION_READY_TOOLBOX_CLAIM_FMT, 448);
+  TEST_ASSERT_TRUE(onion_ready_signal(keep) && onion_ready_signal(old1) &&
+                   onion_ready_signal(old2) && onion_ready_signal("toolbox_claim_x"));
+  TEST_ASSERT_EQ_INT(2, onion_ready_clear_stale_claims((pid_t)604));
+  TEST_ASSERT_TRUE(onion_ready_is_set(keep));
+  TEST_ASSERT_TRUE(!onion_ready_is_set(old1) && !onion_ready_is_set(old2));
+  TEST_ASSERT_TRUE(onion_ready_is_set("toolbox_claim_x")); /* not a pid: left alone */
+  TEST_ASSERT_EQ_INT(1, onion_ready_clear_stale_claims((pid_t)0));
+  onion_ready_clear("toolbox_claim_x");
+  return 0;
+}
+
 int test_ready_suite(void) {
   int failures = 0;
   failures += onion_test_run("ready_signal_wait_clear", test_ready_signal_wait_clear);
@@ -142,5 +158,6 @@ int test_ready_suite(void) {
   failures += onion_test_run("ready_process_plain_marker_value",
                              test_process_instance_rejects_plain_marker_value);
   failures += onion_test_run("ready_claim_once", test_ready_claim_once);
+  failures += onion_test_run("ready_clear_stale_claims", test_ready_clear_stale_claims);
   return failures;
 }

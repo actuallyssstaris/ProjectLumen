@@ -3,6 +3,7 @@
  */
 #include "onpress.hpp"
 #include "onpress_policy.hpp"
+#include "toolbox_dispatch.hpp"
 #include "hooked_funcs.hpp"
 #include "shellui_state.hpp"
 #include "dynamic_ui_runtime.hpp"
@@ -36,6 +37,8 @@ static OnPressResult try_prefix(const OnPressPrefixEntry *table, size_t n,
   }
   return OnPressResult::NotMine;
 }
+
+} // namespace
 
 OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
                                      OnPressContext &ctx) {
@@ -100,6 +103,9 @@ OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
     run_exact(onpress_update_exact);
     run_prefix(onpress_update_prefix);
     break;
+  case toolbox::OnPressDomain::Connect:
+    run_exact(onpress_connect_exact);
+    break;
   case toolbox::OnPressDomain::PassThrough:
   case toolbox::OnPressDomain::DynamicPlugin:
     break;
@@ -107,8 +113,6 @@ OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
 
   return result;
 }
-
-} // namespace
 
 int OnPress_Hook(MonoObject *Instance, MonoObject *element, MonoObject *e) {
   if (!shellui_hooks_are_ready())

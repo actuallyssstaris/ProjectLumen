@@ -898,7 +898,6 @@ void run_keep_alive() {
   // Publish the initialized SceShellUI process instance.  The daemon keeps
   // this marker so a restart cannot inject a second Toolbox into the same PID.
   const pid_t self = getpid();
-  onion_ready_signal_pid(ONION_READY_TOOLBOX, self);
 
   /* The daemon clears the markers of a ShellUI it sees start; that event can
      reach it after this copy is already up (seen on the slim: Toolbox never
@@ -909,12 +908,14 @@ void run_keep_alive() {
   while (true) {
     sleep(kMarkerCheckSec);
     if (!onion_ready_matches_pid(ONION_READY_TOOLBOX, self)) {
-      onion_ready_signal_pid(ONION_READY_TOOLBOX, self);
+      const bool written = onion_ready_signal_pid(ONION_READY_TOOLBOX, self);
+      const int error = errno;
       if (s_claim_name[0])
         (void)onion_ready_claim(s_claim_name);
       if (restored++ < 3)
-        LOG_WARN("Toolbox marker of pid %d was cleared; published it again",
-                 static_cast<int>(self));
+        LOG_WARN("Toolbox marker of pid %d was cleared; published it again "
+                 "(%s, errno %d)",
+                 static_cast<int>(self), written ? "ok" : "failed", error);
     }
   }
 }
@@ -1033,6 +1034,12 @@ int main(int argc, char const* argv[]) {
   }
 
   LOG_DEBUG("Performing Magic ....");
+
+  /* Ready while still elevated: with ShellUI's own authid the write to
+     /system_tmp can fail (seen on the slim: the claim, written elevated,
+     was there; the marker, written later, never was). */
+  if (!onion_ready_signal_pid(ONION_READY_TOOLBOX, pid))
+    LOG_WARN("Toolbox marker not written (errno %d)", errno);
 
   // Drop elevated auth before long-running work
   set_proc_authid(pid, auth.old_authid);

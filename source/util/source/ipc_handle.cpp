@@ -29,6 +29,9 @@ extern "C" {
 #include "payload_center/payload_center_install.hpp"
 #include "update/update_service.hpp"
 #include "web_tile_icon.hpp"
+#include "connect_server.hpp"
+#include "connect/bridge.hpp"
+#include "connect/http.hpp"
 #include "report_sender.hpp"
 #include <cstdio>
 #include <cstring>
@@ -342,6 +345,7 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     auto &cheats = onion::cheats::CheatService::instance();
     if (cheats.toggle(session_id, cheat_key, enabled, status) == 0) {
       LOG_DEBUG("Cheat toggle reply: %s", status.c_str());
+      web::sse_broadcast("changed", "{\"domain\":\"cheats\"}"); /* open web pages refetch */
       reply(sender_app, false, status);
     } else {
       LOG_ERROR("Cheat toggle failed: %s", status.c_str());
@@ -552,6 +556,16 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     reply(sender_app, std::strcmp(state, "failed") == 0, state);
     break;
   }
+  case BREW_UTIL_CONNECT_STATUS: {
+    const std::string body = connect_server_status_json();
+    reply(sender_app, false, body);
+    break;
+  }
+  case BREW_UTIL_REMOTE_ATTACH:
+    /* this client thread now serves the bridge until ShellUI goes away */
+    reply(sender_app, false);
+    web::bridge_serve(sender_app);
+    break;
   case BREW_UTIL_UNUSED_DOWNLOAD_KSTUFF:
     LOG_WARN("DOWNLOAD_KSTUFF: unsupported (online download removed)");
     reply(sender_app, true);
