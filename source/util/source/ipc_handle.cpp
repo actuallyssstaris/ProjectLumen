@@ -561,6 +561,24 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     reply(sender_app, false, body);
     break;
   }
+  case BREW_UTIL_CONNECT_DEVICES: {
+    const std::string body = connect_server_devices_json();
+    reply(sender_app, body.empty(), body);
+    break;
+  }
+  case BREW_UTIL_CONNECT_DEVICE_REVOKE: {
+    const std::string id = onion_cjson::string_item(my_json.get(), "id", "");
+    const bool revoked = connect_server_device_revoke(id);
+    const std::string body = connect_server_devices_json();
+    reply(sender_app, !revoked, body);
+    break;
+  }
+  case BREW_UTIL_CONNECT_DEVICES_REVOKE_ALL: {
+    connect_server_devices_revoke_all();
+    const std::string body = connect_server_devices_json();
+    reply(sender_app, false, body);
+    break;
+  }
   case BREW_UTIL_REMOTE_ATTACH:
     /* this client thread now serves the bridge until ShellUI goes away */
     reply(sender_app, false);

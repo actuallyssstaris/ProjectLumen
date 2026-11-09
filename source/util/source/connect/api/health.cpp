@@ -28,6 +28,7 @@ void web::register_api_routes() {
   using namespace web::api;
   register_health();
   register_auth();
+  register_devices();
   register_console();
   register_payloads();
   register_catalog();

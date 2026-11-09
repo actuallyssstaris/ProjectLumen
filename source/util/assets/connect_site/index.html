@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="light dark">
 <script>/* theme before first paint; js/theme.js takes over */try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){}</script>
+<script>try{if(sessionStorage.getItem("ak.booted")==="1")document.documentElement.dataset.booted="1"}catch(e){}</script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a)return;e.preventDefault();if(!window.__akReady){try{sessionStorage.setItem("ak.pending",a.getAttribute("href"))}catch(_){}}},true);</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

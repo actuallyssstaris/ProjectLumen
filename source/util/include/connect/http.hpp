@@ -29,6 +29,8 @@ struct Request {
   std::string client_ip;
   bool authed = false;   /* no PIN set, or a valid session cookie */
   bool approved = false; /* this session has a fresh TV approval */
+  bool device_trusted = false;
+  std::string device_id;
   std::string session_id; /* "" = no session; a secret, never log it */
   Conn *conn = nullptr;
 };

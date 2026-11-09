@@ -41,8 +41,11 @@ Login attempts are rate limited per
 address and lock out after repeated wrong PINs.
 
 Console identifiers (serial, IDPS, OpenPSID, MAC address, console name, user
-name, account id) are only served by `GET /console/identity`, only to a session approved on
-the TV, and are kept in RAM only. A PIN alone never unlocks them. One
+name, account id) are only served by `GET /console/identity` and the account
+routes, only to a session approved on the TV or to a paired browser (see
+[Paired devices](#paired-devices)). Identity data is never written to disk and
+the TV approval cache stays in RAM; only the hash of a paired browser's token
+is persisted. A PIN alone never unlocks them. One
 exception: the console name is in the network name announcement (see
 [Your consoles](#your-consoles)), like the PS5's own Remote Play discovery
 already tells it to the LAN.
@@ -146,10 +149,20 @@ names the exact thing (except a few codes the site words itself, such as
 
 ### `GET /api/v1/session` (Public)
 ```json
-{"data":{"authed":true,"pin":true,"session":true,"approved":false,"approval_expires_in":0,"trust_all":false}}
+{"data":{"authed":true,"pin":true,"session":true,"approved":false,"approval_expires_in":0,"trust_all":false,"device":false,"device_expires_in":0,"device_label":""}}
 ```
 With `trust_all` on, `approved` is `true` for every authed browser and
-`approval_expires_in` stays 0 (it does not expire).
+`approval_expires_in` stays 0 (it does not expire). `device` is `true` when the
+request carries a valid `akd` cookie of a paired browser:
+`device_expires_in` is the seconds left on it (0 = never) and `device_label`
+is the name paired with it. A paired browser is never `approved`; dangerous
+actions still need a fresh TV approval.
+
+The `akd` cookie is `Path=/; HttpOnly; SameSite=Strict` with
+`Max-Age=<seconds>`. A never-expiring device gets 400 days and the cookie is
+sent again on every successful `GET /session`, so an actively used browser
+keeps it. The cookie token is never stored on the console, only its salted
+SHA-256.
 
 ### `POST /api/v1/session` (Mutating)
 `{"pin":"1234"}` → 200 `{"data":{"authed":true,"pin":true}}` and
@@ -220,10 +233,11 @@ arrive as SSE `telemetry` once a second.
 {"data":{"system_name":"...","serial":"...","idps":"...","open_psid":"...",
          "mac":"aa:bb:cc:dd:ee:ff","user_name":"...","account_id":"...","expires_in":512}}
 ```
-403 `approval_required` without an approval, `approval_pending` while the TV
-dialog is open. With `trust_all` on it is read fresh from ShellUI (its
-`identity` op, which refuses unless its own copy of the setting is on too) and
-`expires_in` is 0; 501 `unknown_op` from a ShellUI without that op.
+403 `approval_required` without an approval or a paired device,
+`approval_pending` while the TV dialog is open. With `trust_all` on, or for a
+paired device without a fresh cached approval (after a util restart), it is
+read fresh through ShellUI's `identity` op; `expires_in` is 0. 501
+`unknown_op` from a ShellUI without that op.
 
 ### `POST /api/v1/console/identity/approval` (Authed, Mutating)
 Opens "A device wants to see console details" on the TV (on Home; it waits for
@@ -237,6 +251,59 @@ every Dangerous action. Already approved, or `trust_all` on → 200
 `{"state":"allowed"}` (no dialog). One
 dialog at a time: 409 `approval_busy`. 503 `shellui_unavailable`, 403
 `no_session`.
+
+## Paired devices
+
+A browser that has been approved once can be paired: its `akd` cookie then
+keeps `GET /console/identity`, `GET /console/account` and the avatar reads
+working after a refresh or a util/HEN restart, until the device's absolute
+expiry (0 = never). A pairing never opens anything else: every dangerous
+action and `PUT /console/account/avatar` still need a fresh TV approval.
+Devices are kept in `/data/AniketosHEN/connect/devices.json` (mode 0600, at
+most 16; expired ones are dropped on load, before a new pairing and on every
+write, and the oldest is evicted when full). Only the salted SHA-256 of each
+token is stored. Changing the PIN forgets every paired device.
+
+The expiry is the Toolbox row **Connect from PC & Phone → Device expiry**
+(`connect_server_device_days`, days: 0 never, 7, 30, 90, 365; default 30).
+It applies to new pairings; existing devices keep their absolute expiry.
+
+### `POST /api/v1/device` (Authed, Mutating)
+Called by the page after a successful approval (or at boot when the session is
+already approved). Needs `req.approved` (a fresh TV approval or `trust_all`),
+otherwise 403 `approval_required`. Creates or rotates this browser's device,
+sets the `akd` cookie and answers:
+```json
+{"data":{"id":"3f2a9c0d1b2e4f56","label":"Chrome on Windows","expires_in":2592000}}
+```
+`expires_in` is in seconds, 0 for never. 500 `io` when the file cannot be
+written (nothing is paired then).
+
+### `GET /api/v1/devices` (Authed)
+```json
+{"data":{"online_count":1,"items":[{"id":"3f2a9c0d1b2e4f56","label":"Chrome on Windows",
+                    "ip":"192.168.0.20","created":1762690000,
+                    "expires_in":2592000,"current":true,"online":true}]}}
+```
+`current` marks the browser making the request; `online` is true when that
+browser made a request in the last five minutes (the page polls the session
+every minute while it is visible). `online_count` is the number of paired
+browsers that are online now. Tokens, hashes and salts are
+never returned.
+
+### `DELETE /api/v1/devices/{id}` (Authed, Mutating)
+Revokes one device. 404 `not_found` when no device has that id; 500 `io` when
+the device file cannot be written (the device stays paired). Revoking the
+current device also clears its cookie:
+`{"data":{"id":"...","current":true}}`.
+
+### `DELETE /api/v1/devices` (Authed, Mutating)
+Revokes every device and clears the current cookie:
+`{"data":{"revoked":true}}`.
+
+### `DELETE /api/v1/device` (Authed, Mutating)
+Forgets the current device and clears its cookie:
+`{"data":{"revoked":true}}` (false when this browser had none).
 
 ## Console look and account
 
@@ -297,7 +364,7 @@ built-in pictures are written once the style was shown on the console).
 {"data":{"name":"Alex","system_name":"PS5-123","avatar_url":"/api/v1/console/account/avatar?v=...","avatar_custom":true}}
 ```
 The same gate as `GET /console/identity`: 403 `approval_required` /
-`approval_pending` (or Access without approval on). `avatar_url` is the
+`approval_pending`, a paired device, or Access without approval on. `avatar_url` is the
 picture the PS5 shows now: the Shell Menu's own avatar when one is on
 (`avatar_custom`), else the system's profile picture; `null` when there is
 none to read. `name` is empty when nobody is signed in.
@@ -319,6 +386,8 @@ Ids are file names of the avatars folder (`/data/AniketosHEN/ShellUI/avatars`),
 GIF: upload it with `POST /shellmenu/media/avatar`, then choose it.
 
 ### `PUT /api/v1/console/account/avatar` (Authed, Mutating, needs a TV approval)
+A paired device alone is not enough: this needs a fresh approval (or
+`trust_all`).
 `{"id":"cat.gif"}` or `{"id":"default"}` → 200 with the `GET /console/account`
 object. It sets the Shell Menu's avatar rows exactly as the TV does (the file,
 then the toggle; `default` turns the toggle off). 404 `not_found` for an id

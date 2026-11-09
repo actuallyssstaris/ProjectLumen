@@ -95,6 +95,9 @@ enum DaemonCommands : unsigned int {
   // Remote control: ShellUI's own connection becomes the remote bridge
   // (include/remote_protocol.hpp) after util's ok; it never returns to IPC.
   BREW_UTIL_REMOTE_ATTACH = 0x8000026u,
+  BREW_UTIL_CONNECT_DEVICES = 0x8000027u,
+  BREW_UTIL_CONNECT_DEVICE_REVOKE = 0x8000028u,
+  BREW_UTIL_CONNECT_DEVICES_REVOKE_ALL = 0x8000029u,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

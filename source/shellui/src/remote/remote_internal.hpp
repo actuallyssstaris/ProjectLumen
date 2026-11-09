@@ -27,8 +27,8 @@ void queue_clear();
 bool approval_request(uint32_t link, uint32_t id, const std::string &args,
                       uint64_t deadline_ms, std::string &error_code);
 void approval_tick(); /* UI thread */
-/* "identity" {}: the identity without the dialog, only while Toolbox >
-   Connect > Access without approval is on. UI thread. */
+/* "identity" {}: the identity without the dialog; util asks only for a
+   session it approved on the TV or a paired browser. UI thread. */
 bool identity_op(const std::string &args, std::string &result,
                  std::string &error_code);
 

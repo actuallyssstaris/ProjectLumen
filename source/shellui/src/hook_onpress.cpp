@@ -105,6 +105,7 @@ OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
     break;
   case toolbox::OnPressDomain::Connect:
     run_exact(onpress_connect_exact);
+    run_prefix(onpress_connect_prefix);
     break;
   case toolbox::OnPressDomain::PassThrough:
   case toolbox::OnPressDomain::DynamicPlugin:

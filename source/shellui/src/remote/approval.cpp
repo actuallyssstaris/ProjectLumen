@@ -151,11 +151,7 @@ bool approval_request(uint32_t link, uint32_t id, const std::string &args,
 
 bool identity_op(const std::string &, std::string &result,
                  std::string &error_code) {
-  /* util asks only under trust_all; checked again so no other path leaks it */
-  if (!g_settings.connect_server_trust_all) {
-    error_code = "approval_required";
-    return false;
-  }
+  (void)error_code;
   result = onion_cjson::print_owned(identity_json());
   return true;
 }

@@ -99,6 +99,41 @@ bool IPC_Client::ConnectStatus(std::string &out) {
   return true;
 }
 
+bool IPC_Client::ConnectDevices(std::string &out) {
+  if (!require_util("ConnectDevices"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_CONNECT_DEVICES, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to query the paired devices");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::ConnectDeviceRevoke(const std::string &id, std::string &out) {
+  if (!require_util("ConnectDeviceRevoke"))
+    return false;
+  cJSON *j = cJSON_CreateObject();
+  cJSON_AddStringToObject(j, "id", id.c_str());
+  if (!IPCSendCommand(BREW_UTIL_CONNECT_DEVICE_REVOKE, out,
+                      onion_cjson::print_owned(j))) {
+    LOG_ERROR("Failed to revoke a paired device");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::ConnectDevicesRevokeAll(std::string &out) {
+  if (!require_util("ConnectDevicesRevokeAll"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_CONNECT_DEVICES_REVOKE_ALL, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to revoke the paired devices");
+    return false;
+  }
+  return true;
+}
+
 bool IPC_Client::CancelPayloadInstall(uint32_t task_id, std::string &out) {
   if (!require_util("CancelPayloadInstall"))
     return false;

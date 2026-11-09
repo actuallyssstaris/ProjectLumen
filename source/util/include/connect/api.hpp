@@ -7,6 +7,7 @@ namespace web::api {
 
 void register_health();
 void register_auth();      /* /session */
+void register_devices();
 void register_console();   /* /console, identity + TV approval */
 void register_payloads();  /* /payloads incl. upload */
 void register_catalog();   /* /catalog */

@@ -276,6 +276,10 @@ void get_avatar_choice(Request &req, Response &res) {
 
 /* {"id": "default" | "<file name>"}: through the Shell Menu's avatar rows. */
 void put_avatar(Request &req, Response &res) {
+  if (req.device_trusted && !req.approved) {
+    fail(res, 403, "approval_required", "Approve this device on your PS5 first.");
+    return;
+  }
   if (!identity_allowed(req, res))
     return;
   Json body = json_body(req, res);

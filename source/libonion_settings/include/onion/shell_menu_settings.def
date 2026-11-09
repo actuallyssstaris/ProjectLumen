@@ -242,6 +242,7 @@ ONION_SHELL_SETTING_INT(connect_server_port, 5055) /* 8080 is websrv's */
 ONION_SHELL_SETTING_STRING(connect_server_pin, "")
 /* every browser counts as approved on the TV (no dialog); a PIN still applies */
 ONION_SHELL_SETTING_BOOL(connect_server_trust_all, false)
+ONION_SHELL_SETTING_INT(connect_server_device_days, 30)
 /* mDNS host name (<name>.local): "" = automatic from the console name; else
  * 1-40 of a-z, 0-9 and '-', not first or last */
 ONION_SHELL_SETTING_STRING(connect_server_hostname, "")

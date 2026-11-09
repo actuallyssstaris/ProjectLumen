@@ -114,6 +114,8 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/connect/static_files.cpp \
 	$(UTIL_ROOT)/source/connect/sse.cpp \
 	$(UTIL_ROOT)/source/connect/http_server.cpp \
+	$(UTIL_ROOT)/source/connect/device_table.cpp \
+	$(UTIL_ROOT)/source/connect/api/devices.cpp \
 	$(UTIL_ROOT)/source/connect/mdns.cpp \
 	$(THIRD_PARTY_ROOT)/cjson/cJSON.cpp \
 	$(REPO_ROOT)/source/libonion_settings/source/settings.cpp \
@@ -214,6 +216,7 @@ TEST_CXX_SRCS := \
   test_remote_look.cpp \
   test_remote_cheats.cpp \
   test_connect_http.cpp \
+  test_connect_devices.cpp \
   test_connect_mdns.cpp \
 	test_fps_formula.cpp \
 	test_kbm_engine.cpp \

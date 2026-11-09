@@ -122,6 +122,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+BIN="${BUILD}/bin"
+
 normalize_build_type() {
   case "$1" in
     [Dd][Ee][Bb][Uu][Gg]|[Dd]) printf 'Debug' ;;

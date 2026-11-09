@@ -241,11 +241,14 @@ PIN.
 **Toolbox → Connect from PC & Phone** starts a small web server on the
 console. The page shows the address (`http://<network name>.local:<port>/`)
 in big type with the console's IP address under it and a QR code to scan with
-a phone, the server's state (off, running, port in use, no network) and five
-rows: a **Web server** switch, a **Port** (1024 to 65535, default 5055; 9020,
-9021, 9047 and 9048 are AniketosHEN's own), a **Network name**, a **PIN**
-(empty for none, or 4 to 8 digits) and **Access without approval** (off by
-default; see below). The `.local` name stays the same when the router gives
+a phone, the server's state (off, running, port in use, no network) and its
+rows: a **Web server** switch, then **Access** (PIN and Access without
+approval, off by default; see below), **Devices** (Device expiry: 7, 30, 90 or
+365 days, or never; 30 days by default; the paired browsers with the X and
+Revoke all; green when one was online in the last five minutes, red when none
+is), **Discord** (Rich Presence, what it shows, hidden games) and **Advanced**
+(Port 1024 to 65535, default 5055; 9020, 9021, 9047 and 9048 are AniketosHEN's
+own; Network name). The `.local` name stays the same when the router gives
 the console a new IP address, so a bookmark or a home-screen icon keeps
 working. **Network name** is empty by default (automatic: `ps5-` and the
 console's name); your own may use a-z, 0-9 and `-` (not first or last), up to
@@ -350,7 +353,16 @@ Home screen). **Access without approval** skips that question for every
 browser: anyone on your network can then see the console's IDs and send or run
 payloads without asking (a PIN, when set, is still asked for). Turning it on
 asks you to confirm on the PS5, and only the PS5 can turn it on or off; the web
-page shows it as **On PS5**. The page works best added to the phone's home screen, where it
+page shows it as **On PS5**. After the first **Allow**, the page pairs that
+browser: it keeps the console name, account and console details readable until
+**Device expiry**, also after a refresh or a HEN restart, while dangerous
+actions still ask on the TV. **Toolbox → Connect from PC & Phone → Devices**
+lists every paired browser (green when one was online in the last
+five minutes, red when none is) and revokes one with its X or all together;
+**Settings & About → Paired devices** does the same from the web page and can
+forget this browser. Changing the PIN
+forgets every browser. Only a salted hash of each browser's token is kept, in
+`/data/AniketosHEN/connect/devices.json`. The page works best added to the phone's home screen, where it
 opens like an app (Console → **Install the app** shows every step): on an
 iPhone in Safari Share → Add to Home Screen → Add, on Android in Chrome the ⋮
 menu (top right) → Add to Home screen → Install. The server is off by default; when you leave it on it starts again the
@@ -755,6 +767,7 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/ShellUI/` | Shell Menu media: `videos/`, `background/`, `particles/`, `avatars/`, `icons/` |
 | `/data/AniketosHEN/fonts/` | Custom system fonts |
 | `/data/AniketosHEN/connect/` | QR picture of the Connect from PC & Phone address |
+| `/data/AniketosHEN/connect/devices.json` | Paired browsers of the web page: hashed tokens, labels and expiry (delete it to forget them all) |
 | `/data/AniketosHEN/home_tabs.json` | Home's custom tabs, their names, icons and titles (v2) |
 | `/data/AniketosHEN/reports/` | Scrubbed error reports |
 | `/data/AniketosHEN/pin_lock` | Salted hash of the PIN lock's PIN (delete it to turn the lock off) |

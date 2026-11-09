@@ -62,10 +62,10 @@ set_source_files_properties(
 onion_target_debug_define(${PROJECT_NAME})
 target_include_directories(${PROJECT_NAME} PRIVATE
 	"${D_CWD}/include"
+	"${ONIONHEN_THIRD_PARTY_DIR}/cheat_support"
 	"${LZMA_ROOT}"
 	"${PROJECT_ROOT}/libonion_platform/include"
 	"${ONIONHEN_THIRD_PARTY_DIR}/tweetnacl"
-	"${ONIONHEN_THIRD_PARTY_DIR}/cheat_support"
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE onion_platform onion_conflict onion_payload_catalog)
 add_dependencies(${PROJECT_NAME} onion_platform onion_conflict onion_payload_catalog onion_version)

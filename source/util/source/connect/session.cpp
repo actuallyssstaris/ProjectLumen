@@ -79,12 +79,15 @@ void SessionTable::clear_locked() {
 }
 
 void SessionTable::set_pin(const std::string &pin) {
-  std::lock_guard<std::mutex> g(mu_);
   const std::string pin_ok = valid_pin(pin);
-  if (pin_ok == pin_)
-    return;
-  pin_ = pin_ok;
-  clear_locked();
+  {
+    std::lock_guard<std::mutex> g(mu_);
+    if (pin_ok == pin_)
+      return;
+    pin_ = pin_ok;
+    clear_locked();
+  }
+  devices().revoke_all();
 }
 
 bool SessionTable::pin_set() const {
@@ -221,12 +224,26 @@ void session_logout(Request &req, Response &res) {
 }
 
 void session_info(Request &req, Response &res) {
+  const time_t now = time(nullptr);
   bool approved = false;
   int left = 0;
-  const bool known = sessions().lookup(req.session_id, time(nullptr), approved, left);
+  const bool known = sessions().lookup(req.session_id, now, approved, left);
   const bool pin = pin_set();
   const bool authed = pin ? known : true;
   const bool open = trust_all();
+
+  const auto cookie = req.headers.find("cookie");
+  const std::string device_token =
+      cookie == req.headers.end() ? "" : cookie_value(cookie->second, "akd");
+  DeviceTable::Device device;
+  const bool paired =
+      req.device_trusted && !device_token.empty() &&
+      devices().lookup(device_token, now, &device);
+  const long long device_left =
+      paired && device.expires > 0 ? device.expires - now : 0;
+  if (paired && device.expires == 0)
+    set_device_cookie(res, device_token, kDeviceNeverCookieSec);
+
   cJSON *data = cJSON_CreateObject();
   cJSON_AddBoolToObject(data, "authed", authed);
   cJSON_AddBoolToObject(data, "pin", pin);
@@ -234,6 +251,11 @@ void session_info(Request &req, Response &res) {
   cJSON_AddBoolToObject(data, "approved", approved || (authed && open));
   cJSON_AddNumberToObject(data, "approval_expires_in", left);
   cJSON_AddBoolToObject(data, "trust_all", open);
+  cJSON_AddBoolToObject(data, "device", paired);
+  cJSON_AddNumberToObject(data, "device_expires_in",
+                          static_cast<double>(device_left));
+  cJSON_AddStringToObject(data, "device_label",
+                          paired ? device.label.c_str() : "");
   ok(res, data);
 }
 

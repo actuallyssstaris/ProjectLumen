@@ -11,6 +11,13 @@ import { t } from '../i18n.js';
 
 let pending = null;
 
+function rememberDevice() {
+  post('/device')
+    .then(() => get('/session'))
+    .then((s) => store.set('session', s))
+    .catch(() => {});
+}
+
 export function requestApproval(reason) {
   if (!pending) pending = run(reason).finally(() => { pending = null; });
   return pending;
@@ -28,7 +35,7 @@ async function run(reason, retried) {
     if (e.code !== 'approval_busy') { toast(e.message, 'err', 4200); return false; }
     start = { expires_in: 60 };
   }
-  if (start && start.state === 'allowed') return true;
+  if (start && start.state === 'allowed') { rememberDevice(); return true; }
 
   const total = Math.max(5, Number(start && start.expires_in) || 60);
   let left = total;
@@ -66,6 +73,7 @@ async function run(reason, retried) {
         msg.textContent = text;
         how.hidden = true;
         cd.hidden = true;
+        if (ok) rememberDevice();
         setTimeout(() => close(ok), ok ? 900 : 1800);
       };
       const tick = setInterval(() => {

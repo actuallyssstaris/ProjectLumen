@@ -126,6 +126,17 @@ void get_identity(Request &req, Response &res) {
     open_identity(res);
     return;
   }
+  bool cached = false;
+  {
+    std::lock_guard<std::mutex> g(approvals.lock);
+    approvals.prune();
+    cached = req.approved && !req.session_id.empty() &&
+             approvals.by_session.count(req.session_id) != 0;
+  }
+  if (req.device_trusted && !cached) {
+    open_identity(res);
+    return;
+  }
   std::lock_guard<std::mutex> g(approvals.lock);
   const auto it = approvals.by_session.find(req.session_id);
   if (it == approvals.by_session.end()) { /* expired just now */
@@ -243,6 +254,8 @@ void post_approval(Request &req, Response &res) {
 } // namespace
 
 bool identity_allowed(const Request &req, Response &res) {
+  if (req.device_trusted)
+    return true;
   if (trust_all() && req.approved)
     return true;
   std::lock_guard<std::mutex> g(approvals.lock);

@@ -138,6 +138,14 @@ void fill_session(Request &req) {
   req.session_id = known ? token : "";
   req.authed = known || !sessions().pin_set();
   req.approved = req.approved || (req.authed && sessions().trust_all());
+  const std::string device_token =
+      cookie == req.headers.end() ? "" : cookie_value(cookie->second, "akd");
+  DeviceTable::Device device;
+  if (req.authed && !device_token.empty() &&
+      devices().lookup(device_token, time(nullptr), &device)) {
+    req.device_trusted = true;
+    req.device_id = device.id;
+  }
 }
 
 /* One request on the connection; false = close it. */

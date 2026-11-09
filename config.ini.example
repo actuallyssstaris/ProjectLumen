@@ -142,3 +142,9 @@ autoload=false
 # autoload loads ShadowMountPlus after kstuff when AniketosHEN starts.
 # Available values: true, false
 autoload=false
+
+[shell_menu]
+# connect_server_device_days is how long a browser that was allowed once keeps
+# console details and the account after a refresh or a restart.
+# Available values: 0, 7, 30, 90, 365 (0 = never)
+connect_server_device_days=30

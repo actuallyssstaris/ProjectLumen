@@ -40,6 +40,7 @@
 #include "aniketos_ui/mono_reflect.hpp"
 #include "aniketos_ui/pui_primitives.hpp"
 
+#include <onion/distribution.h>
 #include <onion/platform.h>
 
 #include <algorithm>
@@ -57,6 +58,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 extern "C" {
@@ -78,6 +80,27 @@ constexpr float kRowHeight = 460.0f;
 constexpr float kFallbackWidth = 1312.0f;
 constexpr int kUnreachableAfter = 3; /* failed status queries in a row */
 
+constexpr const char *kDevicesOnlineIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_devices_online.png";
+constexpr const char *kDevicesOfflineIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_devices_offline.png";
+constexpr const char *kDeviceRevokeIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_devices_revoke.png";
+constexpr const char *kAccessIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_account.png";
+constexpr const char *kDiscordIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_discord.png";
+constexpr const char *kAdvancedIcon =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_settings.png";
+
+struct PairedRow {
+  std::string id;
+  std::string label;
+  std::string ip;
+  long long expires_in = 0;
+  bool online = false;
+};
+
 /* ---- server status (worker thread -> UI thread) ------------------------ */
 
 struct Status {
@@ -89,6 +112,8 @@ struct Status {
   std::string host;    /* mDNS name without ".local"; "" = none announced */
   std::string qr_path; /* picture of the address shown */
   int qr_side = 0;
+  std::vector<PairedRow> devices;
+  bool devices_known = false;
 };
 
 std::mutex s_status_mu;
@@ -129,6 +154,8 @@ bool generation_current(uint64_t generation) {
   return s_generation.load(std::memory_order_acquire) == generation &&
          now_ms() - s_last_tick_ms.load(std::memory_order_relaxed) < kIdleStopMs;
 }
+
+bool s_devices_refreshed = false;
 
 /* The QR picture for `url` under kQrDir, written once per address and ink;
    older ones are deleted first (the system caches pictures by path, hence a
@@ -196,6 +223,27 @@ std::string ensure_qr_file(const std::string &address, int port, uint32_t ink,
   return path;
 }
 
+bool read_paired(const std::string &json, std::vector<PairedRow> *rows) {
+  onion_cjson::Root root(json);
+  if (!root)
+    return false;
+  rows->clear();
+  const cJSON *items = onion_cjson::item(root.get(), "items");
+  const cJSON *item = nullptr;
+  cJSON_ArrayForEach(item, items) {
+    PairedRow row;
+    row.id = onion_cjson::string_item(item, "id", "");
+    row.label = onion_cjson::string_item(item, "label", "");
+    row.ip = onion_cjson::string_item(item, "ip", "");
+    row.expires_in =
+        static_cast<long long>(onion_cjson::int_item(item, "expires_in", 0));
+    row.online = onion_cjson::bool_item(item, "online");
+    if (!row.id.empty())
+      rows->push_back(std::move(row));
+  }
+  return true;
+}
+
 void *poll_worker(void *raw) {
   const uint64_t generation = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(raw));
   IPC_Client &ipc = IPC_Client::getInstance(true);
@@ -211,6 +259,15 @@ void *poll_worker(void *raw) {
       next.port = onion_cjson::int_item(root.get(), "port", 0);
       next.ip = onion_cjson::string_item(root.get(), "ip", "");
       next.host = onion_cjson::string_item(root.get(), "host", "");
+      std::string devices_json;
+      if (ipc.ConnectDevices(devices_json) &&
+          read_paired(devices_json, &next.devices))
+        next.devices_known = true;
+      else {
+        std::lock_guard<std::mutex> lock(s_status_mu);
+        next.devices = s_status.devices;
+        next.devices_known = s_status.devices_known;
+      }
     } else {
       ++failures;
       std::lock_guard<std::mutex> lock(s_status_mu);
@@ -245,6 +302,7 @@ void start_poll() {
     std::lock_guard<std::mutex> lock(s_status_mu);
     s_status = {};
   }
+  s_devices_refreshed = false;
   s_last_tick_ms.store(now_ms(), std::memory_order_relaxed);
   s_alive_generation.store(generation);
   pthread_t thread;
@@ -802,6 +860,78 @@ OnPressResult id_connect_trust_all(OnPressContext &ctx) {
   return OnPressResult::Handled;
 }
 
+OnPressResult id_connect_device_days(OnPressContext &ctx) {
+  char *end = nullptr;
+  const long days = std::strtol(ctx.value.c_str(), &end, 10);
+  const bool allowed = days == 0 || days == 7 || days == 30 || days == 90 ||
+                       days == 365;
+  if (end == ctx.value.c_str() || *end != '\0' || !allowed)
+    return OnPressResult::EarlyReturn;
+  if (days == g_settings.connect_server_device_days)
+    return OnPressResult::EarlyReturn;
+  g_settings.connect_server_device_days = static_cast<int>(days);
+  ctx.reload_util = true;
+  LOG_INFO("connect: device expiry %ld days", days);
+  return OnPressResult::Handled;
+}
+
+bool revoke_paired_device(const std::string &id, std::vector<PairedRow> *rows) {
+  std::string reply;
+  return IPC_Client::getInstance(true).ConnectDeviceRevoke(id, reply) &&
+         read_paired(reply, rows);
+}
+
+bool revoke_paired_devices(std::vector<PairedRow> *rows) {
+  std::string reply;
+  return IPC_Client::getInstance(true).ConnectDevicesRevokeAll(reply) &&
+         read_paired(reply, rows);
+}
+
+void store_paired(const std::vector<PairedRow> &rows) {
+  std::lock_guard<std::mutex> lock(s_status_mu);
+  s_status.devices = rows;
+  s_status.devices_known = true;
+}
+
+std::vector<PairedRow> paired_rows() {
+  std::lock_guard<std::mutex> lock(s_status_mu);
+  return s_status.devices;
+}
+
+OnPressResult id_connect_device_revoke_prefix(OnPressContext &ctx) {
+  constexpr const char *kPrefix = "id_connect_device_revoke_";
+  if (ctx.id.rfind(kPrefix, 0) != 0)
+    return OnPressResult::NotMine;
+  const std::string id = ctx.id.substr(std::char_traits<char>::length(kPrefix));
+  if (id.empty())
+    return OnPressResult::EarlyReturn;
+  std::vector<PairedRow> rows;
+  if (!revoke_paired_device(id, &rows)) {
+    notify("notify.connect.devices.failed");
+    return OnPressResult::EarlyReturn;
+  }
+  store_paired(rows);
+  notify("notify.connect.devices.revoked");
+  onion::shellui::settings::refresh(ctx.instance);
+  return OnPressResult::Consumed;
+}
+
+const OnPressPrefixEntry kConnectPrefix[] = {
+    {"id_connect_device_revoke_", id_connect_device_revoke_prefix},
+};
+
+OnPressResult id_connect_devices_revoke_all(OnPressContext &ctx) {
+  std::vector<PairedRow> rows;
+  if (!revoke_paired_devices(&rows)) {
+    notify("notify.connect.devices.failed");
+    return OnPressResult::EarlyReturn;
+  }
+  store_paired(rows);
+  notify("notify.connect.devices.revoked_all");
+  onion::shellui::settings::refresh(ctx.instance);
+  return OnPressResult::Consumed;
+}
+
 /* "Discord Rich Presence": util tells PC companion apps the running title. */
 OnPressResult id_discord_presence(OnPressContext &ctx) {
   const bool on = std::atol(ctx.value.c_str()) != 0;
@@ -869,6 +999,8 @@ const OnPressExactEntry kExact[] = {
     {"id_connect_hostname", id_connect_hostname},
     {"id_connect_pin", id_connect_pin},
     {kTrustAllId, id_connect_trust_all},
+    {"id_connect_device_days", id_connect_device_days},
+    {"id_connect_devices_revoke_all", id_connect_devices_revoke_all},
     {"id_discord_presence", id_discord_presence},
     {"id_discord_show", id_discord_show},
     {"id_discord_hidden", id_discord_hidden},
@@ -881,58 +1013,183 @@ const OnPressExactEntry *onpress_connect_exact(size_t *count) {
   return kExact;
 }
 
+const OnPressPrefixEntry *onpress_connect_prefix(size_t *count) {
+  *count = sizeof(kConnectPrefix) / sizeof(kConnectPrefix[0]);
+  return kConnectPrefix;
+}
+
 void connect_presence_register() {
   remote_register("presence.hidden", presence_hidden_op, true);
+}
+
+std::string expiry_text(long long seconds) {
+  if (seconds <= 0)
+    return toolbox_i18n::tr("connect.devices.expiry.never");
+  const long long days = (seconds + 86399) / 86400;
+  return toolbox_i18n::format("connect.devices.expiry.days",
+                              static_cast<int>(days));
+}
+
+std::string connect_summary(const std::vector<PairedRow> &paired) {
+  Status status;
+  {
+    std::lock_guard<std::mutex> lock(s_status_mu);
+    status = s_status;
+  }
+  std::string head;
+  if (!status.known)
+    head = g_settings.connect_server_enabled
+               ? toolbox_i18n::tr("connect.status.starting")
+               : toolbox_i18n::tr("connect.status.off");
+  else if (status.unreachable || status.state == "failed")
+    head = toolbox_i18n::tr("connect.status.failed");
+  else if (status.state == "port_busy")
+    head = toolbox_i18n::format("connect.status.port_busy_fmt",
+                                g_settings.connect_server_port);
+  else if (status.state == "running")
+    head = toolbox_i18n::format(
+        "connect.status.running_fmt",
+        status.port > 0 ? status.port : g_settings.connect_server_port);
+  else
+    head = toolbox_i18n::tr("connect.status.off");
+  std::string tail =
+      paired.empty()
+          ? std::string(toolbox_i18n::tr("connect.devices.none"))
+          : toolbox_i18n::format("connect.devices.count",
+                                 static_cast<int>(paired.size()));
+  if (!paired.empty() &&
+      std::any_of(paired.begin(), paired.end(),
+                  [](const PairedRow &row) { return row.online; }))
+    tail += std::string(" · ") + toolbox_i18n::tr("connect.devices.online");
+  return head + " · " + tail;
 }
 
 void generate_connect_xml(std::string &xml) {
   const size_t hidden =
       remote_presence::hidden_ids(g_settings.discord_presence_hidden).size();
+  const std::vector<PairedRow> paired = paired_rows();
+  const bool online = std::any_of(paired.begin(), paired.end(),
+                                  [](const PairedRow &row) { return row.online; });
+  const std::string devices_state =
+      paired.empty() ? toolbox_i18n::tr("connect.devices.none")
+                     : toolbox_i18n::format("connect.devices.count",
+                                            static_cast<int>(paired.size())) +
+                           " · " +
+                           toolbox_i18n::tr(online ? "connect.devices.online"
+                                                   : "connect.devices.offline");
   ps5ui::Page page("id_connect_page", toolbox_i18n::tr("connect.title"));
   page.root_restorable(false).root_focus("id_connect_server");
-  page.user_custom(kCardId, "460")
-      .toggle("id_connect_server", toolbox_i18n::tr("connect.server"),
+  page.user_custom(kCardId, "460");
+  page.label("id_connect_summary", connect_summary(paired),
+             ps5ui::Style::Center);
+  page.toggle("id_connect_server", toolbox_i18n::tr("connect.server"),
               g_settings.connect_server_enabled,
-              toolbox_i18n::tr("connect.server.sub"))
-      .text_field("id_connect_port", toolbox_i18n::tr("connect.port"),
-                  toolbox_i18n::tr("connect.port.sub"), "number", "4", "5",
-                  std::nullopt, std::nullopt, std::nullopt,
-                  std::to_string(g_settings.connect_server_port))
-      .text_field("id_connect_hostname", toolbox_i18n::tr("connect.hostname"),
-                  toolbox_i18n::tr("connect.hostname.sub"), "basic_latin", "0",
-                  "40", std::nullopt, std::nullopt, std::nullopt,
-                  g_settings.connect_server_hostname)
-      .text_field("id_connect_pin", toolbox_i18n::tr("connect.pin"),
-                  toolbox_i18n::tr("connect.pin.sub"), "number", "0", "8",
-                  std::nullopt, std::nullopt, std::nullopt,
-                  g_settings.connect_server_pin)
-      .toggle(kTrustAllId, toolbox_i18n::tr("connect.trust_all"),
-              g_settings.connect_server_trust_all,
-              toolbox_i18n::tr("connect.trust_all.sub"))
-      .toggle("id_discord_presence", toolbox_i18n::tr("connect.discord"),
-              g_settings.discord_presence_enabled,
-              toolbox_i18n::tr("connect.discord.sub"))
-      .list("id_discord_show", toolbox_i18n::tr("connect.discord.show"),
+              toolbox_i18n::tr("connect.server.sub"));
+  page.group(
+      "id_connect_access", toolbox_i18n::tr("connect.access"),
+      [](ps5ui::Group &group) {
+        group.text_field("id_connect_pin", toolbox_i18n::tr("connect.pin"),
+                         toolbox_i18n::tr("connect.pin.sub"), "number", "0",
+                         "8", std::nullopt, std::nullopt, std::nullopt,
+                         g_settings.connect_server_pin);
+        group.toggle(kTrustAllId, toolbox_i18n::tr("connect.trust_all"),
+                     g_settings.connect_server_trust_all,
+                     toolbox_i18n::tr("connect.trust_all.sub"));
+      },
+      toolbox_i18n::tr("connect.access.sub"), kAccessIcon);
+  page.group(
+      "id_connect_devices", toolbox_i18n::tr("connect.devices.entry"),
+      [&paired](ps5ui::Group &group) {
+        group.list(
+            "id_connect_device_days", toolbox_i18n::tr("connect.devices.expiry"),
             [](ps5ui::ListBuilder &L) {
-              L.item("id_discord_show_full",
-                     toolbox_i18n::tr("connect.discord.show.full"), "0")
-                  .item("id_discord_show_game",
-                        toolbox_i18n::tr("connect.discord.show.game"), "1")
-                  .item("id_discord_show_minimal",
-                        toolbox_i18n::tr("connect.discord.show.minimal"), "2");
+              L.item("id_connect_device_days_never",
+                     toolbox_i18n::tr("connect.devices.days.never"), "0")
+                  .item("id_connect_device_days_7",
+                        toolbox_i18n::tr("connect.devices.days.7"), "7")
+                  .item("id_connect_device_days_30",
+                        toolbox_i18n::tr("connect.devices.days.30"), "30")
+                  .item("id_connect_device_days_90",
+                        toolbox_i18n::tr("connect.devices.days.90"), "90")
+                  .item("id_connect_device_days_365",
+                        toolbox_i18n::tr("connect.devices.days.365"), "365");
             },
-            toolbox_i18n::tr("connect.discord.show.sub"),
-            std::to_string(g_settings.discord_presence_show))
-      .button("id_discord_hidden", toolbox_i18n::tr("connect.discord.hidden"),
-              hidden ? toolbox_i18n::format("connect.discord.hidden.count",
-                                            static_cast<int>(hidden))
-                     : std::string(toolbox_i18n::tr("connect.discord.hidden.none")),
-              std::nullopt, std::nullopt, ps5ui::Style::None,
-              hidden ? std::optional<std::string>(
-                           toolbox_i18n::tr("connect.discord.hidden.confirm"))
-                     : std::nullopt,
-              hidden ? std::optional<std::string>(toolbox_i18n::confirm_phrase())
-                     : std::nullopt);
+            toolbox_i18n::tr("connect.devices.expiry.sub"),
+            std::to_string(g_settings.connect_server_device_days));
+        if (paired.empty()) {
+          group.label("id_connect_devices_none",
+                      toolbox_i18n::tr("connect.devices.none"));
+          return;
+        }
+        for (const PairedRow &row : paired) {
+          std::string title =
+              row.label.empty()
+                  ? std::string(toolbox_i18n::tr("connect.devices.browser"))
+                  : row.label;
+          if (!row.ip.empty())
+            title += " (" + row.ip + ")";
+          const std::string expires = expiry_text(row.expires_in);
+          group.button("id_connect_device_revoke_" + row.id, title, expires,
+                       std::nullopt, kDeviceRevokeIcon, ps5ui::Style::None,
+                       toolbox_i18n::tr("connect.devices.confirm"),
+                       toolbox_i18n::confirm_phrase());
+        }
+        group.button("id_connect_devices_revoke_all",
+                     toolbox_i18n::tr("connect.devices.revoke_all"),
+                     std::nullopt, std::nullopt, std::nullopt,
+                     ps5ui::Style::None,
+                     toolbox_i18n::tr("connect.devices.revoke_all.confirm"),
+                     toolbox_i18n::confirm_phrase());
+      },
+      devices_state, online ? kDevicesOnlineIcon : kDevicesOfflineIcon);
+  page.group(
+      "id_connect_discord", toolbox_i18n::tr("connect.discord.group"),
+      [&hidden](ps5ui::Group &group) {
+        group.toggle("id_discord_presence",
+                     toolbox_i18n::tr("connect.discord"),
+                     g_settings.discord_presence_enabled,
+                     toolbox_i18n::tr("connect.discord.sub"));
+        group.list("id_discord_show", toolbox_i18n::tr("connect.discord.show"),
+                   [](ps5ui::ListBuilder &L) {
+                     L.item("id_discord_show_full",
+                            toolbox_i18n::tr("connect.discord.show.full"), "0")
+                         .item("id_discord_show_game",
+                               toolbox_i18n::tr("connect.discord.show.game"),
+                               "1")
+                         .item("id_discord_show_minimal",
+                               toolbox_i18n::tr("connect.discord.show.minimal"),
+                               "2");
+                   },
+                   toolbox_i18n::tr("connect.discord.show.sub"),
+                   std::to_string(g_settings.discord_presence_show));
+        group.button(
+            "id_discord_hidden", toolbox_i18n::tr("connect.discord.hidden"),
+            hidden ? toolbox_i18n::format("connect.discord.hidden.count",
+                                          static_cast<int>(hidden))
+                   : std::string(
+                         toolbox_i18n::tr("connect.discord.hidden.none")),
+            std::nullopt, std::nullopt, ps5ui::Style::None,
+            hidden ? std::optional<std::string>(
+                         toolbox_i18n::tr("connect.discord.hidden.confirm"))
+                   : std::nullopt,
+            hidden ? std::optional<std::string>(toolbox_i18n::confirm_phrase())
+                   : std::nullopt);
+      },
+      toolbox_i18n::tr("connect.discord.sub"), kDiscordIcon);
+  page.group(
+      "id_connect_advanced", toolbox_i18n::tr("connect.advanced"),
+      [](ps5ui::Group &group) {
+        group.text_field("id_connect_port", toolbox_i18n::tr("connect.port"),
+                         toolbox_i18n::tr("connect.port.sub"), "number", "4",
+                         "5", std::nullopt, std::nullopt, std::nullopt,
+                         std::to_string(g_settings.connect_server_port));
+        group.text_field("id_connect_hostname",
+                         toolbox_i18n::tr("connect.hostname"),
+                         toolbox_i18n::tr("connect.hostname.sub"),
+                         "basic_latin", "0", "40", std::nullopt, std::nullopt,
+                         std::nullopt, g_settings.connect_server_hostname);
+      },
+      toolbox_i18n::tr("connect.advanced.sub"), kAdvancedIcon);
   xml = page.build();
 }
 
@@ -1000,6 +1257,17 @@ void Tick() {
   s_last_tick_ms.store(now, std::memory_order_relaxed);
   if (s_alive_generation.load() == 0)
     start_poll(); /* first frame of the card, or back on the page */
+  if (!s_devices_refreshed) {
+    bool known = false;
+    {
+      std::lock_guard<std::mutex> lock(s_status_mu);
+      known = s_status.devices_known;
+    }
+    if (known && s_page) {
+      s_devices_refreshed = true;
+      onion::shellui::settings::refresh(s_page);
+    }
+  }
   if (now - s_card.last_refresh_ms >= 250) {
     s_card.last_refresh_ms = now;
     refresh();

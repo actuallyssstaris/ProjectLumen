@@ -23,18 +23,61 @@ let active = null;
 function buildNav() {
   const top = $('#tabs'), bar = $('#bar .in');
   for (const tb of TABS) {
-    top.append(h('a', { href: '#/' + tb.id, 'data-t': tb.id }, lineIcon(tb.icon), t('tab.' + tb.id)));
-    bar.append(h('a', { href: '#/' + tb.id, 'data-t': tb.id }, lineIcon(tb.icon), h('span', { text: t('tab.' + tb.id + '.short') })));
+    top.append(h('button', { type: 'button', 'data-t': tb.id }, lineIcon(tb.icon), t('tab.' + tb.id)));
+    bar.append(h('button', { type: 'button', 'data-t': tb.id }, lineIcon(tb.icon), h('span', { text: t('tab.' + tb.id + '.short') })));
   }
-  // Tapping the active tab again goes back to its first page, like native tab bars.
+  top.append(h('span', { class: 'tabind', 'aria-hidden': 'true' }));
+  bar.append(h('span', { class: 'tabind', 'aria-hidden': 'true' }));
   for (const a of document.querySelectorAll('[data-t]')) {
-    a.addEventListener('click', (e) => {
+    a.addEventListener('click', () => {
       const r = current();
-      if (r.tab === a.dataset.t && r.rest.length) { e.preventDefault(); location.hash = '#/' + r.tab; }
-      else if (r.tab === a.dataset.t) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (r.tab !== a.dataset.t) { go(a.dataset.t); return; }
+      if (r.rest.length) { go(r.tab); return; }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 }
+
+let indReady = false;
+function placeIndicator(root, id) {
+  const ind = root.querySelector('.tabind');
+  const link = root.querySelector('[data-t="' + id + '"]');
+  if (!ind || !link) return;
+  const box = root.getBoundingClientRect(), item = link.getBoundingClientRect();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const mobile = !!root.closest('nav.bar');
+  const width = mobile ? 2.75 * rem : item.width;
+  const height = mobile ? 1.75 * rem : item.height;
+  let x, y;
+  if (mobile) {
+    const icon = link.querySelector('svg');
+    const mark = icon ? icon.getBoundingClientRect() : item;
+    x = mark.left - box.left + (mark.width - width) / 2;
+    y = mark.top - box.top + (mark.height - height) / 2;
+  } else {
+    x = item.left - box.left;
+    y = item.top - box.top;
+  }
+  ind.style.transform = `translate(${x}px,${y}px)`;
+  ind.style.width = width + 'px';
+  ind.style.height = height + 'px';
+}
+function placeIndicators(id) {
+  placeIndicator($('#tabs'), id);
+  placeIndicator($('#bar .in'), id);
+  if (!indReady) {
+    indReady = true;
+    requestAnimationFrame(() => { for (const i of document.querySelectorAll('.tabind')) i.classList.add('ready'); });
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest ? e.target.closest('a[href^="#/"]') : null;
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const [tab, ...rest] = a.getAttribute('href').replace(/^#\/?/, '').split('/').map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+  e.preventDefault();
+  go(tab || 'console', ...rest.filter(Boolean));
+});
 
 // Scroll position per route, so going back to a tab or a parent page lands where you left it.
 const scrolls = new Map();
@@ -57,12 +100,16 @@ function show(r, dir) {
     tab.mount(el);
   }
   const el = views.get(tab.id);
+  const previous = active ? TABS.indexOf(active) : -1;
+  const next = TABS.indexOf(tab);
   if (active !== tab) {
     if (active) { active.leave && active.leave(); views.get(active.id).classList.remove('on'); }
+    el.style.setProperty('--view-x', (previous >= 0 && next < previous ? -14 : 14) + 'px');
     el.classList.add('on');
     active = tab;
     document.title = t('tab.' + tab.id) + ' · AniketosHEN';
   }
+  placeIndicators(tab.id);
   tab.route(r.rest, dir);
   window.scrollTo(0, scrolls.get(shown) || 0);
   // Only moving inside a tab slides, and it slides the tab's page holder once: a skeleton swapped for the data
@@ -73,6 +120,8 @@ function show(r, dir) {
       { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 }
+
+window.addEventListener('resize', () => placeIndicators(active ? active.id : 'console'));
 
 // Connection state lives in a thin banner; nothing shows while all is well.
 function paintStatus() {
@@ -103,15 +152,22 @@ async function boot() {
     // Without a PIN the console still hands out a session: a TV approval binds to it.
     if (!s.session && !health.pin) { await post('/session', {}); s = await get('/session'); }
     if (health.pin && !s.authed) { showLock(boot); return; }
+    if (s.approved && !s.device && !s.trust_all) {
+      try { await post('/device'); s = await get('/session'); } catch {}
+    }
     store.set('session', s);
   } catch (e) {
     if (e.status === 401) { showLock(boot); return; }
   }
   const b = $('#boot');
   if (b) b.remove();
+  try { sessionStorage.setItem('ak.booted', '1'); } catch {}
   sse.connect();
   if (!views.size) { onRoute(show); start(); }
 }
+
+const touchSession = () => { get('/session').then((s) => store.set('session', s)).catch(() => {}); };
+setInterval(() => { if (document.visibilityState === 'visible' && store.get('conn') === 'online') touchSession(); }, 60000);
 
 store.on('conn', paintStatus);
 store.on('shellui', paintStatus);
@@ -123,7 +179,9 @@ store.on('locked', (v) => {
 });
 document.addEventListener('visibilitychange', () => {
   // Phones kill the stream in the background; reconnect at once when the app comes back.
-  if (document.visibilityState === 'visible' && store.get('conn') !== 'online' && views.size) sse.connect();
+  if (document.visibilityState !== 'visible') return;
+  if (store.get('conn') !== 'online' && views.size) sse.connect();
+  if (views.size) touchSession();
 });
 
 buildNav();

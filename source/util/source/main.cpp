@@ -102,7 +102,7 @@ bool LoadSettings() {
     /* Toolbox > Connect from PC & Phone: start, move or stop the web server. */
     connect_server_apply(s.connect_server_enabled, s.connect_server_port,
                          s.connect_server_pin, s.connect_server_trust_all,
-                         s.connect_server_hostname);
+                         s.connect_server_hostname, s.connect_server_device_days);
 
     /* Missing file is not an error — defaults were applied. */
     return true;

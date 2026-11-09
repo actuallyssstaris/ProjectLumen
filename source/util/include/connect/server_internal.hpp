@@ -124,6 +124,70 @@ SessionTable &sessions();
 /* 32 hex characters from the kernel's random source; false if unavailable. */
 bool new_token(std::string &out);
 
+/* ---- device_table.cpp ----------------------------------------------------- */
+
+class DeviceTable {
+public:
+  static constexpr size_t kMaxDevices = 16;
+  static constexpr size_t kTokenBytes = 32;
+  static constexpr size_t kTokenLength = kTokenBytes * 2;
+  static constexpr long long kOnlineSec = 300;
+
+  struct Device {
+    std::string id;
+    std::string label;
+    std::string ip;
+    long long created = 0;
+    long long expires = 0;
+    long long last_seen = 0;
+  };
+
+  DeviceTable();
+  explicit DeviceTable(std::string path);
+  DeviceTable(const DeviceTable &) = delete;
+  DeviceTable &operator=(const DeviceTable &) = delete;
+
+  void set_path_for_tests(const std::string &path);
+  void set_default_days(int days);
+  int default_days() const;
+  bool pair(const std::string &label, const std::string &ip, long long now,
+            std::string *token, std::string *id, long long *expires = nullptr);
+  bool lookup(const std::string &token, long long now, Device *out);
+  bool revoke(const std::string &id, bool *write_failed = nullptr);
+  void revoke_all();
+  std::vector<Device> list(long long now);
+  size_t count(long long now);
+  size_t online_count(long long now);
+
+private:
+  struct Record {
+    std::string id;
+    std::string hash;
+    std::string salt;
+    std::string label;
+    std::string ip;
+    long long created = 0;
+    long long expires = 0;
+    long long last_seen = 0;
+  };
+
+  void ensure_loaded_locked();
+  void prune_locked(long long now);
+  bool write_locked(long long now);
+
+  mutable std::mutex mu_;
+  std::string path_;
+  std::vector<Record> records_;
+  bool loaded_ = false;
+  int default_days_ = 30;
+};
+
+DeviceTable &devices();
+
+constexpr long long kDeviceNeverCookieSec = 400LL * 24 * 60 * 60;
+void set_device_cookie(Response &, const std::string &token, long long max_age);
+void clear_device_cookie(Response &);
+
 /* ---- security.cpp --------------------------------------------------------- */
 
 /* Fixed window per IP, a small table (oldest IP replaced). */

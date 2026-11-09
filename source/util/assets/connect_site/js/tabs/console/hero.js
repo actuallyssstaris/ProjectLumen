@@ -172,7 +172,8 @@ async function scheduleRelock() {
   try {
     const s = await get('/session');
     store.set('session', s);
-    if (!s.trust_all && s.approval_expires_in > 0) view.relock = setTimeout(loadAccount, (s.approval_expires_in + 1) * 1000);
+    if (s.device || s.trust_all) return;
+    if (s.approval_expires_in > 0) view.relock = setTimeout(loadAccount, (s.approval_expires_in + 1) * 1000);
   } catch { /* the next load decides */ }
 }
 

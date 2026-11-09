@@ -116,17 +116,23 @@ function identityBox() {
       h('div', { class: 'row' }, h('button', { class: 'btn primary block', type: 'button', onclick: reveal }, icon('eye'), t('console.id.show')))));
   };
   const shown = (d) => {
-    let left = d.expires_in || 600;
+    const session = store.get('session') || {};
+    const deviceLeft = session.device ? Number(session.device_expires_in) || 0 : 0;
+    const approvalLeft = Number(d.expires_in) || 0;
+    const never = approvalLeft === 0 && (!session.device || deviceLeft === 0);
+    let left = approvalLeft > 0 ? approvalLeft : deviceLeft;
     const cd = h('span', { class: 'mono' });
     const tick = () => { cd.textContent = fmtClock(left).replace(/^00:/, ''); if (left-- <= 0) locked(); };
+    const meta = never ? h('span', { class: 's', text: t('console.devices.never') }) : h('span', { class: 's' }, ...tn('console.id.hides', { time: cd }));
     const val = (k, v) => (v ? row({ t: k, s: v, cls: 'copy', tap: async () => toast((await copyText(v)) ? t('console.id.copied', { what: k }) : t('common.copy_failed'), 'ok'), end: icon('copy', 'i chev') }) : null);
     clear(box, h('div', { class: 'list' },
       val(t('console.id.name'), d.system_name), val(t('console.id.serial'), d.serial), val('IDPS', d.idps), val('OpenPSID', d.open_psid), val(t('console.id.mac'), d.mac),
       val(t('console.id.user'), d.user_name), val(t('console.id.account'), d.account_id),
-      h('div', { class: 'row' }, h('span', { class: 'tx' }, h('span', { class: 's' }, ...tn('console.id.hides', { time: cd }))),
+      h('div', { class: 'row' }, h('span', { class: 'tx' }, meta),
         h('button', { class: 'btn outline sm', type: 'button', onclick: locked }, icon('eyeoff'), t('console.id.hide')))));
     for (const s of box.querySelectorAll('.copy .s')) s.classList.add('mono');
     clearInterval(idTimer);
+    if (never) return;
     tick();
     idTimer = setInterval(tick, 1000);
   };
@@ -239,6 +245,63 @@ function devicePart(hl, s) {
     } }) : null);
 }
 
+const deviceExpiry = (seconds) => Number(seconds) > 0
+  ? t('console.devices.until', { date: new Date(Date.now() + Number(seconds) * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) })
+  : t('console.devices.never');
+
+function deviceList() {
+  const box = h('div');
+
+  async function refreshSession() {
+    try { store.set('session', await get('/session')); } catch {}
+  }
+
+  async function paint() {
+    let data;
+    try { data = await get('/devices'); } catch (e) { clear(box, errorState(e, paint)); return; }
+    const s = store.get('session') || {};
+    const items = (data && data.items) || [];
+    const rows = [];
+    if (s.device) {
+      rows.push(row({ ic: 'phone', t: s.device_label || t('console.devices.browser'), s: deviceExpiry(s.device_expires_in),
+        end: h('button', { class: 'btn outline sm', type: 'button', onclick: forget }, t('console.devices.forget')) }));
+    } else {
+      rows.push(row({ ic: 'phone', t: t('console.devices.not_paired'), s: t('console.devices.not_paired.sub') }));
+    }
+    for (const d of items) {
+      const label = d.label || t('console.devices.browser');
+      const end = [
+        d.current ? h('span', { class: 'badge', text: t('console.devices.current') }) : null,
+        h('button', { class: 'btn outline sm', type: 'button', onclick: () => revoke(d, label) }, t('console.devices.revoke')),
+      ];
+      rows.push(row({ ic: 'phone', t: label, s: `${d.ip || '–'} · ${deviceExpiry(d.expires_in)}`, end }));
+    }
+    if (items.length) rows.push(h('div', { class: 'row' }, h('button', { class: 'btn danger-o block', type: 'button', onclick: revokeAll }, t('console.devices.revoke_all'))));
+    clear(box, h('div', { class: 'list' }, rows));
+  }
+
+  async function forget() {
+    if (!(await confirmSheet({ title: t('console.devices.forget'), text: t('console.devices.forget.confirm'), ok: t('console.devices.forget'), danger: true }))) return;
+    try { await del('/device'); await refreshSession(); toast(t('console.devices.forgotten'), 'ok'); } catch (e) { toastErr(e); }
+    paint();
+  }
+
+  async function revoke(d, label) {
+    if (!(await confirmSheet({ title: t('console.devices.revoke'), text: t('console.devices.revoke.confirm', { label }), ok: t('console.devices.revoke'), danger: true }))) return;
+    try { await del('/devices/' + enc(d.id)); await refreshSession(); toast(t('console.devices.revoked'), 'ok'); } catch (e) { toastErr(e); }
+    paint();
+  }
+
+  async function revokeAll() {
+    if (!(await confirmSheet({ title: t('console.devices.revoke_all'), text: t('console.devices.revoke_all.confirm'), ok: t('console.devices.revoke_all'), danger: true }))) return;
+    try { await del('/devices'); await refreshSession(); toast(t('console.devices.revoked_all'), 'ok'); } catch (e) { toastErr(e); }
+    paint();
+  }
+
+  paint();
+  return box;
+}
+
 function accessPart(hl, s) {
   const open = !!(hl.trust_all || s.trust_all);
   return [
@@ -260,6 +323,7 @@ function aboutPage(c) {
     open ? h('p', { style: { margin: '.75rem .25rem 0' } }, h('span', { class: 'badge warn' }, icon('unlock'), t('console.about.open'))) : null,
     section(t('console.about.consoles'), h('div', { class: 'list' }, consolesRow())),
     section(t('console.about.device'), devicePart(hl, s)),
+    section(t('console.devices.title'), deviceList()),
     section(t('console.about.access'), accessPart(hl, s)),
     section(t('console.about.about'), kv([[t('console.hw.model'), c.model], [t('console.about.firmware'), c.firmware], ['AniketosHEN', c.hen_version || hl.version],
       [t('console.about.address'), (c.ip || location.hostname) + (location.port ? ':' + location.port : '')], ['API', hl.api != null ? 'v' + hl.api : null]])),

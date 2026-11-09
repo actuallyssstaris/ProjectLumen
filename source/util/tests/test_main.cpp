@@ -89,6 +89,7 @@ extern "C" int test_remote_media_suite(void);
 extern "C" int test_remote_look_suite(void);
 extern "C" int test_remote_cheats_suite(void);
 extern "C" int test_connect_http_suite(void);
+extern "C" int test_connect_devices_suite(void);
 extern "C" int test_connect_mdns_suite(void);
 
 int main() {
@@ -183,6 +184,7 @@ int main() {
   failures += test_remote_look_suite();
   failures += test_remote_cheats_suite();
   failures += test_connect_http_suite();
+  failures += test_connect_devices_suite();
   failures += test_connect_mdns_suite();
 
   if (failures == 0) {

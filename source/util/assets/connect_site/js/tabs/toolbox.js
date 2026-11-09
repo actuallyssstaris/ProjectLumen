@@ -233,7 +233,9 @@ function draw(dir, animate = true) {
 async function load(dir, quiet) {
   const { res } = where(route);
   const mine = ++seq, had = cache.has(res);
-  if (!had) {
+  const keep = dir === 'tab' && had && stage.firstChild;
+  if (keep) quiet = true;
+  else if (!had) {
     header([t('tab.toolbox'), route.length ? '' : t('tab.toolbox')]);
     clear(stage, h('div', { class: 'pg' }, skeletonRows(6)));
   } else draw(dir, !quiet);
