@@ -1030,40 +1030,6 @@ std::string expiry_text(long long seconds) {
                               static_cast<int>(days));
 }
 
-std::string connect_summary(const std::vector<PairedRow> &paired) {
-  Status status;
-  {
-    std::lock_guard<std::mutex> lock(s_status_mu);
-    status = s_status;
-  }
-  std::string head;
-  if (!status.known)
-    head = g_settings.connect_server_enabled
-               ? toolbox_i18n::tr("connect.status.starting")
-               : toolbox_i18n::tr("connect.status.off");
-  else if (status.unreachable || status.state == "failed")
-    head = toolbox_i18n::tr("connect.status.failed");
-  else if (status.state == "port_busy")
-    head = toolbox_i18n::format("connect.status.port_busy_fmt",
-                                g_settings.connect_server_port);
-  else if (status.state == "running")
-    head = toolbox_i18n::format(
-        "connect.status.running_fmt",
-        status.port > 0 ? status.port : g_settings.connect_server_port);
-  else
-    head = toolbox_i18n::tr("connect.status.off");
-  std::string tail =
-      paired.empty()
-          ? std::string(toolbox_i18n::tr("connect.devices.none"))
-          : toolbox_i18n::format("connect.devices.count",
-                                 static_cast<int>(paired.size()));
-  if (!paired.empty() &&
-      std::any_of(paired.begin(), paired.end(),
-                  [](const PairedRow &row) { return row.online; }))
-    tail += std::string(" · ") + toolbox_i18n::tr("connect.devices.online");
-  return head + " · " + tail;
-}
-
 void generate_connect_xml(std::string &xml) {
   const size_t hidden =
       remote_presence::hidden_ids(g_settings.discord_presence_hidden).size();
@@ -1080,8 +1046,6 @@ void generate_connect_xml(std::string &xml) {
   ps5ui::Page page("id_connect_page", toolbox_i18n::tr("connect.title"));
   page.root_restorable(false).root_focus("id_connect_server");
   page.user_custom(kCardId, "460");
-  page.label("id_connect_summary", connect_summary(paired),
-             ps5ui::Style::Center);
   page.toggle("id_connect_server", toolbox_i18n::tr("connect.server"),
               g_settings.connect_server_enabled,
               toolbox_i18n::tr("connect.server.sub"));
