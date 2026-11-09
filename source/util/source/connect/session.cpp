@@ -80,14 +80,11 @@ void SessionTable::clear_locked() {
 
 void SessionTable::set_pin(const std::string &pin) {
   const std::string pin_ok = valid_pin(pin);
-  {
-    std::lock_guard<std::mutex> g(mu_);
-    if (pin_ok == pin_)
-      return;
-    pin_ = pin_ok;
-    clear_locked();
-  }
-  devices().revoke_all();
+  std::lock_guard<std::mutex> g(mu_);
+  if (pin_ok == pin_)
+    return;
+  pin_ = pin_ok;
+  clear_locked();
 }
 
 bool SessionTable::pin_set() const {

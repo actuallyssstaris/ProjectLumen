@@ -15,7 +15,7 @@ function rememberDevice() {
   post('/device')
     .then(() => get('/session'))
     .then((s) => store.set('session', s))
-    .catch(() => {});
+    .catch((e) => { if (e && e.message) toast(e.message, 'err', 4200); });
 }
 
 export function requestApproval(reason) {

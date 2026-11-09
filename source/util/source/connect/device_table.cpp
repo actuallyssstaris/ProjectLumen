@@ -200,6 +200,8 @@ void DeviceTable::ensure_loaded_locked() {
     records_.push_back(std::move(record));
   }
   prune_locked(static_cast<long long>(time(nullptr)));
+  if (!records_.empty())
+    LOG_INFO("[connect] %zu paired device(s) loaded", records_.size());
 }
 
 void DeviceTable::prune_locked(long long now) {
@@ -310,6 +312,8 @@ bool DeviceTable::pair(const std::string &label, const std::string &ip,
     records_ = previous;
     return false;
   }
+  LOG_INFO("[connect] paired device %.16s (%s)", record.id.c_str(),
+           record.label.c_str());
   if (token)
     *token = made_token;
   if (id)
@@ -363,6 +367,7 @@ bool DeviceTable::revoke(const std::string &id, bool *write_failed) {
         *write_failed = true;
       return false;
     }
+    LOG_INFO("[connect] paired device %s revoked", id.c_str());
     return true;
   }
   return false;
@@ -371,10 +376,13 @@ bool DeviceTable::revoke(const std::string &id, bool *write_failed) {
 void DeviceTable::revoke_all() {
   std::lock_guard<std::mutex> lock(mu_);
   ensure_loaded_locked();
+  const bool had = !records_.empty();
   records_.clear();
   if (unlink(path_.c_str()) != 0 && errno != ENOENT)
     write_locked(static_cast<long long>(time(nullptr)));
   unlink((path_ + ".tmp").c_str());
+  if (had)
+    LOG_INFO("[connect] all paired devices revoked");
 }
 
 std::vector<DeviceTable::Device> DeviceTable::list(long long now) {

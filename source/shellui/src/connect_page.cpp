@@ -101,6 +101,9 @@ struct PairedRow {
   bool online = false;
 };
 
+bool revoke_paired_devices(std::vector<PairedRow> *rows);
+void store_paired(const std::vector<PairedRow> &rows);
+
 /* ---- server status (worker thread -> UI thread) ------------------------ */
 
 struct Status {
@@ -761,6 +764,13 @@ OnPressResult id_connect_pin(OnPressContext &ctx) {
   }
   if (ctx.value == g_settings.connect_server_pin)
     return OnPressResult::EarlyReturn;
+  std::vector<PairedRow> rows;
+  if (revoke_paired_devices(&rows)) {
+    store_paired(rows);
+    notify("notify.connect.devices.revoked_all");
+  } else {
+    notify("notify.connect.devices.failed");
+  }
   g_settings.connect_server_pin = ctx.value;
   ctx.reload_util = true; /* util drops the old sessions on the reload */
   LOG_INFO("connect: PIN %s", ctx.value.empty() ? "off" : "set");

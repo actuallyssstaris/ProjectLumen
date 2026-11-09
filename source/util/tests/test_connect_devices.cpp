@@ -333,6 +333,19 @@ int test_dangerous_needs_approval() {
   return 0;
 }
 
+int test_startup_pin_keeps_devices() {
+  reset_table();
+  const long long now = 1700000000;
+  std::string token, id;
+  TEST_ASSERT_TRUE(
+      devices().pair("Browser", "192.168.0.7", now, &token, &id));
+  sessions().set_pin("1234");
+  DeviceTable::Device device;
+  TEST_ASSERT_TRUE(devices().lookup(token, now + 10, &device));
+  sessions().set_pin("");
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_connect_devices_suite(void) {
@@ -348,6 +361,7 @@ extern "C" int test_connect_devices_suite(void) {
                              test_persistence_failure);
   failures += onion_test_run("connect_devices.routes", test_routes);
   failures += onion_test_run("connect_devices.session_fields", test_session_fields);
+  failures += onion_test_run("connect_devices.startup_pin", test_startup_pin_keeps_devices);
   failures += onion_test_run("connect_devices.dangerous",
                              test_dangerous_needs_approval);
   remove_test_dir();

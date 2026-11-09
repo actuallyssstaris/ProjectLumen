@@ -21,6 +21,7 @@
 - Connect from PC & Phone: switching tabs slides the new page in with a short fade, and the highlighted tab glides to the one you picked.
 
 ## Fixed
+- Connect from PC & Phone: a browser paired with the console stays paired after a console restart or a new AniketosHEN start; only a PIN change, a revoke or the device expiry forgets it.
 - Connect from PC & Phone: switching tabs no longer reloads the page, so the Aniketos logo no longer comes back and the new tab slides in.
 - x5Guard™ Diagnostics: the report texts say first that console IDs, IP addresses and user names are left out, so a cut-off line no longer reads as if they were sent; lookups outside a feature show as "General" instead of "unscoped".
 - Start-up: loading AniketosHEN again right after the system interface restarted (for example a quick reload) no longer crashes it; Home and Control Center are refreshed only once they have finished starting, and a slow start can no longer load the Toolbox twice.
