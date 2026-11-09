@@ -256,7 +256,7 @@ function aboutPage(c) {
   return [
     crumb(),
     pageHead({ title: t('console.about.title') }),
-    heroCard({ title: 'AniketosHEN ' + (c.hen_version || hl.version || ''), text: t('console.about.text') }),
+    heroCard({ art: h('img', { class: 'logo', src: 'icons/icon-512.png', alt: '', decoding: 'async' }), title: 'AniketosHEN ' + (c.hen_version || hl.version || ''), text: t('console.about.text') }),
     open ? h('p', { style: { margin: '.75rem .25rem 0' } }, h('span', { class: 'badge warn' }, icon('unlock'), t('console.about.open'))) : null,
     section(t('console.about.consoles'), h('div', { class: 'list' }, consolesRow())),
     section(t('console.about.device'), devicePart(hl, s)),

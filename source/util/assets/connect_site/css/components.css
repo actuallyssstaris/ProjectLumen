@@ -480,3 +480,6 @@ input[type=range].grad::-moz-range-progress{background:transparent}
 .cheats .cwrap:not(:empty){margin-top:2rem}
 .cheats .row.oldv .d{color:var(--warn)}
 .cheats .logbar+.cwrap:not(:empty){margin-top:1.25rem}
+
+/* Settings & About: the AniketosHEN logo in the hero card */
+.herocard .art .logo{width:7.5rem;height:7.5rem;border-radius:50%;object-fit:cover;opacity:1;box-shadow:0 0.5rem 2rem rgba(0,0,0,.35)} /* not the game-art fade-in of .art img */
