@@ -53,8 +53,11 @@ using Handler = std::function<void(Request &, Response &)>;
    every non-GET/HEAD method). Dangerous: implies Authed|Mutating, and needs a
    PIN set or a TV approval of this session, else 403 approval_required.
    Streamed: the body is not read; Content-Length 1..64 MiB, read_body().
-   Large (with Streamed): no 64 MiB cap; the handler checks size and space. */
-enum Guard : unsigned { Public = 0, Authed = 1, Mutating = 2, Dangerous = 4, Streamed = 8, Large = 16 };
+   Large (with Streamed): no 64 MiB cap; the handler checks size and space.
+   Empty (with Streamed): "Content-Length: 0" is a body too (an empty file). */
+enum Guard : unsigned {
+  Public = 0, Authed = 1, Mutating = 2, Dangerous = 4, Streamed = 8, Large = 16, Empty = 32
+};
 
 /* Register before the server starts (register_api_routes). Pattern segments
    "{name}" match one non-empty segment; literal segments win over {name}.

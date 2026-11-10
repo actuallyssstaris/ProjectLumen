@@ -86,6 +86,7 @@ extern "C" int test_remote_saves_suite(void);
 extern "C" int test_remote_sysicons_suite(void);
 extern "C" int test_remote_packages_suite(void);
 extern "C" int test_remote_media_suite(void);
+extern "C" int test_remote_files_suite(void);
 extern "C" int test_remote_look_suite(void);
 extern "C" int test_remote_cheats_suite(void);
 extern "C" int test_connect_http_suite(void);
@@ -181,6 +182,7 @@ int main() {
   failures += test_remote_sysicons_suite();
   failures += test_remote_packages_suite();
   failures += test_remote_media_suite();
+  failures += test_remote_files_suite();
   failures += test_remote_look_suite();
   failures += test_remote_cheats_suite();
   failures += test_connect_http_suite();

@@ -197,9 +197,10 @@ bool serve_one(Conn &c, const char *ip, bool last) {
       break;
     }
     if (streamed) {
-      if (req.content_length <= 0 ||
-          (!(route->guards & Large) && req.content_length > kMaxUpload)) {
-        const int status = req.content_length <= 0 ? 411 : 413;
+      const bool no_body = req.content_length <= 0 &&
+                           !((route->guards & Empty) && req.headers.count("content-length"));
+      if (no_body || (!(route->guards & Large) && req.content_length > kMaxUpload)) {
+        const int status = no_body ? 411 : 413;
         fail(res, status, status == 411 ? "length_required" : "payload_too_large",
              status_text(status));
         break;

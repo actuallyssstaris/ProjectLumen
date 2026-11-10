@@ -48,5 +48,6 @@ void web::register_api_routes() {
   register_consoles();
   register_presence();
   register_saves();
+  register_files();
   start_live_events();
 }

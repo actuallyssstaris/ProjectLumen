@@ -40,8 +40,8 @@ async function init() {
   } catch { fromConsole = match(stored(KEY + '.console')); }
   cur = match(stored(KEY)) || fromConsole || (navigator.languages || [navigator.language]).map(match).find(Boolean) || 'en-US';
   intl = cur === 'ar-SA' ? 'ar-SA-u-nu-latn' : cur; // Western digits, like the numbers the console sends inside its texts
-  // Versioned by the HEN build: a release caches for a day (static_files.cpp), a dirty dev build revalidates every time.
-  const get = (l) => json(`/i18n/${l}.json?v=${encodeURIComponent(version)}`, { cache: !version || /^dirty/.test(version) ? 'no-cache' : 'default' });
+  // Revalidated on every load (ETag, static_files.cpp): two builds of one version may differ, and a stale file shows raw keys.
+  const get = (l) => json(`/i18n/${l}.json?v=${encodeURIComponent(version)}`, { cache: 'no-cache' });
   [base, dict] = await Promise.all([get('en-US').catch(() => ({})), cur === 'en-US' ? null : get(cur).catch(() => null)]);
   if (!dict) { dict = base; if (cur !== 'en-US') cur = intl = 'en-US'; } // no file for this language yet: English
   plural = new Intl.PluralRules(intl);

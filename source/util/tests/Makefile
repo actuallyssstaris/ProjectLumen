@@ -104,6 +104,8 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/cheats/sync/http_transport_ps5.cpp \
 	$(UTIL_ROOT)/source/cheats/sync/zip_archive.cpp \
 	$(UTIL_ROOT)/source/connect/saves_archive.cpp \
+	$(UTIL_ROOT)/source/connect/files_rules.cpp \
+	$(UTIL_ROOT)/source/connect/files_tree.cpp \
 	$(UTIL_ROOT)/source/update/update_manifest.cpp \
 	$(UTIL_ROOT)/source/update/update_signature.cpp \
 	$(UTIL_ROOT)/source/x5guard_diag_send.cpp \
@@ -213,6 +215,7 @@ TEST_CXX_SRCS := \
   test_remote_sysicons.cpp \
   test_remote_packages.cpp \
   test_remote_media.cpp \
+  test_remote_files.cpp \
   test_remote_look.cpp \
   test_remote_cheats.cpp \
   test_connect_http.cpp \

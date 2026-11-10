@@ -297,6 +297,18 @@ picks another one for that browser:
   fonts) takes an upload from the phone or PC into that folder, which the
   menu then lists. Toolbox rows that need the controller or the TV (the
   Toolbox PIN lock, capturing a key, Package Installer) say **On PS5**.
+- **Files**: a file manager for internal storage and USB drives, with the
+  system shown read-only: copy, move, rename, delete, new folders, search,
+  upload and download with progress, previews of pictures, videos and text,
+  an editor for text files (`.txt`, `.ini`, `.cfg`, `.json`... up to 1 MB),
+  and shortcuts to the usual folders (packages, homebrew, the AniketosHEN
+  folders, the folders of the Home screen look: background videos and
+  pictures, particle pictures, profile pictures, game icons and fonts,
+  installed games, other homebrew tools) and to a gallery of all
+  PS5 screenshots and video clips. Nothing is
+  overwritten: a taken name asks to keep both or skip; only the editor's
+  Save replaces a file, and only when it did not change on the console
+  meanwhile.
 - **Logs**: AniketosHEN's log files, with a filter, follow mode, copy and save.
 
 The page also lists the installed games and apps (PS5, PS4 and homebrew) with

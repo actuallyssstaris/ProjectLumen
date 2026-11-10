@@ -69,12 +69,10 @@ const char *mime_of(std::string_view name) {
   return "application/octet-stream";
 }
 
-/* Pages and code revalidate (ETag) so an update shows at once; fonts and
-   icons never change between releases. Locale files are fetched as
-   i18n/<locale>.json?v=<HEN version> (js/i18n.js), so a new release is a new URL. */
+/* Pages, code and locale files revalidate (ETag) so an update shows at once
+   (a cached locale file from an older build showed raw keys); fonts and
+   icons never change between releases. */
 const char *cache_of(std::string_view name) {
-  if (name.substr(0, 5) == "i18n/")
-    return "public, max-age=86400";
   const std::string_view ext = extension(name);
   for (const char *still : {".woff2", ".ttf", ".png", ".webp", ".svg", ".ico"})
     if (ext_is(ext, still))

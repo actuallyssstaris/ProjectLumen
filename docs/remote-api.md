@@ -71,6 +71,7 @@ set, is still needed first. `GET /health` and `GET /session` say
 | `invalid_title` | 400 | `X-Title-Id` is not empty/`all` or a title id (4 letters + 5 digits, not NPXS) |
 | `invalid_size` | 400 | Upload smaller than an ELF header |
 | `incomplete` | 400 | The upload ended before `Content-Length` bytes |
+| `not_text` | 400 | `files/text`: the body is not UTF-8 text |
 | `invalid_tail` | 400 | `tail` is not 1 to 262144 |
 | `invalid_action` | 400 | Unknown power action |
 | `confirm_required` | 400 | A power action without `"confirm": true` |
@@ -88,6 +89,7 @@ set, is still needed first. `GET /health` and `GET /session` say
 | `method_not_allowed` | 405 | Wrong method (`Allow` lists the right ones) |
 | `no_user` | 409 | Nobody is signed in on the PS5 (trophies are per user) |
 | `exists` | 409 | A file with that name exists (resend with `X-Replace: 1`), the plugin id is installed under another file name, or the catalog source is already listed |
+| `changed` | 409 | `files/text`: the file is not the one that was loaded any more (other size or mtime); load it again |
 | `limit` | 409 | No room for another catalog source |
 | `invalid_icon` | 400 | A Home tab icon that is not one of the console's symbols |
 | `in_game` | 409 | Shell Menu changes are refused while a game runs |
@@ -101,7 +103,7 @@ set, is still needed first. `GET /health` and `GET /session` say
 | `not_removable` | 409 | Payloads on USB drives are not deleted |
 | `console_only` | 409 | Do this on the PS5 itself |
 | `approval_busy` | 409 | Another approval dialog is open |
-| `length_required` | 411 | Upload without `Content-Length` |
+| `length_required` | 411 | Upload without `Content-Length`, or an empty one (only `files/upload` takes `Content-Length: 0`: an empty file) |
 | `payload_too_large` / `too_large` | 413 | Body over 64 KiB (JSON) or 64 MiB (upload; 16 MiB for `.sprx`/`.prx` in the plugin folders) |
 | `not_elf64` / `not_x86_64` | 415 | The upload is not an x86-64 little-endian ELF64 |
 | `not_plugin` | 415 | The ELF has no valid AniketosHEN plugin descriptor (the message says why) |
@@ -139,8 +141,8 @@ of the 14 locale names of `source/i18n` (`en-US`, `pl-PL`, `ar-SA`, …): the
 Toolbox language, or the console's system language when that is set to
 System. The site shows itself in it unless the browser picked another one
 (Settings & About > Language); its own texts are `/i18n/<lang>.json`, fetched
-as `/i18n/<lang>.json?v=<version>` and cached a day (`Cache-Control: public,
-max-age=86400`).
+as `/i18n/<lang>.json?v=<version>` and revalidated on every load
+(`Cache-Control: no-cache` with an ETag), like the pages and scripts.
 
 Error messages: the site shows `errors.<code>` from its locale file for
 every language but English; in English it keeps the server's `message`, which
@@ -183,7 +185,7 @@ that falls more than 32 events behind gets `resync` and should refetch.
 |---|---|---|
 | `ready` | `{}` | The stream is open |
 | `resync` | `{}` | Events were dropped; refetch everything shown |
-| `changed` | `{"domain":"payloads"\|"plugins"\|"sprx"\|"toolbox"\|"shellmenu"\|"packages"\|"images"\|"cheats", ...}` | Something in that domain changed (from the web or the TV); refetch it (`cheats`: a cheat was switched on the TV or the web) |
+| `changed` | `{"domain":"payloads"\|"plugins"\|"sprx"\|"toolbox"\|"shellmenu"\|"packages"\|"images"\|"cheats"\|"files", ...}` | Something in that domain changed (from the web or the TV); refetch it (`cheats`: a cheat was switched on the TV or the web) |
 | `telemetry` | the `live` object of `GET /console` | Once a second while ShellUI is connected; while a stream is open ShellUI samples every 500 ms (off its UI thread), so each one is fresh |
 | `task` | a catalog task object (see below) | When the Payload Center job changes (progress, phase, end); the current one again when a page connects |
 | `update` | the `GET /update` object | When the HEN update check/download changes; the current one again when a page connects |
@@ -199,6 +201,7 @@ that falls more than 32 events behind gets `resync` and should refetch.
 | `presence` | the `GET /presence` data | The running title changed (checked once a second while a stream is open, every 5 s while Discord Rich Presence is on) or the setting was switched |
 | `trophies` | `{"job":3,"id":"NPWR12345_00","lock":false,"finished":false,"done":4,"total":12,"last":<result>}`, and at the end the whole job (see Trophies) | A web trophy unlock or lock made a step / ended; refetch the set when `finished` |
 | `saves` | the save job (see Save games): `{"job","kind","state","done","total","title_id",...}` | A save backup or restore moved on (about once a second) or ended |
+| `files` | the file job (see Files): `{"job","kind","state","finished","done","total","unit","name",...}` | A web copy, move or delete moved on (about once a second) or ended; `changed` `{"domain":"files"}` follows |
 
 util reads telemetry and the job states only while at least one event stream
 is open; with no page open nothing is polled.
@@ -1337,6 +1340,119 @@ wrong file just does not mount.
 Deletes the image file (internal or drive). A mounted one is 409 `mounted`
 unless `?force=1` (close its game first; ShadowMountPlus unmounts it on its
 next scan). 200 `{"data":null}`, SSE `changed {"domain":"images"}`.
+
+## Files
+
+The web file manager. Paths are absolute console paths; the server resolves
+each one with `realpath` (symlinks resolved) before any check
+(`connect/files_rules.hpp`, `connect/files_tree.hpp`, host-tested). Rename,
+move and delete resolve only the folder, so they act on a link itself,
+never on its target.
+
+- **Writable roots**: `/data` and every USB drive mounted now at
+  `/mnt/usb<N>` (found at runtime; only real mount points). Extended
+  storage (`/mnt/ext<N>`) is listed read-only until checked on a console
+  (installed games there are system-managed).
+  Nothing else is written, never a root itself (no rename/delete of `/data`
+  or `/mnt/usb0`), and never a folder of another filesystem mounted inside
+  one. A move or delete source must be inside a writable root too.
+- **Readable**: the writable roots, plus a read-only `System` root `/`.
+  `/dev` and `/proc` are refused (403 `forbidden`). Anything outside the
+  writable roots needs a PIN or a TV approval (403 `approval_required`).
+- **Never overwrite** (only `POST /files/text`, the text editor's save,
+  replaces a file): upload, mkdir, rename, copy and move answer 409
+  `exists` when the name is taken, unless the request has
+  `on_conflict: "rename"`, which picks `name (2).ext`, `name (3).ext`...
+  (a folder keeps its whole name: `v1.04 (2)`).
+  Files are written to `<name>.ak-part` beside the target; an `O_EXCL`
+  placeholder then takes the final name and the temp file is renamed onto
+  that placeholder only (`/data` and exFAT have no hard links). A crash
+  leaves `.ak-part` files or an empty file with the final name, never a
+  replaced one (temp files are never removed to make room: a taken temp
+  name moves on to `<name>.1.ak-part`). Lists, search and the `items` count
+  hide dot names and `.ak-part` files unless `hidden=1`.
+- **Names**: 1-255 bytes, no `/`, no NUL, not `.` or `..`, and new names do
+  not end in `.ak-part`; paths up to 1024.
+- Every write is Dangerous (PIN or TV approval): a file in a homebrew
+  autostart folder runs code at the next boot.
+
+Errors: 400 `bad_path` / `bad_name`, 403 `read_only` / `forbidden` /
+`approval_required`, 404 `not_found`, 409 `exists` / `busy`, 507 `no_space`,
+500 `io` (the console could not do it; the reason is in the daemon log).
+
+### `GET /api/v1/files/roots` (Authed)
+`[{"id":"data","path":"/data","label":"Internal storage","kind":"internal"|"usb"|"ext"|"system","writable":true,"total":N,"free":N}]`
+
+### `GET /api/v1/files/list?path=&hidden=0|1` (Authed)
+`{"path","root","writable","entries":[{"name","type":"file"|"dir"|"link"|"other","size","mtime","mode"}],"truncated"}`:
+at most 5000 entries, folders first, by name; links are not followed.
+
+### `GET /api/v1/files/stat?path=&hidden=0|1` (Authed)
+`{"path","type","size","mtime","mode","writable","items"}` (`items` for folders;
+`writable`: a folder can be written into, anything else changed).
+
+### `GET /api/v1/files/download?path=&inline=0|1` (Authed)
+The file, with Range (one range; 416 `range_not_satisfiable` otherwise). `attachment` and `application/octet-stream`; with
+`inline=1` an image/video/audio/PDF type or `text/plain` for text files
+(never HTML or SVG).
+
+### `GET /api/v1/files/text?path=&max=65536` (Authed)
+`{"text","truncated","encoding":"utf-8"|"binary","size","mtime"}`; `max` up to 1 MiB (else 400 `bad_max`);
+`text` is empty for binary files; `size` and `mtime` are the file's, for `POST /files/text`. Download and text open regular files only
+(a FIFO or device node is 400 `bad_path`, never opened).
+
+### `GET /api/v1/files/search?path=&q=&type=file|dir|any&min_size=&max_size=&ext=&hidden=0|1` (Authed)
+Recursive, case-insensitive substring of the name; `ext=jpg,png`; size
+bounds (whole bytes, else 400 `bad_size`) and `ext` match files only; hidden
+folders are not entered without `hidden=1`. `{"results":[{"path","name","type","size","mtime"}],"visited","truncated"}`;
+stops at 2000 results, 200000 entries or 8 s. Links are not followed.
+
+### `POST /api/v1/files/upload?dir=&name=&on_conflict=` (Dangerous, Streamed, Large)
+The raw body is the file. One upload at a time (409 `busy`); 507 `no_space`
+when the drive lacks the size (`/data` keeps 1 GiB free); 400 `incomplete`
+when the body ends early. `Content-Length: 0` makes an empty file. 201 `{"path"}`.
+
+### `POST /api/v1/files/text?path=&size=&mtime=` (Dangerous, Streamed)
+The text editor's save, the one write over an existing file. The raw body
+(UTF-8, up to 1 MiB, `Content-Length: 0` empties the file) replaces the
+regular file at `path`, but only while it still has the `size` and `mtime`
+`GET /files/text` gave: 409 `changed` otherwise (load it again). It is written
+to a temp file beside the target and renamed over it, so a failed save leaves
+the file as it was. `{"path","size","mtime"}`. 400 `not_text` (the body is not
+UTF-8), 400 `incomplete`, 413 `too_large`, 507 `no_space`; it makes no new
+file (404 `not_found`).
+
+### `POST /api/v1/files/mkdir` (Dangerous) `{"path":"/data/new","on_conflict":"rename"}`
+201 `{"path"}`.
+
+### `POST /api/v1/files/rename` (Dangerous) `{"path","name","on_conflict"}`
+200 `{"path"}` (same filesystem, never replacing).
+
+### `POST /api/v1/files/copy`, `/move` (Dangerous) `{"paths":[...],"dest","on_conflict"}`, `POST /api/v1/files/delete` (Dangerous) `{"paths":[...]}`
+Every path is checked first (4xx before anything starts: a folder into
+itself, also through an alias, a target that is not a folder, or a move of
+something already in that folder is 400 `bad_path`, a taken name 409
+`exists`), and again before each item; the walk reaches every entry by
+its full path and re-checks the folder each time (PS5 `*at` calls are
+unreliable), so a folder renamed or swapped for a link meanwhile, or a
+pulled drive, fails (`read_only` / `not_found`) instead of writing
+elsewhere. Then one background job runs (409 `busy` while another runs,
+500 `thread` when it cannot start): 202 with the job object
+`{"job":3,"kind":"copy"|"move"|"delete","state":"running"|"ok"|"error"|"cancelled","finished","done","total","unit":"bytes"|"items","items_done","items_total","skipped","name","error","made":[paths],"failed":[paths]}`.
+The job measures first; a copy into `/data` needs its whole size + 1 GiB
+free, else the job ends with `error` `no_space` before anything is written
+(checked again per file). An item that fails goes to `failed` and the job
+carries on with the next (it stops on `no_space` / `read_only`); `error` is
+the first failure's code. A folder copy that fails or is cancelled removes
+the folder it made. Copies keep the source's modification time.
+Move renames on one filesystem, else copies and deletes the source after a
+whole copy. Copy skips links, devices and other filesystems' folders
+(`skipped`); a move that skipped some keeps its source (`error`:
+`partial`). Delete never goes into another filesystem.
+
+### `GET /api/v1/files/jobs/{job}` (Authed), `DELETE /api/v1/files/jobs/{job}` (Authed, Mutating)
+The job object; DELETE cancels a running job (unfinished `.ak-part` files and
+the half-copied folder are removed), 409 `not_running` when it has ended.
 
 ## System icons
 

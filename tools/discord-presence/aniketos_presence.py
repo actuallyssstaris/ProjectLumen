@@ -33,10 +33,7 @@ import time
 import uuid
 from pathlib import Path
 
-# TODO(owner): put the Application ID of the Discord application here
-# (https://discord.com/developers/applications -> New Application ->
-# General Information -> Application ID; see README.md). It is public, not a
-# secret. Until then every user has to pass --app-id once.
+# The project's Discord application (public, not a secret); --app-id uses another one.
 DEFAULT_APP_ID = "1569318792855552081"
 
 API_PORT = 5055  # Toolbox -> Connect from PC & Phone default

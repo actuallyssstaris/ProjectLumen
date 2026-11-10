@@ -54,7 +54,7 @@ nav.tabs button.on{color:var(--fg)}
 
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 var(--safe-r) var(--safe-b) var(--safe-l);
   background:var(--head-bg);-webkit-backdrop-filter:saturate(1.4) blur(.875rem);backdrop-filter:saturate(1.4) blur(.875rem);border-top-width:1px}
-nav.bar .in{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:var(--bar);max-width:34rem;margin:0 auto}
+nav.bar .in{position:relative;display:grid;grid-template-columns:repeat(6,1fr);height:var(--bar);max-width:34rem;margin:0 auto}
 nav.bar button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-width:0;color:var(--muted-fg);
   font-size:.6875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:color .15s;touch-action:manipulation;background:transparent}
 nav.bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}

@@ -15,8 +15,9 @@ import payloads from './tabs/payloads.js';
 import toolbox from './tabs/toolbox.js';
 import shellmenu from './tabs/shellmenu.js';
 import logs from './tabs/logs.js';
+import files from './tabs/files.js';
 
-const TABS = [consoleTab, payloads, toolbox, shellmenu, logs];
+const TABS = [consoleTab, payloads, toolbox, shellmenu, files, logs];
 const views = new Map();
 let active = null;
 

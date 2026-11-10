@@ -354,7 +354,7 @@ int test_static() {
   TEST_ASSERT_STREQ("no-cache", cache_of("js/app.js"));
   TEST_ASSERT_STREQ("public, max-age=86400", cache_of("fonts/x.woff2"));
   TEST_ASSERT_STREQ("public, max-age=86400", cache_of("icons/i.png"));
-  TEST_ASSERT_STREQ("public, max-age=86400", cache_of("i18n/pl-PL.json"));
+  TEST_ASSERT_STREQ("no-cache", cache_of("i18n/pl-PL.json"));
   TEST_ASSERT_STREQ("application/json", mime_of("i18n/pl-PL.json"));
 
   Request req;
@@ -493,7 +493,7 @@ void add_test_routes() {
   route(Method::Post, "/t/refuse", Mutating | Streamed, [](Request &, Response &res) {
     fail(res, 409, "exists", "refused before reading");
   });
-  route(Method::Post, "/t/large", Mutating | Streamed | Large, [](Request &, Response &res) {
+  route(Method::Post, "/t/large", Mutating | Streamed | Large | Empty, [](Request &, Response &res) {
     fail(res, 409, "exists", "refused before reading");
   });
   route(Method::Get, "/api/v1/events", Authed, sse_handler);
@@ -564,6 +564,13 @@ int test_server() {
   fd = dial(port);
   send_str(fd, "POST /t/large HTTP/1.1\r\nHost: h\r\nX-AK: 1\r\nContent-Length: 107374182400\r\n\r\n");
   TEST_ASSERT_EQ_INT(409, status_of(read_response(fd)));
+  close(fd);
+  /* an Empty route takes "Content-Length: 0" (an empty file), not a missing length */
+  fd = dial(port);
+  send_str(fd, "POST /t/large HTTP/1.1\r\nHost: h\r\nX-AK: 1\r\nContent-Length: 0\r\n\r\n");
+  TEST_ASSERT_EQ_INT(409, status_of(read_response(fd)));
+  send_str(fd, "POST /t/large HTTP/1.1\r\nHost: h\r\nX-AK: 1\r\n\r\n");
+  TEST_ASSERT_EQ_INT(411, status_of(read_response(fd)));
   close(fd);
 
   /* oversized head, too large JSON, garbage */

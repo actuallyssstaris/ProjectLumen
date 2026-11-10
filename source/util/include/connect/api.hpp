@@ -27,5 +27,6 @@ void register_look();      /* /console/look, /console/account: the console hero 
 void register_consoles();  /* /consoles: this console and the others on the LAN (mDNS) */
 void register_presence();  /* /presence: the running game for Discord Rich Presence */
 void register_saves();     /* /saves: save games, backups as zips, restore */
+void register_files();     /* /files: the web file manager */
 
 } // namespace web::api
