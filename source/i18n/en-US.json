@@ -712,7 +712,7 @@
     "x5guard.dump.sub": "Saves the PS5's own interface apps (not games), for developers",
     "x5guard.dump.info": "Saves the apps the PS5's own interface is made of (Home, Control Center, notifications, Settings…) in readable form each time the system loads them, with a technical index. Games are never touched or copied. For developers and for reports on a new firmware.",
     "x5guard.dump.toggle": "Save app bundles",
-    "x5guard.dump.toggle.sub": "Each app the system loads is saved once per version; a debug notification shows each file",
+    "x5guard.dump.toggle.sub": "Each app the system loads is saved once per version; an x5Guard™ banner names what was saved",
     "x5guard.dump.now": "Dump system apps now",
     "x5guard.dump.now.sub": "Turns saving on and reloads Home, Control Center and notifications so they are saved right away; other apps (Settings, Trophies, Library…) are saved when you open them",
     "x5guard.dump.folder": "Folder",

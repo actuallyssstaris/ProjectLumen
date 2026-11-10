@@ -712,7 +712,7 @@
     "x5guard.dump.sub": "保存 PS5 自身界面的应用（不含游戏），供开发者使用",
     "x5guard.dump.info": "每次系统加载时，以可读形式保存构成 PS5 界面的应用（主页、控制中心、通知、设置…），并附技术索引。绝不会触碰或复制游戏。供开发者使用及报告新系统软件的问题。",
     "x5guard.dump.toggle": "保存应用包",
-    "x5guard.dump.toggle.sub": "系统加载的每个应用每个版本保存一次；调试通知会显示每个文件",
+    "x5guard.dump.toggle.sub": "系统加载的每个应用每个版本保存一次；x5Guard™ 横幅会显示已保存的内容",
     "x5guard.dump.now": "立即转储系统应用",
     "x5guard.dump.now.sub": "开启保存并重新加载主页、控制中心和通知，立即保存；其他应用（设置、奖杯、游戏库…）在打开时保存",
     "x5guard.dump.folder": "文件夹",

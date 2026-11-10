@@ -712,7 +712,7 @@
     "x5guard.dump.sub": "Guarda las aplicaciones de la propia interfaz de PS5 (no juegos), para desarrolladores",
     "x5guard.dump.info": "Guarda las aplicaciones que forman la interfaz de PS5 (inicio, centro de control, notificaciones, Ajustes…) en forma legible cada vez que el sistema las carga, con un índice técnico. Los juegos nunca se tocan ni se copian. Para desarrolladores y para informes sobre un nuevo software del sistema.",
     "x5guard.dump.toggle": "Guardar paquetes de aplicaciones",
-    "x5guard.dump.toggle.sub": "Cada aplicación que carga el sistema se guarda una vez por versión; una notificación de depuración muestra cada archivo",
+    "x5guard.dump.toggle.sub": "Cada aplicación que carga el sistema se guarda una vez por versión; un aviso de x5Guard™ indica lo que se guardó",
     "x5guard.dump.now": "Volcar ahora las aplicaciones del sistema",
     "x5guard.dump.now.sub": "Activa el guardado y vuelve a cargar inicio, centro de control y notificaciones para guardarlos al momento; las demás aplicaciones (Ajustes, Trofeos, Biblioteca…) se guardan al abrirlas",
     "x5guard.dump.folder": "Carpeta",

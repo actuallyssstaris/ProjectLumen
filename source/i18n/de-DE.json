@@ -712,7 +712,7 @@
     "x5guard.dump.sub": "Speichert die Apps der PS5-Oberfläche selbst (keine Spiele), für Entwickler",
     "x5guard.dump.info": "Speichert die Apps, aus denen die Oberfläche der PS5 besteht (Startbildschirm, Kontrollzentrum, Benachrichtigungen, Einstellungen…), bei jedem Laden lesbar, mit einem technischen Index. Spiele werden nie angerührt oder kopiert. Für Entwickler und für Berichte zu einer neuen Systemsoftware.",
     "x5guard.dump.toggle": "App-Pakete speichern",
-    "x5guard.dump.toggle.sub": "Jede vom System geladene App wird einmal pro Version gespeichert; eine Debug-Benachrichtigung zeigt jede Datei",
+    "x5guard.dump.toggle.sub": "Jede vom System geladene App wird einmal pro Version gespeichert; ein x5Guard™-Banner nennt, was gespeichert wurde",
     "x5guard.dump.now": "System-Apps jetzt sichern",
     "x5guard.dump.now.sub": "Schaltet das Speichern ein und lädt Startbildschirm, Kontrollzentrum und Benachrichtigungen neu, damit sie sofort gespeichert werden; andere Apps (Einstellungen, Trophäen, Bibliothek…) werden gespeichert, wenn du sie öffnest",
     "x5guard.dump.folder": "Ordner",

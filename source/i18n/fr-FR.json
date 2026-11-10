@@ -712,7 +712,7 @@
     "x5guard.dump.sub": "Enregistre les applications de l'interface même de la PS5 (pas les jeux), pour les développeurs",
     "x5guard.dump.info": "Enregistre les applications qui composent l'interface de la PS5 (accueil, centre de contrôle, notifications, Paramètres…) sous forme lisible à chaque chargement, avec un index technique. Les jeux ne sont jamais touchés ni copiés. Pour les développeurs et les rapports sur un nouveau logiciel système.",
     "x5guard.dump.toggle": "Enregistrer les paquets d'applications",
-    "x5guard.dump.toggle.sub": "Chaque application chargée par le système est enregistrée une fois par version ; une notification de débogage indique chaque fichier",
+    "x5guard.dump.toggle.sub": "Chaque application chargée par le système est enregistrée une fois par version ; une bannière x5Guard™ indique ce qui a été enregistré",
     "x5guard.dump.now": "Extraire maintenant les applications système",
     "x5guard.dump.now.sub": "Active l'enregistrement et recharge l'accueil, le centre de contrôle et les notifications pour les enregistrer tout de suite ; les autres applications (Paramètres, Trophées, Bibliothèque…) sont enregistrées quand vous les ouvrez",
     "x5guard.dump.folder": "Dossier",
