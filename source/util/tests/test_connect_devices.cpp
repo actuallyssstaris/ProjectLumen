@@ -185,11 +185,12 @@ int test_revoke_and_pin() {
   std::string second_token, second_id;
   TEST_ASSERT_TRUE(devices().pair("Browser", "10.0.0.1", 1700000000,
                                   &second_token, &second_id));
-  sessions().set_pin("2468");
+  /* a PIN change on the PS5 forgets every pair through revoke_all; set_pin
+     alone keeps them (connect_devices.startup_pin) */
+  devices().revoke_all();
   TEST_ASSERT_TRUE(!devices().lookup(second_token, 1700000000, nullptr));
   TEST_ASSERT_EQ_INT(0, static_cast<int>(devices().count(1700000000)));
   TEST_ASSERT_TRUE(access((test_dir + "/devices.json").c_str(), F_OK) != 0);
-  sessions().set_pin("");
   return 0;
 }
 
