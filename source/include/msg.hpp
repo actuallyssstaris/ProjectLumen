@@ -98,6 +98,9 @@ enum DaemonCommands : unsigned int {
   BREW_UTIL_CONNECT_DEVICES = 0x8000027u,
   BREW_UTIL_CONNECT_DEVICE_REVOKE = 0x8000028u,
   BREW_UTIL_CONNECT_DEVICES_REVOKE_ALL = 0x8000029u,
+  // Toolbox > x5Guard > System UI Dumper > Send app dumps: util uploads the
+  // saved bundles the team's relay does not have yet, on its own thread.
+  BREW_UTIL_SEND_DUMPS = 0x800002Au,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

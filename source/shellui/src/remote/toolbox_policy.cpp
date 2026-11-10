@@ -73,6 +73,7 @@ RowClass classify(std::string_view id) {
     return RowClass::ConsoleOnly;
   if (in(id, {"id_x5guard_diag_write", "id_x5guard_diag_send",
               "id_x5guard_dump_delete", "id_x5guard_dump_now",
+              "id_x5guard_dump_send",
               "id_plugin_delete_kstuff", "id_activate_account",
               "id_save_rp_info", "id_update_reboot", "id_update_delete",
               "id_pldc_refresh", "id_pldc_refresh_list", "id_pldc_clear_cache",

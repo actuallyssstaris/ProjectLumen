@@ -33,6 +33,7 @@ extern "C" {
 #include "connect/bridge.hpp"
 #include "connect/http.hpp"
 #include "report_sender.hpp"
+#include "dump_upload.hpp"
 #include <cstdio>
 #include <cstring>
 #include <cerrno>
@@ -553,6 +554,12 @@ void handleIPC(clientArgs *client, std::string &inputStr,
   case BREW_UTIL_SEND_X5GUARD_DIAG: {
     /* writes one small file, the sending runs on its own thread */
     const char *state = report_send_x5guard_diag();
+    reply(sender_app, std::strcmp(state, "failed") == 0, state);
+    break;
+  }
+  case BREW_UTIL_SEND_DUMPS: {
+    /* the run is on its own thread; its toast says how it went */
+    const char *state = dump_upload_start();
     reply(sender_app, std::strcmp(state, "failed") == 0, state);
     break;
   }

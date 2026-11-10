@@ -27,6 +27,11 @@ struct HttpRequest {
   void *progress_user = nullptr;
   SyncCancelFn should_cancel = nullptr;
   void *cancel_user = nullptr;
+  /* extra "Name: value" lines, nullptr-terminated */
+  const char *const *headers = nullptr;
+  /* filled when set: the HTTP status and Retry-After seconds (0: none) */
+  long *status_out = nullptr;
+  long *retry_after_out = nullptr;
 };
 
 /**

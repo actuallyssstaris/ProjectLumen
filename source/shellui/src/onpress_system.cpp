@@ -144,6 +144,32 @@ static OnPressResult id_x5guard_dump_delete(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
+/* Util asks the relay what it has and uploads the rest; its toast says how
+   it went. Never started by itself. */
+static OnPressResult id_x5guard_dump_send(OnPressContext &ctx) {
+  ctx.dirty = false;
+  if (!ONION_REPORT_URL[0]) {
+    notify("%s", toolbox_i18n::tr("x5guard.dump.send_unavailable"));
+    return OnPressResult::Consumed;
+  }
+  unsigned long long bytes = 0;
+  int files = 0;
+  if (X5Guard::Dumper::FolderUsage(&bytes, &files) && files == 0) {
+    notify("%s", toolbox_i18n::tr("x5guard.dump.send_none"));
+    return OnPressResult::Consumed;
+  }
+  std::string state;
+  const char *key =
+      !IPC_Client::getInstance(true).IPCSendCommand(BREW_UTIL_SEND_DUMPS, state)
+          ? "x5guard.dump.send_failed"
+      : state == "queued" ? "x5guard.dump.sending"
+      : state == "busy"   ? "x5guard.dump.send_busy"
+      : state == "off"    ? "x5guard.dump.send_unavailable"
+                          : "x5guard.dump.send_failed";
+  notify("%s", toolbox_i18n::tr(key));
+  return OnPressResult::Consumed;
+}
+
 /* Shown to players: the /data view of the report diag.cpp writes. */
 static constexpr const char *kDiagReportPath =
     ONION_DIST_DATA_ROOT "/x5guard_diag.json";
@@ -354,6 +380,7 @@ static const OnPressExactEntry kExact[] = {
     {"id_x5guard_dump", id_x5guard_dump},
     {"id_x5guard_dump_now", id_x5guard_dump_now},
     {"id_x5guard_dump_delete", id_x5guard_dump_delete},
+    {"id_x5guard_dump_send", id_x5guard_dump_send},
     {"id_custom_game_opts", id_custom_game_opts},
     {"id_ui_lang", id_ui_lang},
     {"id_rest_1", id_rest_1},

@@ -304,6 +304,8 @@ SyncStatus Ps5HttpTransport::perform(
     line += req.accept;
     headers = curl_slist_append(headers, line.c_str());
   }
+  for (const char *const *line = req.headers; line && *line; ++line)
+    headers = curl_slist_append(headers, *line);
   if (headers) {
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
   }
@@ -328,6 +330,13 @@ SyncStatus Ps5HttpTransport::perform(
   curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &total);
   if (rc == CURLE_PEER_FAILED_VERIFICATION) {
     curl_easy_getinfo(curl, CURLINFO_SSL_VERIFYRESULT, &ssl_verify);
+  }
+  if (req.status_out)
+    *req.status_out = http_code;
+  if (req.retry_after_out) {
+    curl_off_t retry_after = 0;
+    curl_easy_getinfo(curl, CURLINFO_RETRY_AFTER, &retry_after);
+    *req.retry_after_out = static_cast<long>(retry_after);
   }
 
   LOG_DEBUG("http result url=%s curl=%s(%d) http=%ld ip=%s dns=%.3fs "

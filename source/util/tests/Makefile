@@ -109,6 +109,7 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/update/update_manifest.cpp \
 	$(UTIL_ROOT)/source/update/update_signature.cpp \
 	$(UTIL_ROOT)/source/x5guard_diag_send.cpp \
+	$(UTIL_ROOT)/source/dump_upload_plan.cpp \
 	$(UTIL_ROOT)/source/connect/http_message.cpp \
 	$(UTIL_ROOT)/source/connect/router.cpp \
 	$(UTIL_ROOT)/source/connect/session.cpp \
@@ -204,6 +205,7 @@ TEST_CXX_SRCS := \
   test_x5guard_policy.cpp \
   test_x5guard_diag.cpp \
   test_x5guard_dumper.cpp \
+  test_dump_upload.cpp \
   test_connect_core.cpp \
   test_remote_toolbox_policy.cpp \
   test_remote_protocol.cpp \

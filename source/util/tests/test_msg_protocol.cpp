@@ -93,6 +93,8 @@ static int test_util_command_base(void) {
                      static_cast<unsigned>(BREW_UTIL_CONNECT_STATUS));
   TEST_ASSERT_EQ_U64(0x8000026u,
                      static_cast<unsigned>(BREW_UTIL_REMOTE_ATTACH));
+  TEST_ASSERT_EQ_U64(0x800002Au,
+                     static_cast<unsigned>(BREW_UTIL_SEND_DUMPS));
   return 0;
 }
 

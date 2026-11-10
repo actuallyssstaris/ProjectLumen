@@ -459,7 +459,13 @@ reloads Home, Control Center and the notifications so they are saved right
 away; other apps (Settings, Trophies, Library and so on) are saved when you
 open them while saving is on. The page shows the folder's size, and
 **Delete saved bundles** empties it after you confirm. The files are the
-system's own; they stay on your console and nothing is sent.
+system's own; they stay on your console and nothing is sent by itself.
+**Send app dumps to the AniketosHEN team** asks the team's server which of
+your saved bundles it still needs and uploads only those (with the firmware,
+console model, app name, version and SHA-1), at most 60 per press; a
+notification says how many were new. What the team confirmed is remembered in
+`/data/AniketosHEN/dumps/sent.txt` and never sent again. Builds without a
+report server cannot send.
 
 [nanoDNS](https://github.com/drakmor/nanoDNS) (in the Payload Manager
 catalog) already keeps the console off PSN's servers; x5Guard™ is about the
@@ -786,6 +792,7 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/x5guard.log` | What x5Guard™ blocked (size-capped) |
 | `/data/AniketosHEN/x5guard_diag.json` | x5Guard™ Diagnostics report: firmware, model, and what was not found per feature |
 | `/data/AniketosHEN/dumps/rnps/<firmware>/` | x5Guard™ System UI Dumper: decrypted system app bundles and their `index.txt` |
+| `/data/AniketosHEN/dumps/sent.txt` | x5Guard™ System UI Dumper: SHA-1s of the bundles the team already received |
 | `/data/AniketosHEN/x5guard_diag.log` | x5Guard™ Diagnostics log of every lookup that missed (size-capped) |
 | `/data/AniketosHEN/kstuff.elf` | Optional runtime override with priority over the embedded `kstuff` |
 | `/data/AniketosHEN/AniketosHEN.log` | Main runtime log |

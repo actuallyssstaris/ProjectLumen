@@ -75,6 +75,7 @@ extern "C" int test_plugin_manager_suite(void);
 extern "C" int test_x5guard_policy_suite(void);
 extern "C" int test_x5guard_diag_suite(void);
 extern "C" int test_x5guard_dumper_suite(void);
+extern "C" int test_dump_upload_suite(void);
 extern "C" int test_connect_core_suite(void);
 extern "C" int test_remote_toolbox_policy_suite(void);
 extern "C" int test_remote_protocol_suite(void);
@@ -171,6 +172,7 @@ int main() {
   failures += test_x5guard_policy_suite();
   failures += test_x5guard_diag_suite();
   failures += test_x5guard_dumper_suite();
+  failures += test_dump_upload_suite();
   failures += test_connect_core_suite();
   failures += test_remote_toolbox_policy_suite();
   failures += test_remote_protocol_suite();

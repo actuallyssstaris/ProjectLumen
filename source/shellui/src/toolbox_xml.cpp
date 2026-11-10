@@ -1005,6 +1005,9 @@ void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
                  std::to_string(X5Guard::Dumper::SavedCount())))
       .label("id_x5guard_dump_size",
              row("x5guard.dump.size", usage))
+      .button("id_x5guard_dump_send", toolbox_i18n::tr("x5guard.dump.send"),
+              toolbox_i18n::tr("x5guard.dump.send.sub"), std::nullopt,
+              kIconNetwork)
       .button("id_x5guard_dump_delete", toolbox_i18n::tr("x5guard.dump.delete"),
               toolbox_i18n::tr("x5guard.dump.delete.sub"), std::nullopt,
               std::nullopt, ps5ui::Style::None,
