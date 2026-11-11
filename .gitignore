@@ -74,3 +74,6 @@ id_ed25519*
 # Python bytecode (tools/)
 **/__pycache__/
 *.pyc
+
+# Local agent workspace (cezar runs, specs)
+/.ai/cezar/
