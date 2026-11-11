@@ -1229,5 +1229,8 @@
  "upload.sent.toast": "{name} 보냄",
  "upload.sha.copied": "SHA-256 복사됨",
  "upload.sha.copy": "SHA-256 복사",
- "upload.tip.types": "{types} · 최대 {size}"
+ "upload.tip.types": "{types} · 최대 {size}",
+ "jobs.update.center": "HEN 업데이트 센터",
+ "jobs.update.last_check": "마지막 확인: {when}",
+ "jobs.launcher.run_again": "런처 다시 실행"
 }

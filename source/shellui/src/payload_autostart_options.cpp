@@ -122,8 +122,11 @@ bool open_autostart_options(const std::string &id) {
   close_menu();
   const auto list = shellui_scan_payloads();
   const PayloadEntry *entry = find_enabled(list, id);
-  if (!entry)
+  if (!entry) {
+    LOG_WARN("[payload-center] autostart options: no enabled payload for '%s'",
+             id.c_str());
     return false;
+  }
   std::string failure;
   if (!SystemDialogs::ShowPopupMenu(rows(*entry), entry->name, &failure,
                                     SystemDialogs::FocusedScene(),

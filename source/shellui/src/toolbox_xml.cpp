@@ -1329,7 +1329,7 @@ void generate_toolbox_xml(std::string& new_xml) {
   ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("root.title"));
   page.root_focus("id_hen_update");
 
-  page.link("id_hen_update", toolbox_i18n::tr("hen_update.title"),
+  page.link("id_hen_update", toolbox_i18n::tr("hen_update.entry"),
             "hen_update.xml", toolbox_i18n::tr("hen_update.sub"), kIconUpdate)
       .link("id_payload_manager", toolbox_i18n::tr("payload_center.title"),
             "pldc_center.xml", toolbox_i18n::tr("payload_manager.sub"),

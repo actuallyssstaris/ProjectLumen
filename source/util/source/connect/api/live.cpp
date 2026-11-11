@@ -1,10 +1,12 @@
 /* Live pushes for open /api/v1/events streams: SSE `telemetry` once a second,
-   and SSE `task` / `update` / `cheats` when the Payload Center job, the HEN
-   update job or the cheat download moves. Nothing is read while no stream is
-   open (the ShellUI telemetry worker idles then). */
+   and SSE `task` / `update` / `launcher` / `cheats` when the Payload Center
+   job, the HEN update job, the launcher install or the cheat download moves.
+   Nothing is read while no stream is open (the ShellUI telemetry worker idles
+   then). */
 #include "api_common.hpp"
 #include "cheats/sync/cheat_sync_service.hpp"
 #include "connect/bridge.hpp"
+#include "update/launcher_service.hpp"
 #include "update/update_service.hpp"
 
 #include <pthread.h>
@@ -28,13 +30,14 @@ void push(const char *event, uint32_t task_id, cJSON *json, std::string &last) {
 }
 
 void *ticker(void *) {
-  std::string last_task, last_update, last_cheats;
+  std::string last_task, last_update, last_launcher, last_cheats;
   for (;;) {
     sleep(1);
     if (sse_stream_count() <= 0) {
       /* a new page gets the current jobs again */
       last_task.clear();
       last_update.clear();
+      last_launcher.clear();
       last_cheats.clear();
       continue;
     }
@@ -45,6 +48,8 @@ void *ticker(void *) {
     push("task", task.task_id, task_json(task), last_task);
     const auto update = onion::update::Service::instance().status();
     push("update", update.task_id, update_json(update), last_update);
+    const auto launcher = onion::launcher::Service::instance().status();
+    push("launcher", launcher.task_id, launcher_json(launcher), last_launcher);
     const auto cheats = onion::cheats::sync::CheatSyncService::instance().status();
     push("cheats", cheats.task_id, cheats_json(cheats), last_cheats);
   }

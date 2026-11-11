@@ -29,6 +29,7 @@
 #include "aniketos_shell/toolbox/kbm_toolbox.hpp"
 #include "payload_center.hpp"
 #include "connect_page.hpp"
+#include "update_card.hpp"
 #include "remote/remote_bridge.hpp"
 #include "aniketos_theme/clock/shell_clock.hpp"
 #include "aniketos_theme/custom_font.hpp"
@@ -102,6 +103,7 @@ void BeforeNativeFrame() {
     HomeTabsStore::Tick();
     WebTiles::Tick();
     onion::shellui::payload_center::Tick();
+    UpdateCard::Tick();
     ConnectPage::Tick();
     RemoteBridge::Tick();
   }

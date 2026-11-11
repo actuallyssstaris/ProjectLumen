@@ -10,6 +10,7 @@ import { current, onRoute, start, go } from './router.js';
 import { showLock } from './ui/pin.js';
 import { mountLiveStrip } from './ui/livestrip.js';
 import { mountConsoleSwitch } from './ui/consoles.js';
+import { mountTabParticles } from './ui/tab_particles.js';
 import consoleTab, { powerSheet } from './tabs/console.js';
 import payloads from './tabs/payloads.js';
 import toolbox from './tabs/toolbox.js';
@@ -99,6 +100,14 @@ function show(r, dir) {
     $('#views').append(el);
     views.set(tab.id, el);
     tab.mount(el);
+    // Every tab but Console carries the same Home particles as a light band
+    // under the title: Files stops above its storage band, Logs keeps a shorter
+    // one so the log stays easy to read.
+    if (tab.id !== 'console') {
+      if (tab.id === 'files') mountTabParticles(el, { above: '.fm-usage' });
+      else if (tab.id === 'logs') mountTabParticles(el, { short: true });
+      else mountTabParticles(el);
+    }
   }
   const el = views.get(tab.id);
   const previous = active ? TABS.indexOf(active) : -1;

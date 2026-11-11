@@ -1271,5 +1271,8 @@
  "upload.sent.toast": "{name} gesendet",
  "upload.sha.copied": "SHA-256 kopiert",
  "upload.sha.copy": "SHA-256 kopieren",
- "upload.tip.types": "{types} · bis {size}"
+ "upload.tip.types": "{types} · bis {size}",
+ "jobs.update.center": "HEN-Update-Center",
+ "jobs.update.last_check": "Letzte Prüfung: {when}",
+ "jobs.launcher.run_again": "Launcher erneut ausführen"
 }

@@ -50,6 +50,8 @@ cJSON *update_json(const onion::update::Status &s) {
   cJSON_AddStringToObject(out, "version", s.version.c_str());
   cJSON_AddStringToObject(out, "summary", s.summary.c_str());
   cJSON_AddNumberToObject(out, "size", static_cast<double>(s.size));
+  cJSON_AddNumberToObject(out, "checked_at",
+                          static_cast<double>(s.checked_at));
   cJSON_AddBoolToObject(out, "newer", s.newer);
   cJSON_AddBoolToObject(out, "downloaded", s.downloaded);
   return out;

@@ -17,6 +17,7 @@ struct Status {
   std::string channel;
   int progress = -1;
   std::uint64_t size = 0;
+  long long checked_at = 0;
   bool newer = false;
   bool downloaded = false;
 };

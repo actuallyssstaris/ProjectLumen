@@ -244,6 +244,9 @@ Service &Service::instance() {
 Service::Service() {
   status_.installed = installed_version();
   status_.channel = std::string(kStableChannel);
+  CheckInfo check;
+  if (read_check_info(&check))
+    status_.checked_at = check.fetched_at;
 }
 
 Service::~Service() = default;
@@ -390,6 +393,7 @@ void Service::worker_check(std::string channel, bool notify,
     status_.size = manifest.size;
     status_.installed = installed;
     status_.newer = newer;
+    status_.checked_at = check.fetched_at;
   }
   std::string announced;
   if (notify && newer &&

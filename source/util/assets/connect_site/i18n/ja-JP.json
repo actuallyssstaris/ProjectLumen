@@ -1229,5 +1229,8 @@
  "upload.sent.toast": "{name}を送信しました",
  "upload.sha.copied": "SHA-256をコピーしました",
  "upload.sha.copy": "SHA-256をコピー",
- "upload.tip.types": "{types} · 最大{size}"
+ "upload.tip.types": "{types} · 最大{size}",
+ "jobs.update.center": "HEN アップデートセンター",
+ "jobs.update.last_check": "最終確認: {when}",
+ "jobs.launcher.run_again": "ランチャーをもう一度実行"
 }

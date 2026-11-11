@@ -1229,5 +1229,8 @@
  "upload.sent.toast": "ส่ง {name} แล้ว",
  "upload.sha.copied": "คัดลอก SHA-256 แล้ว",
  "upload.sha.copy": "คัดลอก SHA-256",
- "upload.tip.types": "{types} · ไม่เกิน {size}"
+ "upload.tip.types": "{types} · ไม่เกิน {size}",
+ "jobs.update.center": "ศูนย์อัปเดต HEN",
+ "jobs.update.last_check": "ตรวจครั้งล่าสุด: {when}",
+ "jobs.launcher.run_again": "เรียกใช้ตัวเรียกใช้อีกครั้ง"
 }

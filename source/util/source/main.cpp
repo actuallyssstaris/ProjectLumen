@@ -22,6 +22,7 @@ along with this program; see the file COPYING. If not, see
 #include "report_sender.hpp"
 #include "connect_server.hpp"
 #include "connect/presence.hpp"
+#include "update/launcher_service.hpp"
 #include "update/update_service.hpp"
 #include <onion/settings.hpp>
 #include <onion/log_settings.hpp>

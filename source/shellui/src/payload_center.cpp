@@ -15,6 +15,7 @@
 #include "toolbox_navigation.hpp"
 
 #include <onion/distribution.h>
+#include <onion/log.h>
 #include <onion/payload_catalog_policy.hpp>
 #include <onion/payload_catalog.hpp>
 #include <onion/payload_identity.h>
@@ -78,6 +79,10 @@ std::string s_refresh_focus;
 MonoObject *s_autostart_page = nullptr;
 bool s_autostart_front = false;
 constexpr const char *kAutostartPageId = "id_pldc_autostart";
+/* The payload row the Autostart page had focused on the previous frame. The
+   stock Settings handles OPTIONS as well and moves the focus before the next
+   Tick, so the menu must use the row that was focused when the key arrived. */
+std::string s_autostart_focus_row;
 /* OPTIONS was pressed: the payload whose menu to open, or empty for the
    focused row. */
 bool s_options_requested = false;
@@ -289,6 +294,21 @@ void reload(bool force) {
   rebuild();
 }
 
+namespace {
+
+/* Payload id of the row the Autostart page has focused right now; empty when
+   the focus is on another element (the title, the master switch...). */
+std::string autostart_focused_row() {
+  if (!s_autostart_page)
+    return {};
+  constexpr std::string_view kRow = "id_pldc_move_";
+  const std::string focus = onion::shellui::settings::focused(s_autostart_page);
+  return focus.rfind(kRow, 0) == 0 ? focus.substr(kRow.size())
+                                   : std::string();
+}
+
+} // namespace
+
 void Tick() {
   bool force_reload = false;
   {
@@ -304,18 +324,26 @@ void Tick() {
     s_refresh_page = nullptr;
     onion::shellui::settings::refresh(page, s_refresh_focus);
   }
+  /* An OPTIONS press is handled on the next Tick, but the stock Settings has
+     already moved the focus by then: freeze the row that had it before, so the
+     menu is the one of the payload the key was pressed on. */
+  if (s_options_requested && s_options_id.empty() && s_autostart_page &&
+      !s_autostart_focus_row.empty())
+    s_options_id = s_autostart_focus_row;
   if (s_options_requested && !toolbox_is_stack_under_transition()) {
     s_options_requested = false;
-    constexpr std::string_view kRow = "id_pldc_move_";
     std::string id = std::move(s_options_id);
-    if (id.empty() && s_autostart_page) {
-      const std::string focus = onion::shellui::settings::focused(s_autostart_page);
-      if (focus.rfind(kRow, 0) == 0)
-        id = focus.substr(kRow.size());
-    }
-    if (!id.empty() && !SystemDialogs::PopupMenuOpen())
+    if (id.empty() && s_autostart_page)
+      id = autostart_focused_row();
+    if (id.empty())
+      LOG_WARN("[payload-center] OPTIONS: the focused row is not a payload");
+    else if (!SystemDialogs::PopupMenuOpen())
       (void)open_autostart_options(id);
   }
+  if (s_autostart_front)
+    s_autostart_focus_row = autostart_focused_row();
+  else
+    s_autostart_focus_row.clear();
   tick_autostart_options();
 
   if (s_pending_navigate_installed &&

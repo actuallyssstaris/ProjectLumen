@@ -88,9 +88,15 @@ void OnEntry(const Entry &entry) {
     s_block_added = false;
   s_last_entry = now;
 
+  /* 0.04i read the title from every entry, not only from the anchors: the
+     Cheats page then opens on the game this menu is for, also when only the
+     update row carries the title. */
+  std::string title = note_title(entry);
+
   if (s_block_added || !is_anchor(entry.id))
     return;
-  const std::string title = note_title(entry);
+  if (title.empty())
+    title = g_ui.current_menu_tid;
   add_row(entry, "MENU_ID_CHEATS", toolbox_i18n::tr("cheats.game_menu"),
           "OnionHEN?Cheats_not_open");
   add_row(entry, "MENU_ID_ANIKETOS_PLUGINS", toolbox_i18n::tr("sprx.game_menu"),

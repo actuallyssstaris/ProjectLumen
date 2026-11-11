@@ -346,7 +346,8 @@ void read_left_out_script() {
 template <typename BuildConfig>
 bool inject(MonoObject *executor, const std::string &app,
             BuildConfig build_config, const char *config_url,
-            const char *script, const char *script_url) {
+            const char *script, const char *script_url,
+            bool with_diag = true) {
   /* not over the bundle's run: other modules' notes from it are theirs */
   Diag::Scope scope("ScriptInjector");
   /* one report entry per script and app: "aniketos-trophy.js in rnps-trophy" */
@@ -366,8 +367,10 @@ bool inject(MonoObject *executor, const std::string &app,
   }
   const std::string config = build_config();
   std::string error;
-  /* without it the scripts run as before, only unreported */
-  if (!eval(executor, kDiagPrelude, "aniketos-diag.js", &error))
+  /* without it the scripts run as before, only unreported; the Information
+     screen gets its own capture and no prelude, whose traps upset it. */
+  if (with_diag &&
+      !eval(executor, kDiagPrelude, "aniketos-diag.js", &error))
     Diag::Note(Diag::Kind::Script, "aniketos-diag.js", false, error,
                "ScriptInjector");
   error.clear();
@@ -467,7 +470,8 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
   if (scripts_allowed() && g_settings.onionhen_game_opts &&
       is_app("rnps-content-information"))
     inject(executor, app, ContentInfo::ScriptConfig, "aniketos-info-config.js",
-           ContentInfo::InjectedScript(), "aniketos-info.js");
+           ContentInfo::InjectedScript(), "aniketos-info.js",
+           /*with_diag=*/false);
   /* the bundle is decrypted while the original reads it: its dump gets the
      app's name */
   X5Guard::Dumper::SetLoadingApp(&app);

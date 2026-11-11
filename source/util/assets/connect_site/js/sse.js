@@ -3,7 +3,7 @@
 import { store } from './store.js';
 import { get } from './api.js';
 
-const EVENTS = ['ready', 'telemetry', 'changed', 'task', 'update', 'cheats', 'approval', 'shellui', 'sent', 'app', 'install', 'trophies', 'saves', 'look', 'account', 'consoles', 'files', 'resync'];
+const EVENTS = ['ready', 'telemetry', 'changed', 'task', 'update', 'launcher', 'cheats', 'approval', 'shellui', 'sent', 'app', 'install', 'trophies', 'saves', 'look', 'account', 'consoles', 'files', 'resync'];
 const subs = new Map();
 let es = null, wasOpen = false, retryTimer = 0;
 

@@ -91,7 +91,8 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **System look customization** — global colour theme, system background, focus outlines, interface panels, toggle-switch styles and a custom system font
 - **Home screen customization** — video or picture background with effects and PlayStation particles, clock and date, circular or rounded game tiles, custom (also animated GIF/WebP) game icons, custom (also animated GIF/WebP) account avatar, avatar status dot
 - **Payload Manager** - installed payloads, a curated online catalog with icons, categories, search, installs and updates over HTTPS, included payloads (kstuff, ShadowMountPlus) and an Autostart list you rearrange in place; see [docs/payload-center.md](docs/payload-center.md)
-- **HEN Update Manager** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 and signature check, and the downloaded build starts the next time you load AniketosHEN, whatever loader you use; see [docs/update.md](docs/update.md)
+- **HEN Update Manager & Launcher** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 and signature check, and the downloaded build starts the next time you load AniketosHEN, whatever loader you use; see [docs/update.md](docs/update.md)
+- **Y2JB Launcher install** - on the same page, **Install Aniketos Hen & Y2JB Launcher** downloads Y2JB's setup payload to `/data/AniketosHEN/launcher/`, checks its size and SHA-256 and runs it once, which installs the launcher that starts AniketosHEN from YouTube; it needs YouTube installed and a firmware from 4.03 to 13.60, and the web page's Console tab shows the same card and an orange **Launcher available** prompt
 - **Connect from PC & Phone** — a web server on the console with its address and a QR code to scan; see [Connect from PC & Phone](#connect-from-pc--phone)
 - **HEN button menu** — the top-bar button now opens a menu: HEN Toolbox, package install from `/data` and USB, payloads, cheats, Internet connection switch, unload; the button also appears on firmware the byte patch has no profile for
 - **Home tabs** - Games, Media and up to two custom tabs, all renameable and each with a system glyph icon; show, hide, reorder and delete custom tabs, L1/R1 step through every visible tab in the bar's order, and copy or move titles between tabs from a game's Options menu
@@ -211,7 +212,7 @@ never start while it is being loaded.
 
 ### Toolbox
 
-The Toolbox opens with three direct entries, **HEN Update Manager**,
+The Toolbox opens with three direct entries, **HEN Update Manager & Launcher**,
 **Payload Manager** and **Connect from PC & Phone**, followed by the groups: Content Install & Management
 (Package Installer, Add-on Content Manager, Plugins), Game Tools, Account &
 Remote Play, Monitoring & Display, System & Hardware, Preferences, Advanced
@@ -259,7 +260,11 @@ The console's web page is a remote control for AniketosHEN, with five tabs
 readings in a small bar at the bottom; bottom bar on a phone, the readings under
 the title), updated live while it is open. It speaks the language AniketosHEN
 uses (the Toolbox language, or the console's); **Settings & About → Language**
-picks another one for that browser:
+picks another one for that browser. Every tab but Console carries the Home
+particles as a light band under the title, full width and dissolving with the
+Console hero's own cloud; Files stops above its storage band and Logs keeps a
+shorter one, so the same Home look runs through the page without getting in the
+way:
 
 - **Console**: model, firmware, IP address and which AniketosHEN parts run
   under the AniketosHEN version; a pencil on the Home look at the top picks
@@ -267,7 +272,8 @@ picks another one for that browser:
   Shell Menu's choices or uploads a new file, and the TV changes with it; the
   running game on its own background picture with its frame rate; the update
   button next to the version (check, download with progress and restart to
-  finish) and a power button (Rest Mode, restart and power off); the
+  finish), the launcher card with an orange **Launcher available** prompt when
+  it can be installed, and a power button (Rest Mode, restart and power off); the
   **Console**, **Customize**, **Overlay** and **Misc** sections open the Shell
   Menu's own pages right there (console information, hidden apps, power, fan,
   power indicator, buzzer; Home screen and system look; Home and in-game
@@ -532,7 +538,13 @@ entry.
 **Toolbox > HEN Update Manager** checks the latest release on
 [git.etawen.dev/Alex0/AniketosHEN](https://git.etawen.dev/Alex0/AniketosHEN/releases)
 for a newer build,
-shows the installed and latest versions. It checks once at boot when
+shows the installed and latest versions. The page opens with two cards: the
+HEN update card shows the installed and latest version, the last check and the
+live download progress, and the Aniketos HEN & Y2JB Launcher card shows its
+state, the same last check and the install progress. The Download and Launcher
+sections sit under their cards, and the launcher row offers **Run again** when
+it is already installed; the web page's update sheet shows both cards together.
+It checks once at boot when
 `[update] auto_check=true` (on by default) and tells you once about each new
 version. Downloads are always started manually.
 
@@ -555,6 +567,15 @@ format, security rules and release process are in
 
 Plugins are listed under **Toolbox > Content Install & Management > Plugins**
 and belong in `/data/AniketosHEN/plugins/`.
+
+### Y2JB launcher
+
+**Toolbox > HEN Update Manager & Launcher > Install Aniketos Hen & Y2JB Launcher** saves
+Y2JB's setup payload to `/data/AniketosHEN/launcher/AniketosSetup.elf`, checks
+its size and SHA-256 and runs it once, which installs the launcher that starts
+AniketosHEN from YouTube. It needs YouTube installed and a firmware between
+4.03 and 13.60; otherwise the row says why it cannot run. The web page's
+Console tab shows the same card and an orange **Launcher available** prompt.
 
 ### Cheats
 

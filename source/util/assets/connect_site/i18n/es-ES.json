@@ -1313,5 +1313,8 @@
  "upload.sent.toast": "{name} enviado",
  "upload.sha.copied": "SHA-256 copiado",
  "upload.sha.copy": "Copiar SHA-256",
- "upload.tip.types": "{types} · hasta {size}"
+ "upload.tip.types": "{types} · hasta {size}",
+ "jobs.update.center": "Centro de actualizaciones HEN",
+ "jobs.update.last_check": "Última comprobación: {when}",
+ "jobs.launcher.run_again": "Ejecutar el lanzador de nuevo"
 }

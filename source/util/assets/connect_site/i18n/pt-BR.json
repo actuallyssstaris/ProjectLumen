@@ -1313,5 +1313,8 @@
  "upload.sent.toast": "{name} enviado",
  "upload.sha.copied": "SHA-256 copiado",
  "upload.sha.copy": "Copiar SHA-256",
- "upload.tip.types": "{types} · até {size}"
+ "upload.tip.types": "{types} · até {size}",
+ "jobs.update.center": "Central de atualizações HEN",
+ "jobs.update.last_check": "Última verificação: {when}",
+ "jobs.launcher.run_again": "Executar o iniciador novamente"
 }

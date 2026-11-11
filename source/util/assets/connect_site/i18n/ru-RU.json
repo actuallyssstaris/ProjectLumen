@@ -1355,5 +1355,8 @@
  "upload.sent.toast": "{name} отправлен",
  "upload.sha.copied": "SHA-256 скопирован",
  "upload.sha.copy": "Копировать SHA-256",
- "upload.tip.types": "{types} · до {size}"
+ "upload.tip.types": "{types} · до {size}",
+ "jobs.update.center": "Центр обновлений HEN",
+ "jobs.update.last_check": "Последняя проверка: {when}",
+ "jobs.launcher.run_again": "Запустить установщик снова"
 }

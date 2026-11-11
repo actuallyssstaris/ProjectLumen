@@ -4,11 +4,15 @@
 #include "settings_page_refresh.hpp"
 #include "shellui_state.hpp"
 #include "toolbox_i18n.hpp"
+#include "update_card.hpp"
 
 #include <onion/distribution.h>
+#include <onion/ipc_client.hpp>
 #include <onion/payload_catalog_policy.hpp>
 #include <onion/update_manifest.hpp>
 #include <onion/update_store.hpp>
+
+#include <onion_cjson.hpp>
 
 #include <cstdio>
 #include <ctime>
@@ -17,6 +21,11 @@
 #include <sys/stat.h>
 
 namespace {
+
+constexpr const char *kIconDownload =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_download.png";
+constexpr const char *kIconLauncher =
+    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_youtube.png";
 
 std::string alias_data(std::string_view path) {
   constexpr std::string_view kData = "/data/";
@@ -48,24 +57,6 @@ bool load_cached_manifest(std::string_view channel,
     return false;
   *manifest = parsed.manifest;
   return true;
-}
-
-bool read_check_info_alias(onion::update::CheckInfo *info) {
-  std::string body;
-  if (read_update_text(onion::update::kUpdateCheckPath, &body,
-                       static_cast<std::size_t>(64 * 1024))) {
-    onion_cjson::Root root(body);
-    if (!root || !cJSON_IsObject(root.get()))
-      return false;
-    const char *channel = onion_cjson::string_item(root.get(), "channel", "");
-    const char *error = onion_cjson::string_item(root.get(), "error", "");
-    info->channel = channel ? channel : "";
-    info->error = error ? error : "";
-    info->fetched_at = static_cast<long long>(
-        onion_cjson::int_item(root.get(), "fetched_at", 0));
-    return true;
-  }
-  return false;
 }
 
 bool read_ready(onion::update::ReadyInfo *info) {
@@ -108,19 +99,6 @@ std::string read_rejected_version() {
   return version ? version : "";
 }
 
-std::string format_time(long long stamp) {
-  if (stamp <= 0)
-    return {};
-  struct tm value {};
-  const time_t raw = static_cast<time_t>(stamp);
-  localtime_r(&raw, &value);
-  char text[32] = {};
-  std::snprintf(text, sizeof(text), "%04d-%02d-%02d %02d:%02d",
-                value.tm_year + 1900, value.tm_mon + 1, value.tm_mday,
-                value.tm_hour, value.tm_min);
-  return text;
-}
-
 std::string format_size(std::uint64_t size) {
   char text[32] = {};
   const double megabytes = static_cast<double>(size) / (1024.0 * 1024.0);
@@ -128,22 +106,38 @@ std::string format_size(std::uint64_t size) {
   return text;
 }
 
+// util knows the firmware range, YouTube and the installed launcher: ask it for
+// the row's state. Without an answer the row is still offered; util refuses it.
+struct LauncherInfo {
+  bool supported = true;
+  bool youtube = true;
+  std::string installed;
+};
+
+LauncherInfo read_launcher_info() {
+  LauncherInfo info;
+  std::string reply;
+  if (!IPC_Client::getInstance(true).LauncherStatus(reply))
+    return info;
+  onion_cjson::Root root(reply);
+  if (!root || !cJSON_IsObject(root.get()))
+    return info;
+  info.supported = onion_cjson::bool_item(root.get(), "supported", true);
+  info.youtube = onion_cjson::bool_item(root.get(), "youtube", true);
+  info.installed = onion_cjson::string_item(root.get(), "installed", "");
+  return info;
+}
+
 bool hen_update_model(ps5ui::Node &model) {
-  ps5ui::Page page("id_hen_update", toolbox_i18n::tr("hen_update.title"));
+  ps5ui::Page page("id_hen_update", toolbox_i18n::tr("hen_update.entry"));
   const std::string channel = selected_channel();
   const std::string installed = onion::update::installed_version();
   const bool development = onion::update::development_version(installed);
-  const std::string installed_text =
-      development ? toolbox_i18n::tr("hen_update.development") : installed;
   onion::update::Manifest manifest;
   const bool have_manifest = load_cached_manifest(channel, &manifest);
   const bool newer =
       have_manifest && !development &&
       onion::update::manifest_newer(installed, manifest);
-  onion::update::CheckInfo check;
-  const bool have_check = read_check_info_alias(&check);
-  const std::string checked_at =
-      have_check ? format_time(check.fetched_at) : std::string{};
   onion::update::ReadyInfo ready;
   bool have_ready = read_ready(&ready);
   // util deletes a staged build older than this one at load: hide it till then.
@@ -157,49 +151,19 @@ bool hen_update_model(ps5ui::Node &model) {
   const bool ready_pending = have_ready && !ready_running;
   const std::string rejected = have_ready ? std::string{} : read_rejected_version();
 
-  page.label("id_update_installed",
-             toolbox_i18n::format("hen_update.installed_fmt",
-                                  installed_text.c_str()),
-             ps5ui::Style::Center)
-      .label("id_update_last_check",
-             checked_at.empty()
-                 ? toolbox_i18n::tr("hen_update.last_check_never")
-                 : toolbox_i18n::format("hen_update.last_check_fmt",
-                                        checked_at.c_str()),
-             ps5ui::Style::Center);
+  /* Card one: HEN update. Its actions sit directly under it. */
+  page.user_custom(kUpdateCardId, "440");
   if (!rejected.empty()) {
     page.label("id_update_rejected",
                toolbox_i18n::format("hen_update.rejected_fmt",
                                     rejected.c_str()),
                ps5ui::Style::Center);
-  } else if (newer && !ready_pending) {
-    page.label("id_update_state",
-               toolbox_i18n::format("hen_update.update_available_fmt",
-                                    manifest.version.c_str()),
-               ps5ui::Style::Center);
   }
-  if (ready_running) {
-    page.label("id_update_ready",
-               toolbox_i18n::format("hen_update.running_ready_fmt",
-                                    ready.version.c_str()),
-               ps5ui::Style::Center)
-        .label("id_update_ready_kept",
-               toolbox_i18n::tr("hen_update.running_ready_kept"),
-               ps5ui::Style::Center);
-  }
+  page.label("id_update_download_section",
+             toolbox_i18n::tr("hen_update.section.download"),
+             ps5ui::Style::None, kIconDownload);
   if (ready_pending) {
-    page.label("id_update_ready",
-               toolbox_i18n::format("hen_update.ready_fmt",
-                                    ready.version.c_str()),
-               ps5ui::Style::Center)
-        .label("id_update_ready_path",
-               toolbox_i18n::format("hen_update.ready_path_fmt",
-                                    onion::update::kUpdateElfPath),
-               ps5ui::Style::Center)
-        .label("id_update_ready_next_load",
-               toolbox_i18n::tr("hen_update.ready_next_load"),
-               ps5ui::Style::Center)
-        .button("id_update_reboot",
+    page.button("id_update_reboot",
                 toolbox_i18n::tr("hen_update.reboot"),
                 toolbox_i18n::tr("hen_update.reboot.sub"), std::nullopt,
                 std::nullopt, ps5ui::Style::None,
@@ -238,6 +202,38 @@ bool hen_update_model(ps5ui::Node &model) {
       .link("id_update_options", toolbox_i18n::tr("hen_update.options"),
             "hen_update_options.xml",
             toolbox_i18n::tr("hen_update.options.sub"));
+
+  /* Card two: the Y2JB launcher, with its own action under it. It needs
+     YouTube and a firmware in Y2JB's range, which util checks; the card and
+     the row say why it cannot run instead of hiding it. */
+  page.user_custom(kLauncherCardId, "290");
+  const LauncherInfo launcher = read_launcher_info();
+  page.label("id_launcher_section",
+             toolbox_i18n::tr("launcher.section.short"), ps5ui::Style::None,
+             kIconLauncher);
+  const bool launcher_installed = !launcher.installed.empty();
+  if (launcher_installed) {
+    page.button("id_launcher_install",
+                toolbox_i18n::tr("launcher.run_again"),
+                toolbox_i18n::tr("launcher.run_again.sub"), std::nullopt,
+                std::nullopt, ps5ui::Style::None,
+                toolbox_i18n::tr("launcher.confirm"),
+                toolbox_i18n::confirm_phrase());
+  } else if (!launcher.supported) {
+    page.label("id_launcher_unsupported",
+               toolbox_i18n::tr("launcher.unsupported"),
+               ps5ui::Style::Center);
+  } else if (!launcher.youtube) {
+    page.label("id_launcher_no_youtube",
+               toolbox_i18n::tr("launcher.no_youtube"), ps5ui::Style::Center);
+  } else {
+    page.button("id_launcher_install",
+                toolbox_i18n::tr("launcher.install"),
+                toolbox_i18n::tr("launcher.install.sub"), std::nullopt,
+                std::nullopt, ps5ui::Style::None,
+                toolbox_i18n::tr("launcher.confirm"),
+                toolbox_i18n::confirm_phrase());
+  }
   model = page.root();
   return true;
 }

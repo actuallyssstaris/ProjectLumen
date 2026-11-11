@@ -29,6 +29,8 @@ extern const unsigned char aniketos_icon_png_start[];
 extern const unsigned char aniketos_icon_png_end[];
 extern const unsigned char aniketos_icon_rgba_start[];
 extern const unsigned char aniketos_icon_rgba_end[];
+extern const unsigned char launcher_icon_png_start[];
+extern const unsigned char launcher_icon_png_end[];
 extern const unsigned char color_track_png_start[];
 extern const unsigned char color_track_png_end[];
 extern const unsigned char color_track_gray_png_start[];
@@ -170,6 +172,14 @@ const char *coloured_logo() {
 void HoldAniketosIcon() {
   s_logo_held_until_ms.store(AniketosUI::MonotonicMs() + kLogoRestMs,
                              std::memory_order_relaxed);
+}
+
+const char *LauncherIconPath() {
+  static EmbeddedImage launcher = {"assets/icon_xml_launcher.png",
+                                   launcher_icon_png_start,
+                                   launcher_icon_png_end};
+  (void)mkdir(ONION_DIST_USER_DATA_ROOT "/assets", 0777);
+  return written_path(launcher);
 }
 
 const char *AniketosIconPath() {

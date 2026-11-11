@@ -6,6 +6,8 @@
 
 /* The distribution's icon, in the logo colour when one is chosen. */
 const char *AniketosIconPath();
+/* The Aniketos HEN & Y2JB Launcher emblem for the update page. */
+const char *LauncherIconPath();
 /* The logo colour was stepped: the icon keeps its last picture until the
  * colour has rested, instead of a new one at every step. */
 void HoldAniketosIcon();

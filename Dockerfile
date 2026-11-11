@@ -11,6 +11,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       bash \
+      bc \
       build-essential \
       ca-certificates \
       clang-18 \
@@ -19,20 +20,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       lld-18 \
       llvm-18 \
       make \
+      nasm \
       nodejs \
       npm \
       meson \
       ninja-build \
       passwd \
+      perl \
       pkg-config \
       python3 \
       python3-pip \
       python3-pyelftools \
+      rsync \
       socat \
       unzip \
       wget \
       xz-utils \
+      xxd \
+      yasm \
+      zip \
       libssl-dev \
+      libsqlite3-dev \
+      zlib1g-dev \
     librsvg2-bin \
             git \
     && ln -sf /usr/lib/llvm-18/bin/llvm-config /usr/local/bin/llvm-config && \

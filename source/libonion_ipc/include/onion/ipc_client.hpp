@@ -144,6 +144,10 @@ public:
   bool UpdateDownload(const std::string &channel, std::string &out);
   bool UpdateStatus(std::string &out);
   bool UpdateCancel(uint32_t task_id, std::string &out);
+  bool LauncherInstall(std::string &out);
+  bool LauncherRun(std::string &out);
+  bool LauncherStatus(std::string &out);
+  bool LauncherCancel(uint32_t task_id, std::string &out);
   void Reload_Daemon_Settings();
   bool Launch_Elfldr();
   bool Set_Fan_Threshold(int temp, bool enabled);

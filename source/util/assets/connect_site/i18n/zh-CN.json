@@ -1229,5 +1229,8 @@
  "upload.sent.toast": "{name} 已发送",
  "upload.sha.copied": "SHA-256 已复制",
  "upload.sha.copy": "复制 SHA-256",
- "upload.tip.types": "{types} · 最大 {size}"
+ "upload.tip.types": "{types} · 最大 {size}",
+ "jobs.update.center": "HEN 更新中心",
+ "jobs.update.last_check": "上次检查：{when}",
+ "jobs.launcher.run_again": "再次运行启动器"
 }

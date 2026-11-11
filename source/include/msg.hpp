@@ -101,6 +101,12 @@ enum DaemonCommands : unsigned int {
   // Toolbox > x5Guard > System UI Dumper > Send app dumps: util uploads the
   // saved bundles the team's relay does not have yet, on its own thread.
   BREW_UTIL_SEND_DUMPS = 0x800002Au,
+  // Toolbox > HEN Update Manager > Install Aniketos Hen & Y2JB Launcher:
+  // util downloads the setup payload and runs it once.
+  BREW_UTIL_LAUNCHER_INSTALL = 0x800002Bu,
+  BREW_UTIL_LAUNCHER_STATUS = 0x800002Cu,
+  BREW_UTIL_LAUNCHER_CANCEL = 0x800002Du,
+  BREW_UTIL_LAUNCHER_RUN = 0x800002Eu,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

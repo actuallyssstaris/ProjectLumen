@@ -18,6 +18,8 @@
  *
  * Kept to plain ES5. */
 R"JS((function () {
+  if (typeof globalThis === 'undefined')
+    (function () { this.globalThis = this; })();
   var cfg = globalThis.__aniketosInfo;
   if (!cfg || globalThis.__aniketosInfoOn) return;
   globalThis.__aniketosInfoOn = true;
@@ -70,12 +72,39 @@ R"JS((function () {
       }
     } catch (e) {}
   }
-  /* every module once it has run (diag_prelude_js.inc) */
-  if (typeof globalThis.__aniketosModules === 'function')
-    globalThis.__aniketosModules(function (module) {
+  /* The module capture of 0.04i, kept for this screen: its bundle loads
+     through the module system's own call, and the shared prelude's traps
+     are enough to upset it. One trap, taken out as soon as the modules are
+     known. */
+  var originalCall = Function.prototype.call;
+  var hooked = false;
+  function hookRequire(require) {
+    var factories = require.m;
+    var wrap = function (factory) {
+      return function (module, exports, req) {
+        var result = factory.call(this, module, exports, req);
+        scan(module && module.exports);
+        if (module && module.exports) scan(module.exports['default']);
+        return result;
+      };
+    };
+    for (var id in factories)
+      if (typeof factories[id] === 'function')
+        factories[id] = wrap(factories[id]);
+  }
+  Function.prototype.call = function (thisArg, module, exports, require) {
+    if (!hooked && arguments.length === 4 && typeof require === 'function' &&
+        module && typeof module === 'object' && module.exports === exports &&
+        exports === thisArg && require.m && require.c) {
+      hooked = true;
+      Function.prototype.call = originalCall;
+      try { hookRequire(require); } catch (e) { log('hook failed: ' + e); }
+      var result = originalCall.call(this, thisArg, module, exports, require);
       scan(module.exports);
-      if (module.exports) scan(module.exports['default']);
-    }, diag);
+      return result;
+    }
+    return originalCall.apply(this, arguments);
+  };
 
   /* ---- the values ---------------------------------------------------- */
   function titleId() {

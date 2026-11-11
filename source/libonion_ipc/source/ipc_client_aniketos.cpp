@@ -208,3 +208,49 @@ bool IPC_Client::UpdateCancel(uint32_t task_id, std::string &out) {
   }
   return true;
 }
+
+bool IPC_Client::LauncherInstall(std::string &out) {
+  if (!require_util("LauncherInstall"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_LAUNCHER_INSTALL, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to install the launcher");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::LauncherRun(std::string &out) {
+  if (!require_util("LauncherRun"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_LAUNCHER_RUN, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to run the launcher again");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::LauncherStatus(std::string &out) {
+  if (!require_util("LauncherStatus"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_LAUNCHER_STATUS, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to query launcher status");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::LauncherCancel(uint32_t task_id, std::string &out) {
+  if (!require_util("LauncherCancel"))
+    return false;
+  cJSON *j = cJSON_CreateObject();
+  cJSON_AddNumberToObject(j, "task_id", task_id);
+  if (!IPCSendCommand(BREW_UTIL_LAUNCHER_CANCEL, out,
+                      onion_cjson::print_owned(j))) {
+    LOG_ERROR("Failed to cancel launcher task");
+    return false;
+  }
+  return true;
+}

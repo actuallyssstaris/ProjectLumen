@@ -1439,5 +1439,8 @@
  "upload.sent.toast": "تم إرسال {name}",
  "upload.sha.copied": "تم نسخ SHA-256",
  "upload.sha.copy": "نسخ SHA-256",
- "upload.tip.types": "{types} · حتى {size}"
+ "upload.tip.types": "{types} · حتى {size}",
+ "jobs.update.center": "مركز تحديث HEN",
+ "jobs.update.last_check": "آخر فحص: {when}",
+ "jobs.launcher.run_again": "تشغيل المشغّل مرة أخرى"
 }

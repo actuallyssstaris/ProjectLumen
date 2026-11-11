@@ -16,7 +16,7 @@ import { toast, toastErr } from '../ui/toast.js';
 import { confirmSheet, openSheet } from '../ui/sheet.js';
 import { withApproval, requestApproval } from '../ui/approve.js';
 import { openInstall, isStandalone } from '../ui/install.js';
-import { runJobRow } from '../ui/jobs.js';
+import { runJobRow, launcherBanner } from '../ui/jobs.js';
 import { appsView, appsRow } from './console/apps.js';
 import { trophiesView, trophiesRow } from './console/trophies.js';
 import { savesView, savesRow } from './console/saves.js';
@@ -201,6 +201,7 @@ function mainPage(c) {
   const sm = (n, label, pages, o) => (pages.some(cachedPage) ? ordered(n, section(label, smRows(pages, o))) : null);
   return [
     hero(c, heroActs()),
+    launcherBanner(), // orange prompt only while the console is in Y2JB's firmware range and YouTube is installed
     // Two columns on wide screens; on phones the sections run Games, Console, Customize, Overlay, Misc.
     h('div', { class: 'grid2 cmain' },
       h('div', null,

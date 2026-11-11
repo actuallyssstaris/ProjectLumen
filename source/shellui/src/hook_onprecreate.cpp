@@ -14,6 +14,7 @@
 #include "payload_progress.hpp"
 #include "remote_play.hpp"
 #include "connect_page.hpp"
+#include "update_card.hpp"
 #include "update_progress.hpp"
 #include "toolbox_values.hpp"
 #include "settings_page_refresh.hpp"
@@ -122,6 +123,8 @@ int OnPreCreate_Hook(MonoObject *Instance, MonoObject *element) {
     remote_play_bind_page(Instance);
   if (g_ui.active_page == toolbox::Page::Connect)
     connect_bind_page(Instance);
+  if (g_ui.active_page == toolbox::Page::HenUpdate)
+    update_bind_page(Instance);
 
   if (g_ui.active_page == toolbox::Page::Payloads)
     onion::shellui::payload_center::bind_installed_page(Instance);
