@@ -31,6 +31,7 @@ extern "C" {
 #include "update/update_service.hpp"
 #include "web_tile_icon.hpp"
 #include "connect_server.hpp"
+#include "bt_audio/service.hpp"
 #include "connect/bridge.hpp"
 #include "connect/http.hpp"
 #include "report_sender.hpp"
@@ -677,6 +678,19 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     reply(sender_app, false, body);
     break;
   }
+  case BREW_UTIL_BT_AUDIO_STATUS: {
+    const std::string body = bt_audio::status_json();
+    reply(sender_app, body.empty(), body);
+    break;
+  }
+  case BREW_UTIL_BT_AUDIO_COMMAND: {
+    const bool done = bt_audio::command(
+        onion_cjson::string_item(my_json.get(), "command", ""),
+        onion_cjson::string_item(my_json.get(), "argument", ""));
+    const std::string body = bt_audio::status_json();
+    reply(sender_app, !done, body);
+    break;
+  }
   case BREW_UTIL_REMOTE_ATTACH:
     /* this client thread now serves the bridge until ShellUI goes away */
     reply(sender_app, false);
@@ -702,6 +716,8 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     is_handler_enabled = false;
     reply(sender_app, false);
     usleep(50 * 1000);
+    /* Bluetooth headphones: close the headset link and the controller */
+    bt_audio::shutdown(3000);
     exit(1337);
     break;
   }

@@ -6,8 +6,9 @@ jailbreak and reports it. The first shield is the **PlayStation Network
 Blocker** (`Shield::PsnBlocker`): no PSN sign-in, no PSN connection, no system
 update. User-facing behaviour is in the [README](../README.md#x5guard).
 
-nanoDNS already sinkholes PSN's servers at the DNS level; x5Guard works on the
-interface, so the user is never invited into a sign-in or an update.
+The [Built-in DNS](#built-in-dns) (a port of nanoDNS, in the util daemon)
+sinkholes PSN's servers at the DNS level; the shields work on the interface,
+so the user is never invited into a sign-in or an update.
 
 ## Layout
 
@@ -21,6 +22,8 @@ interface, so the user is never invited into a sign-in or an update.
 | `source/shellui/include/x5guard/diag.hpp`, `src/x5guard/diag.cpp` | Diagnostics: `Note`, `Scope`, `FeatureOff`, `WriteReport` (see [Diagnostics](#diagnostics)) |
 | `source/shellui/include/x5guard/dumper.hpp`, `dumper_format.hpp`, `src/x5guard/dumper.cpp`, `dumper_storage.cpp` | System UI Dumper (see [System UI Dumper](#app-dumper)); setting `x5guard_dumper` (default `false`) |
 | `source/shellui/src/toolbox_xml.cpp`, `toolbox_values.cpp` | Toolbox → x5Guard™ page and its Diagnostics and System UI Dumper pages |
+| `source/util/include/x5guard_dns.hpp`, `source/util/source/x5guard_dns.cpp` | Built-in DNS, pure part: rules file, masks, DNS packets (see [Built-in DNS](#built-in-dns)) |
+| `source/util/include/x5guard_dns_service.hpp`, `source/util/source/x5guard_dns_service.cpp` | Built-in DNS server thread in the util daemon; setting `x5guard_dns` (default `false`) |
 
 The `src/x5guard/*.cpp` files are picked up by the ShellUI CMake glob.
 
@@ -372,6 +375,52 @@ firmwares). The script stays ASCII.
   addresses, serials, paths under a user's folder, or passwords.
 - Page scripts print `ANIKETOS:diag|...` once per shape per app start, not
   per render.
+
+## Built-in DNS
+
+A port of [nanoDNS](https://github.com/drakmor/nanoDNS) 0.4 (drakmor,
+GPL-3.0) into the util daemon, so no `nanodns.elf` has to run beside the HEN.
+The console is pointed at it the same way as at nanoDNS: the user sets the
+DNS to `127.0.0.1` in the PS5's network settings; nothing in the system is
+changed by the HEN.
+
+- **Switch.** `x5guard_dns` (Toolbox → x5Guard™ → Built-in DNS, off by
+  default). The press saves the setting and reloads util's settings;
+  `LoadSettings()` calls `x5guard_dns_apply()`, which starts or stops the
+  server thread (idempotent; a stop joins within about half a second and
+  closes every socket).
+- **Rules.** `/data/AniketosHEN/x5guard_dns.ini` in nanoDNS's format
+  (`[general] bind/bind6`, `[upstream] server/timeout_ms`,
+  `[overrides] mask=IPv4`, `[exceptions] mask`; `log`, `debug` and `quiet`
+  are accepted and unused). Missing file: `/data/nanodns/nanodns.ini` is
+  copied, else nanoDNS's defaults are written. Read at start only. Caps: 8
+  upstream servers, 512 overrides, 512 exceptions, 256 KB, timeout 10 s.
+- **Answers.** Only a standard query with one question is served; anything
+  else (short, oversized, a response, another opcode, a compression pointer
+  or reserved label type in the question, a name over 255 bytes) gets no
+  answer. An exception goes upstream. The first matching override answers
+  A and ANY with its address (TTL 60) and every other type with an empty
+  answer. Everything else goes upstream unchanged: the servers are asked in
+  turn, the one that answered last first, each with an equal share of what
+  is left of `timeout_ms`; a reply counts only when it is a response with
+  the same id that repeats the question. No server answered: SERVFAIL.
+- **Limits.** One thread, one request at a time, no cache (as nanoDNS). It
+  holds at most four descriptors: the IPv4 and IPv6 listeners, one upstream socket
+  that exists only while a request is passed on, and the log.
+- **A taken port.** The listeners are bound without `SO_REUSEADDR`, so a
+  second DNS server on port 53 (a `nanodns.elf` still running) makes the
+  bind fail with `EADDRINUSE` whichever address either listens on. The
+  state becomes `busy` (holder `nanodns.elf` when that process exists), one
+  toast and one log line say so, the bind is tried again every 5 s and the
+  server takes over when the port is free. Any other bind error is `failed`
+  with its errno, retried the same way.
+- **State.** `/data/AniketosHEN/x5guard_dns.json` (`x5guard_dns_status_json()`),
+  rewritten on a change of state and at most every 30 s for the counters;
+  the Toolbox page reads it when it is built (no IPC on the UI thread).
+- **Logs.** `[X5GUARD:DNS]` lines in the util log for start, stop, the rules
+  and a taken port; one line per request in
+  `/data/AniketosHEN/x5guard_dns.log` (starts over past 256 KB).
+- **Tests.** `util/tests/test_x5guard_dns.cpp`.
 
 ## System UI Dumper
 

@@ -21,7 +21,9 @@ along with this program; see the file COPYING. If not, see
 #include "util_toolbox.h"
 #include "report_sender.hpp"
 #include "connect_server.hpp"
+#include "x5guard_dns_service.hpp"
 #include "connect/presence.hpp"
+#include "bt_audio/service.hpp"
 #include "update/launcher_service.hpp"
 #include "update/update_service.hpp"
 #include <onion/settings.hpp>
@@ -104,6 +106,10 @@ bool LoadSettings() {
     connect_server_apply(s.connect_server_enabled, s.connect_server_port,
                          s.connect_server_pin, s.connect_server_trust_all,
                          s.connect_server_hostname, s.connect_server_device_days);
+    /* Toolbox > x5Guard > Built-in DNS: start or stop the DNS server. */
+    x5guard_dns_apply(s.x5guard_dns);
+    /* Toolbox > System & Hardware > Bluetooth headphones: start or stop it. */
+    bt_audio::apply(s.bt_audio_enabled, s.bt_audio_adapter);
 
     /* Missing file is not an error — defaults were applied. */
     return true;

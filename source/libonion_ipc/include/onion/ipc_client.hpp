@@ -138,6 +138,12 @@ public:
   bool ConnectDevices(std::string &out);
   bool ConnectDeviceRevoke(const std::string &id, std::string &out);
   bool ConnectDevicesRevokeAll(std::string &out);
+  /* Bluetooth headphones: util's engine state as JSON (bt_audio_status.hpp);
+   * command is scan, connect, forget, disconnect, reconnect, volume or stop,
+   * argument a headset's address or the volume in percent. */
+  bool BtAudioStatus(std::string &out);
+  bool BtAudioCommand(const std::string &command, const std::string &argument,
+                      std::string &out);
   bool CancelPayloadInstall(uint32_t task_id, std::string &out);
   bool RemovePayload(const std::string &identity, std::string &out);
   bool UpdateCheck(const std::string &channel, std::string &out);

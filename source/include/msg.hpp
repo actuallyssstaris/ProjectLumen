@@ -107,6 +107,12 @@ enum DaemonCommands : unsigned int {
   BREW_UTIL_LAUNCHER_STATUS = 0x800002Cu,
   BREW_UTIL_LAUNCHER_CANCEL = 0x800002Du,
   BREW_UTIL_LAUNCHER_RUN = 0x800002Eu,
+  // Toolbox > System & Hardware > Bluetooth headphones: the state of util's
+  // Bluetooth audio engine with its saved and found headsets, and a command
+  // for it: {"command": scan|connect|forget|disconnect|reconnect|volume|stop,
+  // "argument": the headset's address, or the volume in percent}.
+  BREW_UTIL_BT_AUDIO_STATUS = 0x8000030u,
+  BREW_UTIL_BT_AUDIO_COMMAND = 0x8000031u,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

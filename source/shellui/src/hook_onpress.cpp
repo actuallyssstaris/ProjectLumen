@@ -66,6 +66,8 @@ OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
     run_exact(onpress_misc_root_exact);
     run_exact(onpress_aniketos_exact);
     run_prefix(onpress_kbm_prefix);
+    run_exact(onpress_bt_audio_exact);
+    run_prefix(onpress_bt_audio_prefix);
     break;
   case toolbox::OnPressDomain::Payloads:
   case toolbox::OnPressDomain::PayloadConfig:

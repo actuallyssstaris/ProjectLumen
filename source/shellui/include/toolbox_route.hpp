@@ -46,6 +46,7 @@ enum class Page : unsigned char {
   HenUpdateReleases,
   HenUpdateProgress,
   Connect,            /**< Connect from PC & Phone (connect.xml) */
+  BtAudio,            /**< Bluetooth headphones (bt_audio.xml) */
 };
 
 struct ResourceNames {
@@ -116,7 +117,7 @@ constexpr bool restores_parent_on_pop(Page page) {
          page == Page::PayloadPostInstall ||
          page == Page::PayloadProgress || page == Page::HenUpdateOptions ||
          page == Page::HenUpdateReleases || page == Page::HenUpdateProgress ||
-         page == Page::Connect;
+         page == Page::Connect || page == Page::BtAudio;
 }
 
 enum class PayloadCenterPage : unsigned char {
@@ -223,6 +224,13 @@ inline PayloadCenterPage parse_payload_center_resource(std::string_view resource
   if (relative == "pldc_progress.xml")
     return PayloadCenterPage::Progress;
   return PayloadCenterPage::None;
+}
+
+/** Bluetooth headphones: bt_audio.xml (aniketos_shell/toolbox/bt_audio_page). */
+inline bool is_bt_audio_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "bt_audio.xml";
 }
 
 /** Keyboard and Mouse pages: kbm.xml and kbm-<path>.xml (kbm_toolbox). */

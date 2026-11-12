@@ -8,6 +8,8 @@
 
 #include "kbm_service.hpp"
 
+#include "game_agent_host.hpp"
+
 #include <onion/fps_formula.hpp>
 #include <onion/distribution.h>
 #include <onion/fs.h>
@@ -95,65 +97,30 @@ bool wait_until(const Game &game, uint32_t gen, int timeout_ms, Ready ready) {
   return ready();
 }
 
-bool sprx_loaded(pid_t pid, const char *name) {
-  uint32_t handle = static_cast<uint32_t>(-1);
-  return kernel_dynlib_handle(pid, name, &handle) == 0 &&
-         handle != static_cast<uint32_t>(-1);
-}
-
-/* mdbg faults in pages the agent has not touched yet; the DMAP route is the
-   fallback where mdbg is refused. */
-bool game_read(pid_t pid, uint64_t addr, void *buf, size_t len) {
-  return mdbg_copyout(pid, static_cast<intptr_t>(addr), buf, len) == 0 ||
-         onion_proc_copyout(pid, addr, buf, len) == 0;
-}
-
-bool game_write(pid_t pid, uint64_t addr, const void *buf, size_t len) {
-  return mdbg_copyin(pid, buf, static_cast<intptr_t>(addr), len) == 0 ||
-         onion_proc_copyin(pid, addr, buf, len) == 0;
-}
+using game_agent::game_read;
+using game_agent::game_write;
+using game_agent::sprx_loaded;
 
 /* The agent's control page in the game: a read-write anonymous mapping
    starting with its magic and layout (the agent picks the address). */
 uint64_t find_page(pid_t pid) {
-  int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, static_cast<int>(pid)};
-  size_t size = 0;
-  if (sysctl(mib, 4, nullptr, &size, nullptr, 0) != 0 || !size)
-    return 0;
-  size += 16 * 1024;
-  std::unique_ptr<char[]> buf(new (std::nothrow) char[size]);
-  if (!buf || sysctl(mib, 4, buf.get(), &size, nullptr, 0) != 0)
-    return 0;
-  for (char *p = buf.get(); p < buf.get() + size;) {
-    const auto *e = reinterpret_cast<const kinfo_vmentry *>(p);
-    if (e->kve_structsize <= 0)
-      break;
-    p += e->kve_structsize;
-    if ((e->kve_protection & 3) != 3 || (e->kve_protection & 4) ||
-        e->kve_end - e->kve_start < sizeof(ControlPage))
-      continue;
-    struct {
-      uint64_t magic;
-      uint32_t layout_version;
-      uint32_t page_size;
-    } head{};
-    if (game_read(pid, e->kve_start, &head, sizeof(head)) &&
-        head.magic == store::kControlMagic &&
-        head.layout_version == store::kControlLayoutVersion &&
-        head.page_size >= sizeof(ControlPage))
-      return e->kve_start;
-  }
-  return 0;
+  struct Head {
+    uint64_t magic;
+    uint32_t layout_version;
+    uint32_t page_size;
+  };
+  return game_agent::find_page<Head>(
+      pid, sizeof(ControlPage), [](const Head &head) {
+        return head.magic == store::kControlMagic &&
+               head.layout_version == store::kControlLayoutVersion &&
+               head.page_size >= sizeof(ControlPage);
+      });
 }
 
 /* Which agent build runs: a checksum of the ELF we inject. */
 uint32_t agent_checksum() {
-  static const uint32_t value = [] {
-    uint32_t h = 2166136261u; /* FNV-1a */
-    for (int i = 0; i < kbm_agent_elf_size; ++i)
-      h = (h ^ kbm_agent_elf_start[i]) * 16777619u;
-    return h ? h : 1u;
-  }();
+  static const uint32_t value =
+      game_agent::elf_checksum(kbm_agent_elf_start, kbm_agent_elf_size);
   return value;
 }
 

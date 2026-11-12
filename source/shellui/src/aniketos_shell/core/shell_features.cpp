@@ -1,6 +1,7 @@
 #include "aniketos_shell/core/shell_features.hpp"
 
 #include "aniketos_shell/controller/controller_manager.hpp"
+#include "aniketos_shell/controller/ds4_source.hpp"
 #include "aniketos_shell/core/host_scene.hpp"
 #include "aniketos_shell/core/menu_host.hpp"
 #include "aniketos_shell/games/sprx_game_menu.hpp"
@@ -29,6 +30,7 @@
 #include "aniketos_shell/toolbox/kbm_toolbox.hpp"
 #include "payload_center.hpp"
 #include "connect_page.hpp"
+#include "aniketos_shell/toolbox/bt_audio_page.hpp"
 #include "update_card.hpp"
 #include "remote/remote_bridge.hpp"
 #include "aniketos_theme/clock/shell_clock.hpp"
@@ -105,6 +107,7 @@ void BeforeNativeFrame() {
     onion::shellui::payload_center::Tick();
     UpdateCard::Tick();
     ConnectPage::Tick();
+    BtAudioPage::Tick();
     RemoteBridge::Tick();
   }
   {
@@ -124,6 +127,7 @@ void BeforeNativeFrame() {
     SprxGameMenu::Tick();
     AniketosTheme::CustomFont::Tick();
     PadSpeaker::Tick();
+    Ds4Source::Tick();
   }
   {
     AniketosTheme::PanelTint::Tick();

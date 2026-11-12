@@ -110,6 +110,32 @@ bool IPC_Client::ConnectDevices(std::string &out) {
   return true;
 }
 
+bool IPC_Client::BtAudioStatus(std::string &out) {
+  if (!require_util("BtAudioStatus"))
+    return false;
+  if (!IPCSendCommand(BREW_UTIL_BT_AUDIO_STATUS, out,
+                      onion_cjson::print_owned(cJSON_CreateObject()))) {
+    LOG_ERROR("Failed to query the Bluetooth headphones state");
+    return false;
+  }
+  return true;
+}
+
+bool IPC_Client::BtAudioCommand(const std::string &command,
+                                const std::string &argument, std::string &out) {
+  if (!require_util("BtAudioCommand"))
+    return false;
+  cJSON *j = cJSON_CreateObject();
+  cJSON_AddStringToObject(j, "command", command.c_str());
+  cJSON_AddStringToObject(j, "argument", argument.c_str());
+  if (!IPCSendCommand(BREW_UTIL_BT_AUDIO_COMMAND, out,
+                      onion_cjson::print_owned(j))) {
+    LOG_ERROR("Failed to send a Bluetooth headphones command");
+    return false;
+  }
+  return true;
+}
+
 bool IPC_Client::ConnectDeviceRevoke(const std::string &id, std::string &out) {
   if (!require_util("ConnectDeviceRevoke"))
     return false;

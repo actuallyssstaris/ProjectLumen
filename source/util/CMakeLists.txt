@@ -44,7 +44,30 @@ set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -gfull -gdwarf-2 -pedantic -pedantic-error
 set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "-Os -DNDEBUG")
 
-target_sources(${PROJECT_NAME} PRIVATE ${SrcFiles}
+# Memory Debugger (source/memdbg): every part's sources except its tests and the
+# standalone app; its headers are seen by those sources and connect/api/memdbg.cpp only.
+set(MEMDBG_ROOT "${PROJECT_ROOT}/memdbg")
+file(GLOB MemdbgFiles CONFIGURE_DEPENDS
+  ${MEMDBG_ROOT}/core/*.cpp ${MEMDBG_ROOT}/table/*.cpp ${MEMDBG_ROOT}/search/*.cpp
+  ${MEMDBG_ROOT}/view/*.cpp ${MEMDBG_ROOT}/dump/*.cpp ${MEMDBG_ROOT}/server/*.cpp ${MEMDBG_ROOT}/glue/*.cpp
+  ${MEMDBG_ROOT}/access/*.cpp ${MEMDBG_ROOT}/site/*.cpp)
+set_source_files_properties(${MemdbgFiles} ${D_SRC}/connect/api/memdbg.cpp PROPERTIES
+  INCLUDE_DIRECTORIES "${MEMDBG_ROOT}/include;${MEMDBG_ROOT}")
+
+# Bluetooth headphones (source/bt_audio): the engine ported from HearBridge-PS5
+# and its glue. The engine's C sources keep all their writable statics in two
+# sections of their own (engine/bta_statics.h, force-included), which the glue
+# resets before every run.
+set(BT_AUDIO_ROOT "${PROJECT_ROOT}/bt_audio")
+file(GLOB BtAudioEngineFiles CONFIGURE_DEPENDS
+  ${BT_AUDIO_ROOT}/engine/*.c ${BT_AUDIO_ROOT}/bt/*.c ${BT_AUDIO_ROOT}/a2dp/*.c)
+set(BtAudioFiles ${BtAudioEngineFiles} ${BT_AUDIO_ROOT}/glue/service.cpp)
+set_source_files_properties(${BtAudioFiles} PROPERTIES INCLUDE_DIRECTORIES
+  "${BT_AUDIO_ROOT};${BT_AUDIO_ROOT}/engine;${BT_AUDIO_ROOT}/bt;${BT_AUDIO_ROOT}/a2dp")
+set_source_files_properties(${BtAudioEngineFiles} PROPERTIES COMPILE_OPTIONS
+  "-include;${BT_AUDIO_ROOT}/engine/bta_statics.h")
+
+target_sources(${PROJECT_NAME} PRIVATE ${SrcFiles} ${MemdbgFiles} ${BtAudioFiles}
   "${ONIONHEN_COMMON_DIR}/elfldr_remote.c"
   # the daemon's own checks for web uploads (connect/api/payload_upload.cpp)
   "${PROJECT_ROOT}/libonion_plugin_manager/source/plugin_descriptor.cpp"
@@ -67,6 +90,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   "${PROJECT_ROOT}/libonion_fps/include"
   "${PROJECT_ROOT}/libonion_plugin_manager/include"
   "${PROJECT_ROOT}/libonion_sprx/include"
+  "${PROJECT_ROOT}/bt_audio/include"
   "${PROJECT_ROOT}/include"
 )
 # CBC for MC4 / ShnExt AES

@@ -295,6 +295,8 @@ enum class OptionId {
   RebootConsole,
   PowerOff,
   UnloadStack,
+  /* new ids go at the end: the site's Shell Menu tab names rows by number */
+  Ds4InPs5Games,
 };
 
 enum AnomalyControlIcon : int {

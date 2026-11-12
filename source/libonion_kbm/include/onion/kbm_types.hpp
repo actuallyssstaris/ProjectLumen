@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 namespace onion::kbm {
@@ -250,9 +251,19 @@ struct ControlPage {
   uint64_t hook_originals[kMaxHookSlots];
   uint32_t hook_kinds[kMaxHookSlots]; /* which scePadRead* variant */
   uint32_t hook_count;
-  uint32_t reserved[7];
+  uint32_t reserved1;
+  /* A pad layer under this agent (the DualShock 4 bridge): the address of
+     its four read hooks in hook_kinds order, 0 for none. The agent then
+     calls those in place of libScePad's reads. Written by this agent when it
+     finds the bridge at its start, and by the bridge when it starts or stops
+     later; agents older than the field leave it 0. */
+  volatile uint64_t lower_layer;
+  uint32_t reserved[4];
   ProfileBlob profile;
 };
+static_assert(offsetof(ControlPage, lower_layer) == 368 &&
+                  offsetof(ControlPage, profile) == 392,
+              "ControlPage: lower_layer took reserved room, nothing moved");
 static_assert(sizeof(ProfileBlob) < 65536, "ProfileBlob.size is 16-bit");
 
 } // namespace onion::kbm

@@ -10,9 +10,11 @@
 #include <onion/platform.h>
 #include <onion/proc_query.h>
 #include <onion/ready.h>
+#include <onion/ipc_client.hpp>
 #include <onion/ipc_server.hpp>
 #include <onion/system_tmp.h>
 #include <msg.hpp>
+#include <bt_audio_status.hpp>
 #include <atomic>
 #include <string>
 #include <cstring>
@@ -23,6 +25,7 @@
 #include <fcntl.h>
 #include <dirent.h>
 #include <limits.h>
+#include <pthread.h>
 #include <signal.h>
 #include <sys/stat.h>
 #include <sys/mount.h>
@@ -294,6 +297,41 @@ static void shutdown_owned_process(const char *label, pid_t pid) {
   usleep(200 * 1000);
 }
 
+/* Bluetooth headphones: util closes the headset link and the Bluetooth
+ * controller before it is killed, else the headphones stay connected to a
+ * console that no longer plays to them. util answers at once when nothing
+ * is running. Asked on a thread of its own, so a util that does not answer
+ * holds the unload up for kUnloadWaitMs and half a second, never longer. */
+static void stop_bt_audio_in_util(pid_t util_pid) {
+  if (util_pid <= 1 || util_pid == getpid())
+    return;
+  static std::atomic<bool> answered{false};
+  pthread_t asker{};
+  if (pthread_create(
+          &asker, nullptr,
+          [](void *) -> void * {
+            IPC_Client &util = IPC_Client::getInstance(true);
+            util.set_recv_timeout_ms(bt_audio_status::kUnloadWaitMs + 400);
+            std::string reply;
+            (void)util.BtAudioCommand("stop", "", reply);
+            answered.store(true, std::memory_order_release);
+            return nullptr;
+          },
+          nullptr) != 0)
+    return;
+  pthread_detach(asker);
+  int waited_ms = 0;
+  while (waited_ms < bt_audio_status::kUnloadWaitMs + 500 &&
+         !answered.load(std::memory_order_acquire)) {
+    usleep(50 * 1000);
+    waited_ms += 50;
+  }
+  LOG_INFO("shutdown: Bluetooth headphones %s (%d ms)",
+           answered.load(std::memory_order_acquire) ? "closed by util"
+                                                    : "not confirmed by util",
+           waited_ms);
+}
+
 void cmd_restart_shellui(void) {
   int shellui_pid = get_shellui_pid();
   if (shellui_pid <= 0 || shellui_pid == getpid()) {
@@ -348,6 +386,7 @@ void cmd_restart_shellui(void) {
   usleep(100 * 1000);
 
   LOG_INFO("shutdown[1/4]: stop util");
+  stop_bt_audio_in_util(runtime_owned_util_pid());
   shutdown_owned_process("util", runtime_owned_util_pid());
   onion_ready_clear(ONION_READY_UTIL);
 

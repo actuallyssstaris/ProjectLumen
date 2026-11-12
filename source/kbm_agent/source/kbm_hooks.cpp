@@ -7,39 +7,17 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include <sys/sysctl.h>
-#include <sys/types.h>
-#include <sys/user.h>
-
 #include <ps5/kernel.h>
 
+#include <onion/ds4_bridge.hpp>
+#include <onion/game_agent.hpp>
+
 #include "kbm_input.hpp"
-
-extern "C" {
-int sceKernelGetModuleList(int32_t *handles, size_t max, size_t *count);
-int sceKernelQueryMemoryProtection(void *address, void **start, void **end,
-                                   uint32_t *prot);
-}
-
 
 namespace onion::kbm::hooks {
 namespace {
 
-/* libkernel's description of a loaded module (sceKernelGetModuleInfo). */
-struct ModuleSegment {
-  uint64_t address;
-  uint32_t size;
-  int32_t prot;
-};
-struct ModuleInfo {
-  uint64_t size;
-  char name[256];
-  ModuleSegment segments[4];
-  uint32_t segment_count;
-  uint8_t fingerprint[20];
-};
-static_assert(sizeof(ModuleInfo) == 0x160, "SceKernelModuleInfo");
-extern "C" int sceKernelGetModuleInfo(int32_t handle, ModuleInfo *info);
+using namespace onion::game_agent; /* modules, import slots, pages */
 
 constexpr struct {
   const char *name, *nid;
@@ -53,9 +31,7 @@ constexpr struct {
 constexpr uint64_t kStaleUs = 200000;
 constexpr uint64_t kRescanUs = 3000000;
 constexpr uint64_t kHandleCheckUs = 1000000;
-constexpr size_t kPageSize = 0x4000;
 constexpr size_t kControlSize = (sizeof(ControlPage) + kPageSize - 1) & ~(kPageSize - 1);
-constexpr size_t kMaxModules = 256;
 
 ControlPage *s_ctl;
 uint32_t s_generation;
@@ -63,6 +39,12 @@ TickFn s_tick;
 LogFn s_log;
 uint64_t s_real[kKindCount]; /* libScePad's functions */
 uint64_t s_hook[kKindCount]; /* ours, same order */
+/* A pad layer under ours (the DualShock 4 bridge, onion/ds4_bridge.hpp): its
+   hooks for the same four reads, 0 without one. Ours then call those in
+   place of libScePad's, and a slot it holds is taken like libScePad's own. */
+uint64_t s_lower[kKindCount];
+std::atomic<uint64_t> s_next[kKindCount]; /* what our hooks call */
+uint64_t s_lower_table;                   /* ControlPage.lower_layer as followed */
 
 /* Profile hand-off: Service copies into the buffer the engine does not use
    and publishes it; the hook acknowledges once the engine has let go of the
@@ -215,7 +197,8 @@ bool our_pad(int32_t handle) {
 
 template <Kind K> int hook_state(int32_t handle, void *data) {
   using Fn = int (*)(int32_t, void *);
-  const int rc = reinterpret_cast<Fn>(s_real[K])(handle, data);
+  const int rc = reinterpret_cast<Fn>(
+      s_next[K].load(std::memory_order_relaxed))(handle, data);
   if (rc == 0 && data && our_pad(handle))
     apply(data, 1, kReads[K].stride);
   return rc;
@@ -225,7 +208,8 @@ template <Kind K> int hook_state(int32_t handle, void *data) {
    samples only the first is touched. */
 template <Kind K> int hook_read(int32_t handle, void *data, int32_t num) {
   using Fn = int (*)(int32_t, void *, int32_t);
-  const int rc = reinterpret_cast<Fn>(s_real[K])(handle, data, num);
+  const int rc = reinterpret_cast<Fn>(
+      s_next[K].load(std::memory_order_relaxed))(handle, data, num);
   if (rc > 0 && data && our_pad(handle)) {
     const int count = rc < num ? rc : num;
     apply(data, K == kReadExt ? 1 : count, kReads[K].stride);
@@ -253,6 +237,7 @@ bool resolve() {
     if (a <= 0)
       a = kernel_dynlib_resolve(getpid(), pad, kReads[k].nid);
     s_real[k] = a > 0 ? uint64_t(a) : 0;
+    s_next[k].store(s_real[k], std::memory_order_relaxed);
     LOG("%s at 0x%lx", kReads[k].name, (unsigned long)s_real[k]);
   }
   s_hook[kReadState] = reinterpret_cast<uint64_t>(&hook_state<kReadState>);
@@ -263,76 +248,53 @@ bool resolve() {
          s_real[kReadExt];
 }
 
-/* The protection of the mapping at `address` now, and where it ends. */
-bool mapped(uint64_t address, uint32_t *prot, uint64_t *end = nullptr) {
-  void *first = nullptr, *last = nullptr;
-  if (sceKernelQueryMemoryProtection(reinterpret_cast<void *>(address), &first,
-                                     &last, prot) != 0)
-    return false;
-  if (end)
-    *end = reinterpret_cast<uint64_t>(last);
-  return true;
-}
-
-/* Readable for `length` bytes from `address`, by the kernel's account. */
-bool readable(uint64_t address, size_t length, uint32_t *prot) {
-  uint64_t end = 0;
-  return mapped(address, prot, &end) && (*prot & PROT_READ) &&
-         address + length <= end;
-}
-
-/* Runs `write` on the slot, its page opened just for that when `prot` (the
-   protection now) says read-only. false: the page stayed shut, nothing ran. */
-template <typename Write>
-bool write_slot(uint64_t slot, uint32_t prot, Write write) {
-  const uint64_t page = slot & ~uint64_t(kPageSize - 1);
-  const bool was_writable = prot & PROT_WRITE;
-  if (!was_writable && kernel_mprotect(getpid(), page, kPageSize,
-                                       PROT_READ | PROT_WRITE) != 0)
-    return false;
-  write();
-  if (!was_writable)
-    kernel_mprotect(getpid(), page, kPageSize, prot);
-  return true;
-}
-
 /* An older agent's page in this process: a read-write anonymous mapping
    that starts with our magic and layout. */
 ControlPage *find_existing() {
-  int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_VMMAP, getpid()};
-  size_t size = 0;
-  if (sysctl(mib, 4, nullptr, &size, nullptr, 0) != 0 || !size)
-    return nullptr;
-  size += 16 * 1024;
-  const size_t buf_size = size; /* sysctl lowers `size` to what it wrote */
-  void *buf = mmap(nullptr, buf_size, PROT_READ | PROT_WRITE,
-                   MAP_ANON | MAP_PRIVATE, -1, 0);
-  if (buf == MAP_FAILED)
-    return nullptr;
-  ControlPage *found = nullptr;
-  if (sysctl(mib, 4, buf, &size, nullptr, 0) == 0) {
-    for (char *p = static_cast<char *>(buf); p < static_cast<char *>(buf) + size;) {
-      const auto *e = reinterpret_cast<const kinfo_vmentry *>(p);
-      if (e->kve_structsize <= 0)
-        break;
-      p += e->kve_structsize;
-      const uint64_t start = e->kve_start;
-      uint32_t prot = 0;
-      if ((e->kve_protection & 3) != 3 || (e->kve_protection & 4) ||
-          e->kve_end - start < sizeof(ControlPage) ||
-          !readable(start, sizeof(ControlPage), &prot))
-        continue;
-      const auto *page = reinterpret_cast<const ControlPage *>(start);
-      if (page->magic == kControlMagic &&
-          page->layout_version == kControlLayoutVersion &&
-          page->page_size >= sizeof(ControlPage)) {
-        found = reinterpret_cast<ControlPage *>(start);
-        break;
-      }
-    }
+  return reinterpret_cast<ControlPage *>(
+      FindPage(sizeof(ControlPage), [](uint64_t start) {
+        const auto *page = reinterpret_cast<const ControlPage *>(start);
+        return page->magic == kControlMagic &&
+               page->layout_version == kControlLayoutVersion &&
+               page->page_size >= sizeof(ControlPage);
+      }));
+}
+
+/* A DualShock 4 bridge already at work in this game goes under us: its page
+   is looked for once, here; one that starts later writes the field itself. */
+void find_lower_layer() {
+  namespace ds4 = onion::ds4;
+  const uint64_t page =
+      FindPage(ds4::kControlBytes, [](uint64_t start) {
+        const auto *p = reinterpret_cast<const ds4::ControlPage *>(start);
+        return p->magic == ds4::kControlMagic &&
+               p->layout == ds4::kControlLayout &&
+               (p->status & ds4::kStatusBridging);
+      });
+  if (page)
+    __atomic_store_n(&s_ctl->lower_layer,
+                     page + offsetof(ds4::ControlPage, read_hooks),
+                     __ATOMIC_RELEASE);
+}
+
+/* Follows ControlPage.lower_layer: on, our hooks call the lower layer's and
+   the next scan takes the slots it holds; off, they call libScePad again. */
+void follow_lower_layer() {
+  const uint64_t table = __atomic_load_n(&s_ctl->lower_layer, __ATOMIC_ACQUIRE);
+  if (table == s_lower_table)
+    return;
+  uint32_t prot = 0;
+  if (table && !Readable(table, sizeof(uint64_t) * kKindCount, &prot))
+    return;
+  s_lower_table = table;
+  for (uint32_t k = 0; k < kKindCount; ++k) {
+    const uint64_t lower =
+        table && s_real[k] ? reinterpret_cast<const uint64_t *>(table)[k] : 0;
+    s_lower[k] = lower;
+    s_next[k].store(lower ? lower : s_real[k], std::memory_order_release);
   }
-  munmap(buf, buf_size);
-  return found;
+  s_scanned_modules = 0; /* scan again: its slots are ours to take now */
+  LOG("pad layer under us (DualShock 4 bridge) %s", table ? "on" : "off");
 }
 
 /* An older agent's page is taken over; otherwise a new one wherever the
@@ -373,16 +335,16 @@ void take_over() {
     uint32_t prot = 0;
     if (kind >= kKindCount || !s_real[kind] ||
         s_ctl->hook_originals[i] != s_real[kind] || (slot & 7) ||
-        !mapped(slot, &prot) || (prot & PROT_EXEC) || !(prot & PROT_READ))
+        !Mapped(slot, &prot) || (prot & PROT_EXEC) || !(prot & PROT_READ))
       continue;
     /* only a slot that still holds the real read or an older agent's hook
        (executable memory) is ours to repoint */
     const uint64_t current = *reinterpret_cast<const uint64_t *>(slot);
     uint32_t target_prot = 0;
     if (current != s_real[kind] &&
-        !(mapped(current, &target_prot) && (target_prot & PROT_EXEC)))
+        !(Mapped(current, &target_prot) && (target_prot & PROT_EXEC)))
       continue;
-    if (!write_slot(slot, prot, [slot, kind] {
+    if (!WriteSlot(slot, prot, [slot, kind] {
           __atomic_store_n(reinterpret_cast<uint64_t *>(slot), s_hook[kind],
                            __ATOMIC_RELEASE);
         }))
@@ -396,46 +358,13 @@ void take_over() {
   LOG("took over %u of %u slot(s)", kept, count);
 }
 
-/* Shipped with the system (.sprx, from /system/common/lib); a game's own modules
-   are eboot.bin and .prx files from /app0/sce_module. */
-bool system_module(const char *name) {
-  const size_t n = strnlen(name, 256);
-  return n >= 5 && memcmp(name + n - 5, ".sprx", 5) == 0;
-}
-
-bool module_info(int32_t handle, ModuleInfo *info) {
-  memset(info, 0, sizeof(*info));
-  info->size = sizeof(*info);
-  return sceKernelGetModuleInfo(handle, info) == 0;
-}
-
-/* Calls visit(segment, module name) for the data segments of the game's own
-   modules among `handles`, until it returns false. */
-template <typename Visit>
-void for_each_game_segment(const int32_t *handles, size_t count, Visit visit) {
-  for (size_t h = 0; h < count; ++h) {
-    ModuleInfo info;
-    if (!module_info(handles[h], &info) || system_module(info.name))
-      continue;
-    const uint32_t segments = info.segment_count < 4 ? info.segment_count : 4;
-    for (uint32_t s = 0; s < segments; ++s) {
-      const ModuleSegment &seg = info.segments[s];
-      /* code is execute-only: reading it faults */
-      if ((seg.prot & PROT_EXEC) || !(seg.prot & PROT_READ))
-        continue;
-      if (!visit(seg, info.name))
-        return;
-    }
-  }
-}
-
-/* Points the import slots of one segment that still hold a real read at our
-   hooks. */
+/* Points the import slots of one segment that still hold a real read (or
+   the lower layer's hook for it) at our hooks. */
 void patch_segment(const ModuleSegment &seg, const char *module) {
   auto *words = reinterpret_cast<uint64_t *>(seg.address);
   /* the protection now, not the one at load: a page may have changed */
   uint32_t prot = 0;
-  if (!readable(seg.address, seg.size, &prot))
+  if (!Readable(seg.address, seg.size, &prot))
     return;
   bool writable = prot & PROT_WRITE;
   bool made_writable = false;
@@ -443,7 +372,8 @@ void patch_segment(const ModuleSegment &seg, const char *module) {
   for (uint32_t w = 0; w < seg.size / 8 && !full && !Superseded(); ++w) {
     const uint64_t value = words[w];
     for (uint32_t k = 0; k < kKindCount; ++k) {
-      if (!s_real[k] || value != s_real[k])
+      if (!s_real[k] ||
+          (value != s_real[k] && !(s_lower[k] && value == s_lower[k])))
         continue;
       const uint32_t i = s_ctl->hook_count;
       if (i >= uint32_t(kMaxHookSlots)) {
@@ -463,7 +393,7 @@ void patch_segment(const ModuleSegment &seg, const char *module) {
         }
         writable = made_writable = true;
       }
-      uint64_t expected = s_real[k];
+      uint64_t expected = value;
       if (!__atomic_compare_exchange_n(&words[w], &expected, s_hook[k], false,
                                        __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
         break;
@@ -482,25 +412,15 @@ void patch_segment(const ModuleSegment &seg, const char *module) {
 
 void scan() {
   int32_t handles[kMaxModules];
-  size_t count = 0;
-  if (sceKernelGetModuleList(handles, kMaxModules, &count) != 0 ||
-      count > kMaxModules) {
-    /* refused: the low handle numbers that answer stand in for the list */
-    count = 0;
-    for (int32_t handle = 0; handle < int32_t(kMaxModules); ++handle) {
-      ModuleInfo info;
-      if (module_info(handle, &info))
-        handles[count++] = handle;
-    }
-  }
+  const size_t count = ListModules(handles);
   if (count == s_scanned_modules)
     return; /* nothing loaded or unloaded since the last scan */
   s_scanned_modules = count;
-  for_each_game_segment(handles, count,
-                        [](const ModuleSegment &seg, const char *module) {
-                          patch_segment(seg, module);
-                          return true;
-                        });
+  ForEachGameSegment(handles, count,
+                     [](const ModuleSegment &seg, const char *module) {
+                       patch_segment(seg, module);
+                       return true;
+                     });
   if (__atomic_load_n(&s_ctl->hook_count, __ATOMIC_ACQUIRE))
     __atomic_or_fetch(&s_ctl->agent_status, kStatusHooked, __ATOMIC_RELEASE);
 }
@@ -541,6 +461,9 @@ bool Init(TickFn tick, LogFn log) {
       __atomic_add_fetch(&s_ctl->agent_generation, 1u, __ATOMIC_ACQ_REL);
   LOG("agent generation %u", s_generation);
   take_over();
+  if (!__atomic_load_n(&s_ctl->lower_layer, __ATOMIC_ACQUIRE))
+    find_lower_layer();
+  follow_lower_layer();
   scan();
   s_scan_at = agent::NowUs();
   return true;
@@ -550,6 +473,7 @@ void Service() {
   if (!s_ctl || Superseded())
     return;
   copy_profile();
+  follow_lower_layer();
   const uint64_t now = agent::NowUs();
   if (now - s_handle_at >= kHandleCheckUs && s_get_handle && s_foreground_user) {
     s_handle_at = now;
@@ -590,16 +514,7 @@ void Unhook() {
 }
 
 void SwapSlot(uint64_t *slot, uint64_t from, uint64_t to) {
-  const uint64_t address = reinterpret_cast<uint64_t>(slot);
-  uint32_t prot = 0;
-  if (!mapped(address, &prot))
-    return;
-  /* a failed swap writes too, and scan left this page read-only */
-  write_slot(address, prot, [slot, from, to] {
-    uint64_t expected = from;
-    __atomic_compare_exchange_n(slot, &expected, to, false, __ATOMIC_ACQ_REL,
-                                __ATOMIC_RELAXED);
-  });
+  onion::game_agent::SwapSlot(slot, from, to);
 }
 
 ControlPage *Control() { return s_ctl; }
@@ -613,9 +528,9 @@ int FindImportSlots(const void *fn, uint64_t **out, int max) {
       count > kMaxModules)
     return 0;
   int found = 0;
-  for_each_game_segment(handles, count, [&](const ModuleSegment &seg, const char *) {
+  ForEachGameSegment(handles, count, [&](const ModuleSegment &seg, const char *) {
     uint32_t prot = 0;
-    if (!readable(seg.address, seg.size, &prot))
+    if (!Readable(seg.address, seg.size, &prot))
       return true;
     auto *words = reinterpret_cast<uint64_t *>(seg.address);
     bool writable = prot & PROT_WRITE;

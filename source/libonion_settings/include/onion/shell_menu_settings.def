@@ -23,6 +23,10 @@ ONION_SHELL_SETTING_BOOL(custom_font_enabled, false)
 ONION_SHELL_SETTING_BOOL(pad_speaker_mirror, false)
 /* its loudness, percent */
 ONION_SHELL_SETTING_INT(pad_speaker_volume, 100)
+/* a wireless DualShock 4 as the controller of PS5 games (ShellUI:
+   aniketos_shell/controller/ds4_source, daemon: ds4_service, ds4_agent in
+   the game); off by default */
+ONION_SHELL_SETTING_BOOL(ds4_in_ps5_games, false)
 ONION_SHELL_SETTING_STRING(custom_font_path, "")
 ONION_SHELL_SETTING_INT(overlay_display_mode, 0)
 ONION_SHELL_SETTING_BOOL(overlay_firmware, true)
@@ -234,6 +238,16 @@ ONION_SHELL_SETTING_BOOL(x5guard_diag_send, true)
 /* x5Guard App Dumper: save each decrypted system app bundle (shellui:
  * x5guard/dumper.cpp); for developers, off by default. */
 ONION_SHELL_SETTING_BOOL(x5guard_dumper, false)
+/* x5Guard built-in DNS (util: x5guard_dns_service.cpp): answers the rules of
+ * /data/AniketosHEN/x5guard_dns.ini itself, in place of nanodns.elf; off by
+ * default. */
+ONION_SHELL_SETTING_BOOL(x5guard_dns, false)
+/* Bluetooth headphones (Toolbox > System & Hardware; util: source/bt_audio):
+ * the console's sound on Bluetooth headphones, off by default, and which
+ * Bluetooth controller it uses: 0 a USB adapter when one is plugged in, else
+ * the console's own chip; 1 the console's chip; 2 a USB adapter only. */
+ONION_SHELL_SETTING_BOOL(bt_audio_enabled, false)
+ONION_SHELL_SETTING_INT(bt_audio_adapter, 0)
 /* Connect from PC & Phone (Toolbox): the console's own small web server
  * (util daemon) and its port; off by default, started again at load when on. */
 ONION_SHELL_SETTING_BOOL(connect_server_enabled, false)

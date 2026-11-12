@@ -4,6 +4,7 @@
 #include "daemon_ops.hpp"
 #include "sprx_plugin_manager_runtime.hpp"
 #include "kbm_service.hpp"
+#include "ds4_service.hpp"
 
 #include <onion/app_lifecycle.hpp>
 #include <onion/log.h>
@@ -67,6 +68,7 @@ struct Runtime {
     (void)dispatcher.subscribe(app_jailbreak);
     (void)dispatcher.subscribe(sprx);
     (void)dispatcher.subscribe(onion::daemon::kbm::subscriber());
+    (void)dispatcher.subscribe(onion::daemon::ds4::subscriber());
   }
 };
 

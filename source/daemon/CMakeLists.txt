@@ -51,6 +51,9 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 set_source_files_properties(${D_SRC}/embedded_kbm_agent.c PROPERTIES
 	OBJECT_DEPENDS "${ONIONHEN_OUT_BIN}/kbm_agent.elf"
 	COMPILE_DEFINITIONS "ONIONHEN_KBM_AGENT_ELF=\"${ONIONHEN_OUT_BIN}/kbm_agent.elf\"")
+set_source_files_properties(${D_SRC}/embedded_ds4_agent.c PROPERTIES
+	OBJECT_DEPENDS "${ONIONHEN_OUT_BIN}/ds4_agent.elf"
+	COMPILE_DEFINITIONS "ONIONHEN_DS4_AGENT_ELF=\"${ONIONHEN_OUT_BIN}/ds4_agent.elf\"")
 onion_target_debug_define(${PROJECT_NAME})
 target_include_directories(${PROJECT_NAME} PRIVATE
 	"${D_CWD}/include"
@@ -71,7 +74,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 	"${PROJECT_ROOT}/include"
 )
 target_link_directories	(${PROJECT_NAME} PUBLIC "${ONIONHEN_PS5_STUB_DIR}")
-add_dependencies(${PROJECT_NAME} onion_version util onion_elfldr_server NineS shellui kbm_agent onion_kbm_profile hijacker onion_settings onion_ipc onion_proc onion_fps onion_platform onion_ready onion_lifecycle onion_plugin_session onion_plugin_bridge onion_plugin_manager onion_elfldr onion_sprx onion_payload)
+add_dependencies(${PROJECT_NAME} onion_version util onion_elfldr_server NineS shellui kbm_agent ds4_agent onion_kbm_profile hijacker onion_settings onion_ipc onion_proc onion_fps onion_platform onion_ready onion_lifecycle onion_plugin_session onion_plugin_bridge onion_plugin_manager onion_elfldr onion_sprx onion_payload)
 # Supervises private :9020 via external :9021, then restarts embedded util via :9020.
 target_link_libraries	(${PROJECT_NAME} PUBLIC onion_ipc onion_settings onion_proc onion_fps onion_platform onion_ready onion_lifecycle onion_plugin_session onion_plugin_bridge onion_plugin_manager onion_elfldr onion_sprx onion_payload onion_kbm_profile hijacker SceSystemService SceNotification SceUserService SceNetCtl SceSysCore kernel_sys NineS)
 

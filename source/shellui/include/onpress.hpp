@@ -79,6 +79,8 @@ const OnPressExactEntry *onpress_update_exact(size_t *count);
 const OnPressExactEntry *onpress_connect_exact(size_t *count);
 const OnPressPrefixEntry *onpress_connect_prefix(size_t *count);
 const OnPressPrefixEntry *onpress_update_prefix(size_t *count);
+const OnPressExactEntry *onpress_bt_audio_exact(size_t *count);
+const OnPressPrefixEntry *onpress_bt_audio_prefix(size_t *count);
 
 /** Enable/disable a payload's .auto_start marker. Enabling appends it last;
  * disabling never stops a running payload. */

@@ -104,6 +104,16 @@ static OnPressResult id_x5guard_alerts(OnPressContext &ctx) {
   return OnPressResult::Handled;
 }
 
+static OnPressResult id_x5guard_dns(OnPressContext &ctx) {
+  const bool enabled = value_as_int(ctx);
+  if (enabled == g_settings.x5guard_dns)
+    return OnPressResult::EarlyReturn;
+  g_settings.x5guard_dns = enabled;
+  ctx.reload_util = true; /* util starts or stops the DNS server on the reload */
+  LOG_INFO("x5Guard built-in DNS: %s", enabled ? "on" : "off");
+  return OnPressResult::Handled;
+}
+
 static OnPressResult id_x5guard_dump(OnPressContext &ctx) {
   const bool enabled = value_as_int(ctx);
   if (enabled == g_settings.x5guard_dumper)
@@ -374,6 +384,7 @@ static const OnPressExactEntry kExact[] = {
     {"id_debug_plugins", id_debug_plugins},
     {"id_x5guard_psn_blocker", id_x5guard_psn_blocker},
     {"id_x5guard_alerts", id_x5guard_alerts},
+    {"id_x5guard_dns", id_x5guard_dns},
     {"id_x5guard_diag_auto", id_x5guard_diag_auto},
     {"id_x5guard_diag_write", id_x5guard_diag_write},
     {"id_x5guard_diag_send", id_x5guard_diag_send},

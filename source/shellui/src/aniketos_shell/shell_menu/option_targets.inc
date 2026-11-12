@@ -51,6 +51,7 @@ bool &toggle_target(OptionId id) {
   case OptionId::HomeImageEnabled: return g_settings.home_image_enabled;
   case OptionId::CustomFontEnabled: return g_settings.custom_font_enabled;
   case OptionId::PadSpeakerMirror: return g_settings.pad_speaker_mirror;
+  case OptionId::Ds4InPs5Games: return g_settings.ds4_in_ps5_games;
   case OptionId::AccountAvatarEnabled:
     return g_settings.account_avatar_enabled;
   case OptionId::DevkitOverlayInfo: return g_settings.devkit_overlay_info;

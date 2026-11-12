@@ -196,6 +196,11 @@ void controller_pages(Page page, std::vector<Option> &options) {
         slider_int(tr("controller.pad_speaker_volume"),
                    OptionId::PadSpeakerVolume, g_settings.pad_speaker_volume,
                    0, 100, 5),
+        /* a wireless DualShock 4 as the controller of PS5 games
+           (controller/ds4_source); the line under it says what to expect */
+        toggle(tr("controller.ds4_ps5_games"), OptionId::Ds4InPs5Games,
+               g_settings.ds4_in_ps5_games),
+        value(tr("controller.ds4_ps5_games.hint"), ""),
         action(tr("controller.restore"), OptionId::ControllerRestore),
     };
     break;

@@ -1015,9 +1015,43 @@ void append_toolbox_x5guard_dump_group(ps5ui::Group& g) {
               toolbox_i18n::confirm_phrase());
 }
 
+/* What util's built-in DNS last wrote (x5guard_dns_service.hpp), as the
+   status row's text; @requests gets the counters row, "" while not running. */
+std::string x5guard_dns_status(std::string* requests) {
+  requests->clear();
+  if (!g_settings.x5guard_dns)
+    return toolbox_i18n::tr("x5guard.dns.off");
+  onion_cjson::Root root(
+      read_file_to_string(ONION_DIST_DATA_ROOT "/x5guard_dns.json"));
+  const std::string state =
+      root ? onion_cjson::string_item(root.get(), "state", "") : std::string();
+  if (state == "running") {
+    *requests = toolbox_i18n::format(
+        "x5guard.dns.requests_fmt",
+        onion_cjson::int_item(root.get(), "requests", 0),
+        onion_cjson::int_item(root.get(), "blocked", 0));
+    return toolbox_i18n::format(
+        "x5guard.dns.running_fmt",
+        onion_cjson::string_item(root.get(), "bind", "127.0.0.1"),
+        onion_cjson::int_item(root.get(), "rules", 0));
+  }
+  if (state == "busy") {
+    const std::string holder = onion_cjson::string_item(root.get(), "holder", "");
+    if (holder.empty())
+      return toolbox_i18n::tr("x5guard.dns.busy");
+    return toolbox_i18n::format("x5guard.dns.busy_fmt", holder.c_str());
+  }
+  if (state == "failed")
+    return toolbox_i18n::format("x5guard.dns.failed_fmt",
+                                onion_cjson::int_item(root.get(), "error", 0));
+  return toolbox_i18n::tr("x5guard.dns.starting");
+}
+
 /* Counters are read when the Toolbox opens (the page is built then). */
 void append_toolbox_x5guard_group(ps5ui::Group& g) {
   const std::string last = X5Guard::LastBlocked();
+  std::string dns_requests;
+  const std::string dns_status = x5guard_dns_status(&dns_requests);
   g.label("id_x5guard_info", toolbox_i18n::tr("x5guard.sub"),
           ps5ui::Style::Center)
       .toggle("id_x5guard_psn_blocker", toolbox_i18n::tr("x5guard.psn_blocker"),
@@ -1034,6 +1068,19 @@ void append_toolbox_x5guard_group(ps5ui::Group& g) {
              std::string(toolbox_i18n::tr("x5guard.last_blocked")) + ": " +
                  (last.empty() ? std::string(toolbox_i18n::tr("x5guard.none"))
                                : last))
+      .toggle("id_x5guard_dns", toolbox_i18n::tr("x5guard.dns"),
+              toolbox_on("id_x5guard_dns"),
+              toolbox_i18n::tr("x5guard.dns.sub"), std::nullopt, kIconNetwork)
+      .label("id_x5guard_dns_status",
+             std::string(toolbox_i18n::tr("x5guard.dns.status")) + ": " +
+                 dns_status);
+  if (!dns_requests.empty())
+    g.label("id_x5guard_dns_requests",
+            std::string(toolbox_i18n::tr("x5guard.dns.requests")) + ": " +
+                dns_requests);
+  g.label("id_x5guard_dns_rules",
+          std::string(toolbox_i18n::tr("x5guard.dns.rules")) + ": " +
+              ONION_DIST_DATA_ROOT "/x5guard_dns.ini")
       .group(
           "id_x5guard_diag", toolbox_i18n::tr("x5guard.diag.title"),
           [](ps5ui::Group& d) { append_toolbox_x5guard_diag_group(d); },
@@ -1120,6 +1167,8 @@ void append_toolbox_system_group(ps5ui::Group& g) {
                          toolbox_val("id_fan_speed", ""));
        },
        toolbox_i18n::tr("fan.group.sub"), kIconFan, "id_enable_fan_speed")
+      .link("id_bt_audio", toolbox_i18n::tr("bt_audio.title"), "bt_audio.xml",
+            toolbox_i18n::tr("bt_audio.sub"), kIconSettings)
       .group(
           "id_rest_mode", toolbox_i18n::tr("rest.group"),
           [](ps5ui::Group& r) {
@@ -1318,6 +1367,18 @@ void append_toolbox_about_group(ps5ui::Group& g) {
                 .label("id_project_10",
                        "ShadowMountPlus (drakmor) - "
                        "https://github.com/drakmor/ShadowMountPlus",
+                       ps5ui::Style::Center)
+                .label("id_project_poords4",
+                       "PoorDS4 (ItsBlurf), Ghostcontrol (StonedModder) - "
+                       "https://github.com/ItsBlurf/PoorDS4",
+                       ps5ui::Style::Center)
+                .label("id_project_hearbridge",
+                       "HearBridge-PS5 (X-F1REBALL-X) - "
+                       "https://github.com/X-F1REBALL-X/HearBridge-PS5",
+                       ps5ui::Style::Center)
+                .label("id_project_nanodns",
+                       "nanoDNS (drakmor) - "
+                       "https://github.com/drakmor/nanoDNS",
                        ps5ui::Style::Center);
           },
           toolbox_i18n::tr("about.projects.sub"), kIconProject);

@@ -83,6 +83,7 @@ constexpr OnPressDomain onpress_domain_for_page(Page page) {
   case Page::Connect:
     return OnPressDomain::Connect;
   case Page::Kbm:
+  case Page::BtAudio:
     return OnPressDomain::Root;
   case Page::None:
   case Page::SuperuserPass:

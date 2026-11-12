@@ -79,7 +79,8 @@ RowClass classify(std::string_view id) {
               "id_pldc_refresh", "id_pldc_refresh_list", "id_pldc_clear_cache",
               "id_pldc_remove", "id_pldc_post_autostart", "id_remote_play"}) ||
       any_prefix(id, {"id_external_plugin_delete_", "id_payload_remove_",
-                      "id_pldc_remove_source_", "id_find_me_"}))
+                      "id_pldc_remove_source_", "id_find_me_",
+                      "id_bt_audio_forget_"}))
     return RowClass::Confirm;
   if (in(id, {"id_plugin_kstuff_autoload", "id_plugin_shadowmount_autoload",
               "id_pldc_master", "id_app_jailbreak_enabled", "id_debug_jb",

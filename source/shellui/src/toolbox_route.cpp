@@ -121,6 +121,8 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::HenUpdateProgress;
   } else if (out.flags.is_connect) {
     out.page = Page::Connect;
+  } else if (is_bt_audio_resource(in.resource)) {
+    out.page = Page::BtAudio;
   } else {
     out.page = Page::None;
   }
