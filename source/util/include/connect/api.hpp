@@ -29,5 +29,6 @@ void register_consoles();  /* /consoles: this console and the others on the LAN 
 void register_presence();  /* /presence: the running game for Discord Rich Presence */
 void register_saves();     /* /saves: save games, backups as zips, restore */
 void register_files();     /* /files: the web file manager */
+void register_memdbg();    /* /memdbg: the Memory Debugger (source/memdbg) */
 
 } // namespace web::api

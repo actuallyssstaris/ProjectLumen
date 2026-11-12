@@ -1,0 +1,340 @@
+/* Memory Debugger (js/tabs/console/memdbg.js): scan form, endless hit list, address table, hex viewer. */
+.mdbg .tsum .t{font-size:1.125rem;font-weight:700;overflow-wrap:anywhere}
+.mdbg .tsum .pill{margin-top:.375rem}
+.mdbg-pn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;min-width:0}
+.mdbg-pn>span:first-child{overflow-wrap:anywhere;min-width:0}
+@media (max-width:359px){.mdbg .tsum{gap:.75rem;padding:1rem}.mdbg .tsum .thumb.lg{width:3rem;height:3rem;border-radius:.75rem}}
+.mdbg-body{margin-top:1.25rem}
+.mdbg-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.empty .mdbg-acts{justify-content:center}
+.mdbg-pane{display:none;min-width:0}
+.mdbg[data-pane=scan] .p-scan,.mdbg[data-pane=table] .p-table,.mdbg[data-pane=mem] .p-mem,.mdbg[data-pane=find] .p-find{display:block}
+.mdbg-card{padding:1rem;border-radius:var(--radius-lg);background:var(--surface)}
+.mdbg-card .chips{flex-wrap:wrap;margin:0 0 .75rem;padding:0} /* three kinds: wrap, never scroll one out of sight */
+
+/* form: labelled fields and choice buttons */
+.mdbg-form{display:flex;flex-direction:column;gap:.625rem}
+.mdbg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.625rem;align-items:end}
+.mdbg-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;align-items:center;min-height:3.25rem;padding:.375rem .75rem .375rem 1rem;
+  border:1px solid var(--input);border-radius:var(--radius);text-align:start;touch-action:manipulation}
+.mdbg-pick .k{grid-column:1;font-size:.75rem;font-weight:700;line-height:1.2;color:var(--muted-fg)}
+.mdbg-pick .v{grid-column:1;font-weight:700;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} /* a long choice wraps, not cut */
+.mdbg-two>.mdbg-pick{align-self:stretch}
+.mdbg-pick .chev{grid-column:2;grid-row:1/3;transform:rotate(90deg);color:var(--muted-fg)}
+.mdbg-pick:disabled{opacity:.5;pointer-events:none}
+@media (hover:hover){.mdbg-pick:hover{background:var(--hover)}}
+.mdbg-f{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.mdbg-f .k{padding-inline-start:.25rem;font-size:.75rem;font-weight:700;color:var(--muted-fg)}
+.mdbg-f .field{font-size:.9375rem}
+.mdbg-card .mdbg-f .field{background:var(--bg)}
+.mdbg-form .hint{margin-top:0}
+.mdbg-form .hint:empty{display:none}
+.mdbg-run{margin-top:.875rem}
+.mdbg-run .mdbg-acts .btn{flex:1 1 auto}
+.mdbg-job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .75rem;align-items:center}
+.mdbg-job .prog{grid-column:1/-1}
+.mdbg-job p{font-size:.8125rem;color:var(--muted-fg)}
+.mdbg-sum{margin:1rem .5rem .625rem}
+.mdbg-sum:empty{display:none}
+.mdbg-sum .n{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem;font-weight:700}
+.mdbg-sum .n b{font-size:1.5rem;font-weight:400}
+.mdbg-sum .muted{font-size:.875rem;text-wrap:pretty}
+
+/* hit list: rows are placed by memdbg.js, 2.75rem each (the script reads the same number) */
+.mdbg-res{border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.mdbg-hd,.mdbg-hit .m{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem;align-items:center}
+.mdbg-res.c2 .mdbg-hd,.mdbg-res.c2 .mdbg-hit .m{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media (max-width:359px){.mdbg-hd,.mdbg-hit .m{gap:.375rem}.mdbg-res .mdbg-hit .m{font-size:.75rem}} /* an 11-digit address still fits its column */
+.mdbg-hd{padding:.5rem 1rem .5rem 3rem;border-bottom:1px solid var(--border);font-size:.75rem;font-weight:700;color:var(--muted-fg)}
+.mdbg-hits{position:relative;max-height:min(52svh,26rem);overflow-y:auto;overscroll-behavior:contain}
+.mdbg-hits .pad{position:relative}
+.mdbg-hit{position:absolute;top:0;left:0;right:0;height:2.75rem;display:flex;align-items:center;gap:.25rem;padding:0 1rem 0 .25rem}
+.mdbg-hit .tick{margin:0}
+.mdbg-hit .m{flex:1;min-width:0;height:100%;font-size:.8125rem;text-align:start;touch-action:manipulation}
+.mdbg-hit .m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdbg-res.c2 .mdbg-hit .v{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.75rem;line-height:1.2} /* region+offset: two lines fit the 2.75rem row */
+.mdbg-hit .p{color:var(--muted-fg)}
+/* module+offset under the address; cut at its start when it is too long (direction: the ellipsis goes where the text begins): the offset is what tells hits apart */
+.mdbg-hit .a small{display:block;font-size:.6875rem;line-height:1.15;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+[dir=rtl] .mdbg-hit .a small{text-align:right}
+.mdbg-res.c2 .mdbg-hit .a.w{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.75rem;line-height:1.2} /* a path's start: module+offset */
+.mdbg-hit .v.chg{color:var(--warn)}
+.mdbg-hit.on{background:var(--press)}
+.mdbg-hit .sk{margin-inline-start:3rem}
+@media (hover:hover){.mdbg-hit:hover{background:var(--hover)}}
+
+/* selection: a bar in the flow above its list (never over a row); its box lines up with the rows' boxes */
+.mdbg-sel{display:flex;align-items:center;gap:.375rem;min-height:3rem;margin-bottom:.5rem;padding:.25rem .375rem .25rem .25rem;border-radius:var(--radius-lg);background:var(--surface)}
+.mdbg-all{flex:1;display:flex;align-items:center;gap:.5rem;min-width:0;min-height:2.5rem;padding:0 .5rem;border-radius:.75rem;color:var(--muted-fg);text-align:start;touch-action:manipulation}
+.mdbg-all[aria-checked=true],.mdbg-all[aria-checked=mixed]{color:var(--fg)}
+.mdbg-all svg.i{width:1.5rem;height:1.5rem;flex-shrink:0}
+.mdbg-all .n{min-width:0;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.mdbg-sel>.btn{flex-shrink:0}
+.p-table .mdbg-sel{margin:.75rem 0 0}
+.p-table .mdbg-all{padding-inline-start:.625rem}
+
+/* address table */
+.view .pg .mdbg .list:not(.opts){display:flex} /* one column on every screen: a table reads top to bottom */
+.mdbg-tl{margin-top:.75rem}
+.mdbg-tacts{display:grid;grid-template-columns:1fr 1fr}
+.mdbg-tacts .btn:first-child{grid-column:1/-1}
+@media (min-width:600px){.mdbg-tacts{display:flex}.mdbg-tacts .btn:first-child{grid-column:auto}}
+.mdbg-te{gap:.375rem;padding-inline:.375rem 1rem}
+.mdbg-te .tick{margin:0}
+.mdbg-te .s{font-family:var(--mono);font-size:.75rem}
+.mdbg-te .d{color:var(--warn);font-weight:700}
+.mdbg-te .end{max-width:60%}
+/* phone: name and address get the full width, the value and its switch go on a line of their own under them */
+@media (max-width:599px){
+  .mdbg-te{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem .375rem}
+  .mdbg-te>.tick{grid-row:1/3}
+  .mdbg-te>.end{grid-column:2;max-width:none;gap:.625rem}
+  .mdbg-te .mdbg-val{flex:1;max-width:none;text-align:start}
+}
+.mdbg-te.frz{box-shadow:inset .25rem 0 0 var(--warn)}
+.mdbg-te .fz{width:1rem;height:1rem;color:var(--warn)}
+.mdbg-val{min-width:3rem;max-width:8.5rem;height:2.25rem;padding:0 .625rem;border-radius:.625rem;background:var(--surface-2);color:var(--fg);font-size:.875rem;text-align:end;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;touch-action:manipulation}
+.mdbg-val.chg{animation:mdbg-chg .8s ease-out}
+@keyframes mdbg-chg{from{color:var(--warn)}}
+
+/* what the debugger keeps writing, always in sight */
+.mdbg-frz{position:sticky;z-index:25;top:calc(var(--head) + var(--safe-t) + .5rem);display:flex;align-items:center;gap:.625rem;margin-top:.75rem;padding:.5rem .5rem .5rem 1rem;
+  border-radius:1.5rem;background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--popover);box-shadow:var(--shadow);color:var(--warn);font-size:.9375rem;font-weight:700;line-height:1.3}
+.mdbg-frz span{flex:1;min-width:0}
+.mdbg-frz .btn{color:var(--fg);flex-shrink:0}
+
+/* memory viewer */
+/* phone: the field gets the whole width (its text was cut beside two buttons); Go and Regions, then Modules and Dump share the rows under it */
+.mdbg-go{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-items:end}
+.mdbg-go .mdbg-f{grid-column:1/-1}
+.mdbg-go .btn{height:3.25rem}
+@media (min-width:600px){.mdbg-go{grid-template-columns:minmax(0,1fr) repeat(4,auto)}.mdbg-go .mdbg-f{grid-column:auto}}
+.mdbg-more{height:1px} /* the table's end: more rows are drawn when it scrolls into view */
+/* memory dump sheet: the file's name wraps (title id, module, two addresses) */
+.mdbg-dn{margin:0 0 .5rem;font-size:.8125rem;overflow-wrap:anywhere}
+.mdbg-dump .mdbg-job{margin-bottom:.5rem}
+.mdbg-df .t{overflow-wrap:anywhere;font-size:.875rem}
+.mdbg-dump .list+.mdbg-acts{margin-top:.5rem}
+.p-mem .mdbg-card+.list{margin-top:1rem}
+.mdbg-regs .s{font-size:.8125rem}
+.mdbg-regs .d{margin-top:.125rem;font-size:.8125rem}
+.mdbg-go+.hint:empty{display:none}
+.mdbg-view{margin-top:1rem}
+.mdbg-live{display:inline-flex;align-items:center;justify-content:flex-end;gap:.625rem;margin-inline-start:auto;font-size:.9375rem;font-weight:700;color:var(--muted-fg)}
+.mdbg-hex{margin-top:.75rem;padding:.5rem;border-radius:var(--radius-lg);background:var(--surface);overflow-x:auto;font-size:.75rem}
+.mdbg-hex .ln{display:flex;align-items:center;gap:.5rem;white-space:nowrap;width:max-content;margin:0 auto}
+.mdbg-hex .a{min-width:6.5em;text-align:end;color:var(--muted-fg)}
+.mdbg-hex .hx{display:flex}
+.mdbg-hex .b{width:1.75em;height:2.5em;border-radius:.25rem;text-align:center;touch-action:manipulation}
+.mdbg-hex .b.nr{color:var(--muted-fg);opacity:.5}
+.mdbg-hex .b.chg{background:var(--warn-bg);color:var(--warn)}
+.mdbg-hex .b.sel{background:var(--fg);color:var(--on-fg)}
+.mdbg-hex .tx{color:var(--muted-fg);white-space:pre}
+.mdbg-where{margin:.5rem .5rem 0;font-size:.75rem;color:var(--muted-fg);overflow-wrap:anywhere}
+.mdbg-cols{display:grid;grid-template-columns:minmax(0,1fr);column-gap:1.5rem}
+.mdbg-cols .hdr{margin-top:1.25rem}
+.mdbg .kv .row{min-height:2.75rem;padding-block:.375rem}
+.mdbg .kv .row .t{font-size:.9375rem}
+
+/* Desktop: scan and table side by side (the two that are used together); the viewer beside its inspector */
+@media (min-width:900px){
+  .mdbg-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.5rem;align-items:start}
+  .mdbg[data-pane=scan] .p-table,.mdbg[data-pane=table] .p-scan{display:block}
+  .mdbg[data-pane=mem] .p-mem,.mdbg[data-pane=find] .p-find{grid-column:1/-1}
+  .mdbg-cols{grid-template-columns:auto minmax(18rem,1fr)}
+  .mdbg-cols .hdr{margin-top:.75rem}
+  .mdbg-hits{max-height:min(58svh,34rem)}
+}
+
+/* ---- Desktop workbench (>= 1024 px; memdbg.js builds it, phones and narrow windows keep everything above) ----
+   DynaDbg's layout (sidebar, data table, status line) made of the Files tab's desktop parts, which are global in files.css:
+   .fm-top/.fm-tools/.fm-vseg, .fm-side/.fm-drives/.fm-sh, .fm-fl/.fm-f2, .fm-lh + .fm-list.rows .fm-r with its .cb and .col,
+   .fm-kv/.fm-pv-*, .fm-foot/.fm-lock, .fm-menu. Only columns and a few memdbg pieces are defined here. */
+.mdbg{--fm-list:var(--bg)}
+:root[data-theme=light] .mdbg{--fm-list:var(--surface)}
+@media (min-width:1024px){
+  /* the debugger is the page: edge to edge under the header (the page's side padding and main's bottom padding given back)
+     and down to the window's foot; its parts are split by hairlines only */
+  .view:has(.mdbg.desk){padding-top:0}
+  .stage:has(>.pg>.mdbg.desk){overflow-x:visible}
+  .mdbg.desk{display:flex;flex-direction:column;height:calc(100svh - var(--head) - var(--safe-t));min-height:30rem;
+    margin:0 calc(-1 * max(1.5rem,4vw,var(--safe-r))) -5.25rem calc(-1 * max(1.5rem,4vw,var(--safe-l)))}
+}
+.dk{flex:1;min-height:0;display:flex;flex-direction:column}
+/* the status line keeps its text above the site's readings pill, which floats over the page's foot */
+.dk .fm-foot{align-items:baseline;min-height:0;padding-top:.5rem;padding-bottom:calc(3.75rem + var(--safe-b))}
+.dk-t{font-size:.9375rem;font-weight:600;line-height:1.25;white-space:nowrap} /* a panel's name in its toolbar, as Files' crumbs */
+.dk .fm-top{gap:.75rem;padding:.5rem .625rem;border-bottom-width:1px}
+.dk .fm-crumbs{flex-shrink:0}
+.dk .fm-crumbs h1.cr{margin:0}
+.dk-proc{display:flex;align-items:center;gap:.625rem;min-width:0;margin-inline-start:auto}
+.dk-proc .thumb{width:2rem;height:2rem;border-radius:.5rem}
+.dk-proc .thumb.none svg.i{width:1.125rem;height:1.125rem}
+.dk-proc .tx{display:flex;flex-direction:column;min-width:0}
+.dk-proc .t{font-size:.875rem;font-weight:600;line-height:1.2}
+.dk-proc .s{font-size:.75rem;line-height:1.25;color:var(--muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-frz{margin-inline-start:auto}
+.dk-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.desk .mdbg-att{flex:1;display:grid;place-items:center;padding:1.5rem;overflow:auto;background:var(--fm-list)}
+.desk .mdbg-att .list,.desk .mdbg-att .empty{background:none}
+.desk .mdbg-body{flex:1;min-height:0;margin:0;display:flex;flex-direction:column}
+.desk .mdbg-panes{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch} /* not the 900 px two-column grid above */
+.desk .mdbg-pane{flex:1;min-height:0}
+.mdbg.desk .p-table{display:none}
+.mdbg.desk[data-pane=scan] .p-scan,.mdbg.desk[data-pane=mem] .p-mem,.mdbg.desk[data-pane=find] .p-find{display:grid}
+.mdbg.desk[data-pane=regions] .p-regions{display:flex;flex-direction:column}
+.dk-split{grid-template-columns:17rem minmax(0,1fr)}
+.dk-memg{grid-template-columns:minmax(0,1fr) 18.5rem}
+.dk-mainp{min-width:0;min-height:0;display:flex;flex-direction:column}
+.dk-view{flex:1;min-height:0;display:flex;flex-direction:column}
+.dk .fm-tools{padding-top:.5rem;min-height:3rem}
+.dk-cnt{font-size:.8125rem;color:var(--muted-fg);white-space:nowrap}
+.dk-cnt b{font-weight:700;color:var(--fg)}
+.dk-bdg:empty{display:none}
+.dk-none{flex:1;display:grid;place-items:center;padding:1rem .75rem;background:var(--fm-list)}
+.dk-none .empty{background:none}
+.dk .seg.fm-vseg button{flex:0 0 auto;font-size:.875rem;font-weight:600} /* text tabs: the weight of Files' crumbs and places */
+.dk .fm-vseg .cn{min-width:1.125rem;font:400 .75rem var(--mono);opacity:.75}
+
+/* sidebar: Files' column; the form scrolls, the scan buttons stay at its foot */
+.dk .fm-side{background:none}
+/* one left edge in the sidebar: section labels, field labels, fields, boxes and notes */
+.dk .fm-drives{gap:0;padding:0 .375rem}
+.dk-sec{display:flex;flex-direction:column;gap:.5rem;padding-bottom:.75rem}
+.dk-sec .fm-sh{margin-inline:0}
+.dk .fm-drives>.mdbg-form>.help{padding:.5rem 0 .25rem;font-size:.8125rem}
+.dk .fm-fl{font-weight:600}
+.dk .fm-fl .field{height:2.5rem;font-size:.9375rem;font-weight:500} /* the value regular, as any .field; only the label is semibold */
+.dk .fm-fl .field.mono{font-weight:400}
+.dk .fm-fl .field.mono{font-size:.875rem}
+.dk .field:disabled,.dk .field.pick:disabled{opacity:.45;cursor:default}
+.dk .field.pick{display:flex;align-items:center;gap:.5rem;padding:0 .75rem 0 1rem;text-align:start;cursor:pointer}
+.dk .field.pick .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.dk .field.pick .chev{transform:rotate(90deg);color:var(--muted-fg)}
+.dk .hint{margin:0;font-size:.8125rem}
+.dk .hint:empty{display:none}
+.dk .fm-filters .seg button{height:2rem;padding:0 .5rem;font-size:.875rem}
+.dk-note{padding:0;font-size:.8125rem;line-height:1.4;text-wrap:pretty}
+.desk .mdbg-run{display:flex;flex-direction:column;gap:.5rem;flex-shrink:0;margin:0;padding:.75rem .375rem .375rem;border-top-width:1px}
+.desk .mdbg-run .fm-f2{display:flex;flex-wrap:wrap;gap:.5rem} /* Undo and New scan side by side, one under the other when a language's words are long */
+.desk .mdbg-run .fm-f2 .btn{flex:1 1 auto;padding:0 .875rem}
+/* checkboxes: Files' .cb (scoped to its rows there), with a dash for "either" */
+.dk .cb{display:grid;place-items:center;width:1.125rem;height:1.125rem;flex-shrink:0;padding:0;border-radius:.3125rem;box-shadow:inset 0 0 0 2px var(--muted-fg);color:transparent;
+  transition:background-color .12s,box-shadow .12s}
+.dk .cb svg.i{width:.875rem;height:.875rem}
+.dk .cb[aria-checked=true],.dk .cb[aria-checked=mixed]{background:var(--fg);box-shadow:none;color:var(--on-fg)}
+.dk .cb[aria-checked=mixed] svg.i{display:none}
+.dk .cb[aria-checked=mixed]::after{content:"";width:.5rem;height:2px;border-radius:1px;background:var(--on-fg)}
+.dk .cb:disabled{opacity:.45}
+/* the boxes line up with the labels; the hover tint reaches out, as far as the sidebar's own padding (.fm-drives: .375rem), not past it:
+   .5rem made the form 2px wider than its column, which drew a horizontal scrollbar under it */
+.dk-cbs{display:grid;grid-template-columns:1fr 1fr;gap:0 .5rem;margin-inline:-.375rem}
+.dk-cbx{display:flex;align-items:center;gap:.625rem;min-width:0;height:2rem;padding:0 .375rem;border-radius:.5rem;font-size:.875rem;font-weight:600;text-align:start}
+.dk-cbx .l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-cbx:disabled{opacity:.45;cursor:default}
+@media (hover:hover){.dk-cbx:not(:disabled):hover{background:var(--hover)}}
+
+/* tables: the Files list. Our scroller (.scr), not .fm-body (a size container whose rules hide Files' own cells) */
+.dk .fm-list.rows{border-radius:0}
+.scr{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--fm-list);scrollbar-width:thin;scrollbar-color:var(--tonal-on) transparent}
+.desk .mdbg-res{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:0;background:var(--fm-list);overflow:visible}
+.desk .mdbg-hits{flex:1;max-height:none;scrollbar-width:thin;scrollbar-color:var(--tonal-on) transparent}
+/* a virtual list's header sits outside its scroller: both keep the same scrollbar gutter, so the columns line up */
+.desk .mdbg-res>.fm-lh{overflow:hidden}
+.desk .mdbg-res>.fm-lh,.desk .mdbg-hits{scrollbar-gutter:stable}
+.desk .mdbg-hits .pad{border-radius:0;overflow:visible}
+.mdbg .fm-lh,.mdbg .fm-list.rows .fm-r{grid-template-columns:var(--cols)}
+.mdbg .fm-lh{border-top-width:1px}
+.mdbg .fm-lh>.cb,.mdbg .fm-r>.cb{opacity:1}
+.desk .mdbg-hit.fm-r{height:2.75rem;min-height:0}
+.mdbg .fm-r>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdbg .fm-r{font-size:.9375rem}
+.mdbg .fm-r .mono{font-size:.8125rem}
+.mdbg .fm-r :is(.d,.p,.n),.mdbg .mu{color:var(--muted-fg)}
+.mdbg .fm-r .e{text-align:end}
+/* a bar at the row's start: the cursor (--fg, as Files' .focus), a frozen entry (--warn), the newest History step */
+.mdbg .fm-list.rows .fm-r:is(.cur,.frz,.now){--bar:var(--fg);box-shadow:inset .1875rem 0 0 var(--bar)}
+.mdbg .fm-list.rows .fm-r+.fm-r:is(.cur,.frz,.now){box-shadow:inset .1875rem 0 0 var(--bar),inset 0 1px 0 var(--border)}
+[dir=rtl] .mdbg .fm-list.rows .fm-r:is(.cur,.frz,.now){box-shadow:inset -.1875rem 0 0 var(--bar),inset 0 1px 0 var(--border)}
+.mdbg .fm-list.rows .fm-r.frz{--bar:var(--warn)}
+.mdbg .fm-list.rows .fm-r .mn{display:grid;justify-self:center;color:var(--muted-fg)}
+.mdbg .fm-r:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ring)}
+.vc{display:flex;align-items:center;height:100%}
+.vc .v{max-width:100%;height:2rem;margin-inline-start:-.375rem;padding:0 .375rem;border-radius:.375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;color:var(--fg)}
+@media (hover:hover){.vc .v:hover{background:var(--hover)}}
+.vc .v.chg,.mdbg .fm-r.frz .vc .v{color:var(--warn)}
+.vc .v.nul{color:var(--muted-fg)}
+.mdbg .fm-r .field{height:2rem;padding:0 .5rem;border-radius:.5rem;font-size:.8125rem}
+/* column widths: the sums (with Files' .75rem gaps and 1rem padding) fit the main column from 1024 px; wider tables scroll */
+.desk .p-scan .mdbg-res{--cols:1.25rem 3rem 8.5rem minmax(9rem,1.5fr) minmax(6rem,1fr) minmax(6rem,1fr) 2rem}
+.desk .p-find .mdbg-res{--cols:1.25rem 3rem 8.5rem minmax(9rem,1.5fr) minmax(8rem,1fr) 6rem 2rem} /* 6rem: an offset, or a path's "Stale" badge */
+.desk .p-find .mdbg-res.np{--cols:1.25rem 3rem 8.5rem minmax(9rem,1fr) 2rem}
+.desk .p-find .np :is(.fm-lh,.fm-r)>:is(:nth-child(5),:nth-child(6)){display:none}
+.desk .rg{--cols:minmax(12rem,1.5fr) 9rem 9rem 6rem 4rem 7rem 2rem}
+.rg .fl{display:flex;gap:.25rem}
+.mdbg .fm-lh .col{font:inherit}
+.mdbg .fm-lh .col:not(.on) .ar{display:none} /* the arrow on the sorted column only, as Files */
+.rg .fm-lh .col[data-k=size]{justify-content:flex-end;margin-inline:0 -.375rem}
+.p-regions .dk-cnt{margin-inline-start:.25rem}
+.p-regions .fm-tools .grp.end{flex-wrap:wrap;gap:.5rem}
+.p-regions .fm-search{flex:0 0 auto;width:13rem}
+.p-regions .fm-search:focus-within,.p-regions .fm-search:has(.field:not(:placeholder-shown)){width:16rem}
+.p-regions .fm-search .field{padding-inline-end:.875rem} /* no filter button inside, as Files has */
+
+/* address table (Scanner > Bookmarks) and History: plain rows (1024 entries at most); long cells wrap */
+.dk-entries{--cols:1.25rem 3.25rem minmax(5rem,.7fr) 8rem minmax(8rem,2fr) 5.5rem minmax(4.5rem,.7fr) 9rem 2rem}
+.dk-entries :is(.fm-lh,.fm-r){min-width:54.5rem}
+.dk-entries .fm-r>:is(.lb,.a,.d,.ty){padding-block:.375rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.dk-entries .fm-r>.sw{justify-self:center}
+.dk-entries .fm-r .a.bad{color:var(--destructive)}
+.dk-entries .fm-r .d{display:flex;align-items:center;gap:.375rem}
+.dk-entries .fm-r .d svg.i{width:.875rem;height:.875rem;flex-shrink:0}
+.dk-entries .fm-r .vc{justify-content:flex-end}
+.dk-entries .fm-r .vc .v{margin-inline:0 -.375rem}
+.dk-drop{max-width:100%;padding:0 .25rem 0 .625rem}
+.dk-drop .v{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-drop .chev{transform:rotate(90deg);width:1rem;height:1rem}
+.dk-hist{--cols:2rem 6.5rem 5rem minmax(6rem,1fr) minmax(5rem,1fr) minmax(6rem,1.2fr) 5.5rem 4.5rem 5rem}
+.dk-hist :is(.fm-lh,.fm-r){min-width:53.5rem}
+.dk-hist .fm-r>*{padding-block:.375rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.dk-hist .st{font-weight:600}
+.dk-hist .e{display:flex;align-items:center;justify-content:flex-end;gap:.375rem}
+
+/* memory viewer: go-to (Files' search look), the hex grid on --fm-list, the inspector like Files' details panel */
+.dk-goto{flex-wrap:nowrap}
+.dk-goto .fm-fl{flex:1;max-width:28rem}
+.dk .dk-goto .field{height:2rem;padding:0 .875rem;border-radius:9999px;border-color:transparent;background:var(--hover);font-size:.875rem}
+.dk .dk-goto .field:focus{border-color:var(--input);background:var(--fm-list)}
+.dk .btn[aria-pressed=false] .dot{background:var(--muted-fg)}
+.p-mem .dk-mainp>.hint{padding:0 1rem .5rem}
+.dk-hexp{flex:1;min-height:0;overflow:auto;padding:0 1rem .5rem;background:var(--fm-list);scrollbar-width:thin;scrollbar-color:var(--tonal-on) transparent}
+.desk .mdbg-hex{width:max-content;margin:0;padding:0;border-radius:0;background:none;overflow:visible;font:400 .8125rem/1.5rem var(--mono);font-variant-numeric:tabular-nums}
+.desk .mdbg-hex:focus-visible{outline:none}
+.desk .mdbg-hex .ln{display:flex;align-items:center;gap:.625rem;width:auto;height:1.5rem;margin:0}
+.desk .mdbg-hex .ln:nth-child(4n+1){box-shadow:inset 0 -1px 0 var(--border)}
+.desk .mdbg-hex .ln.hd{position:sticky;top:0;z-index:1;height:2.25rem;background:var(--fm-list);font:700 .8125rem/2.25rem var(--sans);color:var(--muted-fg)}
+.desk .mdbg-hex .hd .b{font:400 .75rem/2.25rem var(--mono)}
+.desk .mdbg-hex .ln.hd :is(.a,.b,.tx){height:2.25rem;line-height:2.25rem} /* the column names on one baseline */
+.desk .mdbg-hex .a{width:8.5rem;min-width:0;text-align:start;color:var(--muted-fg)}
+.desk .mdbg-hex .hx>:nth-child(8){margin-inline-end:.5rem}
+.desk .mdbg-hex .b{width:1.625rem;height:1.375rem;border-radius:.375rem;line-height:1.375rem;text-align:center}
+.desk .mdbg-hex .b.z:not(.sel,.chg){color:var(--muted-fg);opacity:.55}
+.desk .mdbg-hex .b.nr{opacity:.4}
+@media (hover:hover){.desk .mdbg-hex .ln:not(.hd) .b:not(.sel):hover{background:var(--press)}}
+.desk .mdbg-hex:focus-visible .b.sel{box-shadow:0 0 0 2px var(--ring)}
+.desk .mdbg-hex .tx mark{border-radius:2px;background:var(--fg);color:var(--on-fg)}
+.md-insp{display:flex;flex-direction:column;gap:.625rem;min-height:0;padding:.75rem .875rem 1rem;overflow-y:auto;border-inline-start-width:1px;scrollbar-width:thin}
+.md-insp>*{flex-shrink:0} /* it scrolls; nothing in it is squeezed */
+.md-insp .fm-pv-name:empty,.md-insp .fm-pv-sub:empty{display:none}
+.md-insp .fm-sh{margin:.5rem 0 0}
+.md-insp .fm-kv{gap:.375rem .75rem;font-size:.8125rem}
+.md-insp .fm-kv dd.mono{font-size:.8125rem}
+.md-insp .fm-kv dd button{max-width:100%;padding:0 .25rem;margin-inline-end:-.25rem;border-radius:.375rem;text-align:end;overflow-wrap:anywhere}
+@media (hover:hover){.md-insp .fm-kv dd button:hover{background:var(--hover)}}
+.md-insp .fm-kv .lnk{text-decoration:underline;text-underline-offset:.1875rem}
+@media (max-width:1279.98px){.dk-split{grid-template-columns:16rem minmax(0,1fr)}.dk-memg{grid-template-columns:minmax(0,1fr) 16rem}.desk .mdbg-hex .b{width:1.5rem}.desk .mdbg-hex .ln{gap:.5rem}}
+
+/* popup menus from memdbg_desk.js (Files' menu): a radio choice ticks only the current one */
+.fm-menu.dk-menu [aria-checked=false] svg.i{visibility:hidden}
+.dk-hist .fm-lh>:nth-child(n+7),.dk-entries .fm-lh>:nth-child(7){text-align:end} /* number columns: the head over the figures */
