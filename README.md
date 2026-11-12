@@ -102,9 +102,11 @@ existing OnionHEN installation, and adds a large set of features of its own.
 - **Mouse pointer for the system UI**, and a glyph key and emoji on the system keyboard
 - **Visual Cheats Menu** — the running game's cheats in a menu over the game (**L1 + L3 + R3**)
 - **Controller tools** — light bar colours and animations, player lights, vibration test, console sound mirrored to the DualSense speaker
+- **DualShock 4 in PS5 games** (off by default) — a wireless DualShock 4 as the controller of PS5 games; see [DualShock 4 in PS5 games](#dualshock-4-in-ps5-games)
 - **Console tools** — power LED colour, buzzer, live hardware information, fan threshold from the Shell Menu
+- **Bluetooth headphones** (off by default) — the console's game and system sound on any Bluetooth headphones, earbuds or speaker, paired and connected from the Toolbox; see [Bluetooth headphones](#bluetooth-headphones)
 - **Error reports** — failed starts, crashes and failed imports are kept, scrubbed of IDs, and can be sent to the publisher's relay
-- **x5Guard™** — AniketosHEN's blockers, System UI Dumper and diagnostics: its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner, the System UI Dumper saves the PS5's own interface apps (never games) for developers, and Diagnostics reports what broke on a firmware; see [x5Guard™](#x5guard)
+- **x5Guard™** — AniketosHEN's blockers, System UI Dumper and diagnostics: its PlayStation Network Blocker (on by default) stops every PSN sign-in, connection and system update attempt and names what it stopped in a top banner, the Built-in DNS (off by default) keeps PlayStation's servers unreachable without the separate nanoDNS payload, the System UI Dumper saves the PS5's own interface apps (never games) for developers, and Diagnostics reports what broke on a firmware; see [x5Guard™](#x5guard)
 - **PIN lock** (off by default) — a PIN before the Toolbox, the Shell Menu and the HEN button menu open, for consoles children use; see [PIN lock](#pin-lock)
 - **Debug toggles** — the system's DevKit/TestKit info overlay and the "expired" banner
 - **Translations** — the Shell Menu, keyboard & mouse, Payload Manager, HEN Update Manager and the other new pages in all 14 language catalogs
@@ -134,13 +136,13 @@ The first page has one row per area:
 | Page | What it contains |
 |---|---|
 | **Console** | *Console information* (name, model, masked serial / IDPS / PSID shown only after a confirmation, firmware, kernel, processor and clocks, disc drive, swap, RAM, disk, uptime, IP), *Hidden apps* (bring back apps hidden with *Hide App*; *Filter hidden apps* switches the Home filter off without emptying the list), *Power* (Rest Mode, reboot, power off), *Fan* (manual temperature threshold, with CPU/SoC temperature and fan duty), *Power light* (white, blue, orange), *Buzzer* |
-| **Controller** | Light bar colour and a second colour for pulses, brightness, animations (breathing, pulse, rainbow, fast spectrum, neon wave), player lights, vibration test and strength, console sound mirrored to the DualSense speaker with volume, restore |
+| **Controller** | Light bar colour and a second colour for pulses, brightness, animations (breathing, pulse, rainbow, fast spectrum, neon wave), player lights, vibration test and strength, console sound mirrored to the DualSense speaker with volume, DualShock 4 in PS5 games, restore |
 | **Home screen** | *Background*: looping video (with optional sound), still picture, effects (dim, haze, vignette, edges), PlayStation-symbol particles and their count, optionally behind Settings and system screens too · *Clock and date* · *Tabs* (Games and Media names and icons, up to two custom tabs that can be created, renamed, shown or hidden, reordered and deleted) · *Game tiles* (circular, corner rounding, custom game icons) · *Profile* (custom avatar, status dot) |
 | **System look** | Global theme (one colour and animation for every themed surface), system background, focus outlines, interface panels, system icon colour (Home screen; not yet supported on Settings screen icons), toggle-switch style (Indicator, Classic, Metal, Skull, Indicator Light or the system's own), HEN button icon in Home's top bar (the AniketosHEN logo, or a toolbox icon in the system's own style like Search and Settings beside it), custom font |
 | **Overlays** | *Home Screen OSD* (frame rate, viewport, CPU/SoC temperature, fan, RAM used and free, disk, system software, uptime, IP; refresh rate, FPS precision, size, units, corner) and the in-game *Performance OSD* (FPS, CPU per core, GPU, memory, fan, IP; background, position) |
 | **Keyboard** | Mouse control of the system UI, glyph key and emoji on the system keyboard |
 | **Debug** | DevKit/TestKit System Info overlay, "expired" banner |
-| **Shell Menu look** | Menu style — **Apparition** (default), **Akari**, **Anomaly** or **Sweety** (the console's own pop-up) — light or dark mode, colours, gradient, colour animation, menu motion (easing), border, scale, width, position, text, opacity, L1+R3 hint |
+| **Shell Menu look** | Menu style — **Apparition** (default), **Akari**, **Anomaly** or **Sweety** (a Kabuki-style card with an icon rail, the console's glass focus and sounds) — light or dark mode, colours, gradient, colour animation, menu motion (easing), border, scale, width, position, text, opacity, L1+R3 hint |
 | **AniketosHEN** | PS5 customization master switch (turn the whole look back to stock while keeping the settings), refresh home, restart the system interface, restore default settings, unload AniketosHEN |
 
 Every colour is chosen with one colour slider: a rainbow track with white at
@@ -303,9 +305,12 @@ way:
   fonts) takes an upload from the phone or PC into that folder, which the
   menu then lists. Toolbox rows that need the controller or the TV (the
   Toolbox PIN lock, capturing a key, Package Installer) say **On PS5**.
+  The Shell Menu tab also shows a live preview of the menu as the TV draws
+  it with the current style and colours; tapping a row moves the cursor there.
 - **Files**: a file manager for internal storage and USB drives, with the
   system shown read-only: copy, move, rename, delete, new folders, search,
-  upload and download with progress, previews of pictures, videos and text,
+  upload and download with progress, create a zip from the chosen items and
+  unpack a zip, previews of pictures, videos and text,
   an editor for text files (`.txt`, `.ini`, `.cfg`, `.json`... up to 1 MB),
   and shortcuts to the usual folders (packages, homebrew, the AniketosHEN
   folders, the folders of the Home screen look: background videos and
@@ -347,6 +352,26 @@ cheats menu (a switch moved on the TV shows on the page too). Cheats change the
 running game's memory, so they can only be switched while that game runs and
 for the version they were made for; every cheat is off again when the game
 closes. The page also downloads the cheat collection.
+
+**Memory Debugger** (in Games) finds a value in the running game's memory the
+way Cheat Engine does: scan for a number (exact, greater, less, between, or an
+unknown starting value), change it in the game, scan again for what changed,
+increased or decreased, until one address is left. Kept addresses go into a
+table where a value can be changed or frozen (exact, may only go up, may only
+go down); the table can be exported and imported. The Memory view shows the
+memory around an address as hex with a data inspector, and accepts addresses
+such as `eboot+0x20` or `[0x10000]+8`; Find searches for byte patterns
+(`48 8B ?? 05`), text and pointers, in the game's data unless another place
+is chosen. **Pointer paths** finds chains of pointers that start in the game's
+program or one of its libraries and end at an address: a table entry made from
+one finds its value again after the game restarts, and so does an address
+typed as `module+offset`. **Modules** lists the program and its libraries with
+where they start and how big they are; addresses inside one are shown as
+`libc.prx+0x2a000`. **Dump** saves the memory between two addresses (a module,
+a region, any range up to 2 GB) to a file in `/data/AniketosHEN/memdbg/dumps`,
+with a Download button; memory that cannot be read is zeros in the file.
+Nothing is written to the game until a value is changed or frozen. It is for
+single-player games only.
 
 Packages and game images can be managed from the page too. It lists the
 `.pkg` files the HEN button's **Install packages** sees (`/data`, `/data/pkg`
@@ -473,11 +498,118 @@ notification says how many were new. What the team confirmed is remembered in
 `/data/AniketosHEN/dumps/sent.txt` and never sent again. Builds without a
 report server cannot send.
 
-[nanoDNS](https://github.com/drakmor/nanoDNS) (in the Payload Manager
-catalog) already keeps the console off PSN's servers; x5Guard™ is about the
-interface, so nobody signs in or starts an update by accident. It works only
-in memory while the HEN runs: nothing on the system is changed, and turning
-the shield off restores the stock behaviour for apps opened afterwards.
+**Built-in DNS (nanoDNS)** (**Toolbox → x5Guard™**, off by default) is a small
+DNS server inside AniketosHEN, ported from
+[nanoDNS](https://github.com/drakmor/nanoDNS) by drakmor, so the separate
+`nanodns.elf` payload is not needed any more. It listens on `127.0.0.1`,
+port 53 (and on `::1`): set the console's DNS to `127.0.0.1` in the PS5's
+network settings, the same as for nanoDNS. A name that matches the rules file
+gets the address written there: PlayStation's servers get `0.0.0.0`, so they
+cannot be reached, and every other record type of such a name gets an empty
+answer. The names in its exceptions and all other names are passed on to the
+upstream servers (1.1.1.1, 8.8.8.8 and 77.88.8.8 unless the file names
+others). The rules are in `/data/AniketosHEN/x5guard_dns.ini`, in nanoDNS's
+format; when that file does not exist yet, your `/data/nanodns/nanodns.ini` is
+copied, else nanoDNS's defaults are written. Turn the switch off and on after
+you edit it. If `nanodns.elf` is still running, port 53 is taken: a
+notification and the status row say so, and the built-in DNS takes over by
+itself once that payload is stopped. The page shows the state and how many
+requests came in and were blocked; each request is listed in
+`/data/AniketosHEN/x5guard_dns.log` (size-capped). Turning the switch off
+closes the server at once. While the HEN is not running nothing answers on
+`127.0.0.1`, so the console resolves no names at all.
+
+The DNS keeps the console off PSN's servers; the PlayStation Network Blocker
+is about the interface, so nobody signs in or starts an update by accident.
+x5Guard™ works only in memory while the HEN runs: nothing on the system is
+changed, and turning a shield off restores the stock behaviour for apps opened
+afterwards.
+
+### Bluetooth headphones
+
+**Toolbox → System & Hardware → Bluetooth headphones** plays the console's
+game and system sound on ordinary Bluetooth headphones, earbuds or a speaker
+(A2DP, SBC). It is a port of
+[HearBridge-PS5](https://github.com/X-F1REBALL-X/HearBridge-PS5) by
+X-F1REBALL-X into AniketosHEN, so no separate payload and no web page are
+needed. It is off by default.
+
+1. Turn on **Console sound on Bluetooth headphones**.
+2. Put the headphones in pairing mode and press **Search for headphones**.
+   The search takes about 12 seconds; what it finds appears on the page.
+3. Press the headphones in the list to pair and connect. The status row shows
+   what is happening (searching, pairing, playing, the battery when the
+   headphones report it).
+
+Paired headphones are remembered (up to 8): while the switch is on they
+connect again when they are switched on, and the page lets you connect
+another pair, disconnect, or forget one. While headphones play, **Volume up**
+and **Volume down** change the volume in steps of 5% and show it; it is
+remembered for each pair of headphones. Headphones with their own volume
+control (AVRCP absolute volume) are set that way, and the rows follow their
+volume buttons; for the others the sound is made quieter before it is sent.
+The TV keeps playing as well, and sound over Bluetooth arrives a little
+later than the picture, as with any Bluetooth headphones.
+
+**Bluetooth adapter** chooses the radio. *Automatic* uses a USB Bluetooth
+adapter when one is plugged in, and else the console's own Bluetooth. The
+console's Bluetooth is shared with the controllers, so a controller may take
+a moment longer to connect while headphones are searched for or connected; a
+USB adapter is used for the headphones alone. CSR8510 adapters work as they
+are. Realtek RTL8761BU adapters (TP-Link UB500 and the like) need their
+firmware: copy `rtl8761bu_fw.bin` and `rtl8761bu_config.bin` from
+[linux-firmware](https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/tree/rtl_bt)
+into `/data/AniketosHEN/bt_audio/firmware/` (AniketosHEN does not ship them).
+
+Turning the switch off closes the headphones link and the Bluetooth
+controller and stops the capture, and so does unloading the HEN; nothing on
+the system is changed and no system file is written. What each step did is in the util log
+(`[BTAUDIO]` lines), and `/data/AniketosHEN/bt_audio/diag.txt` lists the
+controller, the audio libraries and the USB devices that were found.
+
+### DualShock 4 in PS5 games
+
+A PS5 game does not accept a DualShock 4: the console hands it to the game as
+a controller that is not connected. Turn on **Shell Menu → Controller →
+DualShock 4 in PS5 games** (off by default) and every PS5 game or PS5
+homebrew app started from then on gets the DualShock 4 of each signed-in
+user as a connected standard controller: buttons, sticks, analog triggers,
+the touch pad and the motion sensors. Connect the DualShock 4 to the console
+as usual, under the user who plays. A notification says when the game has
+it. PS4 games already take a DualShock 4 and are left alone, and so is every
+DualSense.
+
+It is built in, with nothing to send and nothing to send again: the switch
+is followed while a game runs, a game that is already running gets it within
+about ten seconds, and it is designed to go on after rest mode and to work
+together with [Keyboard and mouse](#keyboard-and-mouse) in the same game
+(neither tested on a console yet). Switched off, the game's controller calls
+are put back as they were.
+
+What it does not do: **vibration does not work**, and a DualShock 4 has no
+adaptive triggers or haptics (a game's trigger effects are accepted and
+ignored); the game cannot set the light bar or use the controller's speaker.
+A DualShock 4 that drops out for a moment is shown to the game as connected
+with nothing pressed for up to 2.5 seconds before the game is told it is
+gone. Several DualShock 4s at once, one per signed-in user, are supported by
+the code but have not been tested, like the same feature in PoorDS4.
+
+How it works: ShellUI can read a DualShock 4 like any controller, so while
+the switch is on and a game runs, a thread of the HEN in ShellUI reads it
+through the system's own controller library and sends each sample to the
+game over the console's loopback interface (UDP `127.0.0.1:24454`). The
+daemon puts a small agent (`ds4_agent.elf`) into each started game; it
+points the game's own imports of the controller calls (state and queued
+reads, controller information, trigger effects) at itself and answers them
+for that user's controller with the samples. Everything is looked up by
+name at run time, nothing is firmware specific, no system file is changed.
+The daemon log (`[ds4]` lines) says how far it got: agent in the game,
+imports patched, samples arriving, first read answered; ShellUI's log
+(`[DS4]` lines) says which user holds a DualShock 4.
+
+It is a port of [PoorDS4](https://github.com/ItsBlurf/PoorDS4) by ItsBlurf
+(which builds on Ghostcontrol by StonedModder) into the HEN; the `PoorDS4`
+payloads are not needed and should not be loaded at the same time.
 
 ### Keyboard and mouse
 
@@ -602,8 +734,8 @@ otherwise GitHub.
 
 The **Visual Cheats Menu** (**Toolbox → Game Tools**, off by default) shows the running
 game's cheats over the game; open and close it with **L1 + L3 + R3**. It can
-be drawn in the classic style (`pui2`) or with the system's own widgets
-(`pui3`).
+be drawn in the classic style (`pui2`) or as a card in Kabuki's style
+(`pui3`; the system's own card when the Kabuki card cannot be drawn).
 
 ### External plugins
 
@@ -691,6 +823,7 @@ Both URLs can also be passed to CMake as `-DANIKETOSHEN_ISSUES_URL=…` and
 | `build/bin/util.elf` | Utility daemon |
 | `build/bin/daemon.elf` | Critical daemon |
 | `build/bin/kbm_agent.elf` | Keyboard and mouse agent, embedded by the daemon |
+| `build/bin/ds4_agent.elf` | DualShock 4 agent for PS5 games, embedded by the daemon |
 | `build/bin/shellui.elf` | Toolbox and Shell Menu injection payload |
 | `build/lib/*.a` | In-tree static libraries |
 
@@ -719,10 +852,17 @@ format. The release notes are the changes gathered in
 
 ### Tests
 
+The Memory Debugger has its own host tests (AddressSanitizer and UBSan), from
+its scan engine to its HTTP API over a fake game:
+
+```shell
+make -C source/memdbg test
+```
+
 Host tests cover settings, IPC, payload helpers, update manifest validation
 and signatures, the unpacker's update decisions,
 cheat parsers, relocation, Toolbox routing, migration, keyboard and mouse, the
-SPRX catalog, the plugin manager, the overlay and shared platform code:
+DualShock 4 bridge's sample and answer rules, the SPRX catalog, the plugin manager, the overlay and shared platform code:
 
 ```shell
 make -C source/util/tests clean
@@ -815,6 +955,10 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/dumps/rnps/<firmware>/` | x5Guard™ System UI Dumper: decrypted system app bundles and their `index.txt` |
 | `/data/AniketosHEN/dumps/sent.txt` | x5Guard™ System UI Dumper: SHA-1s of the bundles the team already received |
 | `/data/AniketosHEN/x5guard_diag.log` | x5Guard™ Diagnostics log of every lookup that missed (size-capped) |
+| `/data/AniketosHEN/x5guard_dns.ini` | x5Guard™ Built-in DNS rules, in nanoDNS's format: upstream servers, overrides, exceptions |
+| `/data/AniketosHEN/x5guard_dns.log` | x5Guard™ Built-in DNS: every request and what was answered (size-capped) |
+| `/data/AniketosHEN/x5guard_dns.json` | x5Guard™ Built-in DNS state and counters, shown on the Toolbox page |
+| `/data/AniketosHEN/bt_audio/` | Bluetooth headphones: paired headphones with their link keys (`paired.ini`, `headset.ini`), per-headphone settings (`prefs/`), the adapter choice, `diag.txt`, and `firmware/` for a Realtek USB adapter's files |
 | `/data/AniketosHEN/kstuff.elf` | Optional runtime override with priority over the embedded `kstuff` |
 | `/data/AniketosHEN/AniketosHEN.log` | Main runtime log |
 | `/data/AniketosHEN/AniketosHEN_crash.log`, `AniketosHEN_util_crash.log` | Preserved signal and backtrace logs |
@@ -901,6 +1045,8 @@ directory as it left it. Details are in
 │   ├── shellui/               Toolbox, Shell Menu and ShellUI hooks
 │   │   └── src/aniketos_*/    Our ShellUI code: aniketos_shell (features), aniketos_theme (look), aniketos_ui (shared helpers)
 │   ├── kbm_agent/             Keyboard and mouse agent injected into games
+│   ├── ds4_agent/             DualShock 4 agent injected into PS5 games (ported from PoorDS4)
+│   ├── bt_audio/              Bluetooth headphones: the engine ported from HearBridge-PS5 and its glue, built into util
 │   ├── i18n/                  Toolbox, Shell Menu and notification catalogs
 │   ├── unpacker/              Final AniketosHEN payload wrapper
 │   ├── libonion_*/            Shared in-tree libraries (settings, IPC, plugins, SPRX, KBM…)
@@ -963,7 +1109,7 @@ Everything that OnionHEN does not have is credited to its original authors:
   - **Akari** — [kernaltrap8/Akari](https://github.com/kernaltrap8/Akari), by kernaltrap8, original author **jordywastaken**; the order of the menu motion easings also follows Akari
   - **Anomaly** — the PS3 VSH menu by **Tazhys**, itself built on Akari
   - **Apparition** — [CF4x99/Apparition](https://github.com/CF4x99/Apparition), by **CF4x99**
-  - **Sweety** — the PS5 system's own pop-up menu, by Sony Interactive Entertainment
+  - **Sweety** — a card in the style of [Kabuki](https://github.com/stupiditytries/kabuki-ps5) by **stupiditytries**, drawn with the console's own font, icons, switches, glass focus and sounds; where it cannot be drawn, the PS5 system's own pop-up menu by Sony Interactive Entertainment
 - Toggle-switch styles, after switches published on [Uiverse.io](https://uiverse.io):
   Indicator and Indicator Light by **Admin12121**, Classic by **zanina-yassine**,
   Metal by **ashif_6672**; Skull is also from Uiverse.io (its author is not
@@ -987,6 +1133,10 @@ Everything that OnionHEN does not have is credited to its original authors:
 - [elfldr](https://github.com/ps5-payload-dev/elfldr) — John Törnblom; the private loader on port 9020 is built on its code; the external 9021 loader is not shipped
 - [kstuff-lite](https://github.com/EchoStretch/kstuff-lite) — EchoStretch, sleirsgoevy, and contributors; optional `kstuff.elf`
 - [ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus) — drakmor and contributors; unmodified 1.7beta11 `shadowmountplus.elf`, GPL-3.0, loaded after `kstuff`
+- [nanoDNS](https://github.com/drakmor/nanoDNS) — drakmor; x5Guard™'s Built-in DNS is a port of its code into the util daemon, GPL-3.0
+- [PoorDS4](https://github.com/ItsBlurf/PoorDS4) — ItsBlurf, building on [Ghostcontrol](https://github.com/StonedModder/Ghostcontrol-PS5-USB-Controller-Patcher) by StonedModder; DualShock 4 in PS5 games is a port of its controller bridge into the HEN (ShellUI, the daemon and an agent in the game), GPL-3.0-or-later
+- [Kabuki](https://github.com/stupiditytries/kabuki-ps5) — stupiditytries; the Kabuki-style ShellUI menus (card, veil and focus skins, the console's glass focus and sounds, one layout for the console and a PC preview) are a port of its code, GPL-3.0-or-later
+- [HearBridge-PS5](https://github.com/X-F1REBALL-X/HearBridge-PS5) — X-F1REBALL-X, with ZiZc3 (MediaTek fixes) and jamesst20 (USB adapters, Realtek uploader); Bluetooth headphones is a port of its code into the util daemon, GPL-3.0-or-later
 - [onionHEN-ftpsrv-plugin](https://github.com/OnionBuddies/onionHEN-ftpsrv-plugin) — optional external FTP server plugin based on drakmor/ftpsrv
 - [onionHEN-shadowmountplus-plugin](https://github.com/OnionBuddies/onionHEN-shadowmountplus-plugin) — optional external ShadowMount+ plugin based on Drakmor's project
 - [libhijacker](https://github.com/astrelsky/libhijacker) — astrelsky; process hijack and kernel R/W

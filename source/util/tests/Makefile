@@ -106,9 +106,12 @@ PROD_CXX_SRCS := \
 	$(UTIL_ROOT)/source/connect/saves_archive.cpp \
 	$(UTIL_ROOT)/source/connect/files_rules.cpp \
 	$(UTIL_ROOT)/source/connect/files_tree.cpp \
+	$(UTIL_ROOT)/source/connect/files_zip.cpp \
 	$(UTIL_ROOT)/source/update/update_manifest.cpp \
 	$(UTIL_ROOT)/source/update/update_signature.cpp \
 	$(UTIL_ROOT)/source/x5guard_diag_send.cpp \
+	$(UTIL_ROOT)/source/x5guard_dns.cpp \
+	$(UTIL_ROOT)/source/x5guard_dns_service.cpp \
 	$(UTIL_ROOT)/source/dump_upload_plan.cpp \
 	$(UTIL_ROOT)/source/connect/http_message.cpp \
 	$(UTIL_ROOT)/source/connect/router.cpp \
@@ -164,6 +167,7 @@ TEST_C_SRCS := \
 	test_report.c \
 	test_util_language.c \
 	test_hijack_retry.c \
+	test_bt_audio_engine.c \
 	stubs/host_stubs.c
 
 TEST_CXX_SRCS := \
@@ -201,10 +205,13 @@ TEST_CXX_SRCS := \
   test_logo_tint.cpp \
   test_web_icon.cpp \
   test_rco_names.cpp \
+  test_kit_skins.cpp \
   test_pin_lock.cpp \
   test_x5guard_policy.cpp \
   test_x5guard_diag.cpp \
   test_x5guard_dumper.cpp \
+  test_x5guard_dns.cpp \
+  test_bt_audio.cpp \
   test_dump_upload.cpp \
   test_connect_core.cpp \
   test_remote_toolbox_policy.cpp \
@@ -226,6 +233,7 @@ TEST_CXX_SRCS := \
 	test_fps_formula.cpp \
 	test_kbm_engine.cpp \
 	test_kbm_model.cpp \
+	test_ds4_bridge.cpp \
 	test_app_lifecycle.cpp \
 	test_sprx_loader.cpp \
 	test_sprx_catalog.cpp \
@@ -307,10 +315,18 @@ PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_xml.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/dynamic_ui_runtime.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/progress_auto_return.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/particle_sim.o
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/kit_skins.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/connect_core.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/remote_toolbox_policy.o
 PROD_C_OBJS += $(BUILD_DIR)/prod/third_party/qrcodegen.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_payload_catalog/version_compare.o
+
+# Bluetooth headphones: the engine's pure parts, as they are built for util.
+BT_AUDIO_ROOT := $(REPO_ROOT)/source/bt_audio
+BT_AUDIO_FLAGS := -I$(BT_AUDIO_ROOT)/engine -I$(BT_AUDIO_ROOT)/a2dp -I$(BT_AUDIO_ROOT)/bt
+BT_AUDIO_SRCS := a2dp/devclass.c a2dp/headset_ini.c a2dp/paired.c a2dp/sbc_enc.c \
+	bt/hci_cmd.c bt/smp_crypto.c engine/ctl.c engine/hsprefs.c engine/utf8.c engine/util.c
+PROD_C_OBJS += $(patsubst %.c,$(BUILD_DIR)/prod/bt_audio/%.o,$(BT_AUDIO_SRCS))
 
 TEST_C_OBJS := $(patsubst %.c,$(BUILD_DIR)/tests/%.o,$(TEST_C_SRCS))
 TEST_CXX_OBJS := $(patsubst %.cpp,$(BUILD_DIR)/tests/%.o,$(TEST_CXX_SRCS))
@@ -338,6 +354,13 @@ $(BUILD_DIR)/prod/third_party/cheat_support/%.o: $(THIRD_PARTY_ROOT)/cheat_suppo
 $(BUILD_DIR)/prod/source/cheats/cheat_engine_parser_shnext.o: $(UTIL_ROOT)/source/cheats/cheat_engine_parser_shnext.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(HOST_CC) $(CFLAGS) -Wno-unused-function -c -o $@ $<
+
+$(BUILD_DIR)/prod/bt_audio/%.o: $(BT_AUDIO_ROOT)/%.c | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CC) $(CFLAGS) $(BT_AUDIO_FLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/tests/test_bt_audio_engine.o: CFLAGS += $(BT_AUDIO_FLAGS)
+$(BUILD_DIR)/tests/test_bt_audio.o: CXXFLAGS += $(BT_AUDIO_FLAGS)
 
 $(BUILD_DIR)/prod/%.o: $(UTIL_ROOT)/%.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
@@ -404,6 +427,10 @@ $(BUILD_DIR)/prod/shellui/progress_auto_return.o: $(REPO_ROOT)/source/shellui/sr
 	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
 
 $(BUILD_DIR)/prod/shellui/particle_sim.o: $(REPO_ROOT)/source/shellui/src/aniketos_shell/home/particle_sim.cpp $(wildcard $(REPO_ROOT)/source/shellui/src/aniketos_shell/home/particle_presets/*.inc) | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
+
+$(BUILD_DIR)/prod/shellui/kit_skins.o: $(REPO_ROOT)/source/shellui/src/aniketos_ui/kit/skins.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
 

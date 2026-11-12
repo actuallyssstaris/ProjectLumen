@@ -60,6 +60,8 @@ Binary: `source/util/build/host-tests/onion-host-tests`
 | `test_ps5_settings_ui` | fluent XML builder + escaping |
 | `test_toolbox_route` | resource → page routing + dynamic cheat enabled-state and Kstuff descriptors |
 | `test_toolbox_i18n` | locale-key parity for toolbox groups (zh-Hans, en) |
+| `test_x5guard_dns` | x5Guard built-in DNS: nanoDNS rules file and its limits, mask matching against nanoDNS's matcher, DNS queries (truncated, compression loops, reserved labels, oversized, noise), answers, upstream reply checks, and the server over loopback with a fake upstream (taken port, takeover, timeout, no descriptor left open) |
+| `test_ds4_bridge` | DualShock 4 in PS5 games: controller identity, touch and stick rules for a sample, the neutral sample, the drop-out grace, datagram validation, and what the agent answers to state reads, queued reads and controller information (system interception wins) |
 | `test_onpress_policy` | page-scoped OnPress ownership, stock-page pass-through, unrelated-resource stability |
 
 ## Intentionally not host-tested

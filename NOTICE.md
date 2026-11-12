@@ -20,7 +20,21 @@ Most of the software in this repository was written before this fork, by:
 - **EchoStretch**, **sleirsgoevy** and contributors — kstuff-lite, embedded
   as `kstuff.elf`;
 - **drakmor** — ShadowMountPlus (based on ShadowMount by VoidWhisper),
-  embedded unmodified;
+  embedded unmodified; and nanoDNS (<https://github.com/drakmor/nanoDNS>),
+  from which x5Guard's built-in DNS (`source/util/source/x5guard_dns.cpp`,
+  `x5guard_dns_service.cpp`) is ported;
+- **ItsBlurf** — PoorDS4 (<https://github.com/ItsBlurf/PoorDS4>), from
+  which DualShock 4 in PS5 games (`source/include/onion/ds4_bridge.hpp`,
+  `source/ds4_agent`, `source/daemon/source/ds4_service.cpp`,
+  `source/shellui/src/aniketos_shell/controller/ds4_source.cpp`) is ported;
+  PoorDS4 is developed from **StonedModder**'s Ghostcontrol
+  (<https://github.com/StonedModder/Ghostcontrol-PS5-USB-Controller-Patcher>);
+- **X-F1REBALL-X** — HearBridge-PS5
+  (<https://github.com/X-F1REBALL-X/HearBridge-PS5>), from which the
+  Bluetooth headphones engine (`source/bt_audio`) is ported, with its
+  contributors **ZiZc3** (MediaTek scan pause and USB pipe fix) and
+  **jamesst20** (USB Bluetooth adapter path and Realtek ROM uploader, which
+  follows Linux's `btrtl` driver);
 - **kokke** — tiny-AES-c; **Jouni Malinen** — base64; **Vyacheslav Patkov** —
   hde64; **Ben Hoyt** — inih; **Dave Gamble** — cJSON; **Rich Geldreich** —
   miniz; **Igor Pavlov** — LZMA SDK; **Steve Reid**, **Brad Conte**,
@@ -28,6 +42,10 @@ Most of the software in this repository was written before this fork, by:
   **Jorge L. Rodriguez** — stb; **Miles Fogle** — msf_gif; the **Keystone**,
   **curl**, **OpenSSL**, **libpsl**, **zstd**, **zlib**, **BearSSL** and
   **isa-l_crypto** authors;
+- **stupiditytries** — Kabuki (<https://github.com/stupiditytries/kabuki-ps5>),
+  from which the ShellUI drawing kit (`source/shellui/include/aniketos_ui/kit`,
+  `source/shellui/src/aniketos_ui/kit`: painted skins, the UI3 glass focus,
+  system sounds, the layout backend) and the menus drawn with it are ported;
 - the Uiverse.io authors **Admin12121**, **zanina-yassine** and
   **ashif_6672**, whose switch designs the toggle styles redraw.
 
@@ -114,6 +132,59 @@ required by section 5(a) of the GPL, the modifications are:
   contributors), `stb/stb_image_resize2.h` (public domain, Jeff Roberts and
   Jorge L. Rodriguez) and `msf_gif/msf_gif.h` (MIT or public domain, Miles
   Fogle).
+
+- x5Guard's built-in DNS (Toolbox → x5Guard™ → Built-in DNS), a port of
+  drakmor's nanoDNS 0.4 (GPL-3.0, commit `fc48a51`) into the util daemon:
+  `source/util/source/x5guard_dns.cpp` and `x5guard_dns_service.cpp` carry its
+  notice and say what was changed (stricter packet checks, a matcher that
+  does not recurse, a Toolbox switch in place of a payload, a taken port
+  reported and retried). No nanoDNS binary is embedded.
+
+- Bluetooth headphones (Toolbox → System & Hardware → Bluetooth headphones),
+  a port of X-F1REBALL-X's HearBridge-PS5 1.4.0 (GPL-3.0-or-later, commit
+  `215abfc`) into the util daemon: every file under `source/bt_audio/engine`,
+  `bt` and `a2dp` carries its notice. Changed: it runs on a thread of the
+  util daemon behind a Toolbox switch instead of as its own payload, with
+  the HEN's log, notifications and settings; its web page and server, Home
+  tile, single-instance lock, backups, per-game sound profiles and debug
+  traces are left out; the capture authid is taken for the open only and put
+  back; its two volumes (the headset's and the software gain) are one volume
+  in the Toolbox; its files moved to `/data/AniketosHEN/bt_audio`. No HearBridge
+  binary and no adapter firmware is embedded.
+
+- DualShock 4 in PS5 games (Shell Menu → Controller), a port of ItsBlurf's
+  PoorDS4 0.2.0 (GPL-3.0-or-later, commit `aa568a5`): the files named above
+  carry its notice. Kept: which controller calls of the game are answered
+  and how (state and queued reads, controller information, trigger
+  effects), how a DualShock 4 is told from a DualSense, what a sample
+  becomes for a PS5 game and how a controller that drops out is bridged
+  over. Changed: the controller is read by the HEN's own code in ShellUI
+  instead of a thread injected into SceRemotePlay, and reaches the game as
+  datagrams on the loopback interface instead of through a supervisor that
+  copies memory between processes; the game side is an agent the daemon
+  injects at every game start behind a Shell Menu switch, with the HEN's
+  log and notification, instead of a payload that has to be sent and sent
+  again after rest mode; a handle's user is asked from `scePadGetHandle`
+  instead of read from libScePad's private client table by firmware
+  profile, so no firmware-specific offset or code pattern is left. Left
+  out: its loader and remote-syscall code, the status and stop payloads,
+  the diagnostics files, the recovery button combination and the vibration
+  relay (vibration does not work upstream either). No PoorDS4 binary is
+  embedded.
+
+- The Kabuki-style menus (Shell Menu → Sweety style, and the cheats menu), a
+  port of stupiditytries' Kabuki (GPL-3.0-or-later): every file under
+  `source/shellui/include/aniketos_ui/kit` and
+  `source/shellui/src/aniketos_ui/kit`, and
+  `source/shellui/src/aniketos_shell/shell_menu/sweety_layout.hpp`,
+  `sweety_panel.inc` and `source/shellui/src/aniketos_shell/games/cheats_layout.inc`
+  carry its notice. Kept: the painted skins, the console's UI3 glass focus
+  through anchors in system mode, the system sounds played by name, and the
+  idea of one layout drawn over a backend. Changed: the backend is our own
+  `PuiBackend` on the HEN's ShellUI module, and every menu falls back to the
+  console's own pop-up menu (and then to another style) when anything it
+  needs is missing at run time. Left out: its payload, loader, daemon and
+  broker. No Kabuki binary is embedded.
 
 The kernel-side helpers, the cheat engine, the plugin runtime and the loaders
 are as OnionHEN has them. Every OnionHEN name that was deliberately kept is
