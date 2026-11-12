@@ -26,6 +26,13 @@ bool light_menu_appearance() {
   return g_settings.vsh_menu_appearance == 1;
 }
 
+/* The menu's own text (titles, values, header and footer): white on the dark
+   menu, near-black ink on the light one. */
+Color menu_text_color() {
+  return light_menu_appearance() ? Color{0.10f, 0.11f, 0.13f, 1.0f}
+                                 : Color{1.0f, 1.0f, 1.0f, 1.0f};
+}
+
 /* Secondary text (hints and other notes beside an option): light on the
    dark menu, dark on the light one, so it stays readable in both. Use it
    for any such text added later. Button glyphs keep their own look. */
@@ -134,10 +141,9 @@ void panel_color(MonoObject *panel, Color color) {
       color = {1.0f, 1.0f, 1.0f, color.a};
     } else if (panel == s_widgets.body) {
       color = {0.84f, 0.85f, 0.87f, color.a};
-    } else if (panel == s_widgets.highlight ||
-               std::find(std::begin(s_widgets.highlight_slices),
-                         std::end(s_widgets.highlight_slices),
-                         panel) != std::end(s_widgets.highlight_slices)) {
+    } else if (panel == s_widgets.highlight) {
+      /* Apparition's bar; the Akari and Anomaly cursors (highlight_slices)
+         pick their own light colours */
       color = {1.0f, 1.0f, 1.0f, 1.0f};
     }
   }

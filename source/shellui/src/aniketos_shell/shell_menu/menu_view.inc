@@ -1,12 +1,13 @@
 /* Slice `i` of the Akari cursor, faded with the text while opening and
-   closing. */
+   closing. The light menu shows it a little stronger: 40% of the palette
+   barely tints white. */
 void color_akari_highlight_slice(int i, float text_opacity) {
   const float t = gradient_slice(1.0f, i, kGradientSlices).t;
+  const float alpha = (light_menu_appearance() ? 0.55f : 0.4f) * text_opacity;
   panel_color(s_widgets.highlight_slices[i],
               menu_dual_color()
-                  ? mix(left_color(), right_color(), gradient_t(t),
-                        0.4f * text_opacity)
-                  : right_color(0.4f * text_opacity));
+                  ? mix(left_color(), right_color(), gradient_t(t), alpha)
+                  : right_color(alpha));
 }
 
 void update_menu_widgets() {
@@ -101,8 +102,9 @@ void update_menu_widgets() {
   Set_Property(s_label_class, s_widgets.page_title, "VerticalAlignment", 2);
   Set_Property(s_label_class, s_widgets.counter, "VerticalAlignment", 2);
   label_text(s_widgets.version, "");
-  set_color(s_label_class, s_widgets.title, "TextColor",
-            Color{1.0f, 1.0f, 1.0f, 1.0f});
+  for (MonoObject *label :
+       {s_widgets.title, s_widgets.page_title, s_widgets.counter})
+    set_color(s_label_class, label, "TextColor", menu_text_color());
   label_text(s_widgets.title, kMenuBrandName);
   label_geometry(s_widgets.title, 0.0f, header_y, outer_width, row);
   for (MonoObject *label :
@@ -111,8 +113,6 @@ void update_menu_widgets() {
   /* the footer: the page's name on the left, the position on the right,
      2.5 units (3.75 px) in from the frame */
   const float footer_inset = row * 0.125f;
-  set_color(s_label_class, s_widgets.page_title, "TextColor",
-            Color{1.0f, 1.0f, 1.0f, 1.0f});
   label_text(s_widgets.page_title, page_title(state.page));
   label_geometry(s_widgets.page_title, border + footer_inset, footer_y,
                  width * 0.7f - footer_inset, row);

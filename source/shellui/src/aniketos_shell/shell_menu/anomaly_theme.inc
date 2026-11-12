@@ -133,6 +133,15 @@ Color anomaly_slice_color(float t) {
              : right_color();
 }
 
+/* The selected row's solid bar. On the light menu it is the same colours
+   mixed half with white, so that the row keeps its dark text and controls. */
+Color anomaly_cursor_color(float t) {
+  const Color bar = anomaly_slice_color(t);
+  return light_menu_appearance()
+             ? mix(bar, Color{1.0f, 1.0f, 1.0f, 1.0f}, 0.5f, 1.0f)
+             : bar;
+}
+
 void update_anomaly_menu_widgets() {
   PageState &state = s_stack.back();
   const std::vector<Option> &options =
@@ -154,7 +163,7 @@ void update_anomaly_menu_widgets() {
   const int line_font = static_cast<int>(std::lround(line_height * 0.8f));
   const int title_font = static_cast<int>(std::lround(row * 1.2f * 0.8f));
   const Color black{0.0f, 0.0f, 0.0f, active_menu_style().background_opacity};
-  const Color white{1.0f, 1.0f, 1.0f, 1.0f};
+  const Color text = menu_text_color();
 
   const size_t visible = std::min(kMaxVisibleOptions, options.size());
   const float rows_height = std::max(row, row * static_cast<float>(visible));
@@ -175,9 +184,17 @@ void update_anomaly_menu_widgets() {
 
   set_master_geometry(x, y, outer_width, frame_bottom);
 
-  panel_geometry(s_widgets.header, border, header_y, width, line_height);
-  panel_geometry(s_widgets.body, border, body_y, width, body_height);
-  panel_color(s_widgets.header, black);
+  /* one solid surface under the page name and the rows: the light menu
+     would give the header and the body two shades, so it uses the body only */
+  if (light_menu_appearance()) {
+    collapse_panel(s_widgets.header);
+    panel_geometry(s_widgets.body, border, header_y, width,
+                   line_height + body_height);
+  } else {
+    panel_geometry(s_widgets.header, border, header_y, width, line_height);
+    panel_geometry(s_widgets.body, border, body_y, width, body_height);
+    panel_color(s_widgets.header, black);
+  }
   panel_color(s_widgets.body, black);
   collapse_panel(s_widgets.footer);
 
@@ -222,10 +239,12 @@ void update_anomaly_menu_widgets() {
   if (MonoObject *header_font = anomaly_font(title_font, 1))
     Set_Property_Invoke(s_label_class, s_widgets.page_title, "Font",
                         header_font);
-  for (MonoObject *label : {s_widgets.title, s_widgets.page_title}) {
-    set_color(s_label_class, label, "TextColor", white);
+  /* the credit line sits on the screen, not on the menu: white in both modes */
+  set_color(s_label_class, s_widgets.title, "TextColor",
+            Color{1.0f, 1.0f, 1.0f, 1.0f});
+  set_color(s_label_class, s_widgets.page_title, "TextColor", text);
+  for (MonoObject *label : {s_widgets.title, s_widgets.page_title})
     Set_Property(s_label_class, label, "Opacity", 1.0f);
-  }
   label_text(s_widgets.title, "Anomaly - Developed by AlexZero");
   label_geometry(s_widgets.title, 0.0f, 0.0f, outer_width, line_height);
   label_text(s_widgets.page_title, page_title(state.page));
@@ -242,7 +261,7 @@ void update_anomaly_menu_widgets() {
   for (int i = 0; i < kGradientSlices; ++i) {
     const GradientSlice slice = gradient_slice(width, i, kGradientSlices);
     panel_geometry(s_widgets.highlight_slices[i], slice.x, 0, slice.width, row);
-    panel_color(s_widgets.highlight_slices[i], anomaly_slice_color(slice.t));
+    panel_color(s_widgets.highlight_slices[i], anomaly_cursor_color(slice.t));
   }
 
   const float base_value_width = width * 0.42f;
@@ -290,9 +309,9 @@ void update_anomaly_menu_widgets() {
     Set_Property(s_label_class, s_widgets.values[visible_index],
                  "HorizontalAlignment", 2);
     set_color(s_label_class, s_widgets.rows[visible_index], "TextColor",
-              white);
+              text);
     set_color(s_label_class, s_widgets.values[visible_index], "TextColor",
-              white);
+              text);
     const AppendumControlLayout control =
         update_appendum_option_control(visible_index, option, selected, row_y,
                                        row, border + width);
@@ -322,7 +341,7 @@ void update_anomaly_menu_widgets() {
 }
 
 /* A colour animation frame of the Anomaly layout: only the frame and the
-   selected row's bar take the palette; its controls are white. */
+   selected row's bar take the palette; its controls take the text colour. */
 void update_anomaly_menu_colors_only() {
   if (active_menu_style().border_enabled)
     for (int line = 0; line < 2; ++line)
@@ -336,7 +355,8 @@ void update_anomaly_menu_colors_only() {
               gradient_edge_color(/*right_edge=*/true));
   for (int i = 0; i < kGradientSlices; ++i)
     panel_color(s_widgets.highlight_slices[i],
-                anomaly_slice_color(gradient_slice(1.0f, i, kGradientSlices).t));
+                anomaly_cursor_color(
+                    gradient_slice(1.0f, i, kGradientSlices).t));
 }
 
 /* Opening: down from above the screen in a second with Out (Back)'s

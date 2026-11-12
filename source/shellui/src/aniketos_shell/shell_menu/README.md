@@ -37,7 +37,12 @@ split keeps its file as the ordered list of its parts.
   - `option_groups.inc` — which feature an option belongs to.
   - `option_change.inc` — Left and Right.
   - `option_activate.inc` — Cross.
-- `sweety_native.inc` — the same pages drawn by the console's own pop-up menu.
+- `sweety_native.inc` — the same pages drawn by the console's own pop-up menu
+  (Sweety's fallback).
+- `sweety_panel.inc` — Sweety: the pages as a Kabuki-style card with an icon
+  rail, through the Kabuki kit's PUI backend; input, sounds and the fallback.
+  Its layout is `sweety_layout.hpp`, pure C++ over the kit's `Backend`, so the
+  out-of-tree PC preview runs the same code.
 
 `easing.cpp` is a separate translation unit: the animation curves.
 

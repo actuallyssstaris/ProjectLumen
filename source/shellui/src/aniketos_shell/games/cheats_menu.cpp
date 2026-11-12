@@ -2,9 +2,11 @@
 
 #include "aniketos_shell/core/host_scene.hpp"
 #include "aniketos_shell/games/cheats_list.hpp"
+#include "aniketos_shell/home/title_info.hpp"
 #include "aniketos_shell/input/pad_reader.hpp"
 #include "aniketos_shell/system_ui/native_menu.hpp"
 #include "aniketos_shell/system_ui/system_dialogs.hpp"
+#include "aniketos_ui/kit/pui_backend.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "aniketos_ui/pui_primitives.hpp"
@@ -15,8 +17,11 @@
 
 #include <onion/log.h>
 
+#include "cheats_layout.inc"
+
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <unistd.h>
 #include <utility>
@@ -209,7 +214,19 @@ void label_color(MonoObject *object, Color color) {
   Pui::SetColor(s_pui.label, object, "TextColor", color);
 }
 
+/* Kabuki's look (cheats_layout.inc): the kit's widgets under our root panel.
+   Null while the classic look draws. */
+std::unique_ptr<AniketosUI::Kit::PuiBackend> s_kit;
+CheatsLook::Layout s_look;
+CheatsLook::View s_view;
+bool s_animating = false;
+
 void destroy_widgets() {
+  if (s_kit) {
+    s_kit->Detach(); /* before its parent, our root, goes */
+    s_kit.reset();
+  }
+  s_animating = false;
   if (s_widgets.root)
     Pui::Remove(s_pui, s_widgets.root);
   for (MonoObject *object : s_objects) {
@@ -269,6 +286,27 @@ bool create_widgets(MonoObject *host) {
   label_color(w.subtitle, kWhite);
   label_color(w.footer_label, kWhite);
   return true;
+}
+
+/* Render mode PUI3: Kabuki's card over the whole Game layer; false (nothing
+   left behind) when anything it needs is missing. */
+bool create_kabuki(MonoObject *host, float screen_w, float screen_h) {
+  if (!Pui::Resolve(s_pui, pui_img, retain, nullptr))
+    return false;
+  Pui::RemoveNamed(s_pui, host, kRootName); /* left over from a crash */
+  s_widgets.root = panel(host, kRootName);
+  if (!s_widgets.root)
+    return false;
+  Pui::PanelGeometry(s_pui, s_widgets.root, 0, 0, screen_w, screen_h);
+  s_kit = std::make_unique<AniketosUI::Kit::PuiBackend>();
+  s_look = CheatsLook::Layout();
+  if (s_kit->Attach(s_widgets.root, Game) && s_look.Create(*s_kit))
+    return true;
+  LOG_WARN("[CHEATSMENU] Kabuki card not built; system card instead");
+  X5Guard::Diag::Note(X5Guard::Diag::Kind::Other, "cheats menu Kabuki card", false,
+                      "kit widgets not built; system card instead", "CheatsMenu");
+  destroy_widgets();
+  return false;
 }
 
 /* UTF-8 aware width estimate of a label's text; PUI's own measuring is
@@ -455,17 +493,176 @@ void layout() {
   }
 }
 
+/* Kabuki's look: */
+constexpr const char *kDot = " \xC2\xB7 ";
+constexpr const char *kGlyphUpDown = "\xEF\xA2\x84\xEF\xA2\x85"; /* U+F884 U+F885 */
+constexpr const char *kGlyphCross = "\xEF\xA2\x81";              /* U+F881 */
+constexpr const char *kGlyphCircle = "\xEF\xA2\x80";             /* U+F880 */
+int s_presses = 0;
+/* The cheat whose toggle is on its way, as (group, index). */
+int s_busy_group = -1, s_busy_index = -1;
+
+/* A cheat file's name from its cheats' keys ("source|path|index"):
+   "CUSA08519_01.29_03e4f810.json". */
+std::string file_name(const Group &group) {
+  if (group.cheats.empty())
+    return {};
+  const std::string &key = group.cheats.front().key;
+  const size_t first = key.find('|'), last = key.rfind('|');
+  if (first == std::string::npos || last <= first)
+    return {};
+  const std::string path = key.substr(first + 1, last - first - 1);
+  const size_t slash = path.rfind('/');
+  return slash == std::string::npos ? path : path.substr(slash + 1);
+}
+
+/* The game version a file is for, from TITLEID_VERSION[_...].ext. */
+std::string file_version(const std::string &name) {
+  const size_t start = name.find('_');
+  if (start == std::string::npos)
+    return {};
+  size_t end = name.find('_', start + 1);
+  if (end == std::string::npos)
+    end = name.rfind('.');
+  return end == std::string::npos || end <= start + 1
+             ? std::string()
+             : name.substr(start + 1, end - start - 1);
+}
+
+std::string with_text(const char *key, const std::string &text) {
+  return toolbox_i18n::format(key, text.c_str());
+}
+
+/* The header: once per open. */
+void kabuki_header() {
+  std::string title_id;
+  int app_id = -1;
+  Get_Running_App_TID(title_id, app_id);
+  CheatsLook::View &v = s_view;
+  v = {};
+  v.title = TitleInfo::Valid(title_id) ? TitleInfo::ReadName(title_id) : "";
+  if (v.title.empty())
+    v.title = s_list.game;
+  if (TitleInfo::Valid(title_id))
+    v.icon = "/user/appmeta/" + title_id + "/icon0.png";
+  const std::string version = file_version(file_name(s_list.groups.front()));
+  v.line2 = title_id;
+  if (!version.empty())
+    v.line2 += (v.line2.empty() ? std::string("v") : kDot + std::string("v")) + version;
+  v.empty = toolbox_i18n::tr("cheats.menu.empty");
+}
+
+/* Everything below the header, from the menu's state. */
+void kabuki_view() {
+  CheatsLook::View &v = s_view;
+  const bool files = on_file_list();
+  const bool many = s_list.groups.size() > 1;
+  v.page = files ? "files" : std::to_string(s_group);
+  v.selected = s_selected;
+  v.presses = s_presses;
+  v.hidden = s_hidden;
+  v.rows.clear();
+  size_t on = 0, total = 0;
+  if (files) {
+    for (const Group &group : s_list.groups) {
+      size_t group_on = 0;
+      for (const Cheat &cheat : group.cheats)
+        group_on += cheat.enabled ? 1 : 0;
+      on += group_on;
+      total += group.cheats.size();
+      CheatsLook::Row row;
+      row.name = group.label;
+      /* Two files by the same authors in the same format: tell them apart. */
+      for (const Group &other : s_list.groups)
+        if (&other != &group && other.label == group.label) {
+          const std::string &key = group.cheats.front().key;
+          row.name += kDot + key.substr(0, key.find('|'));
+          break;
+        }
+      row.value = with_text("cheats.menu.count", std::to_string(group.cheats.size()));
+      v.rows.push_back(std::move(row));
+    }
+    v.section = toolbox_i18n::tr("cheats.menu.files");
+    v.file_line = s_list.authors.empty()
+                      ? std::string()
+                      : with_text("cheats.menu.by", s_list.authors);
+  } else {
+    const Group &group = s_list.groups[s_group];
+    for (size_t i = 0; i < group.cheats.size(); ++i) {
+      const Cheat &cheat = group.cheats[i];
+      CheatsLook::Row row;
+      row.name = cheat.name;
+      row.is_switch = true;
+      row.on = cheat.enabled;
+      row.busy = s_toggle_pending && s_busy_group == s_group &&
+                 s_busy_index == static_cast<int>(i);
+      on += cheat.enabled ? 1 : 0;
+      v.rows.push_back(std::move(row));
+    }
+    total = group.cheats.size();
+    v.section = many ? group.label : toolbox_i18n::tr("cheats.menu.cheats");
+    /* With more files the section already names the file's authors. */
+    v.file_line = file_name(group);
+    if (!many && !group.label.empty())
+      v.file_line += (v.file_line.empty() ? "" : kDot) + group.label;
+  }
+  v.count = with_text("cheats.menu.active",
+                      std::to_string(on) + " / " + std::to_string(total));
+  v.hints = std::string(kGlyphUpDown) + " " + toolbox_i18n::tr("cheats.menu.select") +
+            "    " + kGlyphCross + " " +
+            toolbox_i18n::tr(files ? "cheats.menu.open" : "cheats.menu.toggle") +
+            "    " + kGlyphCircle + " " +
+            toolbox_i18n::tr(!files && many ? "cheats.menu.back" : "cheats.menu.close");
+}
+
+uint64_t now_us() { return MonotonicMs() * 1000; }
+
+void start_native(CheatsList::List &&list);
+
+/* The kit failed while the card was up: PUI's own card takes over (and the
+   classic menu when that cannot open either). */
+void kabuki_failed() {
+  LOG_ERROR("[CHEATSMENU] Kabuki card failed; system card instead");
+  X5Guard::Diag::Note(X5Guard::Diag::Kind::Other, "cheats menu Kabuki card", false,
+                      "kit failed while open; system card instead", "CheatsMenu");
+  destroy_widgets();
+  CheatsList::List list = std::move(s_list);
+  s_list = {};
+  start_native(std::move(list));
+}
+
+void play(AniketosUI::Kit::Sound sound) {
+  if (s_kit)
+    s_kit->Play(sound);
+}
+
+void draw(bool rebuild) {
+  if (!s_kit) {
+    layout();
+    return;
+  }
+  if (rebuild)
+    kabuki_view();
+  s_animating = s_look.Frame(*s_kit, s_view, now_us());
+  if (!s_kit->Ok())
+    kabuki_failed();
+}
+
 uintptr_t focused_scene() {
   return reinterpret_cast<uintptr_t>(SystemDialogs::FocusedScene());
 }
 
-void open_menu(CheatsList::List &&list) {
+/* The drawn menu: the classic list, or with `kabuki` the Kabuki card (false
+   and the list kept in s_list when the card cannot be built). */
+bool open_menu(CheatsList::List &&list, bool kabuki = false) {
   X5Guard::Diag::Scope scope("CheatsMenu");
   MonoObject *host = game_root();
   if (!host) {
     LOG_WARN("[CHEATSMENU] no Game layer root");
     X5Guard::Diag::FeatureOff("CheatsMenu", "no Game layer root to draw in");
-    return;
+    if (kabuki)
+      s_list = std::move(list);
+    return false;
   }
   s_list = std::move(list);
   s_group = s_list.groups.size() == 1 ? 0 : -1;
@@ -474,11 +671,20 @@ void open_menu(CheatsList::List &&list) {
   s_return_selected = 0;
   s_toggle_pending = false;
   std::fill(std::begin(s_trimming), std::end(s_trimming), kTrimEllipsis);
-  if (!create_widgets(host)) {
+  if (kabuki) {
+    s_presses = 0;
+    s_busy_group = s_busy_index = -1;
+    float screen_w = 1920.0f, screen_h = 1080.0f;
+    resolve_root_dimensions(host, &screen_w, &screen_h);
+    if (!create_kabuki(host, screen_w, screen_h))
+      return false;
+    kabuki_header();
+    play(AniketosUI::Kit::Sound::OpenPanel);
+  } else if (!create_widgets(host)) {
     LOG_ERROR("[CHEATSMENU] could not build the menu");
     X5Guard::Diag::FeatureOff("CheatsMenu", "UI2 menu widgets not built");
     destroy_widgets();
-    return;
+    return false;
   }
   s_state = State::Open;
   s_dirty = true;
@@ -486,9 +692,10 @@ void open_menu(CheatsList::List &&list) {
   s_open_focus = focused_scene();
   s_release_pending = false;
   set_intercept(true);
-  LOG_INFO("[CHEATSMENU] open game=%s groups=%zu focus=%p",
+  LOG_INFO("[CHEATSMENU] open game=%s groups=%zu focus=%p kabuki=%d",
            s_list.game.c_str(), s_list.groups.size(),
-           reinterpret_cast<void *>(s_open_focus));
+           reinterpret_cast<void *>(s_open_focus), s_kit ? 1 : 0);
+  return true;
 }
 
 void release_controller_when_idle(bool now) {
@@ -511,6 +718,8 @@ void release_controller_when_idle(bool now) {
 void close_menu(bool release_now = false) {
   if (s_state == State::Open || s_state == State::Native)
     LOG_INFO("[CHEATSMENU] close");
+  if (s_state == State::Open && !release_now) /* not when the system took over */
+    play(AniketosUI::Kit::Sound::ClosePanel);
   if (s_state == State::Native)
     SystemDialogs::CloseNativeMenu();
   release_controller_when_idle(release_now);
@@ -635,6 +844,12 @@ void request_toggle(size_t group, size_t index) {
   const Cheat &cheat = s_list.groups[group].cheats[index];
   s_toggle_pending = CheatsList::StartToggle(
       {s_list.session_id, cheat.key, !cheat.enabled, group, index});
+  if (!s_toggle_pending)
+    return;
+  s_busy_group = static_cast<int>(group);
+  s_busy_index = static_cast<int>(index);
+  play(cheat.enabled ? AniketosUI::Kit::Sound::SwitchOff
+                     : AniketosUI::Kit::Sound::SwitchOn);
 }
 
 void handle_input(uint32_t down, uint32_t repeated) {
@@ -649,10 +864,14 @@ void handle_input(uint32_t down, uint32_t repeated) {
     if (next != s_selected) {
       s_selected = next;
       s_dirty = true;
+      play(AniketosUI::Kit::Sound::FocusMove);
     }
   }
   if (down & Cross) {
+    ++s_presses;
+    s_dirty = s_dirty || s_kit; /* the card's press effect */
     if (on_file_list()) {
+      play(AniketosUI::Kit::Sound::Decide);
       s_return_selected = s_selected;
       s_group = s_selected;
       s_selected = 0;
@@ -664,6 +883,7 @@ void handle_input(uint32_t down, uint32_t repeated) {
     }
   } else if (down & Circle) {
     if (!on_file_list() && s_list.groups.size() > 1) {
+      play(AniketosUI::Kit::Sound::Cancel);
       s_group = -1;
       s_selected = s_return_selected;
       s_top = 0;
@@ -679,13 +899,20 @@ void follow_focus() {
   if (++s_focus_frames < 4)
     return;
   s_focus_frames = 0;
-  const bool hidden = focused_scene() != s_open_focus;
+  const uintptr_t focus = focused_scene();
+  /* the Kabuki card's glass focus lives in a UI3 scene of the kit's own: when
+     it takes the focus, the card must not hide (it flickered on and off) */
+  const bool hidden = focus != s_open_focus &&
+                      !(s_kit && s_kit->OwnsScene(reinterpret_cast<void *>(focus)));
   if (hidden == s_hidden)
     return;
   s_hidden = hidden;
   LOG_INFO("[CHEATSMENU] %s (focused scene %p)", hidden ? "hidden" : "shown",
            reinterpret_cast<void *>(focused_scene()));
   Set_Property(s_pui.widget, s_widgets.root, "Opacity", hidden ? 0.0f : 1.0f);
+  /* The glass focus is in a scene of its own: it goes and comes back too. */
+  if (s_kit)
+    draw(/*rebuild=*/true);
 }
 
 void take_job_result() {
@@ -708,13 +935,19 @@ void take_job_result() {
       start_native(std::move(result.list));
     else if (!g_settings.cheats_visual_menu || !GameHasFocus())
       return;
-    else if (s_target == Target::NativeGame)
-      start_native(std::move(result.list));
-    else
+    else if (s_target == Target::NativeGame) {
+      /* PUI3: the Kabuki card, else PUI's own card, else the classic menu. */
+      if (!open_menu(std::move(result.list), /*kabuki=*/true)) {
+        CheatsList::List list = std::move(s_list);
+        s_list = {};
+        start_native(std::move(list));
+      }
+    } else
       open_menu(std::move(result.list));
     return;
   }
   s_toggle_pending = false;
+  s_dirty = s_dirty || s_kit; /* the card's waiting switch */
   if ((s_state != State::Open && s_state != State::Native) ||
       result.session_id != s_list.session_id ||
       result.group >= s_list.groups.size() ||
@@ -795,15 +1028,22 @@ bool Tick(bool toggle_requested, uint32_t buttons_down,
   }
 
   follow_focus();
-  if (s_hidden)
+  if (s_hidden || s_state != State::Open) /* the card may have given way */
     return false;
   if (buttons_down)
     handle_input(buttons_down, buttons_repeated);
   if (s_state != State::Open)
     return false;
-  if (s_dirty) {
+  if (s_dirty || s_animating) {
+    const bool rebuild = s_dirty;
     s_dirty = false;
-    layout();
+    draw(rebuild);
+    if (s_state == State::Open && !s_widgets.root) { /* nothing could be drawn */
+      close_menu(/*release_now=*/true);
+      return false;
+    }
+    if (s_state != State::Open)
+      return false; /* PUI's own card took over: PUI reads the controller */
   }
   return true;
 }

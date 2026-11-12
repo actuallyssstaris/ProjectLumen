@@ -298,17 +298,17 @@ float animated_slider_progress(size_t index, const Option &option,
 }
 
 /* The PS3 looks' own controls, in their 20-unit row: a solid square of
-   0.7 row (on: Akari's right colour, Anomaly's white; off: dark grey)
-   and a quarter-width line with a white knob, both 5 units (a quarter
-   row) from the right edge. */
+   0.7 row (on: Akari's right colour, Anomaly's text colour; off: dark grey,
+   mid grey on the light menu) and a quarter-width line with a knob in the
+   text colour, both 5 units (a quarter row) from the right edge. */
 void update_ps3_option_control(size_t index, const Option &option, float row_y,
                                float row, float content_right,
                                AppendumControlLayout &layout) {
   const bool anomaly = anomaly_theme();
-  const Color on = anomaly ? Color{1.0f, 1.0f, 1.0f, 1.0f}
-                           : gradient_edge_color(true);
+  const Color on = anomaly ? menu_text_color() : gradient_edge_color(true);
   const float inset = row * 0.25f;
-  const Color dark{0.15f, 0.15f, 0.15f, 1.0f};
+  const Color dark = light_menu_appearance() ? Color{0.50f, 0.52f, 0.56f, 1.0f}
+                                             : Color{0.15f, 0.15f, 0.15f, 1.0f};
   if (layout.toggle) {
     const float box = std::round(row * 0.7f);
     const float x = std::round(content_right - inset - box);
@@ -335,7 +335,7 @@ void update_ps3_option_control(size_t index, const Option &option, float row_y,
   panel_geometry(s_widgets.slider_knobs[index],
                  std::round(x + track_w * progress - knob_w * 0.5f),
                  std::round(row_y + (row - knob_h) * 0.5f), knob_w, knob_h);
-  panel_color(s_widgets.slider_knobs[index], {1.0f, 1.0f, 1.0f, 1.0f});
+  panel_color(s_widgets.slider_knobs[index], menu_text_color());
   layout.value_width = std::max(
       row * 1.5f,
       std::ceil(approximate_text_width(option.value.c_str(), row * 0.8f)) +
@@ -442,7 +442,7 @@ void update_appendum_slider(size_t index, const Option &option, float row_y,
 
 /* For a colour animation frame of the Akari layout: the parts of a row's
    control in the palette's colour, as update_ps3_option_control and
-   update_appendum_toggle colour them (Anomaly's are white). */
+   update_appendum_toggle colour them (Anomaly's take the text colour). */
 void color_option_control(size_t index, const Option &option) {
   const Color on = gradient_edge_color(/*right_edge=*/true);
   const bool slider = option.type == OptionType::SliderInt ||
@@ -468,9 +468,9 @@ AppendumControlLayout update_appendum_option_control(
   // first so a submenu cannot inherit the 0.5/0.6 alpha of the checkbox or
   // slider that occupied the same slot on the previous frame.
   set_color(s_label_class, s_widgets.rows[index], "TextColor",
-            {1.0f, 1.0f, 1.0f, 1.0f});
+            menu_text_color());
   set_color(s_label_class, s_widgets.values[index], "TextColor",
-            {1.0f, 1.0f, 1.0f, 1.0f});
+            menu_text_color());
   Set_Property(s_label_class, s_widgets.rows[index], "VerticalAlignment", 2);
   Set_Property(s_label_class, s_widgets.values[index], "VerticalAlignment", 2);
   if (option.type != OptionType::ColorSlider)

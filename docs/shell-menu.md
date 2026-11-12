@@ -11,9 +11,13 @@ own addition to the OnionHEN tree it is forked from.
   unload the HEN stack.
 - Fan threshold, DualSense light-bar colours and animations, console buzzer and
   power-LED tests.
-- Four menu styles (Akari, Anomaly, Apparition, and Sweety, the console's
-  own PUI pop-up menu on the left), colours, gradients, animations, scale and
-  position.
+- Controller: the DualShock 4 in PS5 games switch (off by default), which
+  hands a wireless DualShock 4 to PS5 games as a connected controller (see the
+  README's *DualShock 4 in PS5 games*).
+- Four menu styles (Akari, Anomaly, Apparition, and Sweety, a Kabuki-style
+  card with the menu's areas as an icon rail, the console's glass focus and
+  sounds; the console's own PUI pop-up menu where the card cannot be drawn),
+  colours, gradients, animations, scale and position.
 - Shell appearance: native background colour/animation/image, tile focus
   outline, panel tint, system icon colour, home-screen clock and date.
 - A home-screen OSD (on by default), and the settings of the in-game monitor

@@ -43,6 +43,8 @@
 #include "aniketos_ui/mono_reflect.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "aniketos_ui/pui_primitives.hpp"
+#include "aniketos_ui/kit/pui_backend.hpp"
+#include "sweety_layout.hpp"
 #include "aniketos_ui/small_file.hpp"
 #include "aniketos_shell/shell_menu/easing.hpp"
 #include "aniketos_shell/input/pad_reader.hpp"
@@ -92,11 +94,13 @@ namespace {
 #include "view.inc"
 #include "settings_actions.inc"
 #include "sweety_native.inc"
+#include "sweety_panel.inc"
 
 namespace {
 
 void release_bound_host(bool remove_managed_nodes) {
   using AniketosUI::Reflect::Release;
+  SweetyPanel::Release(remove_managed_nodes);
   // Calling RemoveNamed/RemoveFromParent on Scene.Game after BigApp teardown
   // is unsafe: ShellUI may still expose the old native pointer while its
   // managed tree is already being destroyed.  In that transition the scene
@@ -168,12 +172,18 @@ void clamp_menu_position() {
 
 /* The style was changed with the menu open: over to the other renderer. */
 void follow_renderer_choice() {
-  if (SweetyNative::s_active && active_menu_theme() != kThemeSweety) {
+  const bool sweety = active_menu_theme() == kThemeSweety;
+  const bool sweety_shown = SweetyNative::s_active || SweetyPanel::s_open;
+  const bool others_shown = s_animation == AnimationState::Opening ||
+                            s_animation == AnimationState::Visible;
+  if (sweety_shown && !sweety) {
     SweetyNative::Hide();
+    SweetyPanel::Hide();
     Show();
-  } else if (IsVisible() && SweetyNative::Wanted()) {
+  } else if (others_shown && sweety &&
+             (SweetyPanel::Wanted() || SweetyNative::Wanted())) {
     Hide();
-    SweetyNative::Show();
+    Show();
   }
 }
 
@@ -425,7 +435,9 @@ void UpdateDiagnostics(const Diagnostics &diagnostics) {
 void Show() {
   if (!s_host)
     return;
-  /* Sweety: drawn by PUI itself, when it can be */
+  /* Sweety: the Kabuki-style panel, else PUI's own pop-up, else Akari */
+  if (SweetyPanel::Show())
+    return;
   if (SweetyNative::Wanted() && SweetyNative::Show())
     return;
   if (!s_stack.empty())
@@ -453,6 +465,7 @@ void Show() {
 
 void Hide() {
   SweetyNative::Hide();
+  SweetyPanel::Hide();
   if (s_animation == AnimationState::Hidden)
     return;
   s_animation = AnimationState::Closing;
@@ -478,6 +491,7 @@ void Tick() {
   if (!s_host)
     return;
   SweetyNative::Tick();
+  SweetyPanel::Tick();
   follow_renderer_choice();
   poll_confirmation();
   leave_deleted_tab();
@@ -512,7 +526,8 @@ void Tick() {
     (void)flush_save();
   sample_menu_color_clock(now);
   pace_color_animation(now);
-  if (s_dirty)
+  /* the Sweety panel draws itself: the other looks' widgets stay as they are */
+  if (s_dirty && !SweetyPanel::s_open)
     repaint_menu();
   if (page_transition_active() && s_page_transition_start_geometry.valid &&
       !s_page_transition_target_geometry.valid) {
@@ -550,7 +565,7 @@ void Tick() {
   // Keep them running through a page transition so the menu stays on the same
   // global animation phase as the background, clock and focus outline instead
   // of freezing and jumping when the transition finishes.
-  if (IsVisible() && s_color_dirty) {
+  if (IsVisible() && s_color_dirty && !SweetyPanel::s_open) {
     if (active_menu_theme() == kThemeApparition)
       update_apparition_menu_colors_only();
     else if (anomaly_theme())
@@ -568,6 +583,10 @@ void HandleInput(uint32_t buttons_down, uint32_t repeated) {
     return;
   if (s_moving) {
     handle_move_input(buttons_down);
+    return;
+  }
+  if (SweetyPanel::s_open) {
+    SweetyPanel::HandleInput(buttons_down);
     return;
   }
 
@@ -627,7 +646,7 @@ void HandleInput(uint32_t buttons_down, uint32_t repeated) {
 }
 
 bool IsVisible() {
-  return s_animation == AnimationState::Opening ||
+  return SweetyPanel::s_open || s_animation == AnimationState::Opening ||
          s_animation == AnimationState::Visible;
 }
 

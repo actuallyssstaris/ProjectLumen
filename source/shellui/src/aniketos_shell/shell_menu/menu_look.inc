@@ -134,9 +134,14 @@ uint64_t sampled_color_frame_ms() {
 }
 
 Color animated_menu_color(bool right, float alpha) {
+  /* the light menu takes a deeper gold and cyan: pure yellow and cyan
+     vanish against its white */
   if (akari_own_palette())
-    return right ? Color{0.0f, 1.0f, 1.0f, alpha}
-                 : Color{1.0f, 1.0f, 0.0f, alpha};
+    return light_menu_appearance()
+               ? (right ? Color{0.0f, 0.62f, 0.78f, alpha}
+                        : Color{0.93f, 0.70f, 0.0f, alpha})
+               : (right ? Color{0.0f, 1.0f, 1.0f, alpha}
+                        : Color{1.0f, 1.0f, 0.0f, alpha});
   if (anomaly_own_palette())
     return right ? Color{0.35f, 0.20f, 0.95f, alpha}
                  : Color{0.95f, 0.35f, 0.20f, alpha};
