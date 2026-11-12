@@ -14,7 +14,8 @@ import { colourSheet } from '../ui/colour.js';
 import { withApproval, requestApproval } from '../ui/approve.js';
 import { pageHead, sectionLabel, helpNote } from '../ui/kit.js';
 import { pickGlyph } from '../ui/glyphpicker.js';
-import { glyph } from '../ui/ps5icons.js';
+import { glyph, iconUrl } from '../ui/ps5icons.js';
+import { platformGlyph } from '../ui/platform.js';
 import { bigUploadCard } from './payloads/bigupload.js';
 
 let busy = 0;
@@ -428,7 +429,7 @@ export const loadPages = (pages) => Promise.all(pages.map((p) => getPage(p).catc
 // One Shell Menu page view (crumb, title, rows) for a route: show(['console', 'fan']) draws the last page.
 // base = the route before the page names (submenus open below it), home = where Back goes from the first page,
 // label = the crumb's first name, extra[page]() = more nodes under that page's rows.
-export function shellView({ base, home = base, label = t('tab.shellmenu'), extra = {} }) {
+export function shellView({ base, home = base, label = t('tab.shellmenu'), extra = {}, onDraw }) {
   const crumb = h('div'), stage = h('div', { class: 'stage' });
   let route = [], seq = 0, drawn = '';
   const pageId = () => route[route.length - 1] || 'root';
@@ -456,6 +457,7 @@ export function shellView({ base, home = base, label = t('tab.shellmenu'), extra
     if (!animate) pg.style.animation = 'none';
     clear(stage, pg);
     drawn = page;
+    if (onDraw) onDraw(page);
   }
 
   async function load(dir, quiet) {
@@ -521,10 +523,348 @@ function uploadRow(u, ctx) {
     tap: () => openSheet({ title, body: h('div', { class: 'smup' }, uploadBlock(u, ctx)) }) });
 }
 
-const tab = shellView({ base: ['shellmenu'] });
+// Preview: the open page as the TV's menu draws it with the current look (shell_menu/apparition_theme.inc,
+// menu_view.inc (Akari), anomaly_theme.inc, sweety_panel.inc / sweety_layout.hpp). Sizes are the console's 1080p pixels, shown in
+// container units so the menu fits any width. Look rows are found by their ShellUI OptionId (shell_menu/state.inc);
+// shortcut: the ids move when that enum changes, fine while the site ships in the same build as the ShellUI.
+const LOOK = ['menu_look', 'menu_colors', 'size_position', 'global_theme', 'settings'];
+const THEMES = { Akari: akari, Anomaly: anomaly, Apparition: apparition, Sweety: sweety };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const hex3 = (hex) => { const n = parseInt(String(hex).slice(1), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
+const mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k);
+const css = (c, a = 1) => `rgba(${c.map((x) => Math.round(clamp(x, 0, 1) * 255)).join(',')},${a})`;
+function hsv(hue, s, v) { // menu_style.cpp hsv()
+  hue = ((hue % 360) + 360) % 360;
+  const ch = v * s, p = hue / 60, x = ch * (1 - Math.abs((p % 2) - 1)), m = v - ch;
+  const c = [[ch, x, 0], [x, ch, 0], [0, ch, x], [0, x, ch], [x, 0, ch], [ch, 0, x]][Math.min(5, Math.floor(p))];
+  return c.map((q) => q + m);
+}
+
+function lookOf() {
+  const rows = new Map();
+  for (const p of LOOK) for (const r of (cachedPage(p) || {}).rows || []) if (r.id != null) rows.set(String(r.id), r);
+  const v = (id, d) => (rows.has(id) && rows.get(id).value != null ? rows.get(id).value : d);
+  const th = rows.get('4');
+  return {
+    theme: th && th.labels ? th.labels[th.value] : 'Apparition', light: v('5', 0) === 1,
+    anim: clamp(Number(v('177', 3)), 0, 4), speed: clamp(Number(v('178', 100)), 25, 400) / 100,
+    opacity: Number(v('179', 0.75)), text: Number(v('172', 18)), weight: [300, 400, 700][v('173', 1)] || 400,
+    borderOn: !!v('170', true), border: Number(v('171', 4)), scale: Number(v('169', 1)), width: Number(v('174', 450)),
+    left: hex3(v('164', '#ff0a14')), right: hex3(v('165', '#ff0a14')), dual: !!v('175', false), dir: Number(v('176', 0)),
+    global: !!v('151', true) && !!v('1', true),
+  };
+}
+
+// The menu's two colours at a moment (AnimatedColor, GlobalTheme::Color and each look's own palette).
+function colours(L, ms) {
+  const ph = (ms % 120000) * 0.001 * L.speed;
+  const anim = (base, right) => {
+    switch (L.anim) {
+      case 1: return hsv(ph * 70, 1, 1);
+      case 2: return hsv(ph * 70 + (right && !L.global ? 120 : 0), 1, 1);
+      case 3: return base.map((c) => c * (0.62 + 0.38 * (Math.sin(ph * 3) * 0.5 + 0.5)));
+      case 4: return hsv((right && !L.global ? 238 : 188) + Math.sin(ph * 1.8 + (right && !L.global ? 1.2 : 0)) * 16, 0.9, 1);
+      default: return base;
+    }
+  };
+  if (L.theme === 'Akari' && L.global) return L.light ? { l: [0.93, 0.7, 0], r: [0, 0.62, 0.78], dual: true } : { l: [1, 1, 0], r: [0, 1, 1], dual: true };
+  if (L.theme === 'Anomaly' && L.global) return { l: [0.95, 0.35, 0.2], r: [0.35, 0.2, 0.95], dual: false };
+  if (L.global) { const g = anim(L.left, false); return { l: g, r: g, dual: L.dual }; }
+  return { l: anim(L.left, false), r: anim(L.right, true), dual: L.dual };
+}
+
+// One absolutely placed box; u() turns console pixels into a share of the menu's width.
+function makeU(W) { return (n) => `${((n * 100) / W).toFixed(3)}cqi`; }
+function box(u, cls, x, y, w, ht, style, ...kids) {
+  return h('div', { class: cls, style: { left: u(x), top: u(y), width: u(w), height: u(ht), ...style } }, ...kids);
+}
+const txt = (u, cls, x, y, w, ht, text, style) => box(u, 'tx ' + cls, x, y, w, ht, style, h('span', { text }));
+const choiceText = (r) => (r.labels && r.labels[r.value] != null ? r.labels[r.value] : r.text != null ? r.text : String(r.value));
+// A colour row's hue track with its marker (update_color_slider): the marker at the colour's hue.
+function hueTrack(u, x, y, w, ht, rgb) {
+  const [r, g, b] = hex3(rgb), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  let hue = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue = ((hue * 60) + 360) % 360;
+  const at = d < 0.05 && mx > 0.9 ? (1 + 0.92) / 2 : (0.92 * hue) / 360;
+  return box(u, 'hue', x, y, w, ht, null, h('i', { style: { left: (at * 100).toFixed(1) + '%', background: rgb } }));
+}
+
+// The header's PS5 tag: the console's iconid_tag_ps5 picture, else the site's PS5 glyph.
+function ps5Tag() {
+  const img = h('img', { src: iconUrl('tag_ps5'), alt: 'PS5', decoding: 'async' });
+  img.addEventListener('error', () => img.replaceWith(platformGlyph('ps5')), { once: true });
+  return img;
+}
+
+// Apparition: grey header and footer bars, gradient separators, a grey bar under the focused row (the default look).
+function apparition(L, p) {
+  const scale = Math.abs(L.scale - 1) < 0.01 ? 1.5 : clamp(L.scale, 0.6, 1.5);
+  const font = Math.max(10, Math.round((L.text * 15) / 18)), row = Math.max(Math.round(18 * scale), font + 4 * scale);
+  const W = Math.round(Math.abs(L.width - 450) < 0.01 ? 325 * scale : Math.min(Math.round(clamp(L.width, 300, 900) * clamp(L.scale, 0.6, 1.5)), 900 * scale));
+  const inset = 4 * scale, off = Math.max(1, Math.round(scale)), bodyH = Math.max(row, row * p.rows.length), footY = row + bodyH + 2;
+  const u = makeU(W), op = L.opacity;
+  const banner = L.light ? `rgba(255,255,255,${op})` : `rgba(42,42,42,${op})`;
+  const neutral = L.light ? 'rgba(87,89,94,.9)' : 'rgba(255,255,255,.4)';
+  const kids = [
+    box(u, '', 0, 0, W, row, { background: banner }),
+    box(u, '', 0, row, W, bodyH, { background: L.light ? `rgba(214,217,222,${op})` : `rgba(20,20,20,${op})` }),
+    box(u, '', 0, footY, W, row, { background: banner }),
+    box(u, 'grad', 0, row - 2, W, 2), box(u, 'grad', 0, footY - 2, W, 2),
+    box(u, 'hd', 0, off, W, row, { color: 'var(--c50)' }, h('span', { text: 'Aniketos' }), h('span', { class: 'pg', style: { width: u(Math.round(row * (L.light ? 1.5 : 1.22))), height: u(Math.round(row * (L.light ? 1.5 : 1.22))), marginLeft: u(Math.max(4, row * 0.24)) } }, ps5Tag())),
+    txt(u, 'c', 0, footY + off, W, row, 'https://goodfeelings.cc', { color: 'var(--c50)' }),
+  ];
+  if (p.focus >= 0) kids.push(box(u, '', 0, row + p.focus * row, W, row, { background: L.light ? '#fff' : '#2a2a2a' }));
+  p.rows.forEach((r, i) => {
+    const y = row + i * row, on = i === p.focus, tc = on ? 'var(--c15)' : neutral, vc = on ? 'var(--c85)' : neutral;
+    let right = W - inset, val = '';
+    if (r.type === 'toggle' || r.type === 'position') {
+      const b = 10 * scale, bx = W - 8 * scale - b / 2, by = y + (row - b) / 2, ins = 8 * scale;
+      kids.push(box(u, '', bx, by, b, b, { background: L.light ? 'rgb(138,143,153)' : '#2d2d2d' }),
+        box(u, '', bx + (b - ins) / 2, by + (b - ins) / 2, ins, ins, { background: r.value === true ? 'var(--r)' : '#000' }));
+      right = bx - inset;
+    } else if (r.type === 'choice') val = `< ${choiceText(r)}${r.count ? ` [${r.value + 1}/${r.count}]` : ''} >`;
+    else if (r.type === 'slider') val = `< ${r.text != null ? r.text : fmtNum(r, r.value)} >`;
+    else if (r.type === 'value') val = String(r.text ?? r.value ?? '');
+    else if (r.type === 'colour' || r.type === 'color') {
+      const tw = Math.round(clamp(right - 8 * scale - W * 0.45, 47 * scale, 73 * scale)), th = Math.max(6, Math.round(row * 0.45));
+      const tx = Math.round(right - tw - 4 * scale);
+      kids.push(hueTrack(u, tx, Math.round(y + (row - th) / 2), tw, th, colourOf(r)));
+      right = tx - Math.round(8 * scale);
+    } else if (r.type === 'submenu') kids.push(txt(u, 'c mk', W - inset - row, y + off, row, row, '∴', { color: vc }));
+    kids.push(txt(u, '', inset, y + off, Math.max(0, right - 2 * inset), row, r.title, { color: tc }));
+    if (val) { const vw = r.wide ? W * 0.8 : W * 0.56; kids.push(txt(u, 'r', W - inset - vw, y + off, vw, row, val, { color: vc })); }
+  });
+  return { W, H: footY + row, font, kids, rowsY: row, row };
+}
+
+const INK = '#1a1c21'; // menu_text_color() on the light menu
+// PS3-style controls of Akari and Anomaly (update_ps3_option_control): a square, or a thin track with a knob.
+function ps3Control(u, r, y, row, right, trackW, onColour, kids, light) {
+  const inset = row * 0.25, dark = light ? 'rgb(128,133,143)' : 'rgb(38,38,38)';
+  if (r.type === 'toggle' || r.type === 'position') {
+    const b = Math.round(row * 0.7), x = Math.round(right - inset - b);
+    kids.push(box(u, '', x, Math.round(y + (row - b) / 2), b, b, { background: r.value === true ? onColour : dark }));
+    return x - inset;
+  }
+  if (r.type !== 'slider') return null;
+  const min = Number(r.min) || 0, max = Number(r.max) || 1, k = clamp((Number(r.value) - min) / (max - min || 1), 0, 1);
+  const th = Math.max(1, Math.round(row * 0.1)), x = Math.round(right - inset - trackW), kh = Math.round(row * 0.4);
+  kids.push(box(u, '', x, Math.round(y + (row - th) / 2), trackW, th, { background: dark }),
+    box(u, '', x, Math.round(y + (row - th) / 2), trackW * k, th, { background: onColour }),
+    box(u, '', Math.round(x + trackW * k - th / 2), Math.round(y + (row - kh) / 2), th, kh, { background: light ? INK : '#fff' }));
+  return x - inset;
+}
+// Akari and Anomaly rows: title left, value right ("<choice>" on the focused row), controls before it.
+function ps3Rows(u, L, p, { x0, W, rowsY, row, trackW, onColour }) {
+  const kids = [], pad = row * 0.25, right = x0 + W - pad;
+  p.rows.forEach((r, i) => {
+    const y = rowsY + i * row, on = i === p.focus;
+    let val = '';
+    if (r.type === 'submenu') val = '>';
+    else if (r.type === 'slider') val = r.text != null ? r.text : fmtNum(r, r.value);
+    else if (r.type === 'value') val = String(r.text ?? r.value ?? '');
+    else if (r.type === 'choice') {
+      const first = r.value <= 0, last = r.count ? r.value + 1 >= r.count : true;
+      val = on ? `${first ? ' ' : '< '}${choiceText(r)}${last ? ' ' : ' >'}` : choiceText(r);
+    }
+    let titleRight = r.type === 'action' ? right : right - W * (r.wide ? 0.8 : 0.43) - pad;
+    const ctl = ps3Control(u, r, y, row, x0 + W, trackW, onColour, kids, L.light);
+    if (r.type === 'colour' || r.type === 'color') {
+      const tw = Math.round(clamp(W * 0.3, 47, 73)), th = Math.max(6, Math.round(row * 0.45)), tx = Math.round(right - tw);
+      kids.push(hueTrack(u, tx, Math.round(y + (row - th) / 2), tw, th, colourOf(r)));
+      titleRight = tx - 8;
+    }
+    if (r.type === 'slider' && ctl != null) {
+      const vw = Math.max(row * 1.5, val.length * row * 0.45);
+      kids.push(txt(u, 'r', ctl - vw, y, vw, row, val));
+      titleRight = ctl - vw - pad;
+    } else if (ctl != null) titleRight = ctl;
+    else if (val) { const vw = W * (r.wide ? 0.8 : 0.43); kids.push(txt(u, 'r', right - vw, y, vw, row, val)); }
+    kids.push(txt(u, '', x0 + pad, y, Math.max(0, titleRight - x0 - pad), row, r.title));
+  });
+  return kids;
+}
+const ps3Border = (L) => (L.borderOn ? Math.max(1, Math.round(Math.max(1, Math.round(clamp(L.border, 0, 15) * clamp(L.scale, 0.6, 1.5))) * 0.75)) : 0);
+const ps3Text = (L) => Math.max(11, Math.round(L.text * clamp(L.scale, 0.6, 1.5)));
+
+// Akari (the PS3's VSH menu): framed header, body and footer with the page's name and [n/N].
+function akari(L, p) {
+  const S = clamp(L.scale, 0.6, 1.5), width = Math.round(clamp(L.width, 300, 900) * S), b = ps3Border(L), W = width + 2 * b;
+  const row = Math.round((ps3Text(L) * 5) / 3), font = Math.round(row * 0.8), bpad = row * 0.5;
+  const bodyH = Math.max(row, row * p.rows.length) + bpad * 2, bodyY = b + row + b, footY = bodyY + bodyH + 3 * b;
+  const u = makeU(W), bg = `rgba(0,0,0,${L.opacity})`;
+  const kids = [
+    box(u, '', 0, b, W, row, { background: L.light ? `rgba(255,255,255,${L.opacity})` : bg }),
+    box(u, '', b, bodyY, width, bodyH, { background: L.light ? `rgba(214,217,222,${L.opacity})` : bg }),
+    box(u, '', b, footY, width, row, { background: L.light ? `rgba(255,255,255,${L.opacity})` : bg }),
+  ];
+  if (b) {
+    for (const [y, ht] of [[bodyY, bodyH], [footY, row]]) kids.push(box(u, '', 0, y, b, ht, { background: 'var(--c0)' }), box(u, '', b + width, y, b, ht, { background: 'var(--c100)' }));
+    for (const y of [0, b + row, bodyY + bodyH, footY - b, footY + row]) kids.push(box(u, 'grad', 0, y, W, b));
+  }
+  if (p.focus >= 0) kids.push(box(u, 'grad hl', b, bodyY + bpad + p.focus * row, width, row));
+  const fi = row * 0.125;
+  kids.push(txt(u, 'c', 0, b, W, row, 'Aniketos'), txt(u, '', b + fi, footY, width * 0.7 - fi, row, p.title),
+    txt(u, 'r', b + width * 0.7, footY, width * 0.3 - fi, row, `[${p.rows.length ? p.focus + 1 : 0}/${p.rows.length}]`),
+    ...ps3Rows(u, L, p, { x0: b, W: width, rowsY: bodyY + bpad, row, trackW: width * 0.25, onColour: 'var(--c100)' }));
+  return { W, H: footY + row + b, font, kids, rowsY: bodyY + bpad, row };
+}
+
+// Anomaly: credit line, framed black header with the page's name, a solid bar on the focused row.
+function anomaly(L, p) {
+  const S = clamp(L.scale, 0.6, 1.5), width = Math.round(Math.round(clamp(L.width, 300, 900) * S) * 4 / 3), b = ps3Border(L), W = width + 2 * b;
+  const row = Math.round((ps3Text(L) * 5) / 3), font = Math.round(row * 0.8), inset = row * 0.25, lh = Math.round(row * 1.1);
+  const bodyH = Math.max(row, row * p.rows.length) + inset * 2, frameY = lh + 6, headY = frameY + b, bodyY = headY + lh;
+  const u = makeU(W), bg = `rgba(0,0,0,${L.opacity})`;
+  // light: one surface under the page name and the rows (the console collapses the header there)
+  const kids = L.light ? [box(u, '', b, headY, width, lh + bodyH, { background: `rgba(214,217,222,${L.opacity})` })]
+    : [box(u, '', b, headY, width, lh, { background: bg }), box(u, '', b, bodyY, width, bodyH, { background: bg })];
+  if (b) kids.push(box(u, 'grad', 0, frameY, W, b), box(u, 'grad', 0, bodyY + bodyH, W, b),
+    box(u, '', 0, headY, b, lh + bodyH, { background: 'var(--c0)' }), box(u, '', b + width, headY, b, lh + bodyH, { background: 'var(--c100)' }));
+  if (p.focus >= 0) kids.push(box(u, 'grad cur', b, bodyY + inset + p.focus * row, width, row));
+  kids.push(txt(u, 'c', 0, 0, W, lh, 'Anomaly - Developed by AlexZero', { fontSize: u(Math.round(lh * 0.8)), color: '#fff' }),
+    txt(u, 'c', b, headY, width, lh, p.title, { fontSize: u(Math.round(row * 0.96)), fontWeight: 700 }),
+    ...ps3Rows(u, L, p, { x0: b, W: width, rowsY: bodyY + inset, row, trackW: width * 0.25, onColour: L.light ? INK : '#fff' }));
+  return { W, H: bodyY + bodyH + b, font, kids, rowsY: bodyY + inset, row };
+}
+
+// Sweety: the Kabuki-style panel (shell_menu/sweety_layout.hpp): a rounded card with the page's icon and title, section
+// headings, rows of 70 with the console's switch, thin progress lines for numbers and the glass focus on the row.
+// The card only: the TV adds a veil and the areas' icon rail, and keeps the card 810 tall.
+const SW_ICONS = { root: 'ps5', console: 'ps5', information: 'information', hidden_apps: 'games_and_apps', power: 'power',
+  fan: 'performance_advanced', power_indicator: 'power_options', buzzer: 'notification', controller: 'ps5_wireless_controller',
+  controller_animations: 'color_correction', controller_vibration: 'immersion', controller_leds: 'game_controller_1', home: 'home',
+  home_background: 'image_and_video', home_bg_video: 'image_and_video', home_bg_image: 'photo', home_bg_effects: 'av_transition_effect',
+  home_particles: 'celebrate', clock: 'date_time', home_tabs: 'list', home_tab_detail: 'list', tiles: 'grid', home_profile: 'person',
+  system_look: 'contrast', global_theme: 'color_correction', system_background: 'photo', outlines: 'av_crop', panels: 'control_center',
+  icon_color: 'color_invert', overlays: 'overlay_display', home_osd: 'overlay_display', home_osd_settings: 'overlay_display',
+  performance_osd: 'performance_advanced', menu_look: 'customize_menu', menu_colors: 'color_correction',
+  size_position: 'av_move_position', keyboard: 'mouse_keyboard', debug: 'build', settings: 'settings' };
+const swIcon = (page) => h('img', { src: iconUrl(SW_ICONS[String(page).split('.')[0]] || 'ps5'), alt: '', decoding: 'async' });
+// Sweety::Headings: a section starts where the kind of row changes; one odd row stays in the section before it,
+// and a page of one section has no headings. Groups: 0 links, 1 settings, 2 actions, 3 readings.
+const swGroup = (r) => (r.type === 'submenu' ? 0 : r.type === 'action' ? 2 : r.type === 'value' ? 3 : 1);
+function swHeadings(rows) {
+  const g = [], head = rows.map(() => -1);
+  let n = 0;
+  rows.forEach((r, i) => {
+    let k = swGroup(r);
+    if (i && k !== g[i - 1]) { let e = i; while (e < rows.length && swGroup(rows[e]) === k) e++; if (e - i === 1) k = g[i - 1]; }
+    g[i] = k;
+    if (!i || k !== g[i - 1]) { head[i] = k; n++; }
+  });
+  return n < 2 ? rows.map(() => -1) : head;
+}
+// Sweety::ReadingShare: "45.0%" or "1200 / 8000 MB" is a share; anything else none.
+function swShare(text) {
+  const m = /^\s*(-?[\d.]+)\s*(?:(%)|\/\s*([\d.]+))?/.exec(String(text ?? ''));
+  if (!m || (!m[2] && !m[3])) return -1;
+  const rest = String(text).slice(m[0].length).trim();
+  if (m[2]) return rest ? -1 : clamp(Number(m[1]) / 100, 0, 1);
+  return Number(m[3]) > 0 ? clamp(Number(m[1]) / Number(m[3]), 0, 1) : -1;
+}
+// Sweety look from Kabuki by stupiditytries (GPL-3.0-or-later, https://github.com/stupiditytries/kabuki-ps5)
+function sweety(L, p) {
+  const W = Math.round(clamp(L.width * 520 / 450, 420, 760)), pad = 24, rowH = 70, top = 96, u = makeU(W), content = W - 2 * pad;
+  const heads = swHeadings(p.rows), tops = [], kids = [];
+  let y = top + 8;
+  p.rows.forEach((r, i) => {
+    if (heads[i] >= 0) {
+      if (i) y += 10;
+      const words = [t('files.more'), t('memdbg.dk.settings'), t('memdbg.sel.actions'), t('memdbg.dk.status')][heads[i]];
+      kids.push(txt(u, 'sw-h', pad, y + 8, content, 30, words));
+      y += 46;
+    }
+    tops.push(y);
+    y += rowH;
+  });
+  const H = Math.min(810, Math.max(300, y + 20));
+  kids.unshift(box(u, 'sw-card', 0, 0, W, H), box(u, 'sw-tile', pad, pad, 48, 48, null, swIcon(p.page)),
+    txt(u, 'sw-t', 90.5, pad, W - 90.5 - pad, 48, p.title));
+  p.rows.forEach((r, i) => {
+    const ry = tops[i], on = i === p.focus;
+    const share = r.type === 'slider' ? clamp((Number(r.value) - Number(r.min || 0)) / ((Number(r.max) - Number(r.min || 0)) || 1), 0, 1)
+      : r.type === 'value' ? swShare(r.text ?? r.value) : -1;
+    const colour = r.type === 'colour' || r.type === 'color', line = share >= 0 || colour, live = on && (r.type === 'slider' || colour);
+    const ty = ry + (line ? 9 : 16); // the text's 46-tall box: baseline 36 (with a line) or 43 below the row's top
+    if (on) kids.push(box(u, 'sw-f', 12, ry + 3, W - 24, rowH - 6));
+    let x0 = pad, right = W - pad, val = '';
+    if (r.type === 'submenu') {
+      kids.push(box(u, 'sw-i', pad, ry + 19, 32, 32, null, swIcon(r.target)), box(u, 'sw-chev', right - 28, ry + 21, 28, 28, null, icon('chev', 'i')));
+      x0 = pad + 48; right -= 40;
+    } else if (r.type === 'toggle' || r.type === 'position') {
+      kids.push(box(u, 'sw-sw' + (r.value === true ? ' on' : ''), right - 64, ry + 19, 64, 32, null, h('i')));
+      right -= 80;
+    } else if (colour) {
+      kids.push(box(u, 'sw-c', right - 26, ty + 6, 26, 26, { background: colourOf(r) }));
+      right -= 38;
+    } else if (r.type === 'choice') val = choiceText(r);
+    else if (r.type === 'slider') val = r.text != null ? r.text : fmtNum(r, r.value);
+    else val = String(r.text ?? r.value ?? '');
+    const est = (text) => String(text).length * 12; // SST at 23 units, roughly (Kit::TextWidth on the TV)
+    const shown = on && r.type === 'choice' ? `‹  ${val}  ›` : val;
+    const vw = val ? Math.min(est(shown) + 8, Math.max((r.wide ? 0.7 : 0.45) * content, right - x0 - 24 - est(r.title))) : 0;
+    if (val) kids.push(txt(u, 'r sw-v', right - vw, ty, vw, 46, shown));
+    kids.push(txt(u, 'sw-r', x0, ty, Math.max(40, right - x0 - (val ? vw + 16 : 0)), 46, r.title));
+    if (!line) return;
+    const k = colour ? 0.5 : share, hgt = live ? 6 : 4, ly = ry + 54 - (hgt - 4) / 2;
+    kids.push(box(u, 'sw-lb', pad, ly, content, hgt), box(u, 'sw-lf' + (live ? ' on' : ''), pad, ly, Math.max(0.1, content * k), hgt));
+    if (live) kids.push(box(u, 'sw-th', pad + content * k - 9, ly + hgt / 2 - 9, 18, 18));
+  });
+  return { W, H, font: 23, kids, sweety: true, rowsY: top, row: rowH, tops };
+}
+
+function menuPreview() {
+  const KEY = 'sm.preview.open';
+  let open = true;
+  try { open = localStorage.getItem(KEY) !== '0'; } catch { /* blocked: open */ }
+  const stage = h('div', { class: 'smpv-tv' }), note = h('p', { class: 'smpv-n', text: t('sm.preview.tap') });
+  const el = h('details', { class: 'smpv', open }, h('summary', null, icon('tv'), h('span', { text: t('sm.preview') }), icon('chev', 'i chev')), stage, note);
+  el.addEventListener('toggle', () => { try { localStorage.setItem(KEY, el.open ? '1' : '0'); } catch { /* this visit only */ } if (el.open) paint(); });
+  let page = 'root', focus = 0, look = null, frame = 0;
+  const pal = (ms) => {
+    const c = colours(look, ms), single = look.theme === 'Apparition' ? c.l : c.r;
+    const at = (q) => (c.dual ? mixc(c.l, c.r, look.dir === 1 ? 1 - q : q) : single);
+    const hl = look.light ? 0.55 : 0.4, cur = (q) => css(look.light ? mixc(at(q), [1, 1, 1], 0.5) : at(q));
+    const v = { '--c0': css(at(0)), '--c15': css(at(0.15)), '--c50': css(at(0.5)), '--c85': css(at(0.85)), '--c100': css(at(1)), '--r': css(c.r),
+      '--hl0': css(at(0), hl), '--hl1': css(at(1), hl), '--cur0': cur(0), '--cur1': cur(1) };
+    for (const [k, x] of Object.entries(v)) stage.style.setProperty(k, x);
+  };
+  // ~20 fps is plenty for these slow cycles; skipped while another tab is shown
+  let last = 0;
+  const tick = (ms) => {
+    frame = 0;
+    if (!el.isConnected || !el.open || !look || !look.anim) return;
+    if (ms - last > 50 && seen(el)) { last = ms; pal(ms); }
+    frame = requestAnimationFrame(tick);
+  };
+  function paint() {
+    const d = cachedPage(page);
+    if (!d || !el.open) return;
+    look = lookOf();
+    const all = (d.rows || []).filter((r) => r.type !== 'header');
+    focus = clamp(focus, 0, Math.max(0, all.length - 1));
+    const scroll = Math.max(0, focus - 9), rows = all.slice(scroll, scroll + 10);
+    const m = (THEMES[look.theme] || apparition)(look, { title: d.title, rows, focus: all.length ? focus - scroll : -1, page });
+    const menu = h('div', { class: 'smpv-m' + (m.sweety ? ' sweety' : '') + (look.light ? ' light' : ''),
+      style: { aspectRatio: `${m.W} / ${m.H}`, fontSize: `${((m.font * 100) / m.W).toFixed(3)}cqi`, fontWeight: m.sweety ? '' : look.weight } }, m.kids);
+    const u = makeU(m.W); // tap a row: the cursor goes there, as with the D-pad
+    rows.forEach((r, i) => menu.append(h('button', { class: 'hit', type: 'button', 'aria-label': r.title, 'aria-pressed': String(i === focus - scroll),
+      style: { top: u(m.tops ? m.tops[i] : m.rowsY + i * m.row), height: u(m.row) }, onclick: () => { focus = scroll + i; paint(); } })));
+    clear(stage, h('div', { class: 'smpv-w', style: { maxWidth: m.W + 'px' } }, menu));
+    pal(performance.now());
+    if (look.anim && !frame) frame = requestAnimationFrame(tick);
+  }
+  wire(debounce(() => { if (el.isConnected && el.open) loadPages(LOOK).then(paint); }, 350));
+  loadPages(LOOK).then(paint);
+  return { el, show(p) { if (p !== page) focus = 0; page = p; paint(); } };
+}
+
+const preview = menuPreview();
+const tab = shellView({ base: ['shellmenu'], onDraw: preview.show });
 
 export default {
   id: 'shellmenu', icon: 'menu',
-  mount(el) { el.append(...tab.nodes); },
+  mount(el) { el.append(tab.nodes[0], preview.el, tab.nodes[1]); },
   route(rest, dir) { tab.show(rest, dir); },
 };

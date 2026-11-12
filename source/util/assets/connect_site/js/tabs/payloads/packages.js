@@ -9,6 +9,7 @@ import { toast, toastErr } from '../../ui/toast.js';
 import { actionSheet, confirmSheet, openSheet } from '../../ui/sheet.js';
 import { withApproval } from '../../ui/approve.js';
 import { bigUploadCard } from './bigupload.js';
+import { prependPlatform } from '../../ui/platform.js';
 
 let box = null, head, card, taskBox, listBox, items = null, free = null, task = null, loading = false;
 const started = new Map(); // package id -> time the install started (pill for a while)
@@ -30,7 +31,7 @@ function fail(e) {
   if (e.code === 'not_found') load();
 }
 
-const sub = (p) => [p.title_id, p.version, p.platform && p.platform.toUpperCase()].filter(Boolean).join(' · ') || t('pkg.unreadable');
+const sub = (p) => [p.title_id, p.version].filter(Boolean).join(' · ') || t('pkg.unreadable');
 const detailLine = (p) => [p.name, place(p.location), fmtBytes(p.size)].join(' · ');
 
 async function install(p) {
@@ -63,12 +64,14 @@ async function menu(p) {
 
 function pkgRow(p) {
   const on = started.has(p.id) && Date.now() - started.get(p.id) < 60000;
-  return row({
+  const r = row({
     lead: thumb(p.icon, 'package'), t: p.title || p.name, s: sub(p), d: detailLine(p), tap: () => menu(p), attrs: { 'data-id': p.id },
     end: on ? h('span', { class: 'pill ok' }, icon('check'), t('pkg.started'))
       : h('button', { class: 'btn sm primary', type: 'button', 'aria-label': t('pkg.install.aria', { name: p.title || p.name }), onclick: (e) => { e.stopPropagation(); install(p); } },
         icon('download'), h('span', { class: 'lbl', text: t('common.install') })),
   });
+  prependPlatform(r.querySelector('.s'), p.platform);
+  return r;
 }
 
 function paintHead() {

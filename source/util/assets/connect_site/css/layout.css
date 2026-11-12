@@ -52,7 +52,7 @@ nav.tabs button.on{color:var(--fg)}
   main{padding-bottom:calc(5.25rem + var(--safe-b))!important} /* the pill never covers the end of a page */
 }
 
-nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 var(--safe-r) var(--safe-b) var(--safe-l);
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 var(--safe-r) var(--bar-b) var(--safe-l);
   background:var(--head-bg);-webkit-backdrop-filter:saturate(1.4) blur(.875rem);backdrop-filter:saturate(1.4) blur(.875rem);border-top-width:1px}
 nav.bar .in{position:relative;display:grid;grid-template-columns:repeat(6,1fr);height:var(--bar);max-width:34rem;margin:0 auto}
 nav.bar button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-width:0;color:var(--muted-fg);
@@ -70,7 +70,7 @@ nav.bar button.on::before{transform:scaleX(0)}
 .tabind.ready{transition:transform .28s var(--ease),width .28s var(--ease),height .28s var(--ease)}
 nav.bar .tabind{border-radius:9999px;background:var(--hover)}
 
-main{padding-bottom:calc(var(--bar) + var(--safe-b) + 1.5rem);min-height:calc(100svh - var(--head))}
+main{padding-bottom:calc(var(--bar) + var(--bar-b) + 1.5rem);min-height:calc(100svh - var(--head))}
 #views{contain:layout;transform:translateZ(0)}
 .view{display:none;position:relative;isolation:isolate;padding-top:.75rem}
 .view.on{display:block;animation:tab-in .28s cubic-bezier(.65,0,.35,1) both}

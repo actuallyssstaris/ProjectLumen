@@ -11,6 +11,7 @@ import { toast, toastErr } from '../../ui/toast.js';
 import { openSheet, confirmSheet } from '../../ui/sheet.js';
 import { withApproval, requestApproval } from '../../ui/approve.js';
 import { bigUploadCard } from '../payloads/bigupload.js';
+import { prependPlatform } from '../../ui/platform.js';
 
 const KIND = { auto: t('saves.kind.auto'), upload: t('saves.kind.upload') };
 const ERR = {
@@ -166,11 +167,12 @@ function saveRow(it) {
   const slots = it.slots.length;
   const r = row({
     lead: thumb(it.icon, 'save'), t: it.name || it.title_id,
-    s: [it.platform.toUpperCase(), multiUser() && !userSel ? userName(it.user) : '', t('saves.slots', { n: slots }), fmtBytes(it.size)].filter(Boolean).join(' · '),
+    s: [multiUser() && !userSel ? userName(it.user) : '', t('saves.slots', { n: slots }), fmtBytes(it.size)].filter(Boolean).join(' · '),
     d: t('saves.last_saved', { when: when(it.modified) }),
     tap: () => go('console', 'saves', it.user, it.title_id),
     end: [it.running ? h('span', { class: 'pill ok' }, h('span', { class: 'dot on' }), t('common.running')) : null, icon('chev', 'i chev')],
   });
+  prependPlatform(r.querySelector('.s'), it.platform);
   return r;
 }
 
@@ -264,7 +266,7 @@ function gamePage(user, title) {
     const it = itemOf(user, title);
     const bs = backups.filter((b) => b.user === user && b.title_id === title);
     head.querySelector('.h1').textContent = (it && it.name) || (bs[0] && bs[0].name) || title;
-    head.querySelector('.lead').textContent = [it && it.platform.toUpperCase(), title, userName(user)].filter(Boolean).join(' · ');
+    prependPlatform(clear(head.querySelector('.lead'), [title, userName(user)].filter(Boolean).join(' · ')), it && it.platform);
     clear(sum, thumb('/api/v1/apps/' + enc(title) + '/icon', 'save', 'lg'),
       h('div', { class: 'tx' },
         h('p', { class: 'big mono', text: it ? fmtBytes(it.size) : '–' }),

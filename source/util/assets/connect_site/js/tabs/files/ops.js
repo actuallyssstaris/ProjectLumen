@@ -81,10 +81,11 @@ function trayItem(key, ic, name, sub, onCancel) {
   return x;
 }
 
-// --- jobs: copy / move / delete -----------------------------------------------------------------------------------
+// --- jobs: copy / move / delete / zip / unzip -----------------------------------------------------------------------------------
 
 const jobs = new Map(); // job id -> {x, op, poll}
-const OPS = { copy: ['files.job.copy', 'copyto'], move: ['files.job.move', 'movefolder'], delete: ['files.job.delete', 'trash'] };
+const OPS = { copy: ['files.job.copy', 'copyto'], move: ['files.job.move', 'movefolder'], delete: ['files.job.delete', 'trash'],
+  zip: ['files.job.zip', 'archive'], unzip: ['files.job.unzip', 'unarchive'] };
 
 function onJob(s) {
   const j = s && jobs.get(s.job);
@@ -143,17 +144,25 @@ async function keepBoth(e, what) {
   return ok;
 }
 
-export async function transfer(op, paths, dest) {
-  if (tooMany(paths)) return false;
-  const label = paths.length === 1 ? base(paths[0]) : t('files.n_items', { n: paths.length });
-  const send = (on_conflict) => withApproval(() => post('/files/' + op, { paths, dest, ...(on_conflict ? { on_conflict } : {}) }), SAVE());
+// A job of @n items shown as @label; a taken name offers "Keep both".
+async function start(op, body, n, label) {
+  const send = (on_conflict) => withApproval(() => post('/files/' + op, { ...body, ...(on_conflict ? { on_conflict } : {}) }), SAVE());
   try {
     let d;
     try { d = await send(); } catch (e) { if (!(await keepBoth(e, label))) return false; d = await send('rename'); }
-    track(op, d.job, paths.length, label);
+    track(op, d.job, n, label);
     return true;
   } catch (e) { fail(e); return false; }
 }
+
+export function transfer(op, paths, dest) {
+  if (tooMany(paths)) return false;
+  return start(op, { paths, dest }, paths.length, paths.length === 1 ? base(paths[0]) : t('files.n_items', { n: paths.length }));
+}
+
+// Create zip: @paths into @dest/@name. Unpack: zip @path into a new folder in @dest named after it.
+export function zip(paths, dest, name) { return !tooMany(paths) && start('zip', { paths, dest, name }, paths.length, name); }
+export function unzip(path, dest) { return start('unzip', { path, dest }, 1, base(path).replace(/\.[^.]+$/, '')); }
 
 // @kept: selected read-only items left out of the delete (named in the sheet, so nothing is dropped silently).
 export async function remove(paths, entries, kept = 0) {

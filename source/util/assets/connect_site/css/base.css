@@ -23,6 +23,7 @@
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --head-row:2.75rem;--strip:1.75rem;--head:calc(var(--head-row) + var(--strip));--bar:4rem;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --bar-b:max(0px,calc(var(--safe-b) - .875rem)); /* the bottom bar sits in the upper part of the home-indicator area */
   --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
   --ease:cubic-bezier(.2,.8,.2,1);
 }

@@ -2,12 +2,14 @@
    drives mounted now and a read-only "System" root; writes only inside /data
    and those drives, never over an existing name except the text editor's
    save (connect/files_rules.hpp).
-   Copy, move and delete run as one background job (SSE `files`). Paths come
+   Copy, move, delete, create zip and unpack run as one background job
+   (SSE `files`). Paths come
    from the web, so every one goes through realpath and the rules first. */
 #include "api_common.hpp"
 #include "connect/api.hpp"
 #include "connect/files_rules.hpp"
 #include "connect/files_tree.hpp"
+#include "connect/files_zip.hpp"
 #include "connect/look_rules.hpp"
 #include "connect/package_rules.hpp"
 #include <onion/log.h>
@@ -732,6 +734,7 @@ struct JobState {
   dev_t dest_dev = 0; /* dest as checked: a pulled drive or swapped folder differs */
   ino_t dest_ino = 0;
   bool rename = false;
+  std::string target; /* zip, unzip: the name of the zip / folder made */
   Roots roots;
 };
 JobState job;
@@ -781,6 +784,18 @@ void add_done(uint64_t n) {
   send_job(false);
 }
 
+/* The job's target folder as checked now against the request's (dev, inode):
+   a pulled drive or a swapped folder fails. */
+Err dest_now(const Roots &now, struct stat *dest_st) {
+  std::string real;
+  if (rules::resolve(job.dest, &real) != Err::None || real != job.dest)
+    return Err::ReadOnly;
+  Err e = rules::may_write_in(job.dest, now);
+  if (e == Err::None)
+    e = tree::check_dir(job.dest, job.dest_dev, dest_st);
+  return e != Err::None ? e : dest_st->st_ino == job.dest_ino ? Err::None : Err::ReadOnly;
+}
+
 /* One item of the job. Minutes may have passed since the request (a big
    measure, earlier items): the paths are checked again against the drives
    mounted now and the target against its (dev, inode) from the request;
@@ -808,15 +823,9 @@ Err run_item(const std::string &kind, const std::string &src, uint64_t size, tre
     w.count_removed = true;
     return tree::remove_tree(w, dir, parent_st, name);
   }
-  std::string dest_now;
   struct stat dest_st {};
-  if (rules::resolve(job.dest, &dest_now) != Err::None || dest_now != job.dest)
-    return Err::ReadOnly;
-  if ((e = rules::may_write_in(job.dest, now)) != Err::None ||
-      (e = tree::check_dir(job.dest, job.dest_dev, &dest_st)) != Err::None)
+  if ((e = dest_now(now, &dest_st)) != Err::None)
     return e;
-  if (dest_st.st_ino != job.dest_ino)
-    return Err::ReadOnly;
   if (!copy && st.st_dev == job.dest_dev) {
     if (!rules::same_folder(dir, &parent_st))
       return Err::NotFound;
@@ -842,6 +851,27 @@ Err run_item(const std::string &kind, const std::string &src, uint64_t size, tre
   return tree::remove_tree(w, dir, parent_st, name); /* the copy is whole: drop the source */
 }
 
+/* Create zip (every path into one zip) or unpack (one zip into a new folder),
+   the paths checked again as run_item does. *why: a code beyond Err's. */
+Err run_archive(const std::string &kind, const std::vector<std::string> &paths, tree::Walk &w,
+                std::string *made, std::string *why) {
+  const Roots now = roots();
+  for (const std::string &p : paths) {
+    std::string real;
+    if (rules::resolve(p, &real) != Err::None || real != p)
+      return Err::NotFound;
+    if (const Err e = rules::may_read(real); e != Err::None)
+      return e;
+  }
+  struct stat dest_st {};
+  if (const Err e = dest_now(now, &dest_st); e != Err::None)
+    return e;
+  return kind == "zip"
+             ? files_zip::zip_tree(w, paths, job.dest, dest_st, job.target, job.rename, made, why)
+             : files_zip::unzip_tree(w, paths[0], job.dest, dest_st, job.target, job.rename, made,
+                                     why);
+}
+
 void *job_thread(void *) {
   std::vector<std::string> paths;
   std::string kind;
@@ -859,11 +889,17 @@ void *job_thread(void *) {
     uint64_t bytes = 0, entries = 0;
     if (lstat(p.c_str(), &st) == 0)
       tree::measure(p, st.st_dev, &bytes, &entries, kMaxMeasured, &job.cancel);
+    if (kind == "unzip") { /* what comes out of it */
+      files_zip::Plan plan;
+      (void)files_zip::plan_file(p, &plan);
+      bytes = plan.bytes;
+    }
     sizes.push_back(bytes);
     total += kind == "delete" ? entries : bytes;
     entries_all += entries;
-    if (kind == "copy" || (kind == "move" && st.st_dev != job.dest_dev))
-      need += bytes;
+    if (kind == "copy" || kind == "zip" || kind == "unzip" ||
+        (kind == "move" && st.st_dev != job.dest_dev))
+      need += bytes; /* a zip: at most its files' bytes (stored), plus headers */
   }
   {
     std::lock_guard<std::mutex> g(job.mu);
@@ -890,21 +926,23 @@ void *job_thread(void *) {
       error = rules::code(e);
   }
   const bool refused = !error.empty();
-  for (size_t i = 0; i < paths.size() && !refused && !job.cancel; ++i) {
-    std::string made;
+  const bool archive = kind == "zip" || kind == "unzip"; /* one step for all paths */
+  for (size_t i = 0; i < (archive ? 1 : paths.size()) && !refused && !job.cancel; ++i) {
+    std::string made, why;
     bool partial = false;
-    const Err e = run_item(kind, paths[i], sizes[i], w, &made, &partial);
+    const Err e = archive ? run_archive(kind, paths, w, &made, &why)
+                          : run_item(kind, paths[i], sizes[i], w, &made, &partial);
     if (e != Err::None && !job.cancel)
       LOG_WARN("[files] %s %s: %s (errno %d)", kind.c_str(), paths[i].c_str(), rules::code(e),
                rules::last_io_errno());
     std::lock_guard<std::mutex> g(job.mu);
-    ++job.items_done;
+    job.items_done += archive ? paths.size() : 1;
     job.skipped = w.skipped;
     if (!made.empty() && e == Err::None)
       job.made.push_back(rules::shown(made, all));
     if ((e != Err::None || partial) && !job.cancel) {
       if (error.empty())
-        error = partial ? "partial" : rules::code(e);
+        error = partial ? "partial" : !why.empty() ? why : rules::code(e);
       if (job.failed.size() < kMaxFailed)
         job.failed.push_back(rules::shown(paths[i], all));
     }
@@ -923,6 +961,76 @@ void *job_thread(void *) {
   send_job(true);
   changed("files");
   return nullptr;
+}
+
+/* "dest": a folder the web may write into. */
+bool target_dir(const cJSON *body, Response &res, const Roots &all, std::string *dest,
+                struct stat *dest_st) {
+  if (!answer(res, rules::resolve(onion_cjson::string_item(body, "dest", ""), dest)) ||
+      !answer(res, rules::may_write_in(*dest, all)))
+    return false;
+  if (stat(dest->c_str(), dest_st) != 0)
+    return answer(res, rules::from_errno(errno));
+  if (!S_ISDIR(dest_st->st_mode)) {
+    fail(res, 400, "bad_path", "The target is not a folder.");
+    return false;
+  }
+  return true;
+}
+
+/* Starts the checked job, 409 while another runs. */
+void launch(Response &res, const char *kind, std::vector<std::string> paths,
+            const std::string &dest, const struct stat &dest_st, bool rename, const Roots &all,
+            const std::string &target = std::string()) {
+  cJSON *data = nullptr;
+  {
+    std::lock_guard<std::mutex> g(job.mu);
+    if (job.running) {
+      fail(res, 409, "busy", "Another file job is running; wait or cancel it.");
+      return;
+    }
+    job.running = true;
+    ++job.id;
+    job.kind = kind;
+    job.state = "running";
+    job.name.clear();
+    job.error.clear();
+    job.done = job.total = 0;
+    job.items_done = job.skipped = 0;
+    job.items_total = paths.size();
+    job.made.clear();
+    job.failed.clear();
+    job.sent = 0;
+    job.cancel = false;
+    job.paths = std::move(paths);
+    job.dest = dest;
+    job.dest_dev = dest_st.st_dev;
+    job.dest_ino = dest_st.st_ino;
+    job.rename = rename;
+    job.target = target;
+    job.roots = all;
+    data = job_json();
+  }
+  pthread_attr_t attr;
+  pthread_attr_init(&attr);
+  pthread_attr_setstacksize(&attr, 1024 * 1024); /* deep folders recurse */
+  pthread_t thread;
+  const int err = pthread_create(&thread, &attr, job_thread, nullptr);
+  pthread_attr_destroy(&attr);
+  if (err != 0) {
+    cJSON_Delete(data);
+    {
+      std::lock_guard<std::mutex> g(job.mu);
+      job.running = false;
+      job.state = "error";
+      job.error = "thread";
+    }
+    fail(res, 500, "thread", "No worker thread could be started.");
+    return;
+  }
+  pthread_detach(thread);
+  send_job(true);
+  ok(res, data, 202);
 }
 
 /* POST /copy, /move, /delete: checks every path now (answers 4xx before
@@ -945,17 +1053,8 @@ void start_job(Request &req, Response &res, const char *kind) {
   }
   std::string dest;
   struct stat dest_st {};
-  if (!del && (!answer(res, rules::resolve(onion_cjson::string_item(body.get(), "dest", ""), &dest)) ||
-               !answer(res, rules::may_write_in(dest, all))))
+  if (!del && !target_dir(body.get(), res, all, &dest, &dest_st))
     return;
-  if (!del && stat(dest.c_str(), &dest_st) != 0) {
-    answer(res, rules::from_errno(errno));
-    return;
-  }
-  if (!del && !S_ISDIR(dest_st.st_mode)) {
-    fail(res, 400, "bad_path", "The target is not a folder.");
-    return;
-  }
   std::vector<std::string> paths;
   std::set<std::string> seen, names;
   for (const cJSON *item = list->child; item; item = item->next) {
@@ -989,54 +1088,88 @@ void start_job(Request &req, Response &res, const char *kind) {
     fail(res, 400, "bad_path", "It is already in that folder.");
     return;
   }
-  cJSON *data = nullptr;
-  {
-    std::lock_guard<std::mutex> g(job.mu);
-    if (job.running) {
-      fail(res, 409, "busy", "Another copy, move or delete is running; wait or cancel it.");
-      return;
-    }
-    job.running = true;
-    ++job.id;
-    job.kind = kind;
-    job.state = "running";
-    job.name.clear();
-    job.error.clear();
-    job.done = job.total = 0;
-    job.items_done = job.skipped = 0;
-    job.items_total = paths.size();
-    job.made.clear();
-    job.failed.clear();
-    job.sent = 0;
-    job.cancel = false;
-    job.paths = paths;
-    job.dest = dest;
-    job.dest_dev = dest_st.st_dev;
-    job.dest_ino = dest_st.st_ino;
-    job.rename = rename;
-    job.roots = all;
-    data = job_json();
-  }
-  pthread_attr_t attr;
-  pthread_attr_init(&attr);
-  pthread_attr_setstacksize(&attr, 1024 * 1024); /* deep folders recurse */
-  pthread_t thread;
-  const int err = pthread_create(&thread, &attr, job_thread, nullptr);
-  pthread_attr_destroy(&attr);
-  if (err != 0) {
-    cJSON_Delete(data);
-    {
-      std::lock_guard<std::mutex> g(job.mu);
-      job.running = false;
-      job.state = "error";
-      job.error = "thread";
-    }
-    fail(res, 500, "thread", "No worker thread could be started.");
+  launch(res, kind, std::move(paths), dest, dest_st, rename, all);
+}
+
+/* POST /zip {paths, dest, name, on_conflict}: one zip @name in dest of
+   everything in paths (each under its own name, links followed like a copy). */
+void start_zip(Request &req, Response &res) {
+  Json body = json_body(req, res);
+  if (!body)
+    return;
+  const Roots all = roots();
+  const std::string name = onion_cjson::string_item(body.get(), "name", "");
+  const bool rename =
+      std::string(onion_cjson::string_item(body.get(), "on_conflict", "")) == "rename";
+  const cJSON *list = onion_cjson::item(body.get(), "paths");
+  const int count = cJSON_IsArray(list) ? cJSON_GetArraySize(list) : 0;
+  std::string dest;
+  struct stat dest_st {};
+  if (count < 1 || static_cast<size_t>(count) > kMaxJobPaths) {
+    fail(res, 400, "bad_path", "Send \"paths\": 1 to 1000 paths.");
     return;
   }
-  pthread_detach(thread);
-  send_job(true);
-  ok(res, data, 202);
+  if (!answer(res, rules::new_name(name) ? Err::None : Err::BadName) ||
+      !target_dir(body.get(), res, all, &dest, &dest_st))
+    return;
+  std::vector<std::string> paths;
+  std::set<std::string> seen, names;
+  for (const cJSON *item = list->child; item; item = item->next) {
+    std::string real;
+    if (!cJSON_IsString(item) || !answer(res, rules::resolve(item->valuestring, &real)) ||
+        !may_read(req, res, real, all))
+      return;
+    if (real == "/") {
+      fail(res, 400, "bad_path", "The whole console cannot go into a zip.");
+      return;
+    }
+    if (!seen.insert(real).second)
+      continue;
+    if (!names.insert(base_name(real)).second) { /* search results from two folders */
+      fail(res, 400, "bad_path", "Two of the items have the same name; a zip holds one.");
+      return;
+    }
+    paths.push_back(real);
+  }
+  struct stat st {};
+  if (!rename && lstat(join(dest, name).c_str(), &st) == 0) {
+    answer(res, Err::Exists);
+    return;
+  }
+  launch(res, "zip", std::move(paths), dest, dest_st, rename, all, name);
+}
+
+/* POST /unzip {path, dest, on_conflict}: zip path into a new folder in dest
+   named after it ("x.zip" -> "x"); the archive is checked before the job. */
+void start_unzip(Request &req, Response &res) {
+  Json body = json_body(req, res);
+  if (!body)
+    return;
+  const Roots all = roots();
+  const bool rename =
+      std::string(onion_cjson::string_item(body.get(), "on_conflict", "")) == "rename";
+  std::string real, dest;
+  struct stat dest_st {};
+  if (!answer(res, rules::resolve(onion_cjson::string_item(body.get(), "path", ""), &real)) ||
+      !may_read(req, res, real, all) || !target_dir(body.get(), res, all, &dest, &dest_st))
+    return;
+  files_zip::Plan plan;
+  const Err e = files_zip::plan_file(real, &plan);
+  if (e == Err::BadPath && !plan.error.empty()) {
+    fail(res, 400, "bad_zip", plan.error.c_str());
+    return;
+  }
+  if (!answer(res, e))
+    return;
+  std::string name = base_name(real);
+  if (const size_t dot = name.find_last_of('.'); dot != std::string::npos && dot > 0)
+    name.resize(dot);
+  struct stat st {};
+  if (!rename && lstat(join(dest, name).c_str(), &st) == 0) {
+    answer(res, Err::Exists);
+    return;
+  }
+  launch(res, "unzip", {real}, dest, dest_st, rename, all, name);
 }
 
 void get_job(Request &req, Response &res) {
@@ -1090,6 +1223,8 @@ void register_files() {
         [](Request &req, Response &res) { start_job(req, res, "move"); });
   route(Method::Post, "/api/v1/files/delete", kDanger,
         [](Request &req, Response &res) { start_job(req, res, "delete"); });
+  route(Method::Post, "/api/v1/files/zip", kDanger, start_zip);
+  route(Method::Post, "/api/v1/files/unzip", kDanger, start_unzip);
   route(Method::Get, "/api/v1/files/jobs/{id}", Authed, get_job);
   route(Method::Delete, "/api/v1/files/jobs/{id}", Authed | Mutating, cancel_job);
 }

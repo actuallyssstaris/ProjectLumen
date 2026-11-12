@@ -21,8 +21,11 @@ import { appsView, appsRow } from './console/apps.js';
 import { trophiesView, trophiesRow } from './console/trophies.js';
 import { savesView, savesRow } from './console/saves.js';
 import { cheatsView, cheatsRow } from './console/cheats.js';
+import { memdbgView, memdbgRow } from './console/memdbg.js';
 import { hero } from './console/hero.js';
 import { consolesRow } from '../ui/consoles.js';
+import { platformGlyph } from '../ui/platform.js';
+import { gradeIcon } from '../ui/ps5icons.js';
 import { shellView, shellRows, loadPages, cachedPage } from './shellmenu.js';
 
 let root, stage, info = null, idTimer = 0, page = 'main', pageArg = '';
@@ -61,17 +64,50 @@ function fadeImg(cls, src, onErr) {
 }
 
 // Now playing: the game's own background art (pic1/pic0) fading into the card, the blurred icon when it has none;
-// icon and its platform tag on top, name above the ID line.
+// icon and the console's platform tag on top, name above the ID line, then one line of the game's trophies.
 function gameCard(g) {
   const base = '/api/v1/apps/' + enc(g.title_id), src = base + '/icon';
+  const nm = h('p', { class: 'nm', text: g.name || g.title_id });
+  const idLine = (name) => [name && g.title_id, g.version && t('common.version', { version: g.version }).replace(' ', ' '), g.fps != null && Math.round(g.fps) + ' FPS'].filter(Boolean).join(' · ');
+  const id = h('p', { class: 'id', text: idLine(g.name) });
+  const tro = h('div', { class: 'gtro sk', 'aria-hidden': 'true' });
   const el = h('div', { class: 'gamecard art', role: 'button', tabindex: '0', 'aria-label': t('console.game.aria', { name: g.name || g.title_id }) },
     fadeImg('bg', src), fadeImg('pic', base + '/background', () => el.classList.remove('art')),
-    h('div', { class: 'top' }, thumb(src, 'pad', 'lg'), g.platform ? h('span', { class: 'plat', text: g.platform.toUpperCase() }) : null),
-    h('p', { class: 'nm', text: g.name || g.title_id }),
-    h('p', { class: 'id' }, [g.name && g.title_id, g.version && t('common.version', { version: g.version }).replace(' ', '\u00a0'), g.fps != null && Math.round(g.fps) + '\u00a0FPS'].filter(Boolean).join('\u00a0· ')));
-  el.addEventListener('click', () => go('console', 'apps'));
-  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('console', 'apps'); } });
+    h('div', { class: 'top' }, thumb(src, 'pad', 'lg'), g.platform ? platformGlyph(g.platform) : null), nm, id, tro);
+  el.addEventListener('click', (e) => (e.target.closest('.gtro.tap') ? go('console', 'trophies', tro.dataset.set) : go('console', 'apps')));
+  el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); go('console', 'apps'); } });
+  gameTrophies(g.title_id).then((s) => {
+    if (!s) return tro.remove();
+    if (!g.name && s.name) { nm.textContent = s.name; id.textContent = idLine(s.name); el.setAttribute('aria-label', t('console.game.aria', { name: s.name })); }
+    paintTrophies(tro, s);
+  });
   return el;
+}
+
+// The running game's trophy set (the list names each set's title id); read again at most once a minute while the page redraws.
+const tcache = { tid: '', at: 0, job: null };
+function gameTrophies(tid) {
+  if (tcache.tid !== tid || Date.now() - tcache.at > 60000)
+    Object.assign(tcache, { tid, at: Date.now(), job: get('/trophies').then((d) => (d.items || []).find((s) => s.title_id === tid) || null, () => null) });
+  return tcache.job;
+}
+
+const GRADES = ['platinum', 'gold', 'silver', 'bronze'];
+// One line: earned/total, the progress bar, earned per grade with the console's cups; a tap opens the set.
+function paintTrophies(box, s) {
+  const of = t('common.of', { done: s.earned.all, total: s.total.all });
+  box.className = 'gtro tap';
+  box.dataset.set = s.id;
+  box.removeAttribute('aria-hidden');
+  box.setAttribute('role', 'button');
+  box.tabIndex = 0;
+  box.title = t('trophies.title') + ': ' + of;
+  box.setAttribute('aria-label', box.title);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('console', 'trophies', s.id); } });
+  clear(box, icon('trophy'), h('span', { class: 'n mono', text: `${s.earned.all}/${s.total.all}` }),
+    h('div', { class: 'meter' }, h('i', { style: { transform: `scaleX(${s.total.all ? s.earned.all / s.total.all : 0})` } })),
+    GRADES.filter((g) => s.total[g]).map((g) => h('span', { class: 'gr ' + g, title: `${t('trophies.grade.' + g)} ${s.earned[g] || 0}/${s.total[g]}` },
+      gradeIcon(g), h('span', { class: 'mono', text: String(s.earned[g] || 0) }))));
 }
 
 // Pills sit under the title, in the text column (not under the leading icon).
@@ -205,7 +241,7 @@ function mainPage(c) {
     // Two columns on wide screens; on phones the sections run Games, Console, Customize, Overlay, Misc.
     h('div', { class: 'grid2 cmain' },
       h('div', null,
-        ordered(1, section(c.game ? t('console.now_playing') : t('console.games'), c.game ? gameCard(c.game) : null, h('div', { class: 'list' }, appsRow(), trophiesRow(), cheatsRow(), savesRow()))),
+        ordered(1, section(c.game ? t('console.now_playing') : t('console.games'), c.game ? gameCard(c.game) : null, h('div', { class: 'list' }, appsRow(), trophiesRow(), cheatsRow(), memdbgRow(), savesRow()))),
         sm(3, t('console.customize'), ['home', 'system_look'])),
       h('div', null,
         ordered(2, section(t('tab.console'), consoleRows())),
@@ -336,7 +372,7 @@ function aboutPage(c) {
 function draw(dir) {
   if (!info) return;
   liveV = {};
-  const pg = h('div', { class: 'pg' + (dir === 'back' ? ' back' : '') }, page === 'about' ? aboutPage(info) : page === 'apps' ? appsView() : page === 'trophies' ? trophiesView(pageArg) : page === 'cheats' ? cheatsView(pageArg) : page === 'saves' ? savesView(pageArg) : page === 'sm' ? smView.nodes : INFO[page] ? infoPage(info) : mainPage(info));
+  const pg = h('div', { class: 'pg' + (dir === 'back' ? ' back' : '') }, page === 'about' ? aboutPage(info) : page === 'apps' ? appsView() : page === 'trophies' ? trophiesView(pageArg) : page === 'cheats' ? cheatsView(pageArg) : page === 'memdbg' ? memdbgView() : page === 'saves' ? savesView(pageArg) : page === 'sm' ? smView.nodes : INFO[page] ? infoPage(info) : mainPage(info));
   if (dir === 'none') pg.style.animation = 'none';
   clear(stage, pg);
   paintLive(store.get('live') || info.live);
@@ -377,7 +413,7 @@ export default {
     load();
   },
   route(rest, dir) {
-    const next = rest[0] === 'about' || rest[0] === 'apps' || rest[0] === 'trophies' || rest[0] === 'cheats' || rest[0] === 'saves' || (rest[0] === 'sm' && rest[1]) || Object.hasOwn(INFO, rest[0] || '') ? rest[0] : 'main';
+    const next = rest[0] === 'about' || rest[0] === 'apps' || rest[0] === 'trophies' || rest[0] === 'cheats' || rest[0] === 'memdbg' || rest[0] === 'saves' || (rest[0] === 'sm' && rest[1]) || Object.hasOwn(INFO, rest[0] || '') ? rest[0] : 'main';
     const arg = next === 'trophies' || next === 'cheats' ? rest[1] || '' : next === 'saves' ? rest.slice(1, 3).join('/') : next === 'sm' ? rest.slice(1).join('/') : '';
     if (next === 'sm') smView.show(rest.slice(1), dir); // draws into its own nodes, wherever they are
     if (next !== page || arg !== pageArg) { page = next; pageArg = arg; draw(dir === 'tab' ? 'none' : dir); }

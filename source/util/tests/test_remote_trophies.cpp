@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -100,6 +101,68 @@ int test_values() {
   return 0;
 }
 
+/* A TROPHY.UCP's header and entry table (as on an 11.40 PS5): @entries of
+   name, offset, size. */
+std::string ucp(const std::vector<std::tuple<std::string, uint64_t, uint64_t>> &entries) {
+  std::string out(rt::kUcpHeader + entries.size() * rt::kUcpEntry, '\0');
+  const auto put = [&](size_t at, uint64_t v, size_t n) {
+    for (size_t i = 0; i < n; ++i)
+      out[at + i] = static_cast<char>(v >> (8 * (n - 1 - i)));
+  };
+  put(0, 0xB228C60Au, 4);
+  put(4, 1, 4);
+  put(16, entries.size(), 4);
+  put(20, rt::kUcpEntry, 4);
+  size_t at = rt::kUcpHeader;
+  for (const auto &[name, offset, size] : entries) {
+    out.replace(at, name.size(), name);
+    put(at + 32, offset, 8);
+    put(at + 40, size, 8);
+    at += rt::kUcpEntry;
+  }
+  return out;
+}
+
+int test_ucp_icon() {
+  uint64_t offset = 0, size = 0;
+  /* REANIMAL's set (NPWR44742_00): one icon of 796892 bytes, over ShellUI's 512 KiB */
+  const std::string one = ucp({{"icon0_en-US.png", 3232, 796892}, {"trop0000.png", 800128, 10874},
+                               {"tropconf.json", 1110112, 7700}});
+  TEST_ASSERT_TRUE(rt::ucp_table_size(one.substr(0, rt::kUcpHeader)) == one.size());
+  TEST_ASSERT_TRUE(rt::ucp_icon(one, 1166704, &offset, &size));
+  TEST_ASSERT_TRUE(offset == 3232 && size == 796892);
+  /* en-US over the other languages, wherever it is listed */
+  const std::string many = ucp({{"gr0001_en-US.png", 100, 5}, {"icon0_de-DE.png", 200, 6},
+                                {"icon0_en-US.png", 300, 7}, {"icon0_pl-PL.png", 400, 8}});
+  TEST_ASSERT_TRUE(rt::ucp_icon(many, 1000, &offset, &size) && offset == 300 && size == 7);
+  /* no en-US: the first icon0 */
+  const std::string other = ucp({{"icon0_pl-PL.png", 400, 8}, {"icon0_de-DE.png", 200, 6}});
+  TEST_ASSERT_TRUE(rt::ucp_icon(other, 1000, &offset, &size) && offset == 400 && size == 8);
+  /* an icon past the file's end is skipped */
+  const std::string past = ucp({{"icon0_en-US.png", 990, 11}, {"icon0_de-DE.png", 200, 6}});
+  TEST_ASSERT_TRUE(rt::ucp_icon(past, 1000, &offset, &size) && offset == 200);
+  TEST_ASSERT_TRUE(!rt::ucp_icon(ucp({{"icon0_en-US.png", 2000, 1}}), 1000, &offset, &size));
+  TEST_ASSERT_TRUE(!rt::ucp_icon(ucp({{"icon0_en-US.png", 5, ~0ull}}), 1000, &offset, &size));
+  TEST_ASSERT_TRUE(!rt::ucp_icon(ucp({{"icon0_en-US.png", 5, 0}}), 1000, &offset, &size));
+  /* no set icon at all */
+  TEST_ASSERT_TRUE(!rt::ucp_icon(ucp({{"trop0000.png", 100, 5}, {"icon0.json", 200, 5}}), 1000,
+                                 &offset, &size));
+  /* a short table, another magic, entry size or count */
+  TEST_ASSERT_TRUE(!rt::ucp_icon(many.substr(0, many.size() - 1), 1000, &offset, &size));
+  std::string bad = many;
+  bad[0] = 0;
+  TEST_ASSERT_TRUE(rt::ucp_table_size(bad) == 0 && !rt::ucp_icon(bad, 1000, &offset, &size));
+  bad = many;
+  bad[23] = 0x20;
+  TEST_ASSERT_TRUE(rt::ucp_table_size(bad) == 0);
+  TEST_ASSERT_TRUE(rt::ucp_table_size(ucp({})) == 0);
+  bad = many;
+  bad[17] = 0x10; /* over kUcpMaxEntries */
+  TEST_ASSERT_TRUE(rt::ucp_table_size(bad) == 0);
+  TEST_ASSERT_TRUE(rt::ucp_table_size(many.substr(0, rt::kUcpHeader - 1)) == 0);
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_remote_trophies_suite(void) {
@@ -108,5 +171,6 @@ extern "C" int test_remote_trophies_suite(void) {
   failures += onion_test_run("remote_trophies.parse_unlock", test_parse_unlock);
   failures += onion_test_run("remote_trophies.job_order", test_job_order);
   failures += onion_test_run("remote_trophies.values", test_values);
+  failures += onion_test_run("remote_trophies.ucp_icon", test_ucp_icon);
   return failures;
 }

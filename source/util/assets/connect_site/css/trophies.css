@@ -1,0 +1,74 @@
+/* Trophies: game cards on the game's own art, and one game's page under a header of that art (js/tabs/console/trophies.js) */
+
+/* The art layer: the game's background picture, or its icon blurred and scaled up while there is none */
+.tart{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
+.tart img{position:absolute;opacity:0;transition:opacity .4s var(--ease)}
+.tart img.on{opacity:1}
+.tart .pic{inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.tart .blur{left:-20%;top:-35%;width:140%;height:170%;object-fit:cover;filter:blur(1.75rem) saturate(1.3)}
+.tart:has(.pic.on) .blur{opacity:0}
+
+/* List: one card per game, its art darkened so the white text reads in both themes */
+.tcards{display:grid;gap:.75rem}
+@media (min-width:900px){.tcards{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}}
+.tcard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;padding:1rem 1.25rem 1.125rem;
+  border-radius:var(--radius-lg);background:#1b1b1f;color:#f4f4f5;cursor:pointer;touch-action:manipulation;transition:transform .15s var(--ease)}
+.tcard .tart::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.7) 60%,rgba(0,0,0,.6))}
+.tcard:active{transform:scale(.99)}
+.tcard:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.tcard .top{display:flex;align-items:center;gap:1rem;min-width:0}
+.tcard .thumb.lg{flex-shrink:0;box-shadow:0 .25rem 1rem rgba(0,0,0,.4)}
+.tcard .tx{flex:1;min-width:0}
+.tcard .nm{font-size:1.125rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;text-shadow:0 1px .5rem rgba(0,0,0,.6)}
+.tcard .sub{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin-top:.25rem;font-size:.9375rem;color:rgba(255,255,255,.78)}
+.tcard .meter{margin-top:.875rem;height:.3125rem;background:rgba(255,255,255,.2)}
+.tcard .meter i{background:#fff}
+.tcard .gr{color:rgba(255,255,255,.85)}
+:root[data-theme=light] .tcard .gr.platinum svg.i{color:#9fc3e0}
+:root[data-theme=light] .tcard .gr.gold svg.i{color:#e5b94b}
+:root[data-theme=light] .tcard .gr.silver svg.i{color:#c3c7cf}
+:root[data-theme=light] .tcard .gr.bronze svg.i{color:#d08f5f}
+@media (hover:hover){.tcard:hover .tart::after{background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.6) 60%,rgba(0,0,0,.5))}}
+
+/* One game: art across the page fading into it, the icon on it, then name, platform and id */
+.stage:has(>.pg>.troph>.thero){overflow-x:visible} /* the header runs edge to edge, like the console look (layout.css) */
+.thero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-width:0;
+  margin:-.75rem calc(-1 * max(1rem,var(--safe-l))) 0;padding:.75rem max(1rem,var(--safe-l)) 0;text-align:center}
+@media (min-width:640px){.thero{margin:-2rem -1.5rem 0;padding:2rem 1.5rem 0}}
+.thero .tart{bottom:auto;height:clamp(13rem,62vw,24rem);-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(#000 0,#000 45%,transparent 100%)}
+.thero .tart::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.15) 40%,rgba(0,0,0,0))}
+.thero .crumb{align-self:stretch;margin-bottom:0}
+.thero .crumb .btn{color:#fff;text-shadow:0 1px .375rem rgba(0,0,0,.7)}
+.thero .logo{margin-top:clamp(3.5rem,28vw,12rem);height:7rem;width:auto;max-width:min(100%,14rem);object-fit:contain;border-radius:1.25rem;box-shadow:0 .5rem 2rem rgba(0,0,0,.45)}
+.thero .thumb.logo{width:7rem;height:7rem;border-radius:1.25rem}
+.thero .nm{margin-top:1rem;font-size:1.625rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
+.thero .type{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .625rem;margin-top:.5rem;font-size:.9375rem;color:var(--muted-fg)}
+.thero .type .pglyph{font-size:1.125rem}
+
+/* Its progress: share, count and last unlock, one bar in the grades' colours, then the cups standing on a lit shelf */
+.troph .tsum:empty{display:none}
+.troph .tsum{display:block;container-type:inline-size;margin-top:1.25rem;padding:1.125rem 1.25rem 1.25rem}
+.troph .tsum .line{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .875rem}
+.troph .tsum .big{font-size:2.5rem;line-height:1.05}
+/* the bar: earned segments per grade (width set by trophies.js), a gap in the card's colour between two shown ones */
+.gbar{display:flex;height:.75rem;margin-top:.875rem;border-radius:9999px;background:var(--muted);overflow:hidden}
+.gbar i{flex:0 0 0;min-width:0;transition:flex-basis .6s var(--ease)}
+.gbar i:not(.z){min-width:.375rem} /* one trophy of many stays visible */
+.gbar i:not(.z)~i:not(.z){border-inline-start:2px solid var(--surface)}
+.gbar .platinum{background:var(--platinum)}.gbar .gold{background:var(--gold)}.gbar .silver{background:var(--silver)}.gbar .bronze{background:var(--bronze)}
+/* the shelf: a faint line where the cups' feet end (87.5% down the console's 96 px picture), fading at both ends, lit from above */
+.tsum .grades{--cup:min(5rem,27cqw);--lit:8%;--refl:.4;--foot:calc(var(--cup) * .875);position:relative;isolation:isolate;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem;margin-top:1.5rem}
+:root[data-theme=light] .tsum .grades{--lit:4%;--refl:.3} /* fainter on white, so the shelf front reads clean, not grey */
+.tsum .grades::before,.tsum .grades::after{content:"";position:absolute;z-index:-1;left:-.5rem;right:-.5rem;top:var(--foot);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.tsum .grades::before{height:1px;background:var(--input)}
+.tsum .grades::after{height:2.125rem;background:linear-gradient(color-mix(in srgb,var(--fg) var(--lit),transparent),transparent)}
+.tsum .gr{flex-direction:column;gap:0;min-width:0;font-size:1rem;font-weight:500;color:var(--fg)}
+/* the reflection (Chrome and Safari only): mirrored at the foot, fading out downwards */
+.tsum .gr img.p5grade{width:var(--cup);height:var(--cup);margin-bottom:calc(var(--cup) * -.125);
+  -webkit-box-reflect:below calc(var(--cup) * -.25) linear-gradient(transparent 56%,rgb(0 0 0/var(--refl)))}
+.tsum .gr svg.i{width:calc(var(--cup) * .5);height:var(--foot)} /* the fallback cup when the console has no picture */
+.tsum .gr .mono{position:relative;margin-top:.375rem;font-size:1.0625rem;line-height:1.35}
+.tsum .gn{max-width:100%;margin-top:.125rem;overflow:hidden;text-overflow:ellipsis;font-size:.8125rem;line-height:1.3;color:var(--muted-fg)}
+@container (min-width:34rem){.tsum .grades{--cup:6rem;max-width:36rem;margin-inline:auto}} /* a wide card: a shelf the cups fill, centred, not spread apart */
+@media (max-width:359px){.troph .tsum{padding-inline:1rem}.tsum .gn{font-size:.75rem}}

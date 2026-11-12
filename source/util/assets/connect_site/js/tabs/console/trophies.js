@@ -9,6 +9,7 @@ import { toast, toastErr } from '../../ui/toast.js';
 import { confirmSheet } from '../../ui/sheet.js';
 import { withApproval } from '../../ui/approve.js';
 import { gradeIcon } from '../../ui/ps5icons.js';
+import { platformGlyph } from '../../ui/platform.js';
 import { t, fmtDate, fmtPct } from '../../i18n.js';
 
 const GRADES = ['platinum', 'gold', 'silver', 'bronze'];
@@ -31,19 +32,54 @@ function failView(e, retry) {
 }
 const retryBtn = (fn) => h('button', { class: 'btn outline', type: 'button', onclick: fn }, icon('refresh'), t('common.try_again'));
 
-// Earned/total per grade, each with the console's own trophy cup.
-const grades = (s) => h('span', { class: 'grades' }, GRADES.filter((g) => s.total[g]).map((g) =>
-  h('span', { class: 'gr ' + g, title: gradeName(g) }, gradeIcon(g), h('span', { class: 'mono', text: `${s.earned[g] || 0}/${s.total[g]}` }))));
+// Earned/total per grade, each with the console's own trophy cup; `named` adds the grade's name under it.
+const grades = (s, named) => h('span', { class: 'grades' + (named ? ' named' : '') }, GRADES.filter((g) => s.total[g]).map((g) =>
+  h('span', { class: 'gr ' + g, title: gradeName(g) }, gradeIcon(g), h('span', { class: 'mono', text: `${s.earned[g] || 0}/${s.total[g]}` }),
+    named ? h('span', { class: 'gn', text: gradeName(g) }) : null)));
 const fill = (s) => `scaleX(${s.total.all ? s.earned.all / s.total.all : 0})`;
 const meter = (s) => h('div', { class: 'meter' }, h('i', { style: { transform: fill(s) } }));
+// The summary's bar: a segment per grade in its colour, as wide as that grade's earned share of all trophies; the rest is track.
+// A grade with nothing earned (or none in the set) keeps a zero-width segment, so a later paint slides it open.
+const segs = (bar, s) => GRADES.forEach((g, i) => {
+  const n = s.earned[g] || 0, seg = bar.children[i];
+  seg.classList.toggle('z', !n);
+  seg.style.flexBasis = (s.total.all ? (100 * n) / s.total.all : 0) + '%';
+});
+const plat = (s) => (s.platform ? platformGlyph(s.platform) : null);
+
+// The installed game's pictures (title_id from its npbind.dat; null when the game is not installed).
+const appPic = (s, what) => (s.title_id ? `/api/v1/apps/${enc(s.title_id)}/${what}` : null);
+function fadeImg(cls, src, lazy) {
+  const img = h('img', { class: cls, src, alt: '', decoding: 'async', loading: lazy ? 'lazy' : null });
+  if (img.complete && img.naturalWidth) img.classList.add('on'); // cached: no fade on a redraw
+  else img.addEventListener('load', () => img.classList.add('on'), { once: true });
+  img.addEventListener('error', () => img.remove(), { once: true });
+  return img;
+}
+// Behind a card or the header: the game's background picture over its icon blurred and scaled up (all a set without one shows).
+const art = (s, lazy) => h('div', { class: 'tart', 'aria-hidden': 'true' },
+  fadeImg('blur', appPic(s, 'icon') || s.icon, lazy), s.title_id ? fadeImg('pic', appPic(s, 'background'), lazy) : null);
+
+// The set's icon, or the installed game's when the console cannot read the set's.
+function setThumb(s) {
+  const box = thumb(s.icon, 'trophy', 'lg'), img = box.querySelector('img'), alt = appPic(s, 'icon');
+  if (img && alt) img.addEventListener('error', () => box.replaceWith(thumb(alt, 'trophy', 'lg')), { once: true });
+  return box;
+}
 
 // --- sets ------------------------------------------------------------------------------
 
-function setRow(s) {
-  const r = row({ lead: thumb(s.icon, 'trophy', 'lg'), t: s.name || s.id, s: [s.platform && s.platform.toUpperCase(), t('common.of', { done: s.earned.all, total: s.total.all }), pctOf(s)].filter(Boolean).join(' · '),
-    tap: () => go('console', 'trophies', s.id), cls: 'tset', end: icon('chev', 'i chev') });
-  r.querySelector('.tx').append(meter(s), grades(s));
-  return r;
+// One game: its art darkened behind the set's icon, name, platform, progress and grades.
+function setCard(s) {
+  const open = () => go('console', 'trophies', s.id);
+  const el = h('div', { class: 'tcard', role: 'button', tabindex: '0', 'aria-label': s.name || s.id }, art(s, true),
+    h('div', { class: 'top' }, setThumb(s),
+      h('div', { class: 'tx' }, h('p', { class: 'nm', text: s.name || s.id }),
+        h('p', { class: 'sub' }, plat(s), h('span', { text: t('common.of', { done: s.earned.all, total: s.total.all }) + ' · ' + pctOf(s) })))),
+    meter(s), grades(s));
+  el.addEventListener('click', open);
+  el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); open(); } });
+  return el;
 }
 
 function paintSets(list, lead) {
@@ -51,7 +87,7 @@ function paintSets(list, lead) {
   const shown = sets.filter((s) => !q || (s.name || '').toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
   const earned = sets.reduce((n, s) => n + s.earned.all, 0), total = sets.reduce((n, s) => n + s.total.all, 0);
   lead.textContent = t('saves.games', { n: sets.length }) + ' · ' + t('trophies.of', { n: total, done: earned });
-  clear(list, shown.length ? h('div', { class: 'list' }, shown.map(setRow))
+  clear(list, shown.length ? h('div', { class: 'tcards' }, shown.map(setCard))
     : h('div', { class: 'list' }, q ? empty('search', t('common.no_matches'), t('saves.empty.query', { q: query })) : empty('trophy', t('trophies.empty'), t('trophies.empty.text'))));
 }
 
@@ -144,19 +180,33 @@ function paintTrophies() {
   paintBar();
 }
 
+// The header: the game's art across the page fading into it, its icon on top, then name and platform.
+// Drawn again only when what it shows changed, so the pictures do not reload.
+function paintHero(d) {
+  const key = [d.name, d.title_id, d.platform].join('|');
+  if (parts.hero.dataset.key === key) return;
+  parts.hero.dataset.key = key;
+  const src = appPic(d, 'icon') || d.icon || `/api/v1/trophies/${enc(d.id)}/icon`;
+  const logo = h('img', { class: 'logo', src, alt: '', decoding: 'async' });
+  logo.addEventListener('error', () => logo.replaceWith(thumb(null, 'trophy', 'logo')), { once: true });
+  clear(parts.hero, art(d, false), parts.crumb, logo,
+    h('h1', { class: 'nm', text: d.name || d.id }),
+    h('p', { class: 'type' }, plat(d), d.name ? h('span', { class: 'mono', text: d.id }) : null));
+}
+
 function paintSummary(d) {
-  const tx = parts.sum.querySelector('.tx');
   const sub = t('trophies.of', { n: d.total.all, done: d.earned.all }) + (d.updated ? ' · ' + t('trophies.last', { when: when(d.updated) }) : '');
-  if (tx) { // in place, so the meter slides and the icon stays
-    tx.querySelector('.big').textContent = pctOf(d);
-    tx.querySelector('.muted').textContent = sub;
-    tx.querySelector('.meter i').style.transform = fill(d);
-    tx.querySelector('.grades').replaceWith(grades(d));
+  if (parts.sum.firstChild) { // in place, so the bar slides
+    parts.sum.querySelector('.big').textContent = pctOf(d);
+    parts.sum.querySelector('.muted').textContent = sub;
+    segs(parts.sum.querySelector('.gbar'), d);
+    parts.sum.querySelector('.grades').replaceWith(grades(d, true));
     return;
   }
-  clear(parts.sum, thumb(d.icon, 'trophy', 'lg'),
-    h('div', { class: 'tx' }, h('p', { class: 'big mono', text: pctOf(d) }),
-      h('p', { class: 'muted', text: sub }), meter(d), grades(d)));
+  const bar = h('div', { class: 'gbar', 'aria-hidden': 'true' }, GRADES.map((g) => h('i', { class: g }))); // the counts under it say the same
+  segs(bar, d);
+  clear(parts.sum, h('div', { class: 'line' }, h('p', { class: 'big mono', text: pctOf(d) }), h('p', { class: 'muted', text: sub })),
+    bar, grades(d, true));
 }
 
 function paintJob() {
@@ -255,7 +305,6 @@ function setPage(id) {
   if (cur !== id) { selected = new Set(); filter = 'all'; if (!job || job.finished) { job = null; results.clear(); } }
   cur = id;
   const known = details.get(id) || (sets || []).find((s) => s.id === id);
-  const head = pageHead({ title: (known && known.name) || id, sub: known ? [known.platform && known.platform.toUpperCase(), id].filter(Boolean).join(' · ') : id });
   const all = h('button', { class: 'btn outline', type: 'button', onclick: () => change(false, true) }, icon('checks'), t('trophies.unlock_all'));
   const lockAll = h('button', { class: 'btn outline', type: 'button', onclick: () => change(true, true) }, icon('lock'), t('trophies.lock_all'));
   const lockSel = h('button', { class: 'btn outline sm', type: 'button', onclick: () => change(true, false) }, t('trophies.lock'));
@@ -264,19 +313,19 @@ function setPage(id) {
   const bar = h('div', { class: 'selbar', hidden: true }, count,
     h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { for (const id of [...selected]) toggle(id); } }, t('trophies.clear')),
     lockSel, unlockSel);
-  parts = { sum: h('div', { class: 'tsum' }), chips: h('div', { class: 'chips', role: 'tablist', 'aria-label': t('apps.filter') }), list: h('div', null, skeletonRows(6, false)),
+  parts = { hero: h('div', { class: 'thero' }), crumb: crumb(t('trophies.title'), () => go('console', 'trophies')), sum: h('div', { class: 'tsum' }), chips: h('div', { class: 'chips', role: 'tablist', 'aria-label': t('apps.filter') }), list: h('div', null, skeletonRows(6, false)),
     all, lockAll, lock: lockSel, unlock: unlockSel, bar, count, job: h('div', { class: 'section tjob', hidden: true }) };
+  paintHero(known ? { ...known, id } : { id });
   if (known && known.total) paintSummary(known);
   const load = () => refreshSet(id).then((d) => {
-    head.querySelector('.h1').textContent = d.name || id;
-    head.querySelector('.lead').textContent = [d.platform && d.platform.toUpperCase(), id].filter(Boolean).join(' · ');
+    paintHero({ ...d, id });
     paintSummary(d);
     paintTrophies();
   }).catch((e) => clear(parts.list, failView(e, load)));
   if (details.has(id)) paintTrophies();
   load();
   paintJob();
-  return [crumb(t('trophies.title'), () => go('console', 'trophies')), head, parts.sum,
+  return [parts.hero, parts.sum,
     h('div', { class: 'tacts' }, all, lockAll, h('p', { class: 'muted', text: t('trophies.tap') })),
     parts.job, h('div', { class: 'section' }, parts.chips, parts.list), bar];
 }

@@ -5,6 +5,9 @@
 
 #include "connect/files_rules.hpp"
 #include "connect/files_tree.hpp"
+#include "connect/files_zip.hpp"
+
+#include <miniz.h>
 
 #include <cctype>
 #include <cstdio>
@@ -492,7 +495,8 @@ int test_no_at_calls() {
   static const char *kFiles[] = {
       "/../source/connect/files_rules.cpp", "/../source/connect/files_tree.cpp",
       "/../source/connect/api/files.cpp", "/../include/connect/files_rules.hpp",
-      "/../include/connect/files_tree.hpp"};
+      "/../include/connect/files_tree.hpp",
+      "/../source/connect/files_zip.cpp", "/../include/connect/files_zip.hpp"};
   static const char *kBanned[] = {"openat", "mkdirat", "fstatat", "linkat", "renameat",
                                   "unlinkat", "fchmodat", "fchownat", "readlinkat",
                                   "symlinkat", "faccessat", "fdopendir", "utimensat",
@@ -569,6 +573,152 @@ int test_copy_tree() {
   return 0;
 }
 
+namespace fzip = web::files_zip;
+
+/* A zip of @entries (name, data; a name ending in '/' is a folder) at @path. */
+bool make_zip(const std::string &path, const std::vector<std::pair<std::string, std::string>> &entries) {
+  mz_zip_archive z {};
+  if (!mz_zip_writer_init_file(&z, path.c_str(), 0))
+    return false;
+  bool good = true;
+  for (const auto &[name, data] : entries)
+    good = good && mz_zip_writer_add_mem(&z, name.c_str(), data.data(), data.size(), MZ_NO_COMPRESSION);
+  good = good && mz_zip_writer_finalize_archive(&z);
+  mz_zip_writer_end(&z);
+  return good;
+}
+
+/* Replaces every @from in file @path by @to (same length): names miniz's
+   writer refuses (absolute, backslash) patched in after. */
+void patch(const std::string &path, const std::string &from, const std::string &to) {
+  std::string bytes = get(path);
+  for (size_t at = bytes.find(from); at != std::string::npos; at = bytes.find(from, at + 1))
+    bytes.replace(at, to.size(), to);
+  put(path, bytes);
+}
+
+int test_zip_entry_paths() {
+  std::string rel;
+  TEST_ASSERT_TRUE(fzip::entry_path("a/b.txt", &rel) && rel == "a/b.txt");
+  TEST_ASSERT_TRUE(fzip::entry_path("dir/", &rel) && rel == "dir");
+  TEST_ASSERT_TRUE(fzip::entry_path("win\\x.txt", &rel) && rel == "win/x.txt");
+  TEST_ASSERT_TRUE(!fzip::entry_path("../evil", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("a/../../evil", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("..\\evil", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("/etc/passwd", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("\\abs", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("a//b", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("./a", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path("x.ak-part", &rel));
+  TEST_ASSERT_TRUE(!fzip::entry_path(std::string(256, 'a'), &rel));
+  /* the plan: duplicates, a file where a folder goes, links skipped, sizes summed */
+  auto item = [](const char *n, uint64_t size = 1, bool dir = false) {
+    fzip::Item it;
+    it.name = n;
+    it.size = size;
+    it.dir = dir;
+    return it;
+  };
+  fzip::Plan p = fzip::plan({item("d/", 0, true), item("d/a", 3), item("b", 4)});
+  TEST_ASSERT_TRUE(p.error.empty() && p.bytes == 7 && p.paths.size() == 3);
+  TEST_ASSERT_TRUE(!fzip::plan({item("a"), item("a")}).error.empty());
+  TEST_ASSERT_TRUE(!fzip::plan({item("a"), item("a/b")}).error.empty());
+  TEST_ASSERT_TRUE(!fzip::plan({item("a/b"), item("a")}).error.empty());
+  TEST_ASSERT_TRUE(!fzip::plan({item("ok"), item("../x")}).error.empty());
+  TEST_ASSERT_TRUE(!fzip::plan({item("a", UINT64_MAX), item("b", 2)}).error.empty());
+  fzip::Item secret = item("s");
+  secret.encrypted = true;
+  TEST_ASSERT_TRUE(!fzip::plan({secret}).error.empty());
+  fzip::Item link = item("l");
+  link.link = true;
+  p = fzip::plan({link, item("f", 2)});
+  TEST_ASSERT_TRUE(p.error.empty() && p.skipped == 1 && p.paths[0].empty() && p.bytes == 2);
+  return 0;
+}
+
+/* Create zip, then unpack it: same tree back, never over a name, the temp
+   file gone, a link skipped. */
+int test_zip_round_trip() {
+  Sandbox s;
+  mkdir((s.root + "/t").c_str(), 0777);
+  mkdir((s.root + "/t/d").c_str(), 0777);
+  mkdir((s.root + "/t/empty").c_str(), 0777);
+  put(s.root + "/t/d/a.bin", std::string(200000, 'x'));
+  put(s.root + "/t/b.txt", "xy");
+  put(s.root + "/c.png", "png!");
+  TEST_ASSERT_TRUE(symlink("/etc", (s.root + "/t/etc").c_str()) == 0);
+  struct stat dir_st {};
+  lstat(s.root.c_str(), &dir_st);
+  tree::Walk w;
+  uint64_t read = 0;
+  w.progress = [&](uint64_t n) { read += n; };
+  std::string made, why;
+  /* the zip goes into the folder it zips: its own temp file is left out */
+  TEST_ASSERT_TRUE(fzip::zip_tree(w, {s.root + "/t", s.root + "/c.png"}, s.root, dir_st, "t.zip", false, &made, &why) == Err::None);
+  TEST_ASSERT_TRUE(made == s.root + "/t.zip" && read == 200006 && w.skipped == 1);
+  TEST_ASSERT_TRUE(fzip::zip_tree(w, {s.root + "/t"}, s.root, dir_st, "t.zip", false, &made, &why) == Err::Exists);
+  TEST_ASSERT_TRUE(!exists(s.root + "/t.zip.ak-part"));
+  fzip::Plan p;
+  TEST_ASSERT_TRUE(fzip::plan_file(s.root + "/t.zip", &p) == Err::None && p.bytes == 200006);
+  tree::Walk u;
+  TEST_ASSERT_TRUE(fzip::unzip_tree(u, s.root + "/t.zip", s.root, dir_st, "t", false, &made, &why) == Err::Exists);
+  TEST_ASSERT_TRUE(fzip::unzip_tree(u, s.root + "/t.zip", s.root, dir_st, "t", true, &made, &why) == Err::None);
+  TEST_ASSERT_TRUE(made == s.root + "/t (2)");
+  TEST_ASSERT_TRUE(get(made + "/t/d/a.bin") == std::string(200000, 'x') && get(made + "/t/b.txt") == "xy");
+  TEST_ASSERT_TRUE(get(made + "/c.png") == "png!" && exists(made + "/t/empty") && !exists(made + "/t/etc"));
+  /* cancelled: nothing stays */
+  const std::atomic<bool> stop{true};
+  tree::Walk c;
+  c.cancel = &stop;
+  TEST_ASSERT_TRUE(fzip::unzip_tree(c, s.root + "/t.zip", s.root, dir_st, "x", false, &made, &why) != Err::None);
+  TEST_ASSERT_TRUE(made.empty() && !exists(s.root + "/x"));
+  TEST_ASSERT_TRUE(fzip::zip_tree(c, {s.root + "/t"}, s.root, dir_st, "y.zip", false, &made, &why) != Err::None);
+  TEST_ASSERT_TRUE(made.empty() && !exists(s.root + "/y.zip") && !exists(s.root + "/y.zip.ak-part"));
+  return 0;
+}
+
+/* Zip-slip: an archive naming "../", an absolute path or a backslash escape
+   is refused whole before anything is written; a damaged one too. */
+int test_zip_slip() {
+  Sandbox s;
+  struct stat dir_st {};
+  lstat(s.root.c_str(), &dir_st);
+  const std::string zip = s.base + "/outside/evil.zip";
+  const std::vector<std::pair<std::string, std::string>> cases[] = {
+      {{"ok.txt", "1"}, {"../escaped.txt", "x"}},
+      {{"ok.txt", "1"}, {"a/../../escaped.txt", "x"}},
+      {{"ok.txt", "1"}, {"Xtmp/escaped.txt", "x"}},   /* patched to "/tmp/escaped.txt" */
+      {{"ok.txt", "1"}, {"Y..Yescaped.txt", "x"}},    /* patched to "\\..\\escaped.txt" */
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    TEST_ASSERT_TRUE(make_zip(zip, cases[i]));
+    if (i == 2)
+      patch(zip, "Xtmp/", "/tmp/");
+    if (i == 3)
+      patch(zip, "Y..Y", "\\..\\");
+    tree::Walk w;
+    std::string made, why;
+    TEST_ASSERT_TRUE(fzip::unzip_tree(w, zip, s.root, dir_st, "evil", false, &made, &why) == Err::BadPath);
+    TEST_ASSERT_TRUE(why == "bad_zip" && made.empty() && !exists(s.root + "/evil"));
+    TEST_ASSERT_TRUE(!exists(s.base + "/outside/escaped.txt") && !exists(s.root + "/escaped.txt"));
+    TEST_ASSERT_TRUE(!exists("/tmp/escaped.txt"));
+  }
+  put(zip, "not a zip at all");
+  tree::Walk w;
+  std::string made, why;
+  TEST_ASSERT_TRUE(fzip::unzip_tree(w, zip, s.root, dir_st, "evil", false, &made, &why) == Err::BadPath && why == "bad_zip");
+  /* a zip whose data is broken (CRC): the half folder is removed */
+  TEST_ASSERT_TRUE(make_zip(zip, {{"a.txt", std::string(1000, 'A')}, {"b.txt", "QQQQQQQQQQQQQQQQ"}}));
+  patch(zip, "QQQQ", "QQQZ");
+  fzip::Plan p;
+  TEST_ASSERT_TRUE(fzip::plan_file(zip, &p) == Err::None); /* the list is fine */
+  why.clear();
+  TEST_ASSERT_TRUE(fzip::unzip_tree(w, zip, s.root, dir_st, "crc", false, &made, &why) == Err::BadPath);
+  TEST_ASSERT_TRUE(why == "bad_zip" && made.empty() && !exists(s.root + "/crc"));
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_remote_files_suite(void) {
@@ -590,5 +740,8 @@ extern "C" int test_remote_files_suite(void) {
   failures += onion_test_run("remote_files.swap_not_followed", test_swap_not_followed);
   failures += onion_test_run("remote_files.copy_tree", test_copy_tree);
   failures += onion_test_run("remote_files.no_at_calls", test_no_at_calls);
+  failures += onion_test_run("remote_files.zip_entry_paths", test_zip_entry_paths);
+  failures += onion_test_run("remote_files.zip_round_trip", test_zip_round_trip);
+  failures += onion_test_run("remote_files.zip_slip", test_zip_slip);
   return failures;
 }

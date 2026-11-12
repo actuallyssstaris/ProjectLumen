@@ -1,0 +1,59 @@
+/* Shell Menu tab: the preview of the TV's menu (js/tabs/shellmenu.js menuPreview). Inside .smpv-w every size is in
+   cqi of the menu's own width, so the TV's pixels scale down to the phone; the TV's colours stay fixed in both themes. */
+.smpv{margin:0 0 1rem;border-radius:var(--radius-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+.smpv>summary{display:flex;align-items:center;gap:.625rem;min-height:3rem;padding:0 1rem;cursor:pointer;list-style:none;font-weight:700;user-select:none;-webkit-user-select:none}
+.smpv>summary::-webkit-details-marker{display:none}
+.smpv>summary>span{flex:1}
+.smpv>summary .chev{transition:transform .2s var(--ease);color:var(--muted-fg)}
+.smpv[open]>summary .chev{transform:rotate(90deg)}
+.smpv>summary:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:var(--radius-lg)}
+.smpv[open]{padding-bottom:.75rem}
+.smpv-tv{margin:0 .75rem;padding:1rem;border-radius:var(--radius);
+  background:radial-gradient(120% 90% at 20% 10%,#2a3b66 0,transparent 60%),radial-gradient(90% 80% at 90% 100%,#4a2246 0,transparent 60%),#0d0f18}
+.smpv-w{container-type:inline-size;margin:0 auto}
+.smpv-n{margin:.5rem 1rem 0;font-size:.8125rem;color:var(--muted-fg)}
+.smpv-m{position:relative;width:100%;color:#fff;font-family:"SST",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1;overflow:hidden}
+.smpv-m>div{position:absolute;box-sizing:border-box}
+.smpv-m .tx{display:flex;align-items:center;min-width:0;white-space:nowrap}
+.smpv-m .tx>span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.25}
+.smpv-m .tx.c,.smpv-m .hd{justify-content:center}
+.smpv-m .tx.r{justify-content:flex-end}
+.smpv-m .hd{display:flex;align-items:center;white-space:nowrap}
+.smpv-m .hd .pg{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.smpv-m .hd .pg>img{width:100%;height:100%;object-fit:contain}
+.smpv-m .mk>span{transform:rotate(90deg)}
+.smpv-m .grad{background:linear-gradient(90deg,var(--c0),var(--c100))}
+.smpv-m .grad.hl{background:linear-gradient(90deg,var(--hl0),var(--hl1))}
+.smpv-m .grad.cur{background:linear-gradient(90deg,var(--cur0),var(--cur1))}
+/* Akari and Anomaly text on the light menu (menu_text_color); Apparition colours its own, Sweety stays dark */
+.smpv-m.light:not(.sweety){color:#1a1c21}
+.smpv-m .hue{outline:1px solid #000;background:linear-gradient(90deg,red 0,#ff0 15.3%,lime 30.7%,cyan 46%,blue 61.3%,#f0f 76.7%,red 92%,#fff 100%)}
+.smpv-m .hue>i{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1.5px;box-shadow:0 0 0 1px #000}
+.smpv-m .hit{position:absolute;left:0;width:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.smpv-m .hit:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+/* Sweety look from Kabuki by stupiditytries (GPL-3.0-or-later, https://github.com/stupiditytries/kabuki-ps5) */
+/* Sweety: the Kabuki-style card (shell_menu/sweety_layout.hpp); sizes in cqi of the card's own width */
+.smpv-m.sweety{--sw-ink:#fff;--sw-sec:rgb(206,207,211);--sw-head:rgb(200,201,205);--sw-f:rgba(255,255,255,.133);--sw-lb:rgba(255,255,255,.15);--sw-lf:rgb(183,184,188);color:var(--sw-ink)}
+.smpv-m.sweety.light{--sw-ink:#15161a;--sw-sec:rgb(94,98,108);--sw-head:rgb(60,63,70);--sw-f:rgba(0,0,0,.06);--sw-lb:rgba(21,22,26,.12);--sw-lf:rgb(110,114,124)}
+.smpv-m .sw-card{border-radius:2.5cqi;background:radial-gradient(135cqi 135cqi at 0 100%,rgb(42,46,49),rgb(22,25,30));box-shadow:0 1.5cqi 5cqi rgba(0,0,0,.55)}
+.smpv-m.light .sw-card{background:rgba(246,247,249,.97)}
+.smpv-m .sw-tile{border-radius:1.15cqi;background:#fff;display:flex;align-items:center;justify-content:center}
+.smpv-m.light .sw-tile{background:#15161a}
+.smpv-m .sw-tile>img{width:100%;height:100%;object-fit:contain;filter:brightness(0) saturate(100%) invert(7%) sepia(6%) saturate(1270%) hue-rotate(194deg)}
+.smpv-m.light .sw-tile>img,.smpv-m .sw-i>img{filter:brightness(0) invert(1)}
+.smpv-m.light .sw-i>img{filter:brightness(0) invert(.08)}
+.smpv-m .sw-i>img{width:100%;height:100%;object-fit:contain}
+.smpv-m .sw-t{font-size:1.13em;font-weight:300;color:var(--sw-head)}
+.smpv-m .sw-h{font-size:.74em;font-weight:700;color:var(--sw-sec)}
+.smpv-m .sw-v{font-weight:300;color:var(--sw-sec)}
+.smpv-m .sw-f{border-radius:1.9cqi;background:var(--sw-f);box-shadow:0 0 0 .4cqi rgba(255,255,255,.85),0 0 1.6cqi rgba(160,190,255,.35)}
+.smpv-m.light .sw-f{box-shadow:0 0 0 .4cqi rgba(21,22,26,.55),0 0 1.6cqi rgba(80,110,180,.25)}
+.smpv-m .sw-chev{display:flex;align-items:center;justify-content:center;color:var(--sw-sec)}
+.smpv-m .sw-chev svg{width:70%;height:70%}
+.smpv-m .sw-sw{border-radius:999px;background:var(--sw-lb);transition:background .2s}
+.smpv-m .sw-sw>i{position:absolute;left:3%;top:-25%;width:75%;height:150%;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,transparent 31%);transition:left .2s}
+.smpv-m .sw-sw.on{background:var(--r)}.smpv-m .sw-sw.on>i{left:47%}
+.smpv-m .sw-lb{background:var(--sw-lb)}
+.smpv-m .sw-lf{background:var(--sw-lf)}.smpv-m .sw-lf.on{background:var(--r)}
+.smpv-m .sw-th{border-radius:50%;background:#fff;box-shadow:0 0 0 1cqi rgba(255,255,255,.35)}
+.smpv-m .sw-c{border-radius:50%;box-shadow:0 0 0 .4cqi rgba(255,255,255,.6)}

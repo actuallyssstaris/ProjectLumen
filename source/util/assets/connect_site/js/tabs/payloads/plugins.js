@@ -12,6 +12,7 @@ import { withApproval, requestApproval } from '../../ui/approve.js';
 import { checkElf } from './upload.js';
 import { chooseType } from './bigupload.js';
 import { on } from '../../sse.js';
+import { prependPlatform } from '../../ui/platform.js';
 
 let host = null, plugins = null, sprx = null, folders = null, card = null, input = null;
 
@@ -107,7 +108,8 @@ function gameSheet(file, choose) {
   const paintGames = () => {
     if (!apps) return;
     rows = apps.map((a) => [a, row({ lead: thumb(a.icon, 'pad'), t: a.title || a.title_id, tap: () => done(a.title_id),
-      s: [a.title_id, a.version, (a.platform || '').toUpperCase()].filter(Boolean).join(' · '), end: icon('chev', 'i chev') })]);
+      s: [a.title_id, a.version].filter(Boolean).join(' · '), end: icon('chev', 'i chev') })]);
+    for (const [a, r] of rows) prependPlatform(r.querySelector('.s'), a.platform);
     box = h('div', { class: 'list' }, rows.map((r) => r[1]));
     clear(games, label, box, none);
     filterGames();

@@ -13,7 +13,8 @@ export function pickFolder({ op, paths, roots, start }) {
   const chips = h('div', { class: 'chips fm-pchips', role: 'tablist' });
   const crumb = h('div', { class: 'fm-pcrumb' });
   const list = h('div', { class: 'fm-plist' });
-  const ok = h('button', { class: 'btn primary', type: 'button' }, fi(op === 'move' ? 'movefolder' : 'copy'), op === 'move' ? t('files.pick.move_here') : t('files.pick.copy_here'));
+  const save = op === 'zip' || op === 'unzip'; // where a new zip / unpacked folder goes
+  const ok = h('button', { class: 'btn primary', type: 'button' }, fi(op === 'move' ? 'movefolder' : save ? 'archive' : 'copy'), op === 'move' ? t('files.pick.move_here') : save ? t('files.pick.save_here') : t('files.pick.copy_here'));
   const why = h('p', { class: 'hint fm-pwhy' });
   const bad = (dir) => (!data || !data.writable ? t('files.pick.read_only')
     : paths.some((p) => dir === p || dir.startsWith(p + '/')) ? t('files.pick.inside')
@@ -56,7 +57,7 @@ export function pickFolder({ op, paths, roots, start }) {
   }
 
   return openSheet({
-    title: op === 'move' ? t('files.pick.move_title', { n }) : t('files.pick.copy_title', { n }),
+    title: op === 'move' ? t('files.pick.move_title', { n }) : save ? t('files.pick.save_title') : t('files.pick.copy_title', { n }),
     text: n === 1 ? base(paths[0]) : t('files.n_items', { n }),
     body: h('div', { class: 'fm-pick' }, chips, crumb, list),
     actions: [{ label: t('common.cancel'), cls: 'outline', value: null }],

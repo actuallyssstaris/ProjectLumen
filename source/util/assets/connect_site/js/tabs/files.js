@@ -13,7 +13,7 @@ import { toast, toastErr } from '../ui/toast.js';
 import { actionSheet, chooseSheet, openSheet, promptSheet } from '../ui/sheet.js';
 import { pageHead, segmented } from '../ui/kit.js';
 import { fi, kindOf, ext, fmtBytes } from './files/kinds.js';
-import { base, parent, join, fileUrl, nameError, mountTray, transfer, remove, simple, uploadFiles, download, asked } from './files/ops.js';
+import { base, parent, join, fileUrl, nameError, mountTray, transfer, remove, simple, uploadFiles, download, asked, zip, unzip } from './files/ops.js';
 import { pickFolder, rootOf } from './files/picker.js';
 import { media, details, fullPreview } from './files/preview.js';
 import { editText } from './files/edit.js';
@@ -412,6 +412,7 @@ function filePreview(e) {
   fullPreview(e, [
     { ic: 'download', label: t('common.download'), run: () => download([e.path]), cls: 'primary' },
     isText(e) ? { ic: 'text', label: t('files.act.edit'), run: () => editText(e), disabled: !w } : null,
+    isZip(e) ? { ic: 'unarchive', label: t('files.act.unzip'), run: () => unpack(e) } : null,
     { ic: 'movefolder', label: t('files.act.move'), run: () => moveTo([e.path]), disabled: !w },
     { ic: 'edit', label: t('files.act.rename'), run: () => rename(e), disabled: !w },
     { ic: 'trash', label: t('common.delete'), run: () => del([e]), disabled: !w },
@@ -441,6 +442,22 @@ async function copyTo(paths, op = 'copy') {
   if (dest) transfer(op, paths, dest);
 }
 const moveTo = (paths) => copyTo(paths, 'move');
+
+// A new zip / unpacked folder goes next to the (first) item; from a read-only place the user picks a folder.
+async function saveDir(op, paths) {
+  const here = parent(paths[0]);
+  return canWriteIn(here) ? here : pickFolder({ op, paths, roots: st.roots, start: (st.roots.find((r) => r.writable) || {}).path || '/data' });
+}
+async function makeZip(list) {
+  const paths = list.map((e) => e.path), one = list.length === 1 ? list[0] : null;
+  const dest = await saveDir('zip', paths);
+  if (dest) zip(paths, dest, (one ? (one.type === 'dir' || !ext(one.name) ? one.name : one.name.slice(0, -ext(one.name).length - 1)) : t('files.zip.default')) + '.zip');
+}
+async function unpack(e) {
+  const dest = await saveDir('unzip', [e.path]);
+  if (dest) unzip(e.path, dest);
+}
+const isZip = (e) => e && e.type === 'file' && ext(e.name) === 'zip';
 
 async function rename(e) {
   if (!e) return;
@@ -504,6 +521,8 @@ function actionsFor(list, where) {
     where === 'menu' && one && one.type === 'dir' && st.clip ? { ic: 'paste', label: t('files.act.paste_into'), run: () => paste(one.path), disabled: !canWriteIn(one.path) } : null,
     { ic: 'copyto', label: t('files.act.copy_to'), run: () => copyTo(paths) },
     { ic: 'movefolder', label: t('files.act.move_to'), run: () => moveTo(paths), disabled: !w },
+    { ic: 'archive', label: t('files.act.zip'), run: () => makeZip(list) },
+    isZip(one) ? { ic: 'unarchive', label: t('files.act.unzip'), run: () => unpack(one) } : null,
     one ? { ic: 'edit', label: t('files.act.rename'), kbd: 'F2', run: () => rename(one), disabled: !w } : null,
     one ? { ic: 'link', label: t('files.copy_path'), run: async () => toast((await copyText(one.path)) ? t('files.path_copied') : t('common.copy_failed'), 'ok') } : null,
     '-',
@@ -514,7 +533,7 @@ function actionsFor(list, where) {
 async function sheetActions(list, title) {
   const acts = actionsFor(list, 'sheet').filter((a) => a && a !== '-');
   const v = await actionSheet({ title, text: list.length === 1 ? sub(list[0]) : null,
-    items: acts.map((a, i) => ({ label: a.label, icon: a.ic === 'movefolder' ? 'move' : a.ic === 'edit' ? 'brush' : a.ic === 'text' ? 'file' : a.ic === 'folder' ? 'chev' : a.ic === 'copyto' ? 'copy' : a.ic, value: i, danger: a.danger, disabled: a.disabled })) });
+    items: acts.map((a, i) => ({ label: a.label, icon: a.ic === 'movefolder' ? 'move' : a.ic === 'edit' ? 'brush' : a.ic === 'text' ? 'file' : a.ic === 'folder' ? 'chev' : a.ic === 'copyto' ? 'copy' : a.ic === 'archive' ? 'package' : a.ic === 'unarchive' ? 'layers' : a.ic, value: i, danger: a.danger, disabled: a.disabled })) });
   if (v != null) acts[v].run();
 }
 

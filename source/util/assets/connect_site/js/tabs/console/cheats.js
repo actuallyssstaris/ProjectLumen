@@ -9,12 +9,12 @@ import { go } from '../../router.js';
 import { toast, toastErr } from '../../ui/toast.js';
 import { withApproval } from '../../ui/approve.js';
 import { jobCard } from '../../ui/jobs.js';
+import { prependPlatform } from '../../ui/platform.js';
 import { t, tn, fmtNum } from '../../i18n.js';
 
 let games = null, query = '', view = null; // view: the last page drawn {id, el, reload}
 const busy = new Set(); // cheat keys with a switch in flight
 
-const plat = (x) => (x.platform || '').toUpperCase();
 const crumb = (label, to) => h('div', { class: 'crumb' }, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': t('common.back'), onclick: to }, icon('back'), label));
 const section = (label, ...kids) => h('div', { class: 'section' }, label ? sectionLabel(label) : null, kids);
 
@@ -102,9 +102,10 @@ async function launch(d, b) {
 // --- list page ----------------------------------------------------------------------------
 
 function gameRow(g) {
-  const tags = [plat(g), g.version && t('common.version', { version: g.version }), t('cheats.files', { n: g.files })].filter(Boolean).join(' · ');
+  const tags = [g.version && t('common.version', { version: g.version }), t('cheats.files', { n: g.files })].filter(Boolean).join(' · ');
   const r = row({ lead: thumb(g.icon, 'pad', 'lg'), t: g.name, s: tags, d: g.match ? null : t('cheats.only_for', { versions: g.versions.join(', ') }),
     cls: g.match ? '' : 'oldv', tap: () => go('console', 'cheats', g.title_id), end: icon('chev', 'i chev') });
+  prependPlatform(r.querySelector('.s'), g.platform);
   r.dataset.q = (g.name + ' ' + g.title_id).toLowerCase();
   return r;
 }
@@ -175,7 +176,8 @@ function listPage() {
 
 function gamePage(id) {
   const known = games && games.items.find((g) => g.title_id === id);
-  const head = pageHead({ title: (known && known.name) || id, sub: known ? [plat(known), id].filter(Boolean).join(' · ') : id });
+  const head = pageHead({ title: (known && known.name) || id, sub: id });
+  prependPlatform(head.querySelector('.lead'), known && known.platform);
   const sum = h('div', { class: 'tsum' }, thumb(known && known.icon, 'pad', 'lg'), h('div', { class: 'tx' }));
   const stat = h('div'), chips = h('div', { class: 'chips', role: 'tablist', 'aria-label': t('cheats.version_chips') }), box = h('div', { class: 'cbox' }, skeletonRows(6));
   let version = '';
@@ -184,7 +186,7 @@ function gamePage(id) {
       const d = await get(`/cheats/${enc(id)}` + (version ? '?version=' + enc(version) : ''));
       if (!box.isConnected && box.dataset.sig) return;
       head.querySelector('.h1').textContent = d.name;
-      head.querySelector('.lead').textContent = [plat(known || {}), d.title_id].filter(Boolean).join(' · ');
+      prependPlatform(clear(head.querySelector('.lead'), d.title_id), known && known.platform);
       if (sum.firstChild.classList.contains('none') && d.icon) sum.firstChild.replaceWith(thumb(d.icon, 'pad', 'lg'));
       clear(sum.querySelector('.tx'), h('p', { class: 'big mono', text: String(d.count) }),
         h('p', { class: 'muted', text: t('cheats.for_version', { n: d.count, version: d.version }) + (d.installed_version ? ' · ' + t('cheats.installed_version', { version: d.installed_version }) : '') }));

@@ -9,6 +9,7 @@ import { go } from '../../router.js';
 import { toast, toastErr } from '../../ui/toast.js';
 import { openSheet, confirmSheet, chooseSheet } from '../../ui/sheet.js';
 import { withApproval } from '../../ui/approve.js';
+import { platformGlyph, prependPlatform } from '../../ui/platform.js';
 
 const CAT = { game: [t('apps.cat.game'), 'pad'], app: [t('apps.cat.app'), 'appwindow'], homebrew: [t('apps.cat.homebrew'), 'package'] };
 const LOC = { internal: t('apps.loc.internal'), external: t('apps.loc.external'), dump: t('apps.loc.dump') };
@@ -25,7 +26,7 @@ let items = null, running = null, filter = 'all', sort = 'name', query = '', loa
 const tiles = new Map(); // title_id -> tile
 
 const catOf = (a) => CAT[a.category] || CAT.app;
-const plat = (a) => (a.platform || '').toUpperCase();
+const plat = (a) => (a.platform ? platformGlyph(a.platform) : null);
 const errMsg = { other_running: t('errors.other_running'), not_running: t('apps.err.not_running'), not_found: t('apps.err.not_found') };
 const fail = (e) => { if (errMsg[e.code]) e.message = errMsg[e.code]; toastErr(e); };
 
@@ -47,7 +48,7 @@ function tile(a) {
       h('span', { class: 'pill ok runpill' }, h('span', { class: 'dot on' }), t('common.running'))),
     h('span', { class: 'nm', text: a.title || a.title_id }),
     h('span', { class: 'id mono', text: a.title_id }),
-    h('span', { class: 'meta', text: [a.version, plat(a), catOf(a)[0]].filter(Boolean).join(' · ') }));
+    h('span', { class: 'meta' }, plat(a), ' ' + [a.version, catOf(a)[0]].filter(Boolean).join(' · ')));
   tiles.set(a.title_id, el);
   return el;
 }
@@ -88,10 +89,12 @@ function paintRunning() {
   const a = running && (items || []).find((x) => x.title_id === running.title_id);
   if (!a) { runBox.hidden = true; runBox.replaceChildren(); return; }
   runBox.hidden = false;
-  clear(runBox, h('div', { class: 'list' }, row({
-    lead: art(a, 'art mini'), t: a.title, s: [a.title_id, a.version, plat(a)].filter(Boolean).join(' · '), cls: 'tap runrow', tap: () => detail(a),
+  const r = row({
+    lead: art(a, 'art mini'), t: a.title, s: [a.title_id, a.version].filter(Boolean).join(' · '), cls: 'tap runrow', tap: () => detail(a),
     end: h('button', { class: 'btn outline sm', type: 'button', onclick: () => closeApp(a) }, icon('xcircle'), h('span', { class: 'lbl', text: t('common.close') })),
-  })));
+  });
+  prependPlatform(r.querySelector('.s'), a.platform);
+  clear(runBox, h('div', { class: 'list' }, r));
 }
 
 function setRunning(r) {
@@ -199,6 +202,17 @@ function flat(o, pre = '', out = []) {
   return out;
 }
 
+// Behind the sheet's top: the game's own background (pic1, else pic0) fading down into the sheet, else its icon blurred.
+function sheetArt(a) {
+  const img = (cls, src) => {
+    const i = h('img', { class: cls, src, alt: '', decoding: 'async' });
+    i.addEventListener('load', () => i.classList.add('on'), { once: true });
+    i.addEventListener('error', () => i.remove(), { once: true });
+    return i;
+  };
+  return h('div', { class: 'appbg', 'aria-hidden': 'true' }, a.icon ? img('ic', a.icon) : null, img('pic', `/api/v1/apps/${enc(a.title_id)}/background`));
+}
+
 const kvRow = (t, v) => row({ t, cls: v.length > 28 ? 'stack' : '', end: h('span', { class: 'v', text: v }) });
 
 function detail(a0) {
@@ -215,7 +229,7 @@ function detail(a0) {
   const paintActs = () => {
     const on = !!running && running.title_id === a.title_id;
     pills.replaceChildren(...[on ? h('span', { class: 'pill ok' }, h('span', { class: 'dot on' }), t('common.running')) : null,
-      h('span', { class: 'pill', text: plat(a) || '–' }), h('span', { class: 'pill' }, icon(catOf(a)[1]), catOf(a)[0]),
+      a.platform ? h('span', { class: 'pill plat' }, plat(a)) : null, h('span', { class: 'pill' }, icon(catOf(a)[1]), catOf(a)[0]),
       a.hidden ? h('span', { class: 'pill' }, icon('eyeoff'), t('apps.hidden')) : null].filter(Boolean));
     acts.replaceChildren(
       on ? h('button', { class: 'btn danger-o', type: 'button', onclick: () => closeApp(a, setStatus) }, icon('xcircle'), t('apps.close.' + (CAT[a.category] ? a.category : 'app')))
@@ -231,13 +245,17 @@ function detail(a0) {
     acts, prog, status, info, params);
   const fill = (d) => {
     const keys = [...Object.keys(LABELS).filter((k) => k in d), ...Object.keys(d).filter((k) => !(k in LABELS) && !SKIP.has(k))];
-    clear(info, keys.map((k) => kvRow(LABELS[k] || k, show(k, d[k]))));
+    clear(info, keys.map((k) => {
+      const r = kvRow(LABELS[k] || k, show(k, d[k]));
+      if (k === 'platform' && d[k]) clear(r.querySelector('.v'), platformGlyph(d[k]));
+      return r;
+    }));
     const p = flat(d.param);
     clear(params, p.length ? [h('p', { class: 'hdr', text: a.platform === 'ps4' ? 'param.sfo' : 'param.json' }), h('div', { class: 'list kv' }, p.map(([k, v]) => kvRow(k, v)))] : null);
   };
   paintActs();
   watchers.add(paintActs);
-  openSheet({ title: a.title || a.title_id, body, dismiss: null }).then(() => watchers.delete(paintActs));
+  openSheet({ title: a.title || a.title_id, body, dismiss: null, onOpen: (c, sheet) => { sheet.classList.add('appsh'); sheet.prepend(sheetArt(a)); } }).then(() => watchers.delete(paintActs));
   get(`/apps/${enc(a.title_id)}`).then((d) => { a = { ...a, ...d }; fill(d); paintActs(); }).catch((e) => { fill(a); fail(e); });
 }
 
