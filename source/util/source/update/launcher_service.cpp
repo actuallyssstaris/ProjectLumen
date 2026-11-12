@@ -107,7 +107,9 @@ bool file_sha256(const char *path, std::string *digest) {
     return false;
   SHA256_CTX sha{};
   sha256_init(&sha);
-  std::array<std::uint8_t, 64 * 1024> buffer{};
+  /* On the heap: inlined into worker_install it made a 66 KB frame, more than
+     the worker thread's default stack, and the first call crashed onion_util. */
+  std::vector<std::uint8_t> buffer(64 * 1024);
   bool ok = true;
   for (;;) {
     const ssize_t n = read(fd, buffer.data(), buffer.size());
@@ -170,10 +172,12 @@ void download_file(Service *service, std::uint32_t task_id, bool *ok,
   request.follow_redirects = false;
   request.should_cancel = cancel_thunk;
   request.cancel_user = service;
-  request.on_progress = +[](std::size_t bytes, std::size_t total, void *user) {
+  request.on_progress = +[](std::size_t bytes, std::size_t, void *user) {
     auto *current = static_cast<ProgressJob *>(user);
+    /* The size is known exactly; the transport's total can be 0 (no length
+       header), which kept the bar at 0%. */
     if (current && current->service)
-      current->service->note_progress("download", bytes, total);
+      current->service->note_progress("download", bytes, kLauncherSize);
   };
   request.progress_user = &job;
 
