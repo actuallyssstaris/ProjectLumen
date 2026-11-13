@@ -22,4 +22,7 @@ struct Entry {
 void OnEntry(const Entry &entry);
 /* They are off: the bookmark row alone. */
 void OnEntryOptionsOff(const Entry &entry);
+/* Themes: the folder rows' press
+   (BootUri::Handle); false for another uri. */
+bool HandleUri(const std::string &uri, const std::string &title_id);
 }

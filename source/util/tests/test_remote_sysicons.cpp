@@ -210,6 +210,126 @@ int test_names_and_types() {
   return 0;
 }
 
+
+/* ---- round 5: system fonts ---- */
+void be16_put(std::vector<unsigned char> &b, uint32_t v) {
+  b.push_back(static_cast<unsigned char>(v >> 8));
+  b.push_back(static_cast<unsigned char>(v));
+}
+void be32_put(std::vector<unsigned char> &b, uint32_t v) {
+  be16_put(b, v >> 16);
+  be16_put(b, v & 0xffff);
+}
+
+/* a cmap: (3,1) format 4 with 'A'-'C' by delta and U+EFCE through the
+   glyph array, U+EFAA mapped to glyph 0; (3,10) format 12 for U+1F600 */
+std::vector<unsigned char> test_cmap() {
+  std::vector<unsigned char> f4;
+  /* segments: [0x41..0x43 delta], [0xEFAA..0xEFCE range], [0xFFFF] */
+  const uint32_t segs = 3;
+  be16_put(f4, 4);
+  be16_put(f4, 0); /* length, unused */
+  be16_put(f4, 0);
+  be16_put(f4, segs * 2);
+  be16_put(f4, 0);
+  be16_put(f4, 0);
+  be16_put(f4, 0);
+  for (uint32_t e : {0x43u, 0xEFCEu, 0xFFFFu})
+    be16_put(f4, e);
+  be16_put(f4, 0); /* reserved */
+  for (uint32_t st : {0x41u, 0xEFAAu, 0xFFFFu})
+    be16_put(f4, st);
+  for (uint32_t d : {(0x10000u - 0x40u) & 0xffff, 0u, 1u})
+    be16_put(f4, d);
+  /* idRangeOffset of segment 1: the glyph array right after the 3 offsets */
+  be16_put(f4, 0);
+  be16_put(f4, 4); /* from its own place: skip seg 1 and seg 2 offsets */
+  be16_put(f4, 0);
+  /* glyph array for 0xEFAA..0xEFCE: 0 for all but the last */
+  for (uint32_t c = 0xEFAA; c <= 0xEFCE; ++c)
+    be16_put(f4, c == 0xEFCE ? 77 : 0);
+  std::vector<unsigned char> f12;
+  be16_put(f12, 12);
+  be16_put(f12, 0);
+  be32_put(f12, 28);
+  be32_put(f12, 0);
+  be32_put(f12, 1);
+  be32_put(f12, 0x1F600);
+  be32_put(f12, 0x1F601);
+  be32_put(f12, 500);
+  std::vector<unsigned char> cmap;
+  be16_put(cmap, 0);
+  be16_put(cmap, 2);
+  be16_put(cmap, 3);
+  be16_put(cmap, 1);
+  be32_put(cmap, 4 + 16);
+  be16_put(cmap, 3);
+  be16_put(cmap, 10);
+  be32_put(cmap, static_cast<uint32_t>(4 + 16 + f4.size()));
+  cmap.insert(cmap.end(), f4.begin(), f4.end());
+  cmap.insert(cmap.end(), f12.begin(), f12.end());
+  return cmap;
+}
+
+int test_system_fonts() {
+  TEST_ASSERT_TRUE(rs::valid_font_name("SST-Roman.otf"));
+  TEST_ASSERT_TRUE(rs::valid_font_name("PS4Icon.TTF"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name("../SST-Roman.otf"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name("a/b.otf"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name(".hidden.otf"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name("passwd"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name("x.png"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name(std::string(120, 'a') + ".otf"));
+  TEST_ASSERT_TRUE(!rs::valid_font_name("sp ace.otf"));
+
+  std::vector<uint32_t> has;
+  TEST_ASSERT_TRUE(rs::parse_has("efce,EFAA,1f600", &has));
+  TEST_ASSERT_EQ_INT(3, static_cast<int>(has.size()));
+  TEST_ASSERT_EQ_INT(0xefaa, static_cast<int>(has[1]));
+  TEST_ASSERT_TRUE(!rs::parse_has("", &has));
+  TEST_ASSERT_TRUE(!rs::parse_has("efce,", &has));
+  TEST_ASSERT_TRUE(!rs::parse_has("xyz", &has));
+  TEST_ASSERT_TRUE(!rs::parse_has("1234567", &has));
+  TEST_ASSERT_TRUE(!rs::parse_has("110000", &has));
+  TEST_ASSERT_TRUE(!rs::parse_has("1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,10,11", &has));
+
+  /* a font: table directory with head and cmap */
+  const std::vector<unsigned char> cmap = test_cmap();
+  std::vector<unsigned char> font = {'O', 'T', 'T', 'O'};
+  be16_put(font, 2);
+  be16_put(font, 0);
+  be16_put(font, 0);
+  be16_put(font, 0);
+  for (const char *tag : {"head", "cmap"}) {
+    font.insert(font.end(), tag, tag + 4);
+    be32_put(font, 0);
+    be32_put(font, std::strcmp(tag, "cmap") == 0 ? 44 : 0);
+    be32_put(font, std::strcmp(tag, "cmap") == 0 ? static_cast<uint32_t>(cmap.size()) : 0);
+  }
+  TEST_ASSERT_EQ_INT(44, static_cast<int>(rs::table_dir_size(font.data(), font.size())));
+  TEST_ASSERT_TRUE(std::strcmp(rs::font_type(font.data(), font.size()), "font/otf") == 0);
+  uint32_t at = 0, length = 0;
+  TEST_ASSERT_TRUE(rs::find_table(font.data(), font.size(), "cmap", &at, &length));
+  TEST_ASSERT_EQ_INT(44, static_cast<int>(at));
+  TEST_ASSERT_TRUE(!rs::find_table(font.data(), font.size(), "glyf", &at, &length));
+  TEST_ASSERT_TRUE(!rs::find_table(font.data(), 20, "cmap", &at, &length)); /* cut directory */
+
+  TEST_ASSERT_TRUE(rs::cmap_has(cmap.data(), cmap.size(), 'A'));
+  TEST_ASSERT_TRUE(rs::cmap_has(cmap.data(), cmap.size(), 'C'));
+  TEST_ASSERT_TRUE(!rs::cmap_has(cmap.data(), cmap.size(), 'D'));
+  TEST_ASSERT_TRUE(rs::cmap_has(cmap.data(), cmap.size(), 0xEFCE));
+  TEST_ASSERT_TRUE(!rs::cmap_has(cmap.data(), cmap.size(), 0xEFAA)); /* glyph 0 */
+  TEST_ASSERT_TRUE(rs::cmap_has(cmap.data(), cmap.size(), 0x1F601));
+  TEST_ASSERT_TRUE(!rs::cmap_has(cmap.data(), cmap.size(), 0x1F602));
+  /* cut tables never read past the end */
+  for (size_t n = 0; n < cmap.size(); n += 7)
+    (void)rs::cmap_has(cmap.data(), n, 0xEFCE);
+  TEST_ASSERT_TRUE(!rs::cmap_has(cmap.data(), 30, 0x1F601));
+  std::vector<unsigned char> png(kPng.begin(), kPng.end());
+  TEST_ASSERT_TRUE(rs::font_type(png.data(), png.size()) == nullptr);
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_remote_sysicons_suite(void) {
@@ -217,5 +337,6 @@ extern "C" int test_remote_sysicons_suite(void) {
   failures += onion_test_run("remote_sysicons.older_layout", test_older_layout);
   failures += onion_test_run("remote_sysicons.layout_1140", test_1140_layout);
   failures += onion_test_run("remote_sysicons.names_and_types", test_names_and_types);
+  failures += onion_test_run("remote_sysicons.system_fonts", test_system_fonts);
   return failures;
 }

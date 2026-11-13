@@ -75,7 +75,7 @@ void apply_requested_state(const ThemeConfig &config, uint64_t now_ms,
   } else if (NativeShellBackground::ColorsSupported()) {
     RGB base = config.base;
     RGB glow = config.glow;
-    if (GlobalTheme::Active()) {
+    if (GlobalTheme::OwnsLook()) {
       // Global customization is a single clocked source shared with the
       // menu, focus outline, clock, controller, and Aura monitor.
       glow = GlobalTheme::Color(now_ms);
@@ -159,7 +159,7 @@ void Tick() {
 
   const bool animation_active = config.enabled &&
       NativeShellBackground::ColorsSupported() &&
-      (config.animation != AnimationMode::Static || GlobalTheme::Animated());
+      (config.animation != AnimationMode::Static || GlobalTheme::LookAnimated());
   /* The background is not seen while a game has the screen: it stops moving
      there. */
   const bool animation_due = animation_active &&

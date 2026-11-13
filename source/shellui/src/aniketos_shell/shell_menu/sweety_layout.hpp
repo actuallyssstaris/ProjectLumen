@@ -12,9 +12,11 @@
  */
 #pragma once
 
+#include "aniketos_theme/toggle_style_table.hpp"
 #include "aniketos_ui/kit/kit.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -36,6 +38,16 @@ struct Row {
 };
 enum Group { kPages, kSettings, kActions, kReadings, kGroups };
 
+/* (media) What the focused row picks, previewed beside the card: a picture
+   file, or a video's name and length. No name: no preview. */
+struct Media {
+  std::string name;    /* the file's name */
+  std::string picture; /* the file to show; empty: only the icon */
+  std::string icon;    /* the placeholder under the picture (a console icon) */
+  std::string detail;  /* a second line: a video's length */
+  bool video = false;
+};
+
 struct View {
   std::string title, icon;
   uint32_t page = 0; /* the page's identity: a change cross-fades the rows */
@@ -49,16 +61,79 @@ struct View {
   K::Rgb accent{0.25f, 0.55f, 1.0f};
   float x = 960, y = 540; /* where the panel's middle goes */
   int presses = 0;        /* counts Cross and value changes: the press effect */
+  Media media;            /* (media) the focused row's preview */
 };
 
 /* What the widgets are made with; a change means making them again. */
 struct Look {
   bool light = false;
   float scale = 1, width = 450;
+  float text = 1;           /* the menu's Text Size, as a share of Sweety's own */
+  int weight = K::kNormal;  /* the row titles' weight (the menu's Font Weight) */
+  int font = 0;             /* the custom font's generation: new labels lay out in it */
+  int toggle = 0;           /* the switch style (Toggle style); 0: Kabuki's own */
 };
 inline bool SameLook(const Look &a, const Look &b) {
   return a.light == b.light && std::fabs(a.scale - b.scale) < 0.001f &&
-         std::fabs(a.width - b.width) < 0.5f;
+         std::fabs(a.width - b.width) < 0.5f &&
+         std::fabs(a.text - b.text) < 0.001f && a.weight == b.weight &&
+         a.font == b.font && a.toggle == b.toggle;
+}
+
+/* A path too long for `width`: "/user/data/…/avatars/face.png", the file name
+   kept whole while it fits. Anything else (or a path that fits) as it is. */
+inline std::string MiddleEllipsis(const std::string &text, float width,
+                                  float size, int weight) {
+  const size_t n = text.size(), cut = text.rfind('/');
+  if (cut == std::string::npos || K::TextWidth(text, size, weight) <= width)
+    return text;
+  const std::string dots = "\xE2\x80\xA6";
+  auto next = [&](size_t i) { /* the next UTF-8 character */
+    do
+      ++i;
+    while (i < n && (static_cast<unsigned char>(text[i]) & 0xC0) == 0x80);
+    return i;
+  };
+  auto fits = [&](size_t head, size_t tail) {
+    return K::TextWidth(text.substr(0, head) + dots + text.substr(tail), size,
+                        weight) <= width;
+  };
+  size_t tail = cut;
+  while (tail < n && !fits(0, tail))
+    tail = next(tail);
+  size_t head = 0;
+  for (size_t more = next(head); more < tail && fits(more, tail); more = next(more))
+    head = more;
+  return text.substr(0, head) + dots + text.substr(tail);
+}
+
+/* `text` in at most `most` lines for `width`: each line takes as many whole
+   words (or path parts: a line may end before a '/') as fit, the last the
+   rest (still too long: the label's own "..."). A word longer than a line
+   stays whole. */
+inline std::vector<std::string> WrapLines(const std::string &text, float width,
+                                          float size, int weight, int most) {
+  std::vector<std::string> lines;
+  std::string rest = text;
+  while (static_cast<int>(lines.size()) + 1 < most &&
+         K::TextWidth(rest, size, weight) > width) {
+    size_t cut = std::string::npos;
+    for (size_t at = rest.find_first_of(" /", 1); at != std::string::npos;
+         at = rest.find_first_of(" /", at + 1)) {
+      if (cut != std::string::npos &&
+          K::TextWidth(rest.substr(0, at), size, weight) > width)
+        break;
+      cut = at;
+    }
+    if (cut == std::string::npos)
+      break;
+    lines.push_back(rest.substr(0, cut));
+    const size_t next = rest[cut] == '/' ? cut : rest.find_first_not_of(' ', cut);
+    rest = next == std::string::npos ? std::string() : rest.substr(next);
+  }
+  if (!rest.empty() || lines.empty())
+    lines.push_back(rest);
+  return lines;
 }
 
 inline Group GroupOf(RowKind kind) {
@@ -115,6 +190,92 @@ inline float ReadingShare(const std::string &text) {
   return end != second && b > 0 ? std::clamp(a / b, 0.0f, 1.0f) : -1;
 }
 
+/* (media) The preview beside the card: a small card of its own on the side
+   away from the rail, level with the focused row. A new picture loads only
+   once the focus has rested on it for 150 ms, so stepping through the files
+   does not decode each one on the way. */
+class MediaPane {
+  static constexpr float kW = 360, kPad = 16, kPicW = kW - 2 * kPad,
+                         kPicH = kPicW * 9 / 16, kH = kPad + kPicH + 80,
+                         kGap = 20, kIcon = 72;
+  float s_ = 1, a_ = 0, y_ = -9999;
+  K::Widget shadow_ = K::kNone, card_ = K::kNone, icon_ = K::kNone,
+            picture_ = K::kNone, name_ = K::kNone, detail_ = K::kNone;
+  Media shown_{};
+  std::string want_;
+  uint64_t want_at_ = 0;
+
+  K::Box sc(float x, float y, float w, float h) const {
+    return {x * s_, y * s_, w * s_, h * s_};
+  }
+
+public:
+  void Create(K::Backend &b, K::Widget root, float s, bool light, K::Rgb ink,
+              K::Rgb secondary) {
+    *this = MediaPane{};
+    s_ = s;
+    /* the card's face where the picture sits (far from its lit corner) */
+    const K::Rgb face = light ? K::Rgb{246 / 255.f, 247 / 255.f, 249 / 255.f}
+                              : K::Rgb{22 / 255.f, 25 / 255.f, 30 / 255.f};
+    shadow_ = b.SkinBox(root, sc(0, 0, kW + 2 * K::kShadowPad, kH + 2 * K::kShadowPad),
+                        K::Skin::Shadow, 13 * s);
+    card_ = b.Panel(root, sc(0, 0, kW, kH), false);
+    const K::Widget face_box = b.SkinBox(card_, sc(0, 0, kW, kH),
+                                         light ? K::Skin::Rounded : K::Skin::Card, 13 * s);
+    const K::Widget well = b.SkinBox(card_, sc(kPad, kPad, kPicW, kPicH), K::Skin::Rounded, 0);
+    icon_ = b.Image(card_, sc(kPad + (kPicW - kIcon) / 2, kPad + (kPicH - kIcon) / 2, kIcon, kIcon), "");
+    picture_ = b.Image(card_, sc(kPad, kPad, kPicW, kPicH), "");
+    const K::Widget corners = b.SkinBox(card_, sc(kPad, kPad, kPicW, kPicH), K::Skin::Corners, 8 * s);
+    name_ = b.Label(card_, K::TextBox(kPad * s, (kPad + kPicH + 38) * s, kPicW * s, 21 * s),
+                    {21 * s, K::kNormal, ink}, "");
+    detail_ = b.Label(card_, K::TextBox(kPad * s, (kPad + kPicH + 66) * s, kPicW * s, 18 * s),
+                      {18 * s, K::kLight, secondary}, "");
+    b.Tint(face_box, light ? face : K::kWhite, light ? 0.97f : 1.0f);
+    b.Tint(well, light ? K::kDarkInk : K::Rgb{0, 0, 0}, light ? 0.07f : 0.3f);
+    b.Tint(icon_, light ? K::kDarkInk : K::kWhite, 0.55f);
+    b.Tint(corners, face, 1);
+    b.Show(shadow_, false);
+    b.Show(card_, false);
+  }
+
+  /* `card`: the menu card on screen; `right`: its right side is free;
+     `row_y`: the focused row's top on screen, < 0 for none. */
+  void Frame(K::Backend &b, const Media &m, K::Box card, bool right, float row_y,
+             float dt, uint64_t now) {
+    const bool on = !m.name.empty() && row_y >= 0;
+    if (on)
+      shown_ = m; /* kept while it fades out */
+    a_ = K::Approach(a_, on ? 1.0f : 0.0f, dt, 0.07f);
+    b.Show(shadow_, a_ > 0);
+    b.Show(card_, a_ > 0);
+    if (a_ <= 0) {
+      y_ = -9999;
+      return;
+    }
+    const float w = kW * s_, h = kH * s_, gap = kGap * s_;
+    const float x = std::clamp(right ? card.x + card.w + gap : card.x - gap - w,
+                               24.0f, std::max(24.0f, 1896 - w));
+    if (on)
+      y_ = K::Approach(y_, std::clamp(row_y, card.y, std::max(card.y, card.y + card.h - h)),
+                       dt, 0.06f, 0.05f);
+    b.Geometry(card_, {x, y_, w, h});
+    b.Geometry(shadow_, {x - K::kShadowPad * s_, y_ - K::kShadowPad * s_,
+                         w + 2 * K::kShadowPad * s_, h + 2 * K::kShadowPad * s_});
+    b.Alpha(card_, a_);
+    b.Alpha(shadow_, a_);
+    b.Text(name_, shown_.name);
+    b.Text(detail_, shown_.detail);
+    b.Picture(icon_, shown_.icon);
+    if (shown_.picture != want_) {
+      want_ = shown_.picture;
+      want_at_ = now;
+      b.Picture(picture_, "");
+    }
+    if (now - want_at_ >= 150000)
+      b.Picture(picture_, want_);
+  }
+};
+
 class Layout {
   static constexpr int kSlots = 12;   /* row widgets: the most in view, and one */
   static constexpr int kRailMax = 11;
@@ -124,7 +285,21 @@ class Layout {
 
   struct Slot {
     K::Widget title, value, lt, gt, icon, chevron, track, check, knob, base,
-        fill, thumb, ring, swatch;
+        fill, thumb, ring, swatch, title2, title3, under1, under2, styled;
+    /* the switch style's pieces, in `styled` (a 64 x 32 panel) */
+    std::vector<K::Widget> piece_fill, piece_border;
+    int trim = K::kEllipsis;
+    std::string long_value, short_value; /* MiddleEllipsis, worked out once */
+    float short_width = -1;
+  };
+  /* How a row is laid out: its title in one or two lines, its value beside
+     it or on a line of its own under it, and so its height. */
+  struct Plan {
+    std::vector<std::string> title; /* its lines, at most three */
+    std::vector<std::string> value; /* below: the value's lines, at most two */
+    bool below = false;
+    float x0 = 0, right = 0, h = kRowH;
+    int lines = 1;
   };
   struct Ink {
     K::Rgb ink, secondary, head, line_fill;
@@ -133,6 +308,8 @@ class Layout {
 
   Look look_{};
   float s_ = 1, w_ = 520, h_ = 810;
+  float ts_ = kTitle; /* the rows' text size */
+  int tw_ = K::kNormal; /* the rows' title weight */
   Ink c_{};
   K::Widget root_ = K::kNone, veil_ = K::kNone, shadow_ = K::kNone,
             card_ = K::kNone, face_ = K::kNone, tile_ = K::kNone,
@@ -154,8 +331,15 @@ class Layout {
   float scroll_ = -9999, scroll_to_ = 0, focus_y_ = -9999, rail_y_ = -9999,
         disc_a_ = 0;
   std::vector<float> knob_, fill_; /* per row of the page shown */
+  std::vector<int> switch_on_;      /* per row: the switch's side (-1: unknown) */
+  std::vector<uint64_t> switch_at_; /* per row: when it changed (0: at rest) */
+  std::vector<Plan> plan_;
+  float focus_h_ = kRowH;
+  const AniketosTheme::ToggleStyles::Style *switch_style_ = nullptr;
   float rail_a_[kRailMax]{}, rail_ink_[kRailMax]{};
   K::Rgb accent_{0.25f, 0.55f, 1.0f}; /* this frame's, animated by its owner */
+  K::FocusSpot spot_{}; /* where the glass is: it stays there while pages swap */
+  MediaPane media_;     /* (media) */
 
   K::Box sc(float x, float y, float w, float h) const {
     return {x * s_, y * s_, w * s_, h * s_};
@@ -182,6 +366,9 @@ public:
     s_ = std::clamp(look.scale, 0.6f, 1.5f);
     w_ = std::clamp(look.width * 520.0f / 450.0f, 420.0f, 760.0f);
     h_ = std::min(810.0f, 1032.0f / s_);
+    ts_ = kTitle * std::clamp(look.text, 0.8f, 1.3f);
+    tw_ = look.weight;
+    switch_style_ = AniketosTheme::ToggleStyles::StyleAt(look.toggle);
     c_ = look.light
              ? Ink{{21 / 255.f, 22 / 255.f, 26 / 255.f},
                    {94 / 255.f, 98 / 255.f, 108 / 255.f},
@@ -213,15 +400,15 @@ public:
       head = b.Label(list_, text(kPad, 32, w_ - 2 * kPad, 17),
                      style(17, K::kBold, c_.secondary), "");
     for (Slot &s : slot_) {
-      s.title = b.Label(list_, text(kPad, 43, 200, kTitle),
-                        style(kTitle, K::kNormal, c_.ink), "");
-      s.value = b.Label(list_, text(kPad, 43, 200, kTitle),
-                        style(kTitle, K::kLight, c_.secondary, K::kRight), "");
-      s.lt = b.Label(list_, text(0, 43, 20, kTitle),
-                     style(kTitle, K::kLight, c_.secondary, K::kCentre),
+      s.title = b.Label(list_, text(kPad, 43, 200, ts_),
+                        style(ts_, tw_, c_.ink), "");
+      s.value = b.Label(list_, text(kPad, 43, 200, ts_),
+                        style(ts_, K::kLight, c_.secondary, K::kRight), "");
+      s.lt = b.Label(list_, text(0, 43, 20, ts_),
+                     style(ts_, K::kLight, c_.secondary, K::kCentre),
                      "\xE2\x80\xB9");
-      s.gt = b.Label(list_, text(0, 43, 20, kTitle),
-                     style(kTitle, K::kLight, c_.secondary, K::kCentre),
+      s.gt = b.Label(list_, text(0, 43, 20, ts_),
+                     style(ts_, K::kLight, c_.secondary, K::kCentre),
                      "\xE2\x80\xBA");
       s.icon = b.Image(list_, sc(kPad, 19, 32, 32), "");
       s.chevron = b.Image(list_, sc(0, 21, 28, 28), K::Icon("iconid_arrow_right"));
@@ -234,11 +421,37 @@ public:
       s.thumb = b.SkinBox(list_, sc(0, 0, 18, 18), K::Skin::Disc, 0);
       s.ring = b.SkinBox(list_, sc(0, 0, 30, 30), K::Skin::Ring, 15 * s_);
       s.swatch = b.SkinBox(list_, sc(0, 0, 26, 26), K::Skin::Disc, 0);
+      s.title2 = b.Label(list_, text(kPad, 43, 200, ts_), style(ts_, tw_, c_.ink), "");
+      s.title3 = b.Label(list_, text(kPad, 43, 200, ts_), style(ts_, tw_, c_.ink), "");
+      s.under1 = b.Label(list_, text(kPad, 43, 200, ts_),
+                         style(ts_, K::kLight, c_.secondary), "");
+      s.under2 = b.Label(list_, text(kPad, 43, 200, ts_),
+                         style(ts_, K::kLight, c_.secondary), "");
+      /* the switch style chosen for the system's switches, in the same
+         64 x 32 box: each piece a fill, and an outline when it has one */
+      s.styled = b.Panel(list_, sc(0, 0, 64, 32), switch_style_ && switch_style_->clip);
+      s.piece_fill.clear();
+      s.piece_border.clear();
+      if (switch_style_)
+        for (const auto &part : switch_style_->pieces) {
+          const auto at = AniketosTheme::ToggleStyles::ShapeOf(
+              *switch_style_, part, false, 0, true);
+          s.piece_fill.push_back(b.SkinBox(
+              s.styled, sc(at.x, at.y, std::max(at.w, 0.5f), std::max(at.h, 0.5f)),
+              K::Skin::Disc, 0));
+          s.piece_border.push_back(
+              at.border_width > 0
+                  ? b.SkinBox(s.styled,
+                              sc(at.x, at.y, std::max(at.w, 0.5f), std::max(at.h, 0.5f)),
+                              K::Skin::Outline, at.border_width * s_)
+                  : K::kNone);
+        }
       b.Tint(s.chevron, c_.secondary, 1);
       b.Tint(s.check, K::kDarkInk, 1);
       b.Tint(s.thumb, K::kWhite, 1);
       b.Tint(s.icon, c_.ink, 1);
     }
+    media_.Create(b, root_, s_, look.light, c_.ink, c_.secondary); /* (media) */
     b.Tint(veil_, K::kWhite, look.light ? 0.6f : 1.0f);
     b.Tint(face_, look.light ? K::Rgb{246 / 255.f, 247 / 255.f, 249 / 255.f}
                              : K::kWhite,
@@ -337,8 +550,17 @@ public:
     header(b, now);
     K::FocusSpot spot = rail_part(b, v, rail_x, cy + gh / 2, dt);
     const K::FocusSpot row = list(b, dt, now, list_a, slide, cx, cy);
+    /* (media) */
+    media_.Frame(b, out_ ? Media{} : shown_.media, {cx, cy, w_ * s_, gh},
+                 rail_left, row.id >= 0 ? row.box.y : -1, dt, now);
     if (!shown_.rail_focused && !out_)
       spot = row;
+    /* While pages swap neither has a spot: the glass waits where it was.
+       Hidden and shown again, the console's focus went back to the anchor
+       it had last (the rail), not to the new page's first row. */
+    if (spot.id < 0 && out_)
+      spot = spot_;
+    spot_ = spot;
     if (v.presses != presses_) {
       presses_ = v.presses;
       press_at_ = now;
@@ -352,12 +574,68 @@ private:
     scroll_to_ = 0;
     knob_.assign(shown_.rows.size(), -9999);
     fill_.assign(shown_.rows.size(), -9999);
+    switch_on_.assign(shown_.rows.size(), -1);
+    switch_at_.assign(shown_.rows.size(), 0);
   }
 
+  static std::array<K::Widget, 19> widgets(const Slot &s) {
+    return {s.title, s.value, s.lt, s.gt, s.icon, s.chevron, s.track,
+            s.check, s.knob, s.base, s.fill, s.thumb, s.ring, s.swatch,
+            s.title2, s.title3, s.under1, s.under2, s.styled};
+  }
+
+  /* The row's title area, beside its icon, chevron, switch or swatch. */
+  void sides(const Row &r, float &x0, float &right) const {
+    x0 = kPad;
+    right = w_ - kPad;
+    switch (r.kind) {
+    case RowKind::Page:
+      if (!r.icon.empty())
+        x0 = kPad + 48;
+      right -= 28 + 12;
+      break;
+    case RowKind::Toggle:
+      right -= 64 + 16;
+      break;
+    case RowKind::Colour:
+      right -= 26 + 12;
+      break;
+    default:
+      break;
+    }
+  }
+
+  float line_h() const { return ts_ * 1.35f; }
+
+  /* A value goes beside its title only when both fit whole; else under it,
+     with the whole row's width. A title too long wraps onto a second line.
+     The room for a choice's arrows is kept whether or not it is focused,
+     so moving the focus never changes the layout. */
+  Plan plan_of(const Row &r) const {
+    Plan p;
+    sides(r, p.x0, p.right);
+    const bool value = !r.value.empty() && r.kind != RowKind::Page &&
+                       r.kind != RowKind::Toggle;
+    /* TextWidth is an estimate, a few per cent short of SST on long text */
+    constexpr float kSure = 1.08f;
+    const float avail = p.right - p.x0;
+    const float title_w = K::TextWidth(r.title, ts_, tw_) * kSure;
+    if (value) {
+      const float arrows = r.kind == RowKind::Choice ? 44 : 0;
+      const float words = K::TextWidth(r.value, ts_, K::kLight) * kSure;
+      p.below = title_w + 24 + words + 8 + arrows > avail;
+    }
+    p.title = WrapLines(r.title, (avail - 8) / kSure, ts_, tw_, 3);
+    if (p.below) /* from the title's edge to the row's, the arrows' room kept */
+      p.value = WrapLines(r.value,
+                          (w_ - kPad - p.x0 - (r.kind == RowKind::Choice ? 52 : 8)) / kSure,
+                          ts_, K::kLight, 2);
+    p.lines = static_cast<int>(p.title.size() + p.value.size());
+    p.h = kRowH + (p.lines - 1) * line_h();
+    return p;
+  }
   void hide_slot(K::Backend &b, const Slot &s) {
-    for (K::Widget w : {s.title, s.value, s.lt, s.gt, s.icon, s.chevron, s.track,
-                        s.check, s.knob, s.base, s.fill, s.thumb, s.ring,
-                        s.swatch})
+    for (K::Widget w : widgets(s))
       b.Show(w, false);
   }
 
@@ -424,8 +702,10 @@ private:
     const size_t n = rows.size();
     const std::vector<int> heads = Headings(rows);
     std::vector<float> top(n), head_y(n, -1);
+    plan_.resize(n);
     float y = 8;
     for (size_t i = 0; i < n; ++i) {
+      plan_[i] = plan_of(rows[i]);
       if (heads[i] >= 0) {
         if (i > 0)
           y += 10; /* air between one section and the next */
@@ -433,7 +713,7 @@ private:
         y += kHeadH;
       }
       top[i] = y;
-      y += kRowH;
+      y += plan_[i].h;
     }
     const float view = h_ - kTop - kBottom, most = std::max(0.0f, y + 8 - view);
     const int f = shown_.rail_focused || shown_.focus >= static_cast<int>(n)
@@ -444,7 +724,7 @@ private:
     if (f >= 0) {
       const size_t at = static_cast<size_t>(f);
       const float lo = (head_y[at] >= 0 ? head_y[at] : top[at] - kRowH / 2) - 8;
-      const float hi = top[at] + kRowH + (at + 1 < n ? kRowH / 2 : 8);
+      const float hi = top[at] + plan_[at].h + (at + 1 < n ? kRowH / 2 : 8);
       if (lo < scroll_to_)
         scroll_to_ = lo;
       if (hi > scroll_to_ + view)
@@ -469,11 +749,11 @@ private:
 
     bool used[kSlots]{};
     for (size_t i = 0; i < n; ++i) {
-      if (top[i] + kRowH < scroll_ || top[i] > scroll_ + view)
+      if (top[i] + plan_[i].h < scroll_ || top[i] > scroll_ + view)
         continue;
       const int s = static_cast<int>(i % kSlots);
       used[s] = true;
-      row(b, slot_[s], i, top[i] - scroll_, static_cast<int>(i) == f, dt);
+      row(b, slot_[s], i, top[i] - scroll_, static_cast<int>(i) == f, dt, now);
     }
     for (int s = 0; s < kSlots; ++s)
       if (!used[s])
@@ -484,10 +764,11 @@ private:
       return {};
     }
     focus_y_ = K::Approach(focus_y_, top[static_cast<size_t>(f)], dt, 0.045f, 0.05f);
+    focus_h_ = K::Approach(focus_h_, plan_[static_cast<size_t>(f)].h, dt, 0.045f, 0.05f);
     /* the press: a quick dip to 97 % and back */
     const float p = std::min(1.0f, since(now, press_at_, 160));
     const float dip = press_at_ ? 0.03f * std::sin(3.14159265f * p) : 0;
-    const float hw = w_ - 24, hh = kRowH - 6;
+    const float hw = w_ - 24, hh = focus_h_ - 6;
     const K::Box local{12 + hw * dip / 2, focus_y_ - scroll_ + 3 + hh * dip / 2,
                        hw * (1 - dip), hh * (1 - dip)};
     b.Geometry(highlight_, sc(local.x, local.y, local.w, local.h));
@@ -498,106 +779,188 @@ private:
             10 * s_};
   }
 
-  void row(K::Backend &b, const Slot &s, size_t i, float y, bool focused,
-           float dt) {
+  /* One row. Each widget's visibility is written once a frame: hidden and
+     shown again in the same frame, a label whose text had just changed
+     (a live reading) flickered. */
+  void row(K::Backend &b, Slot &s, size_t i, float y, bool focused, float dt,
+           uint64_t now) {
     const Row &r = shown_.rows[i];
-    hide_slot(b, s);
+    const Plan &p = plan_[i];
+    K::Widget on[19];
+    int shown = 0;
+    auto show = [&](K::Widget w) { on[shown++] = w; };
     const bool line = r.kind == RowKind::Slider || r.kind == RowKind::Colour ||
                       (r.kind == RowKind::Reading && r.fraction >= 0);
     const bool live = focused && (r.kind == RowKind::Slider ||
                                   r.kind == RowKind::Colour);
+    const float lh = line_h();
     const float base = y + (line ? 36 : 43);
-    float x0 = kPad, right = w_ - kPad;
-    bool value = !r.value.empty();
+    const float dy = (p.h - kRowH) / 2; /* icons and switches: in the middle */
+    const float x0 = p.x0, right = p.right;
     switch (r.kind) {
     case RowKind::Page:
       if (!r.icon.empty()) {
         b.Picture(s.icon, r.icon);
-        b.Geometry(s.icon, sc(kPad, y + 19, 32, 32));
-        b.Show(s.icon, true);
-        x0 = kPad + 48;
+        b.Geometry(s.icon, sc(kPad, y + dy + 19, 32, 32));
+        show(s.icon);
       }
-      b.Geometry(s.chevron, sc(right - 28, y + 21, 28, 28));
-      b.Show(s.chevron, true);
-      right -= 28 + 12;
-      value = false;
+      b.Geometry(s.chevron, sc(w_ - kPad - 28, y + dy + 21, 28, 28));
+      show(s.chevron);
       break;
-    case RowKind::Toggle: {
-      float &k = knob_[i];
-      k = K::Approach(k, r.on ? 1.0f : 0.0f, dt, 0.05f);
-      const float tx = right - 64;
-      b.Geometry(s.track, sc(tx, y + 19, 64, 32));
-      /* off: Kabuki's faint track; on: the menu's colour */
-      const float off = look_.light ? 0.16f : 0.22f;
-      b.Tint(s.track,
-             mix(look_.light ? c_.ink : K::kWhite, mix(accent_, K::kWhite, 0.2f), k),
-             off + (0.9f - off) * k);
-      b.Geometry(s.check, sc(tx + 6, y + 21, 28, 28));
-      b.Alpha(s.check, k);
-      b.Geometry(s.knob, sc(tx + 16 + 32 * k - 24, y + 35 - 24, 48, 48));
-      for (K::Widget w : {s.track, s.check, s.knob})
-        b.Show(w, true);
-      right = tx - 16;
-      value = false;
+    case RowKind::Toggle:
+      toggle(b, s, i, r.on, w_ - kPad - 64, y + dy, dt, now, show);
       break;
-    }
     case RowKind::Colour:
       b.Tint(s.swatch, r.swatch, 1);
-      b.Geometry(s.swatch, sc(right - 26, base - 8 - 13, 26, 26));
-      b.Show(s.swatch, true);
-      right -= 26 + 12;
+      b.Geometry(s.swatch, sc(w_ - kPad - 26, y + dy + (line ? 15 : 22), 26, 26));
+      show(s.swatch);
       break;
     default:
       break;
     }
     const float content = w_ - 2 * kPad;
-    /* the value as wide as its words when the title leaves the room, else
-       at least 45 % of the row (70 % for a wide one) */
-    const float room = right - x0 - 24 - K::TextWidth(r.title, kTitle, K::kNormal);
-    const float vw =
-        value ? std::min(K::TextWidth(r.value, kTitle, K::kLight) + 8 +
-                             (focused && r.kind == RowKind::Choice ? 44 : 0),
-                         std::max((r.wide ? 0.7f : 0.45f) * content, room))
-              : 0;
-    if (value) {
-      float vr = right;
-      if (focused && r.kind == RowKind::Choice) {
-        /* Left and Right step through it: the console's arrows either side */
-        vr = right - 22;
-        const float tw = std::min(vw - 44, K::TextWidth(r.value, kTitle, K::kLight));
-        b.Geometry(s.gt, text(right - 18, base, 18, kTitle));
-        b.Geometry(s.lt, text(vr - tw - 22, base, 18, kTitle));
-        b.Show(s.gt, true);
-        b.Show(s.lt, true);
+    const bool value = !r.value.empty() && r.kind != RowKind::Page &&
+                       r.kind != RowKind::Toggle;
+    const float arrows = focused && r.kind == RowKind::Choice ? 44 : 0;
+    const float words = value ? K::TextWidth(r.value, ts_, K::kLight) : 0;
+    float vw = 0;
+    if (value && p.below) {
+      /* Under the title, from its edge, in as many lines as it takes (two at
+         most); a choice's arrows either side of its first line */
+      const float vx = p.x0 + (arrows > 0 ? 22 : 0);
+      const float vbase = base + p.title.size() * lh;
+      const K::Widget under[2] = {s.under1, s.under2};
+      for (size_t k = 0; k < p.value.size() && k < 2; ++k) {
+        b.Text(under[k], p.value[k]);
+        b.Geometry(under[k], text(vx, vbase + k * lh, w_ - kPad - vx - (arrows > 0 ? 22 : 0), ts_));
+        show(under[k]);
       }
-      b.Text(s.value, r.value);
-      b.Geometry(s.value, text(right - vw, base, vr - right + vw, kTitle));
-      b.Show(s.value, true);
+      if (arrows > 0) {
+        const float first = std::min(w_ - kPad - vx - 22,
+                                     K::TextWidth(p.value[0], ts_, K::kLight) * 1.08f);
+        b.Geometry(s.lt, text(p.x0, vbase, 18, ts_));
+        b.Geometry(s.gt, text(vx + first + 4, vbase, 18, ts_));
+        show(s.lt);
+        show(s.gt);
+      }
+    } else if (value) {
+      /* Beside the title: all the room the title leaves, so a reading that
+         changes rewrites only its text, never the boxes */
+      const float vright = right;
+      vw = std::max(right - x0 - 40 - K::TextWidth(r.title, ts_, tw_),
+                    words + 8 + arrows);
+      const float vbase = base;
+      float vr = vright;
+      if (arrows > 0) {
+        /* Left and Right step through it: the console's arrows either side */
+        vr = vright - 22;
+        const float tw = std::min(vw - 44, words * 1.08f); /* an estimate: room */
+        b.Geometry(s.gt, text(vright - 18, vbase, 18, ts_));
+        b.Geometry(s.lt, text(vr - tw - 22, vbase, 18, ts_));
+        show(s.gt);
+        show(s.lt);
+      }
+      /* A reading that grew past its room since the plan: scrolled while
+         focused, else a path keeps its file name ("/user/…/avatars/x.png") */
+      const float fit = vw - arrows - 4;
+      const bool scroll = focused && words > fit;
+      const int trim = scroll ? K::kMarquee : K::kEllipsis;
+      if (s.trim != trim) {
+        s.trim = trim;
+        b.SetTrim(s.value, trim);
+      }
+      if (s.long_value != r.value || std::fabs(s.short_width - fit) > 0.5f) {
+        s.long_value = r.value;
+        s.short_width = fit;
+        /* 0.85: TextWidth is an estimate, and a cut path that still did
+           not fit lost its file name to the label's own "..." */
+        s.short_value = MiddleEllipsis(r.value, fit * 0.85f, ts_, K::kLight);
+      }
+      b.Text(s.value, scroll ? r.value : s.short_value);
+      /* with arrows, the words sit between them (a long one scrolls there) */
+      const float vl = vright - vw + arrows / 2;
+      b.Geometry(s.value, text(vl, vbase, vr - vl, ts_));
+      show(s.value);
     }
-    b.Text(s.title, r.title);
-    b.Geometry(s.title,
-               text(x0, base, std::max(40.0f, right - (value ? vw + 16 : 0) - x0),
-                    kTitle));
-    b.Show(s.title, true);
+    const float title_w = std::max(40.0f, right - (vw > 0 ? vw + 16 : 0) - x0);
+    const K::Widget lines[3] = {s.title, s.title2, s.title3};
+    for (size_t k = 0; k < p.title.size() && k < 3; ++k) {
+      b.Text(lines[k], p.title[k]);
+      b.Geometry(lines[k], text(x0, base + k * lh, title_w, ts_));
+      show(lines[k]);
+    }
 
-    if (!line)
-      return;
-    float &f = fill_[i];
-    f = K::Approach(f, std::clamp(r.fraction, 0.0f, 1.0f), dt, 0.05f, 0.001f);
-    const float h = live ? 6 : 4, ly = y + 54 - (h - 4) / 2, lw = content;
-    b.Geometry(s.base, sc(kPad, ly, lw, h));
-    b.Tint(s.base, look_.light ? c_.ink : K::kWhite, c_.line_base);
-    b.Geometry(s.fill, sc(kPad, ly, std::max(0.1f, lw * f), h));
-    b.Tint(s.fill, live ? accent_ : c_.line_fill, 1);
-    b.Show(s.base, true);
-    b.Show(s.fill, true);
-    if (live) {
-      const float tx = kPad + lw * f, ty = ly + h / 2;
-      b.Geometry(s.thumb, sc(tx - 9, ty - 9, 18, 18));
-      b.Geometry(s.ring, sc(tx - 15, ty - 15, 30, 30));
-      b.Show(s.thumb, true);
-      b.Show(s.ring, true);
+    if (line) {
+      float &f = fill_[i];
+      f = K::Approach(f, std::clamp(r.fraction, 0.0f, 1.0f), dt, 0.05f, 0.001f);
+      const float h = live ? 6 : 4,
+                  ly = y + 54 + (p.lines - 1) * lh - (h - 4) / 2, lw = content;
+      b.Geometry(s.base, sc(kPad, ly, lw, h));
+      b.Tint(s.base, look_.light ? c_.ink : K::kWhite, c_.line_base);
+      b.Geometry(s.fill, sc(kPad, ly, std::max(0.1f, lw * f), h));
+      b.Tint(s.fill, live ? accent_ : c_.line_fill, 1);
+      show(s.base);
+      show(s.fill);
+      if (live) {
+        const float tx = kPad + lw * f, ty = ly + h / 2;
+        b.Geometry(s.thumb, sc(tx - 9, ty - 9, 18, 18));
+        b.Geometry(s.ring, sc(tx - 15, ty - 15, 30, 30));
+        show(s.thumb);
+        show(s.ring);
+      }
     }
+    for (K::Widget w : widgets(s))
+      b.Show(w, std::find(on, on + shown, w) != on + shown);
+  }
+
+  /* A switch at (tx, y): the style chosen for the system's switches when
+     there is one (Toggle style), else Kabuki's track, tick and knob. */
+  template <typename Add>
+  void toggle(K::Backend &b, Slot &s, size_t i, bool on, float tx, float y,
+              float dt, uint64_t now, Add &show) {
+    namespace TS = AniketosTheme::ToggleStyles;
+    if (switch_style_ && s.piece_fill.size() == switch_style_->pieces.size()) {
+      /* a row coming into view starts at rest; a flip plays the style */
+      if (switch_on_[i] != static_cast<int>(on)) {
+        switch_at_[i] = switch_on_[i] < 0 ? 0 : now;
+        switch_on_[i] = on;
+      }
+      const float elapsed =
+          switch_at_[i] ? static_cast<float>(now - switch_at_[i]) / 1e6f : 0;
+      const bool settled = !switch_at_[i] || elapsed >= TS::longest(*switch_style_);
+      b.Geometry(s.styled, sc(tx, y + 19, 64, 32));
+      show(s.styled);
+      for (size_t k = 0; k < s.piece_fill.size(); ++k) {
+        const TS::Shape at =
+            TS::ShapeOf(*switch_style_, switch_style_->pieces[k], on, elapsed, settled);
+        const K::Box box = sc(at.x, at.y, std::max(at.w, 0.01f), std::max(at.h, 0.01f));
+        b.Geometry(s.piece_fill[k], box);
+        b.Tint(s.piece_fill[k], {at.fill[0], at.fill[1], at.fill[2]}, at.fill[3]);
+        b.Alpha(s.piece_fill[k], at.opacity);
+        b.Show(s.piece_fill[k], at.w > 0 && at.h > 0 && at.fill[3] > 0);
+        if (s.piece_border[k] != K::kNone) {
+          b.Geometry(s.piece_border[k], box);
+          b.Tint(s.piece_border[k], {at.border[0], at.border[1], at.border[2]},
+                 at.border[3]);
+          b.Alpha(s.piece_border[k], at.opacity);
+          b.Show(s.piece_border[k], at.w > 0 && at.h > 0);
+        }
+      }
+      return;
+    }
+    float &k = knob_[i];
+    k = K::Approach(k, on ? 1.0f : 0.0f, dt, 0.05f);
+    b.Geometry(s.track, sc(tx, y + 19, 64, 32));
+    /* off: Kabuki's faint track; on: the menu's colour */
+    const float off = look_.light ? 0.16f : 0.22f;
+    b.Tint(s.track,
+           mix(look_.light ? c_.ink : K::kWhite, mix(accent_, K::kWhite, 0.2f), k),
+           off + (0.9f - off) * k);
+    b.Geometry(s.check, sc(tx + 6, y + 21, 28, 28));
+    b.Alpha(s.check, k);
+    b.Geometry(s.knob, sc(tx + 16 + 32 * k - 24, y + 35 - 24, 48, 48));
+    for (K::Widget w : {s.track, s.check, s.knob})
+      show(w);
   }
 
 };

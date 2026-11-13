@@ -57,6 +57,8 @@ bool ShowPrompt(const PromptOptions &options, std::string *failure = nullptr,
 bool PollPrompt(uint64_t token, bool *confirmed, std::string *text);
 /* The prompt with `token` is the one watched and has not been polled closed. */
 bool PromptPending(uint64_t token);
+/* A prompt is open, or answered and not yet polled by its owner. */
+bool PromptOpen();
 
 /* The scene that has the focus now: where a menu opened by the user should
  * appear, whatever is on screen. Null when it cannot be told. */

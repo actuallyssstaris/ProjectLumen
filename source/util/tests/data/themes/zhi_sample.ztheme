@@ -1,0 +1,41 @@
+/*
+ * theme.js - a ZhiThemes-shaped test file: engine code around the blocks,
+ * written for the AniketosHEN host tests (not a real theme).
+ */
+(function () {
+  var THEME = {
+    themeName: 'Sample',     /* name of this theme ('') */
+    /* --- row --- */
+    tileSize: 150,           /* side of the normal tiles (106) */
+    tileSize: 999,           /* a second tileSize: the first one wins */
+    focusSize: 5000,         /* out of range: clamped (168) */
+    tileCorners: alert(1),   /* code: never taken */
+    rowSpeed: 0.50,
+	rowX: -12,
+    fixDetails: 'yes',       /* a text where a bool goes: stock */
+    tabsAlign: 'middle',     /* not a choice: stock */
+    tabsColor: '#2FD0E6',
+    tabsPillColor: 'red',    /* not a colour: stock */
+    tabRecentName: 'Zuletzt gespielt ä',
+    tabFavName: 'it\'s',     /* a backslash: never taken */
+    homeTrophiesColor: '#112233',
+    wallpaper: 'bg.jpg',
+    systemFont: '../../etc/passwd',
+    avatar: '/data/AniketosHEN/ShellUI/avatars/me.png',
+    favorites: 'PPSA01234,CUSA00001',
+    someFutureKey: 12,       /* unknown: kept */
+    anotherOne: 'x',
+    1bad: 3,
+    particlesCount: 40
+  };
+  var x = { a: 1 };
+  /* System colour tokens */
+  var TOKENS = {
+    /* 'commented.token': '#000000', */
+    'focus.stroke.enabled': '#2fd0e6',
+    'list.item.radius': 12, /* a comment after the value */
+    'bad token': '#ffffff',
+    'evil.token': '#fff' + alert(1),
+  };
+  if (THEME.x) { run(); }
+})();

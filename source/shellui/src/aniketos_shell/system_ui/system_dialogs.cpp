@@ -283,6 +283,8 @@ bool PromptPending(uint64_t token) {
          Reflect::Target(s_prompt_handle) != nullptr;
 }
 
+bool PromptOpen() { return Reflect::Target(s_prompt_handle) != nullptr; }
+
 bool PollPrompt(uint64_t token, bool *confirmed, std::string *text) {
   if (token == 0 || token != s_prompt_token)
     return false;

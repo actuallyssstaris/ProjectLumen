@@ -28,6 +28,10 @@ struct Bindings {
   MonoClass *font = nullptr, *asset = nullptr, *texture = nullptr;
   MonoMethod *font_ctor = nullptr, *asset_uri = nullptr, *asset_texture = nullptr;
   MonoMethod *texture_ctor = nullptr, *set_pixels = nullptr;
+  /* a file picture decoded at its box's size; optional */
+  MonoClass *options = nullptr, *image_size = nullptr;
+  MonoMethod *asset_uri_options = nullptr;
+  int32_t keep_fit = -1;
   /* UI3 (the glass focus); optional */
   MonoClass *ui3_scene = nullptr, *ui3_widget = nullptr;
   MonoMethod *scene_load = nullptr, *scene_root = nullptr, *scene_focusable = nullptr;
@@ -63,6 +67,14 @@ void bind() {
                          {"System.Int32", "System.Int32", "System.Boolean",
                           "Sce.PlayStation.Core.Graphics.PixelFormat"});
   b.set_pixels = Exact(b.texture, "SetPixels", {"System.Int32", "System.Array"});
+  b.options = mono_class_from_name(pui, "Sce.PlayStation.PUI", "ImageOptions");
+  b.image_size = mono_class_from_name(core, "Sce.PlayStation.Core.Imaging", "ImageSize");
+  b.asset_uri_options =
+      Exact(b.asset, ".ctor", {"System.String", "Sce.PlayStation.PUI.ImageOptions"});
+  if (!Reflect::EnumValue(
+          mono_class_from_name(pui, "Sce.PlayStation.PUI", "ImageResizeAspectOption"),
+          "KeepFitSize", &b.keep_fit))
+    b.keep_fit = -1;
   b.ok = b.panel && b.label && b.image_box && b.font_ctor && b.asset_uri &&
          b.asset_texture && b.texture_ctor && b.set_pixels;
 
@@ -119,6 +131,36 @@ bool call_setter(MonoObject *obj, const char *setter, void *value) {
 
 MonoObject *target(uint32_t handle) {
   return handle ? mono_gchandle_get_target(handle) : nullptr;
+}
+
+/* ImageOptions that fit the decoded picture into w x h pixels, keeping its
+   shape, and decode one still frame; null when this firmware lacks any part
+   (the picture then loads as it is). */
+MonoObject *fitted_options(float w, float h, uint32_t &pin) {
+  pin = 0;
+  if (!b.options || !b.image_size || !b.asset_uri_options || b.keep_fit < 0 ||
+      w < 1 || h < 1)
+    return nullptr;
+  MonoObject *options = create(b.options, pin);
+  /* Resize is a Nullable<ImageSize>: the invoke wrapper takes a boxed value */
+  MonoObject *size = options ? mono_object_new(mono_domain_get(), b.image_size) : nullptr;
+  const uint32_t size_pin = size ? mono_gchandle_new(size, 1) : 0;
+  bool ok = false;
+  if (size_pin) {
+    int32_t *wh = static_cast<int32_t *>(mono_object_unbox(size));
+    wh[0] = int32_t(std::ceil(w));
+    wh[1] = int32_t(std::ceil(h));
+    int32_t keep = b.keep_fit, no = 0;
+    ok = call_setter(options, "set_Resize", size) &&
+         call_setter(options, "set_ResizeAspectOption", &keep);
+    call_setter(options, "set_IsAnimatedImage", &no);
+    mono_gchandle_free(size_pin);
+  }
+  if (!ok && pin) {
+    mono_gchandle_free(pin);
+    pin = 0;
+  }
+  return ok ? options : nullptr;
 }
 
 } // namespace
@@ -366,8 +408,14 @@ Widget PuiBackend::Label(Widget parent, Box box, const TextStyle &style,
   MonoObject *boxed = mono_object_new(mono_domain_get(), b.font);
   if (boxed)
     font_pin = mono_gchandle_new(boxed, 1);
+  /* Only the UI3 weights carry the console's symbol fallback: with Normal,
+     Bold, Light or Medium the button glyphs (U+F880..) draw as a box. */
+  static constexpr int32_t kUi3Weight[] = {kUi3Medium, kUi3Bold, kUi3Light,
+                                           kUi3Medium};
   int32_t size = int32_t(std::lround(style.size * unit_)), font_style = 0,
-          weight = style.weight;
+          weight = style.weight >= kNormal && style.weight <= kMedium
+                       ? kUi3Weight[style.weight]
+                       : style.weight;
   void *font_args[] = {&size, &font_style, &weight};
   if (!font_pin || !Try(b.font_ctor, mono_object_unbox(boxed), font_args) ||
       !set(n, "set_Font", mono_object_unbox(boxed)))
@@ -525,7 +573,16 @@ void PuiBackend::Picture(Widget w, const std::string &uri) {
   ManagedText address((uri[0] == '/' ? "file://" + uri : uri).c_str());
   void *args[] = {address.Get()};
   uint32_t asset = 0;
-  if (address.Get() && construct(b.asset, b.asset_uri, args, asset) &&
+  /* a file: decoded no larger than its box on screen, and still (an
+     animated one is decoded whole otherwise) */
+  uint32_t options_pin = 0;
+  MonoObject *options = uri[0] == '/' ? fitted_options(n->w, n->h, options_pin) : nullptr;
+  void *fitted_args[] = {address.Get(), options};
+  if (address.Get() && options)
+    construct(b.asset, b.asset_uri_options, fitted_args, asset);
+  if (options_pin)
+    mono_gchandle_free(options_pin);
+  if (address.Get() && (asset || construct(b.asset, b.asset_uri, args, asset)) &&
       set(*n, "set_Image", target(asset), false)) {
     release_asset(n->asset);
     n->asset = asset;

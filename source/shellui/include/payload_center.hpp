@@ -45,6 +45,11 @@ bool start_refresh();
 void show_progress(uint32_t task_id);
 void request_add_source();
 void request_search();
+/* A Toolbox page opened from outside the Toolbox (the Shell Menu): once the
+   caller has opened the Toolbox and its first page is in front, `resource`
+   ("pldc_center.xml", "cheats.xml") is pushed on it, then the Payload
+   Center's search when `search`. Given up after a few seconds. */
+void request_open_page(std::string resource, bool search);
 bool remove_source(std::string_view source_id);
 void clear_cache();
 std::string last_refresh_text();

@@ -38,6 +38,7 @@
 #include "aniketos_theme/icon_color.hpp"
 #include "aniketos_theme/panel_tint.hpp"
 #include "aniketos_theme/theme_manager.hpp"
+#include "aniketos_theme/themes/theme_state.hpp" /* Themes */
 #include "aniketos_theme/tiles/home_tiles.hpp"
 #include "aniketos_theme/toggle_styles.hpp"
 #include "x5guard/diag_tick.hpp"
@@ -66,6 +67,8 @@ void Install(MonoImage *react_pui, MonoImage *pui) {
   AccountAvatar::Install(pui);
   DevkitOverlay::Install();
   AniketosTheme::CustomFont::Install();
+  /* Themes: after the script injector, the avatar and the font it drives */
+  ThemeState::Install();
 }
 
 void StartWorkers() {
@@ -89,6 +92,9 @@ void BeforeNativeFrame() {
   }
   {
     AniketosTheme::ToggleStyles::Tick();
+  }
+  {
+    ThemeState::Tick(); /* Themes: before the features it sets values for */
   }
   /* Shell appearance (clock, panels, background) then the Shell Menu itself:
      resolve its host, drain controller input, animate. All are no-ops until

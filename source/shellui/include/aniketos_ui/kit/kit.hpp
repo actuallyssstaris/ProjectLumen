@@ -49,7 +49,16 @@ enum class Skin {
   Separator,
   Veil,
   Glow,
-  Corners
+  Corners,
+  /* v1.2: a white outline of a fully rounded box (corners min(w, h) / 2),
+     its stroke `radius` units wide inside the box; colour it with Tint */
+  Outline,
+  /* v1.3 (Modern Aniketos): Fade, a white rounded rect (corner `radius`)
+     whose alpha follows FadeProfile down its height; Halo, a 5-unit rounded
+     outline kHaloPad inside the box with a soft glow round it (`radius`: the
+     target's corner) */
+  Fade,
+  Halo
 };
 enum class Sound {
   FocusMove,
@@ -87,6 +96,19 @@ constexpr Rgb kBarFill{183 / 255.f, 184 / 255.f, 188 / 255.f};
 constexpr Rgb kPopupFace{44 / 255.f, 48 / 255.f, 53 / 255.f};
 constexpr float kFocusFill = 34 / 255.f; /* a row's highlight: white at this alpha */
 constexpr float kShadowPad = 24;         /* Skin::Shadow reaches this far past its card */
+constexpr float kHaloPad = 18;           /* Skin::Halo reaches this far past its target */
+
+/* Skin::Fade's alpha at `v` (0 top .. 1 bottom): none down to 0.46, then
+   0.32 at 0.60, 0.70 at 0.78 and 0.95 at the bottom, straight between. */
+inline float FadeProfile(float v) {
+  constexpr float at[] = {0.46f, 0.60f, 0.78f, 1.0f}, a[] = {0, 0.32f, 0.70f, 0.95f};
+  if (v <= at[0])
+    return 0;
+  for (int i = 1; i < 4; ++i)
+    if (v <= at[i])
+      return a[i - 1] + (a[i] - a[i - 1]) * (v - at[i - 1]) / (at[i] - at[i - 1]);
+  return a[3];
+}
 
 /* PUI centres a label's text in its box; SST capitals then sit 0.12 * size
    above the middle and the baseline 0.35 * size below that. */

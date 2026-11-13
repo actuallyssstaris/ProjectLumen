@@ -26,9 +26,7 @@ std::string two_digits(int value) {
   return buffer;
 }
 
-int effective_date_order() {
-  if (g_settings.shell_clock_date_order != 0)
-    return g_settings.shell_clock_date_order;
+int system_date_order() {
   switch (toolbox_i18n::active_lang()) {
   case toolbox_i18n::Lang::En: return 2;
   case toolbox_i18n::Lang::ZhHans:
@@ -37,6 +35,24 @@ int effective_date_order() {
   case toolbox_i18n::Lang::Ko: return 3;
   default: return 1;
   }
+}
+
+int effective_date_order() {
+  if (g_settings.shell_clock_date_order != 0)
+    return g_settings.shell_clock_date_order;
+  return system_date_order();
+}
+
+/* The system's own clock reads 12-hour (a marker such as "PM" in any
+   language); false while no system clock was seen. */
+bool system_twelve_hour(bool *leading_zero) {
+  ClockText::Time stock;
+  if (!ClockText::Parse(s_native.stock_time.c_str(), &stock,
+                        ClockText::Separators::ColonOrDot))
+    return false;
+  if (leading_zero)
+    *leading_zero = stock.hour_digits == 2 && stock.hour < 10;
+  return stock.twelve_hour;
 }
 
 const char *date_separator() {
@@ -95,7 +111,7 @@ std::string json_animation() {
       (static_cast<int64_t>(wall.tv_sec - mono.tv_sec) * 1000000000 +
        (wall.tv_nsec - mono.tv_nsec)) / 1000000;
   char text[160];
-  if (AniketosTheme::GlobalTheme::Animated()) {
+  if (AniketosTheme::GlobalTheme::LookAnimated()) {
     std::snprintf(text, sizeof(text),
                   "{\"m\":%d,\"sp\":%.2f,\"r\":%.4f,\"g\":%.4f,\"b\":%.4f,"
                   "\"o\":%lld}",
@@ -108,10 +124,10 @@ std::string json_animation() {
                   static_cast<long long>(offset_ms));
     return text;
   }
-  if (AniketosTheme::GlobalTheme::Active() || !clock_animation_active())
+  if (AniketosTheme::GlobalTheme::OwnsLook() || !clock_animation_active())
     return "null";
   const AniketosTheme::ThemeConfig config =
-      AniketosTheme::ConfigFromSettings(g_settings);
+      clock_animation_config();
   AniketosTheme::HSV glow = AniketosTheme::RGBToHSV(config.glow);
   /* the start the native clock counts from; not started yet: now */
   const uint64_t started = s_animation_started_ms;
@@ -190,16 +206,8 @@ std::string format_time(const std::tm &local) {
   const int mode = std::clamp(g_settings.shell_clock_hour_format, 0, 2);
   bool twelve_hour = mode == 2;
   bool leading_zero = mode == 1;
-  if (mode == 0) {
-    /* follow the system: a marker in any language ("p. m.", "du.", "PM"
-       before the time) means 12-hour */
-    ClockText::Time stock;
-    if (ClockText::Parse(s_native.stock_time.c_str(), &stock,
-                         ClockText::Separators::ColonOrDot)) {
-      twelve_hour = stock.twelve_hour;
-      leading_zero = stock.hour_digits == 2 && stock.hour < 10;
-    }
-  }
+  if (mode == 0) /* follow the system */
+    twelve_hour = system_twelve_hour(&leading_zero);
   int hour = local.tm_hour;
   if (twelve_hour) {
     hour %= 12;
@@ -317,5 +325,10 @@ std::string ScriptConfig() {
                                          -80, 160)));
   return out + "}";
 }
+
+/* Themes: the system's choices, for the Aniketos theme built from the
+   settings (ThemeLook::BuildFromSettings). */
+int SystemDateOrder() { return system_date_order(); }
+bool SystemTwelveHour() { return system_twelve_hour(nullptr); }
 
 } // namespace ShellClock

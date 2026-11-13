@@ -47,6 +47,13 @@ void packages_register();
 void look_register();
 void look_remote_tick();
 
+/* Themes: themes_remote.cpp, "themes.state|set_enabled|use|reload|rebuild|
+   import_zhithemes" (UI thread). */
+void themes_register();
+
+/* Themes r2: home_tabs_remote.cpp, "home_tabs.get|set" (UI thread). */
+void home_tabs_register();
+
 /* telemetry_op.cpp */
 bool telemetry_op(const std::string &args, std::string &result,
                   std::string &error_code);

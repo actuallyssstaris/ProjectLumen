@@ -11,6 +11,8 @@
 #include "aniketos_shell/system_ui/game_icons.hpp"
 #include "aniketos_shell/rn_scripts/js_string.hpp"
 #include "aniketos_shell/rn_scripts/rn_reload.hpp"
+#include "aniketos_shell/rn_scripts/theme_injection.hpp" /* Themes */
+#include "aniketos_theme/themes/theme_state.hpp"            /* Themes */
 #include "aniketos_theme/clock/shell_clock.hpp"
 #include "aniketos_theme/customization.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
@@ -171,7 +173,9 @@ bool write_unconfirmed(const Unconfirmed &record) {
 const char *script_component(const std::string &name) {
   static const char *const kKnown[] = {"HomeScript",  "ControlCenterScript",
                                        "TrophyTools", "ContentInfo",
-                                       "WebTiles",    "PsnShield"};
+                                       "WebTiles",    "PsnShield",
+                                       /* Themes */
+                                       "ThemeRuntime", "ThemeScripts"};
   for (const char *known : kKnown)
     if (name == known)
       return known;
@@ -200,6 +204,12 @@ void console_log_hook(MonoString *message, int level, void *a, void *b) {
     std::lock_guard<std::mutex> lock(s_state_mutex);
     s_last_js = text.substr(text.starts_with("ANIKETOS:diag|") ? 14 : 9, 60);
   }
+  /* Themes: "ANIKETOS:theme|<event>|<detail>", the theme scripts' own line.
+     Never passed on to the system's console log: tile, focus, home and row
+     lines carry title ids, game names and paths, and that log can reach
+     klog (readable on the LAN); HandleConsole logs what is meant for the log. */
+  if (ThemeInjection::HandleConsole(text))
+    return;
   const bool web_tile = text.starts_with("ANIKETOS:web|");
   if (web_tile)
     WebTiles::HandleScriptMessage(text.substr(13));
@@ -271,6 +281,12 @@ bool eval(MonoObject *executor, const char *source, const char *url,
   return true;
 }
 
+/* Themes: theme_injection.cpp evaluates through the same EvalScript call */
+bool eval_for_theme(MonoObject *executor, const char *source, const char *url,
+                    std::string *error) {
+  return eval(executor, source, url, error);
+}
+
 const char kInjectedScript[] =
 #include "home_inject_js.inc"
     ;
@@ -300,20 +316,27 @@ std::string tabs_config(bool home) {
       const std::string caption = HomeTabs::Caption(tab.icon, tab.name);
       out += "{id: " + JsString(tab.space) + ", caption: " + JsString(caption) +
              ", label: " + JsString(tab.name) +
-             ", limit: " + std::to_string(tab.limit) + "}";
+             ", limit: " + std::to_string(tab.limit) +
+             ", slot: " + std::to_string(tab.slot) + "}"; /* Themes r3: the tab's icon field */
     }
   }
   out += "]";
   return out;
 }
 
-std::string home_script_config(bool home) {
+std::string home_script_config(bool home, bool theme = false) {
+  /* Themes: what the theme that went into this Home start adds */
+  const std::shared_ptr<const ThemeState::Snapshot> snapshot =
+      theme ? ThemeState::Current() : nullptr;
+  theme = theme && snapshot;
   std::string games_name, games_icon, media_name, media_icon;
   HomeTabs::ScriptCaption(HomeTabs::StockTab::Games, &games_name, &games_icon);
   HomeTabs::ScriptCaption(HomeTabs::StockTab::Media, &media_name, &media_icon);
   return std::string("globalThis.__aniketosConfig = {app: ") +
          (home ? "'home'" : "'control-center'") + ", tabs: " +
-         tabs_config(home) + ", tabsWatch: " +
+         tabs_config(home) +
+         ", theme: " + (theme ? "true" : "false") +
+         ", tabsWatch: " +
          (home ? "true" : "false") +
          ", icon: " + JsString(home ? AniketosIconPath() : "") +
          ", glyph: " + JsString(home ? HenButtonGlyph() : "") +
@@ -323,7 +346,7 @@ std::string home_script_config(bool home) {
          JsString(games_icon) + "], media: [" + JsString(media_name) + ", " +
          JsString(media_icon) + "]}" +
          ", tileRounding: " +
-         std::to_string(home ? AniketosTheme::TileRoundingPercent() : -1) +
+         std::to_string(home && !theme ? AniketosTheme::TileRoundingPercent() : -1) +
          ", webTiles: " + WebTiles::HomeState() +
          ", gameIcons: " + GameIcons::ScriptConfig() + "};";
 }
@@ -410,8 +433,15 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
   }
   if (is_app("rnps-notification-overlay"))
     shellui_note_overlay_start();
+  /* Themes: the theme scripts go in first, with their own guards; while
+     they are in, a Home that falls over counts against the theme, not
+     against our Home script. */
+  const bool theme_in =
+      home && scripts_allowed() &&
+      ThemeInjection::Inject(executor, app, eval_for_theme, kDiagPrelude);
   /* the custom tabs of the Home that is starting */
-  if (scripts_allowed() && ((home && HomeRows::Ready()) || control_center)) {
+  if (scripts_allowed() && ((home && HomeRows::Ready()) || control_center) &&
+      !theme_in) {
     {
       /* this start counted, and the pause to follow should it fail too */
       std::lock_guard<std::mutex> lock(s_state_mutex);
@@ -432,6 +462,12 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
       (home ? s_home_starts : s_control_center_starts).unconfirmed = true;
     else
       unlink(kUnconfirmed); /* nothing went in, so nothing to confirm */
+  } else if (theme_in && HomeRows::Ready()) {
+    /* Themes: our Home script after the theme (the prelude is in already) */
+    injected = inject(
+        executor, app, [=] { return home_script_config(home, true); },
+        "aniketos-config.js", kInjectedScript, kHomeScriptUrl,
+        /*with_diag=*/false);
   }
   /* Before the bundle runs and asks for its rows: the titles moved to a
      custom tab leave the stock rows only while a visible tab holds them. */
@@ -458,6 +494,10 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
            [&app] { return X5Guard::PsnShield::ScriptConfig(app); },
            "aniketos-x5guard-psn-config.js",
            X5Guard::PsnShield::InjectedScript(), "aniketos-x5guard-psn.js");
+  /* Themes: the game hub, Library, Settings, Trophies and Media, after
+     x5Guard and before our Trophies script */
+  if (!home && scripts_allowed())
+    ThemeInjection::Inject(executor, app, eval_for_theme, kDiagPrelude);
   /* The Trophies app: View, Unlock and Lock in its options menus. A failure
      there costs that app alone, so the start counters stay out of it. */
   if (scripts_allowed() && g_settings.onionhen_game_opts &&
@@ -564,6 +604,7 @@ void find_eval() {
 void NoteRequestedReload(const char *title_id) {
   if (!title_id)
     return;
+  ThemeInjection::NoteRequestedReload(title_id); /* Themes */
   std::lock_guard<std::mutex> lock(s_state_mutex);
   if (std::strcmp(title_id, "NPXS40002") == 0)
     s_home_starts.unconfirmed = false;
@@ -587,9 +628,12 @@ void Install(MonoImage *react_pui) {
     /* ShellUI died with the injection in flight: a failed start as well */
     read_left_out_script();
     unlink(kPending);
-    if (s_unconfirmed.count < 1)
+    /* Themes: a death inside the theme's scripts is the theme's alone */
+    if (s_unconfirmed.count < 1 &&
+        std::strcmp(s_left_out_script, ThemeInjection::kScriptUrl) != 0)
       s_unconfirmed.count = 1;
   }
+  ThemeInjection::Install(s_left_out_script); /* Themes */
   if (s_unconfirmed.count >= kUnconfirmedStartsAllowed &&
       s_unconfirmed.left > 0) {
     s_disabled = true;

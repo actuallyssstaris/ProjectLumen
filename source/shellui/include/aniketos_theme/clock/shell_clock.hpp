@@ -48,6 +48,11 @@ void RequestRefresh();
  * and sizes, and whether the Shell Menu is open (hot). Plain ASCII (other text is written as \u escapes): the script
  * executor cuts a script with other text short. */
 std::string ScriptConfig();
+/* Themes: what "system" means for the date order (1 D-M-Y, 2 M-D-Y,
+ * 3 Y-M-D) and the hour format, in the menu's language and by the system's
+ * own clock. UI thread. */
+int SystemDateOrder();
+bool SystemTwelveHour();
 /** One-line description of the clock state, for the profiler log. */
 void DebugSnapshot(char *out, size_t out_size);
 void DebugDumpProperties(const char *tag);

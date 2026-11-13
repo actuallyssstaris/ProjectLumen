@@ -353,6 +353,23 @@ names without `.png`. `textures` names each served picture by its file name
 (`<name>.png`), the same urls as `image_urls`; style 0 lists the user's
 pictures there. The page runs the console's simulation from these
 (`js/tabs/console/particles.js`).
+Also (Themes round 4, for the themes editor's Console look):
+`"clock":{"twelve_hour":false,"hen_clock":true,"hen":{...}}` and
+`"hen_icon":true`. `twelve_hour` is the console's own hour format as the
+system clock shows it (`false` until ShellUI has seen that clock);
+`hen_clock` says AniketosHEN's own clock is on (it is drawn in the stock
+clock's place, so its box is `clock` or `ownClock` of
+`GET /themes/preview`); `hen` is that clock's settings exactly as Home's
+script gets them (`ShellClock::ScriptConfig`: `on, seconds, hour, am, pm,
+date, order, ...`, colours and sizes). `hen_icon`: the Aniketos icon is in
+the top bar (its box is `henIcon` of `GET /themes/preview`).
+`clock.utc_offset` is the console's zone in minutes (from ShellUI's local
+time) and `"time":{"epoch","offset"}` the console's clock when it answered
+(`offset` = that zone, missing when ShellUI gave none), so the editor's
+clocks show the console's time, not the browser's.
+Round 5: `"font":{"custom":true,"file":"MyFont.ttf"}`: `custom` is true
+while the console draws its text with a user's or theme's font (the swap
+is in effect now), `file` its file name; `false` = the system font (SST).
 
 ### `GET /api/v1/console/look/background` (Authed)
 The video (`video/mp4`) or picture (`image/png`, `image/jpeg`) Home shows,
@@ -890,6 +907,299 @@ Exactly one of `{"value": true | 40 | 1 | "#rrggbb" | "text"}` or `{"action": tr
 read-only), 403 `approval_required` for `trusted`/`danger` rows without a PIN
 or approval, 504 `shellui_timeout` while the TV moves the menu or shows a
 dialog.
+
+<!-- Themes: routes of the ZhiThemes port (ws-docs / r2-docs; contracts r1 5.1, r2 5). -->
+## Themes
+
+Themes for Home and the system apps, a port of
+[ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) (ZhiThemes by Zhi -
+modified for AniketosHEN; see [themes.md](themes.md)). Code:
+`source/util/source/connect/api/themes*.cpp` and the shared format in
+`source/themes/`. Every route works only inside `/data/AniketosHEN/themes`,
+the picture library `/data/AniketosHEN/covers` and the avatars folder
+`/data/AniketosHEN/ShellUI/avatars`, so writes, deletes included, are
+Authed + Mutating without a TV approval. After every write SSE
+`changed {"domain":"themes"}` follows. util's temporary files live in
+`themes/.tmp/util/` (cleaned when util starts; ShellUI uses `.tmp/shellui/`).
+Theme names in paths: `[A-Za-z0-9_][A-Za-z0-9._-]{0,39}`, except the reserved
+words `fields log favourites enabled import import-zhithemes rebuild-aniketos
+web fetch layout covers games preview avatars`; asset file names:
+`[A-Za-z0-9_-][A-Za-z0-9._-]{0,79}`; `kind`: `wallpapers`, `icons`, `fonts`
+(and `avatars`, read only). 400 `invalid_name` / `invalid_param` otherwise.
+State changes on the console (on/off, use, reload, rebuild, import) go
+through ShellUI's bridge ops `themes.*`, so they behave like the Shell Menu.
+
+### `GET /api/v1/themes` (Authed)
+`{"enabled", "active", "credit": "ZhiThemes by Zhi - modified for AniketosHEN",
+"status": <ShellUI's themes.state, or null when ShellUI does not answer>,
+"themes": [{"name","bytes","modified","wallpapers","icons","fonts","readable"}]}`.
+`status` holds `enabled, customization, rescue, zhithemes_running, importing,
+active, loaded, error` and per app (`home`, `hub`, `library`, `settings`,
+`trophy`, `media`) `{injected, alive, left_out, errors}`.
+
+### `GET /api/v1/themes/fields` (Authed)
+The field catalog the editor is built from:
+`{"groups":[{"id","ours"}], "fields":[{"key","type","stock","group","min","max",
+"choices","asset","supported","ours","personal","native","js"}]}`. `type` is
+`Bool`, `Num`, `Color`, `Choice`, `Text` or `File`; `ours` marks the
+`aniketos_*` fields (★ in the site).
+
+### `POST /api/v1/themes/enabled` (Authed, Mutating) `{"on": true}`
+Turns Themes on or off (bridge `themes.set_enabled`); answers the state. The
+first time on builds the *Aniketos* theme and copies ZhiThemes' themes.
+
+### `POST /api/v1/themes` (Authed, Mutating) `{"name", "from"?}`
+A new theme, stock or a copy of `from`. 201 with the body of
+`GET /themes/{name}`; 409 `exists`.
+
+### `GET /api/v1/themes/{name}` (Authed)
+`{"name","active","modified","values":{key: value},"kept":[unknown keys],
+"tokens":{...},"report":{"taken","unsafe","clamped","unknown","bad_tokens"}}`;
+values are typed JSON (booleans, numbers, strings); `modified` is the file's
+mtime (the editor compares it with the measured boxes of
+`GET /themes/preview`).
+
+### `PUT /api/v1/themes/{name}` (Authed, Mutating) `{"values": {key: value | null}}`
+At most 64 KiB; `null` puts a field back to stock. Each value is checked by
+the catalog: 400 `invalid_value` (with `field`, and `min`/`max` for a number
+out of range; numbers are not clamped here, unlike a file import) or 400
+`unknown_field`, and then nothing is written. A File value must name a file of
+its kind inside the allowed media folders (see
+[themes.md](themes.md#for-theme-makers-the-ztheme-format)); any other path is
+400 `invalid_value` (a file import stores it as empty instead). The previous file is kept in `.backup/`. When the
+theme is the active one ShellUI reloads it. Answers the GET body.
+
+### `POST /api/v1/themes/{name}/use` (Authed, Mutating)
+Makes it the active theme (bridge `themes.use`). 404 `not_found`,
+422 `unreadable`.
+
+### `POST /api/v1/themes/{name}/rename` (Authed, Mutating) `{"to"}`
+Renames the file and its folder and fixes `active.txt`. 409 `exists`.
+
+### `DELETE /api/v1/themes/{name}` (Authed, Mutating)
+Deletes the theme and its folder. 409 `active_theme` for the theme in use.
+
+### `GET /api/v1/themes/{name}/file` (Authed)
+The `.ztheme` text as an attachment (`text/plain`).
+
+### `GET /api/v1/themes/{name}/pack` (Authed)
+A ZIP pack in ZhiThemes' layout (`theme.ztheme`, `zhitheme.json`,
+`assets/{wallpapers,icons,fonts}/`) with the files of switched-on fields only,
+and only files whose kind and extension fit their field and that resolve
+inside the allowed media folders; personal fields are left stock and avatars,
+the Layout and the picture library are never packed.
+
+### `POST /api/v1/themes/import?name=` (Authed, Mutating, Streamed, Large)
+Body: `.ztheme` text, or a ZIP pack (starts with `PK\x03\x04`).
+`{"name","report"}`; 409 `exists` unless `X-Replace: 1` (a replaced theme
+keeps its personal values). Packs: at most 4 GiB and 512 entries, stored or
+deflated only, no absolute names, `..`, backslashes, links or devices, no
+entry over 1 MiB with a compression ratio above 200; only `theme.ztheme`
+(required, at most 2 MiB, must parse), `zhitheme.json` (at most 64 KiB) and
+`assets/{wallpapers,icons,fonts}/<name>` are taken, the rest is skipped and
+counted. Unpacked into `themes/.tmp/util/` first; any failure removes it. Name:
+`?name=`, else the pack's name, else `themeName`, else `Imported`.
+
+### `POST /api/v1/themes/import-zhithemes` (Authed, Mutating)
+Copies `/data/ZhiThemes/Themes/*` again (bridge `themes.import_zhithemes`);
+existing themes are never overwritten and the source is never changed.
+
+### `POST /api/v1/themes/rebuild-aniketos` (Authed, Mutating)
+Writes the *Aniketos* theme again from the user's settings (bridge
+`themes.rebuild`; the old file goes to `.backup/`).
+
+### `GET /api/v1/themes/{name}/assets` (Authed)
+`{"wallpapers":[{"name","bytes","modified"}],"icons":[...],"fonts":[...]}`.
+
+### `GET /api/v1/themes/{name}/assets/{kind}/{file}` (Authed)
+The file, with `Range` support (416 `range_not_satisfiable`). `avatars` reads
+`/data/AniketosHEN/ShellUI/avatars`.
+
+### `PUT /api/v1/themes/{name}/assets/{kind}/{file}` (Authed, Mutating, Streamed, Large)
+Raw bytes; `X-Replace: 1` after 409 `exists`.
+
+| `kind` | Types | Max |
+|---|---|---|
+| `wallpapers` | .mp4 | 4 GiB |
+| `wallpapers` | .png .jpg .jpeg | 32 MiB |
+| `icons` | .png | 8 MiB |
+| `fonts` | .ttf .otf | 32 MiB |
+
+415 `bad_type`, 413 `too_large`, 507 `no_space`.
+
+### `DELETE /api/v1/themes/{name}/assets/{kind}/{file}` (Authed, Mutating)
+
+### `GET /api/v1/themes/log` (Authed)
+`text/plain`: the credit line `ZhiThemes by Zhi - modified for AniketosHEN`
+first, then the last 300 lines of the ShellUI log that contain `[THEMES]`.
+
+### Web search for wallpapers
+SteamGridDB and motionbgs.com only, over HTTPS; every redirect hop is checked
+against `www.steamgriddb.com`, `cdn<digits>.steamgriddb.com` and
+`motionbgs.com`. The SteamGridDB key is sent only to `www.steamgriddb.com`
+and never returned or logged.
+
+- `GET /api/v1/themes/web/key` (Authed): `{"set": bool}`.
+  `PUT` (Authed, Mutating) `{"key": "" | "<32 hex>"}` stores it (mode 0600) or
+  removes it.
+- `GET /api/v1/themes/web/sgdb/search?q=` (Authed): games
+  `[{"id","name","release_date"}]`; 400 `no_key`.
+- `GET /api/v1/themes/web/sgdb/heroes?id=&page=` (Authed): 16:9 heroes
+  `[{"id","url","thumb","width","height","mime"}]`; 400 `no_key`.
+- `GET /api/v1/themes/web/sgdb/grids?id=&fmt=&page=&anim=0|1` (Authed):
+  pictures for the picture library, `fmt` = `1x1` (grids 512x512, 1024x1024),
+  `2x3` (grids 600x900, 342x482, 660x930), `92x43` (grids 460x215, 920x430),
+  `16x9` (heroes) or `logo` (logos); `anim=1` only animated ones, `anim=0`
+  only still ones. `{"data":[{"id","url","thumb","width","height","mime",
+  "animated"}],"total","page"}`; 400 `no_key`.
+- `GET /api/v1/themes/web/mbg/search?q=` or `?p=<page path>` (Authed):
+  `{"items":[{"id","title","thumb","preview","page"}]}`, read from the site's
+  pages on the console (no HTML reaches the browser).
+- `GET /api/v1/themes/web/img?u=` (Authed): a thumbnail or preview of an
+  allowed URL, buffered, at most 16 MiB, three at once (503 `busy`),
+  cached for a day.
+- `POST /api/v1/themes/{name}/assets/wallpapers/fetch` (Authed, Mutating)
+  `{"url","file"}`: the console downloads the file into the theme's wallpapers
+  (`{"job"}`); one job at a time (409 `busy`), at most 512 MiB, needs the size
+  plus 256 MiB free.
+- `POST /api/v1/themes/covers/fetch` (Authed, Mutating)
+  `{"url","title","fmt"}`: the console downloads a picture into the picture
+  library as the next free `<title>_<fmt>_<n>`; `{"job","file"}`. PNG and JPEG
+  only (anything else fails the job with `convert_in_browser`); a motionbgs
+  video for `fmt` `16x9` is saved as `.mp4` (at most 256 MiB). Same job rules
+  as the wallpaper fetch.
+- `GET /api/v1/themes/fetch/{job}` (Authed):
+  `{"state": "running" | "done" | "failed", "bytes", "total", "file", "error"}`.
+
+Proxied pictures (`/web/img`) and every picture route below are sent with
+`X-Content-Type-Options: nosniff`.
+
+### Home layout (folders, game order, picture choices)
+The personal file `/data/AniketosHEN/themes/layout.json`, shared by all themes
+(format in [themes.md](themes.md#your-home-layout-folders-game-order);
+the code is `source/themes/source/layout.cpp`):
+`{"format":1,"folders":[{"name","space":"game"|"media","pos","icon","color",
+"alpha","titles":[...]}],"default_icon","order":{"game":[...],"media":[...]},
+"covers":{"<title>":{"1x1":n,"2x3":n,"92x43":n,"logo":n}},
+"backgrounds":{"<title>":n}}`. At most 64 folders of 1 to 40 bytes (no
+control characters and none of `; : | , ' " \`), 256 titles each, a title in
+one folder only; 512 titles per order list; `n` 0 to 999 (0 = the game's own
+picture).
+
+- `GET /api/v1/themes/layout` (Authed): the layout plus `"notes"` (entries
+  dropped while reading) and an `ETag` header (`"<mtime>-<size>"`); a missing
+  file is an empty layout.
+- `PUT /api/v1/themes/layout` (Authed, Mutating): the whole layout, at most
+  256 KiB, with `If-Match: <etag>` (`*` or none while the file does not exist).
+  412 `changed` with the current layout and ETag when the console changed it
+  meanwhile (the editor merges and retries); 400 `invalid_layout` with
+  `path` and `reason` for any invalid entry (nothing is dropped silently here);
+  409 `layout_format` for a file of another format. Written atomically with
+  one backup; when Themes are on, Home reloads once.
+- `GET /api/v1/themes/layout/tabs` (Authed), `PUT` (Authed, Mutating, at most
+  16 KiB): AniketosHEN's custom Home tabs through ShellUI (ops
+  `home_tabs.get` / `home_tabs.set`): `{"enabled","max","tabs":[{"slot",
+  "name","icon","visible","titles":[...]}],"stock":[{"id":"games"|"media",
+  "name","icon","visible"}],"bar":[{"id","name","icon","kind","slot"}]}`.
+  `bar` is the top bar exactly as Home draws it, in its order: Games
+  (`id` `game`) and Media (`media`) with `kind` `stock`, then every visible
+  custom tab (`id` = Home's space id `aniketos-...`, `kind` `custom`, `slot`
+  = the place whose icon field `aniketos_tabsCustom<slot+1>Icon` it takes).
+  A theme never adds a tab. `bar` is the one list the editor reads (not
+  `stock` + `tabs`). With a theme on, Home reports which custom tabs its own
+  script went in with, and `bar` lists only those (`"bar_source":"home"`);
+  without that report (Themes off, Home just started) it lists the saved
+  tabs (`"bar_source":"settings"`). PUT takes `{"tabs","order","create","delete"}`
+  (only the keys present change) and answers the same; 409 `slot_taken`,
+  422 `bad_icon` or `bad_name`; 503 `no_shellui` while ShellUI does not answer.
+  Home reloads once.
+- `GET /api/v1/themes/games` (Authed): the installed games and apps for the
+  editor, `[{"id","name","space","icon":"/api/v1/apps/<id>/icon","row"}]`
+  (`row` = place in Home's row as ShellUI last reported it, or -1); system
+  apps (`NPXS*`) are left out.
+- `GET /api/v1/themes/preview` (Authed): the boxes Home's theme script
+  measured, `{"measured","theme","theme_mtime","at","boxes":{"<id>":[x,y,w,h]},
+  "row":{"game":[...],"media":[...]},"tiles":{...},"active"}` at 1920x1080
+  (`id` one of `tabs tiles tileName clock ownClock search settings profile
+  powerBtn trophyBtn padInfo folderStrip folderTitle hubTitle hubButtons`,
+  and since round 4 `bar` (union of `tabs` and `system`), `system` (the
+  right-hand group: search, settings, profile, clock) and `henIcon` (the
+  Aniketos bar icon)); `{"measured":false}` while ShellUI does not answer.
+  A report is sent after every box answered or after 1 s with the boxes
+  that did; `tiles` falls back to the row's strand when the row wrapper
+  gives no box; `folderTitle` is measured again when focus lands on a
+  folder. `tiles` (round 4) is the row as Home draws it:
+  `{"space":"game","stock_bg":"/system_ex/vsh_asset/bg_hub_default.dds",
+  "spaces":{"game":{"at","focus","open","items":[{"id","name","kind","icon",
+  "bg"}]}}}`: every tile in on-screen order (at most 64 a row), `kind`
+  `store system game app folder web`, `icon` the picture on the tile and
+  `bg` the art Home shows behind it when focused (console paths, `""` for
+  a named texture or none), `focus` the focused tile's id, `open` the open
+  folder's id, `space` the row drawn last, `stock_bg` the firmware's default
+  background (from Home's own asset table).
+  `tiles.tab_font` (when known) is the size Home draws the tab names at.
+  Round 5: Home reports with Themes off too (the theme runtime goes in
+  measure-only: no look, the reports only). `themed` (top level) and
+  `tiles.theme` / `tiles.themed` say which look produced the data (`""` /
+  `false` = stock Home). New box ids `tileFocus`, `tilePrev`, `tileNext`,
+  `tileNext2` (the focused tile and its neighbours as drawn, from the
+  carousel's slot views; the focus is the slot drawn wider than the others;
+  `0,0,0,0` = not on screen, or no slot measured wider, as on 11.40 where the
+  measure leaves out the transforms) and `groupL1` / `groupR1` (a theme's
+  tabs-group badges);
+  boxes are measured again about 0.6 s after each focus change, at most one
+  report a second. `tiles` also has `tab_font_stock` (Home's own tab size),
+  `font_sizes` (the console's FontSizePS sizes, without `5X`), `time_font` /
+  `date_font` (the HEN clock's sizes, 0 = Home's / no date), `glyphs`
+  (space id -> hex code point of the glyph in front of the tab name), `pad`
+  (`{"pct","charging"}` as the theme's pad info shows it, or `null`) and
+  `row_values` (the theme values the row used, plus `stock_tile` /
+  `stock_focus`, Home's own sizes). `focus_frame.line_px` is the system
+  focus frame's line thickness (FocusRenderWidget.LineThickness, 0 unknown).
+  `items[].bg` comes from Home's own background cache (what Home shows
+  behind a focused tile, system tiles' art included) once Home has looked a
+  tile up in it. Row reports: at most one a second, coalesced, no cap.
+- `GET /api/v1/themes/preview/file?path=<console path>` (Authed, read-only):
+  one picture of `tiles` (an `icon`, a `bg` or `stock_bg`), only an exact
+  path Home reported, only when its real path (links followed) is in
+  `/user/appmeta`, `/system_data/priv/appmeta`, `/user/app`, `/system_ex`,
+  `/system`, `/mnt/rnps` (the system apps' icons), `/user/catalog_downloader`
+  (the art of catalog titles) or AniketosHEN's
+  `covers`, `ShellUI/icons`, `web_tiles`; a zstd-packed texture
+  (13.42's `*.dds.zst`) is unpacked and served when the result is a picture;
+  type
+  from the signature (`image/png`, `image/jpeg`, `image/gif`, `image/webp`,
+  `image/vnd-ms.dds` for the firmware's DDS textures); at most 16 MiB;
+  `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox`.
+  400 `invalid_path`, 404 `not_reported` or `not_found`, 403 `outside`,
+  415 `bad_type`, 413 `too_large`, 503 `shellui_unavailable` (answered at
+  once for 3 s after ShellUI did not answer; the route never waits for
+  ShellUI while holding its lock).
+
+### Picture library
+`/data/AniketosHEN/covers/<TITLEID>_<fmt>_<n>.<ext>` (`fmt` `1x1 2x3 92x43
+16x9 logo`, `n` 1 to 999, `ext` `png jpg jpeg mp4`; no `.mp4` for `logo` and
+`92x43`) and `covers/folders/<name>.png` (folder pictures).
+
+- `GET /api/v1/themes/covers` (Authed):
+  `{"files":[{"name","bytes","modified"}],"folders":[...]}`.
+- `GET /api/v1/themes/covers/{file}`, `/covers/folders/{file}` (Authed): the
+  file, with `Range`.
+- `PUT` the same paths (Authed, Mutating, Streamed, Large): raw bytes, checked
+  by name and content (PNG, JPEG or MP4 signature); pictures at most 16 MiB,
+  videos 256 MiB, folder pictures 4 MiB; 415 `bad_type`, 413 `too_large`,
+  507 `no_space`, 409 `exists` without `X-Replace: 1`.
+- `DELETE` the same paths (Authed, Mutating): 404 `not_found`.
+- `PUT /api/v1/themes/avatars/{file}` (Authed, Mutating, Streamed, Large):
+  an avatar (`.png .jpg .jpeg .gif`, at most 8 MiB, signature checked) into
+  `/data/AniketosHEN/ShellUI/avatars/`; 409 `exists` without `X-Replace: 1`.
+  `DELETE` removes a file of that folder (never its cache).
+
+Theme codes: `unknown_field`, `invalid_value` (400, with `field`, `min`,
+`max`), `invalid_layout` (400, with `path`, `reason`), `no_key` (400),
+`exists`, `active_theme`, `busy`, `slot_taken`, `layout_format` (409),
+`changed` (412), `too_large` (413), `bad_type` (415), `unreadable`,
+`bad_icon`, `bad_name` (422), `no_shellui` (503), `no_space` (507).
 
 ## Logs
 
@@ -1470,6 +1780,22 @@ sends a path.
 `font/ttf`, `Cache-Control: private, max-age=86400`; 404 `not_found` when
 the file is missing or not a font. The site loads it with `FontFace` and reads
 its `cmap` for the glyphs it really has (`js/ui/ps5icons.js`).
+
+### `GET /api/v1/system/fonts` (Authed)
+`{"fonts":[{"name":"SST-Roman.otf","size":1234,"type":"font/otf"}]}`: the
+font files (`.otf`/`.ttf` with a font signature, plain names) listed at run
+time in `/preinst/common/font` and `/system_ex/common_ex/font2` (a name in
+both: the first). `?has=efce,efaa` (up to 16 hex code points) lists only
+the fonts whose `cmap` maps all of them (only the table directory and the
+`cmap` are read); 400 `invalid_has`.
+
+### `GET /api/v1/system/fonts/{name}` (Authed)
+One listed font, read-only: a plain name (`[A-Za-z0-9._-]`, `.otf`/`.ttf`,
+else 400 `invalid_name`), opened without following a final link, its real
+path inside its folder, a regular file with a font signature (415
+`bad_type`), at most 32 MiB (413 `too_large`), 404 `not_found` otherwise.
+`font/otf` or `font/ttf`, `Cache-Control: private, max-age=86400`,
+`X-Content-Type-Options: nosniff`.
 
 ### `GET /api/v1/system/icons/{name}` (Authed)
 `{name}` (`[A-Za-z0-9_@-]`, at most 96 characters, else 400 `invalid_name`)

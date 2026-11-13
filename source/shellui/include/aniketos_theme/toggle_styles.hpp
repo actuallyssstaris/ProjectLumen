@@ -30,6 +30,10 @@ bool OnPanelBackground(MonoObject *panel, AniketosUI::UIColor &color);
  * and gives the switches back to the system when the style goes. */
 void Tick();
 
+/* The style the switches take now (0: the system's own), as StyleAt() in
+ * toggle_style_table.hpp counts them. */
+int Current();
+
 /* Number of styles, the system's own included, and their names. */
 int Count();
 const char *Name(int style);

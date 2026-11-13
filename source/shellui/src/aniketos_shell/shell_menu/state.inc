@@ -9,7 +9,9 @@ constexpr const char *kBackgroundDirectory =
 constexpr size_t kMaxVisibleOptions = 10;
 /* Sweety (vsh_menu_theme 6): the menu's pages shown as the console's own
    pop-up menus, see shell_menu/sweety_native.inc. */
-constexpr int kThemeSweety = 6;
+constexpr int kThemeSweety = 6; /* shown as "Kabuki" */
+/* Modern Aniketos (vsh_menu_theme 7): shell_menu/modern_panel.inc */
+constexpr int kThemeModern = 7;
 constexpr int kThemeApparition = 5;
 constexpr int kGradientSlices = 32;
 constexpr int kFrameGradientSlices = 24;
@@ -69,6 +71,7 @@ enum class Page {
   HomeTabDetail,
   ShellTiles,
   HomeProfile,
+  Themes, /* Themes: Home Screen > Themes */
   /* the look of the console's own interface */
   SystemCustomize,
   GlobalCustomization,
@@ -297,6 +300,11 @@ enum class OptionId {
   UnloadStack,
   /* new ids go at the end: the site's Shell Menu tab names rows by number */
   Ds4InPs5Games,
+  /* Themes: Home Screen > Themes */
+  ThemesEnabled,
+  ThemesChoice,
+  ThemesSystemApps,
+  ThemesRebuild,
 };
 
 enum AnomalyControlIcon : int {

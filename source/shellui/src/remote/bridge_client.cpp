@@ -36,7 +36,7 @@ struct Op {
 };
 struct Registry {
   std::mutex mu;
-  Op ops[32];
+  Op ops[64]; /* Themes r2 (integrate): 32 was full, system.power and shellmenu.rescan were lost */
 };
 Registry registry;
 

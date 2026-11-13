@@ -59,6 +59,9 @@ set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -gfull -gdwarf-2 -pedantic -pedantic-error
 set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "-Os -DNDEBUG")
 
+# Themes: the shared .ztheme model and store (source/themes), also built into util.
+file(GLOB ThemesSrc CONFIGURE_DEPENDS "${PROJECT_ROOT}/themes/source/*.cpp")
+target_sources(${PROJECT_NAME} PRIVATE ${ThemesSrc})
 target_sources(${PROJECT_NAME} PRIVATE ${SrcFiles} ${AniketosSrc} "${EMBEDDED_ASSETS_ASSEMBLY}" "${PARTICLE_TEXTURES_ASSEMBLY}" "${D_CWD}/../util/source/update/update_manifest.cpp" "${PROJECT_ROOT}/libonion_sprx/source/plugin_folder.cpp" "${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/sha256.c" "${ONIONHEN_THIRD_PARTY_DIR}/qrcodegen/qrcodegen.c")
 set_source_files_properties("${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/sha256.c" "${ONIONHEN_THIRD_PARTY_DIR}/qrcodegen/qrcodegen.c"
 	PROPERTIES COMPILE_FLAGS "-Wno-error -Wno-unused-function -Wno-sign-compare")
@@ -85,6 +88,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 	"${PROJECT_ROOT}/libonion_plugin_ui/include"
 	"${PROJECT_ROOT}/libonion_plugin_bridge/include"
 	"${PROJECT_ROOT}/include"
+	"${PROJECT_ROOT}/themes/include" # Themes: shared .ztheme model
 )
 target_link_directories	(${PROJECT_NAME} PUBLIC "${ONIONHEN_PS5_STUB_DIR}")
 target_link_libraries	(${PROJECT_NAME} PUBLIC onion_kbm_profile onion_payload onion_payload_catalog onion_detour onion_proc onion_platform onion_ipc onion_settings onion_ready onion_plugin_ui onion_plugin_bridge SceRegMgr SceSystemService SceSysCore SceUserService SceNet SceNetCtl ScePad)

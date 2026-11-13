@@ -64,6 +64,15 @@ bool RenameSlot(int slot, const std::string &name);
 bool SetSlotIcon(int slot, const std::string &icon);
 bool DeleteSlot(int slot);
 
+/* Themes r2 (layout manager, UI thread): a custom tab's titles in their
+ * order, the order of the custom tabs, a tab shown or hidden. Saved at
+ * once; no Home reload (the caller reloads once). False: no such tab, or
+ * an order that names a slot twice or a slot not in use. */
+bool SetTitles(int slot, const std::vector<std::string> &ids);
+bool SetOrder(const std::vector<int> &slots);
+bool SetVisible(int slot, bool visible);
+std::vector<std::string> SlotTitles(int slot);
+
 void RequestCreate(int slot);
 void RequestRename(int slot);
 void RequestIcon(int slot);

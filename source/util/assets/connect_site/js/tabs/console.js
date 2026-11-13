@@ -22,6 +22,7 @@ import { trophiesView, trophiesRow } from './console/trophies.js';
 import { savesView, savesRow } from './console/saves.js';
 import { cheatsView, cheatsRow } from './console/cheats.js';
 import { memdbgView, memdbgRow } from './console/memdbg.js';
+import { themesView, themesRow, themesEnter, themesLeave } from './console/themes.js'; /* Themes */
 import { hero } from './console/hero.js';
 import { consolesRow } from '../ui/consoles.js';
 import { platformGlyph } from '../ui/platform.js';
@@ -234,7 +235,7 @@ function consoleRows() {
 }
 
 function mainPage(c) {
-  const sm = (n, label, pages, o) => (pages.some(cachedPage) ? ordered(n, section(label, smRows(pages, o))) : null);
+  const sm = (n, label, pages, o = {}) => (pages.some(cachedPage) ? ordered(n, section(label, o.head || null, smRows(pages, o))) : null); /* Themes: o.head */
   return [
     hero(c, heroActs()),
     launcherBanner(), // orange prompt only while the console is in Y2JB's firmware range and YouTube is installed
@@ -242,7 +243,8 @@ function mainPage(c) {
     h('div', { class: 'grid2 cmain' },
       h('div', null,
         ordered(1, section(c.game ? t('console.now_playing') : t('console.games'), c.game ? gameCard(c.game) : null, h('div', { class: 'list' }, appsRow(), trophiesRow(), cheatsRow(), memdbgRow(), savesRow()))),
-        sm(3, t('console.customize'), ['home', 'system_look'])),
+        /* Themes: its own row first; the Shell Menu's themes row stays in the Shell Menu tab */
+        sm(3, t('console.customize'), ['home', 'system_look'], { head: h('div', { class: 'list' }, themesRow()), pick: (r) => r.target !== 'themes' })),
       h('div', null,
         ordered(2, section(t('tab.console'), consoleRows())),
         sm(4, t('console.overlay'), ['overlays']),
@@ -372,7 +374,7 @@ function aboutPage(c) {
 function draw(dir) {
   if (!info) return;
   liveV = {};
-  const pg = h('div', { class: 'pg' + (dir === 'back' ? ' back' : '') }, page === 'about' ? aboutPage(info) : page === 'apps' ? appsView() : page === 'trophies' ? trophiesView(pageArg) : page === 'cheats' ? cheatsView(pageArg) : page === 'memdbg' ? memdbgView() : page === 'saves' ? savesView(pageArg) : page === 'sm' ? smView.nodes : INFO[page] ? infoPage(info) : mainPage(info));
+  const pg = h('div', { class: 'pg' + (dir === 'back' ? ' back' : '') }, page === 'about' ? aboutPage(info) : page === 'apps' ? appsView() : page === 'trophies' ? trophiesView(pageArg) : page === 'cheats' ? cheatsView(pageArg) : page === 'memdbg' ? memdbgView() : page === 'themes' ? themesView(pageArg) : page === 'saves' ? savesView(pageArg) : page === 'sm' ? smView.nodes : INFO[page] ? infoPage(info) : mainPage(info));
   if (dir === 'none') pg.style.animation = 'none';
   clear(stage, pg);
   paintLive(store.get('live') || info.live);
@@ -413,12 +415,13 @@ export default {
     load();
   },
   route(rest, dir) {
-    const next = rest[0] === 'about' || rest[0] === 'apps' || rest[0] === 'trophies' || rest[0] === 'cheats' || rest[0] === 'memdbg' || rest[0] === 'saves' || (rest[0] === 'sm' && rest[1]) || Object.hasOwn(INFO, rest[0] || '') ? rest[0] : 'main';
-    const arg = next === 'trophies' || next === 'cheats' ? rest[1] || '' : next === 'saves' ? rest.slice(1, 3).join('/') : next === 'sm' ? rest.slice(1).join('/') : '';
+    const next = rest[0] === 'about' || rest[0] === 'apps' || rest[0] === 'trophies' || rest[0] === 'cheats' || rest[0] === 'memdbg' || rest[0] === 'themes' || rest[0] === 'saves' || (rest[0] === 'sm' && rest[1]) || Object.hasOwn(INFO, rest[0] || '') ? rest[0] : 'main';
+    const arg = next === 'trophies' || next === 'cheats' ? rest[1] || '' : next === 'saves' ? rest.slice(1, 3).join('/') : next === 'sm' || next === 'themes' ? rest.slice(1).join('/') : '';
+    if (next === 'themes') themesEnter(); else themesLeave(); /* Themes: the disclaimer once per entry */
     if (next === 'sm') smView.show(rest.slice(1), dir); // draws into its own nodes, wherever they are
     if (next !== page || arg !== pageArg) { page = next; pageArg = arg; draw(dir === 'tab' ? 'none' : dir); }
     if (page === 'about') refreshHealth();
     else if (info) get('/console').then((c) => { const id = (x) => x.game && x.game.title_id; if (id(c) !== id(info)) { info = c; draw('none'); } }).catch(() => {}); // fps alone does not redraw
   },
-  leave() {},
+  leave() { themesLeave(); }, /* Themes */
 };

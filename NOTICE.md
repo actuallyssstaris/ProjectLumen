@@ -46,6 +46,17 @@ Most of the software in this repository was written before this fork, by:
   from which the ShellUI drawing kit (`source/shellui/include/aniketos_ui/kit`,
   `source/shellui/src/aniketos_ui/kit`: painted skins, the UI3 glass focus,
   system sounds, the layout backend) and the menus drawn with it are ported;
+- **Zhi** — ZhiThemes (<https://github.com/itsRealZhi/ZhiThemes>),
+  GPL-3.0-or-later with a GPLv3 section 7(b) attribution term (its notice is
+  kept verbatim in `docs/licenses/ZhiThemes-NOTICE.txt`), from which Themes
+  (`source/themes`, `source/shellui/src/aniketos_shell/rn_scripts/themes`,
+  `source/shellui/src/aniketos_theme/themes`, the font-style mapping in
+  `source/shellui/src/aniketos_theme/custom_font.cpp`, the focus-frame shape
+  in `source/shellui/src/aniketos_theme/tiles/home_tiles.cpp`, the avatar
+  crop in `source/shellui/src/aniketos_shell/system_ui/avatar_codec.c`, the
+  particle dots in `source/shellui/src/aniketos_shell/home/home_particles.cpp`,
+  `source/util/source/connect/api/themes*.cpp` and the Themes pages of the
+  Connect site) are ported: **ZhiThemes by Zhi - modified for AniketosHEN**;
 - the Uiverse.io authors **Admin12121**, **zanina-yassine** and
   **ashif_6672**, whose switch designs the toggle styles redraw.
 
@@ -71,7 +82,7 @@ terms. Components under `third_party/` and files that carry their own notice
 **This is a modified version of OnionHEN.** AniketosHEN's maintainers,
 AlexZero and Andriushka.exe, have modified OnionHEN (as of its commit
 `b23ffe6`, 2026-09-12) since 2026-10-02; this notice was last updated on
-2026-11-08, and the Git history records the date of every change. As
+2026-11-13, and the Git history records the date of every change. As
 required by section 5(a) of the GPL, the modifications are:
 
 - The project is named AniketosHEN in user-facing text, logs,
@@ -185,6 +196,89 @@ required by section 5(a) of the GPL, the modifications are:
   console's own pop-up menu (and then to another style) when anything it
   needs is missing at run time. Left out: its payload, loader, daemon and
   broker. No Kabuki binary is embedded.
+
+- **Changes made to ZhiThemes.** Themes (Shell Menu → Home Screen → Themes,
+  and Console → Customize → Themes in Connect from PC & Phone) are a port of
+  Zhi's ZhiThemes (GPL-3.0-or-later, upstream commit `d62582d`, 2026-11-12),
+  modified for AniketosHEN in 2026-11 (first port 2026-11-12, editor, folders
+  and the remaining Home parts 2026-11-13). ZhiThemes' licence requires the
+  attribution "ZhiThemes by Zhi" in the start notification, the editor, the
+  logs and the documentation (GPLv3 section 7(b); notice in
+  `docs/licenses/ZhiThemes-NOTICE.txt`): AniketosHEN shows the line
+  `ZhiThemes by Zhi - modified for AniketosHEN` in the notification shown when
+  a theme starts, on every Themes page of the Connect site and the first line
+  of its theme log, in the ShellUI log when Themes start, in the Toolbox
+  *About* page, in this file, the README and `docs/themes.md`. Every file
+  that contains ported ZhiThemes code carries Zhi's copyright notice and
+  "Modified for AniketosHEN".
+  - Not vendored: ZhiThemes' `theme.js`, `editor.html`, payload, native
+    `zt_*` files, web servers (ports 4444/4445) and pictures are not in this
+    repository or the release ELF. No ZhiThemes binary, image, font or
+    ready-made theme is shipped (its `ui_empty_box.png`, CC BY 3.0, is not
+    used).
+  - Kept and ported: the `.ztheme` format (the line grammar and safe-value
+    rules, block names, all of its fields with their stock values, the
+    `TOKENS` block, packs with `theme.ztheme`, `zhitheme.json` and
+    `assets/`), so themes stay import-compatible both ways
+    (`source/themes/ztheme.cpp`, `fields.def`, `fields.cpp`,
+    `theme_store.cpp`); ZhiThemes' folder, tile-choice and background-choice
+    text and its picture names, read into AniketosHEN's personal layout
+    (`source/themes/source/layout.cpp`, from the editor's `foldParse`).
+  - Ported page-script looks (`source/shellui/src/aniketos_shell/rn_scripts/
+    themes/`): games row, tabs and their pill, tile name, top-bar
+    icons, clock place, hiding, text, game hub, Settings, Trophies, Options
+    menu (`theme_runtime_js.inc`, `theme_home_js.inc`, `theme_apps_js.inc`);
+    folders with their strip, title and launch from the strip
+    (`theme_folders_js.inc`); tab icons, the tab group, the Power, Trophies and
+    controller-battery buttons and the own focus layer of icons moved out of
+    the top bar (`theme_bar_js.inc`); custom tile pictures, backgrounds and
+    game order (`theme_tiles_js.inc`).
+  - Ported native parts: the avatar crop
+    (`aniketos_shell/system_ui/avatar_codec.c`), the per-style font mapping
+    (`aniketos_theme/custom_font.cpp`), the particle dots' size and opacity
+    rule (`aniketos_shell/home/home_particles.cpp`), the theme values on the
+    native features (`aniketos_theme/themes/look_map.cpp`), the Power menu's
+    rest, restart and turn-off calls (`aniketos_theme/themes/theme_actions.cpp`,
+    from `zt_power.cpp`), and the focus frame's thickness, gap, corners and
+    solid colour (`aniketos_theme/tiles/home_tiles.cpp` and
+    `home_tiles_internal.hpp`, from `homeui_js_inject.cpp`).
+  - Ported Connect parts: the pack layout and the SteamGridDB/motionbgs host
+    checks (`source/util/source/connect/api/themes_pack.cpp`,
+    `themes_web.cpp`, `themes_internal.hpp`); from the editor (`editor.html`):
+    the field labels, the pages and their field lists, the Home preview and
+    its element boxes, drag and group move, the layout manager with folders,
+    the folder mosaics, the pictures workflow with its cropper and the
+    SteamGridDB and motionbgs pickers, the icon window, the avatar maker with
+    its GIF encoder and the code view
+    (`source/util/assets/connect_site/js/tabs/console/themes.js` and
+    `js/tabs/console/themes/`).
+  - Changed: the theme scripts are injected by AniketosHEN's own script
+    injector with their own crash marker and restart counter, not by a second
+    hook, and each added Home part is switched off on its own after repeated
+    errors; background, particles, avatar, font, panel and icon tint, focus
+    frame and clock text are drawn by AniketosHEN's existing native Home
+    features from the theme's values, which are kept in memory and never
+    saved into `config.ini`; everything is found at run time by name, shape,
+    test id or NID (no module numbers, field offsets or firmware tables; Zhi's
+    focus-frame offset check was replaced by lookups by name); a theme
+    never adds Home tabs (ZhiThemes' extra tabs are kept in the file but not
+    applied); folders, game order and picture choices in one personal `layout.json` and
+    the pictures in `/data/AniketosHEN/covers`, shared by all themes; themes
+    live in `/data/AniketosHEN/themes` (ZhiThemes' own folder is only copied
+    from, never changed); theme files may only point to media files of their
+    kind and fonts must be real fonts; the editor is rebuilt in the Connect
+    site's own components, applies changes only on Save & apply, and edits
+    folders and tabs through AniketosHEN's own API; folder edits on the
+    console are native rows of the Options menu; the Power menu's actions are
+    log-only until they are switched on; sixteen `aniketos_*` fields for
+    AniketosHEN features and a game order were added (marked ★ in the Themes
+    UI, as is every other addition that ZhiThemes does not have).
+  - Left out for now: fields that add other React elements to Home (footer,
+    boxes, decorations, user label, logo, fake title, fake trophies and
+    others), vertical tiles and the focused-tile shape, the animations, Home
+    music, the `TOKENS` values, the in-Home ZhiThemes menu, the USB and
+    `Install/` inbox, the sounds page and the debug panel; they are read and
+    written back unchanged.
 
 The kernel-side helpers, the cheat engine, the plugin runtime and the loaders
 are as OnionHEN has them. Every OnionHEN name that was deliberately kept is

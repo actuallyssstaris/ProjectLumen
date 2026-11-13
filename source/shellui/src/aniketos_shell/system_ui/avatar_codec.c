@@ -1,3 +1,8 @@
+/* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
+   Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
+   GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
+   ZhiThemes by Zhi - modified for AniketosHEN. (The avatar crop.) */
+
 #include "aniketos_shell/system_ui/avatar_codec.h"
 
 #include <onion/fs.h>
@@ -89,12 +94,16 @@ static int meta_path_of(const char *cache, char *path) {
          AVATAR_CODEC_PATH_SIZE;
 }
 
+/* Themes: a crop chosen in ZhiThemes' avatar maker (avatarCrop). */
+static int has_crop(const AvatarCrop *crop) { return crop && crop->side > 0; }
+
 static int meta_matches(const char *cache, long long source_size,
-                        long long source_mtime) {
+                        long long source_mtime, const AvatarCrop *crop) {
   char meta_path[AVATAR_CODEC_PATH_SIZE];
   char tag[32];
   long long size = 0;
   long long mtime = 0;
+  int x = 0, y = 0, side = 0;
   FILE *file = NULL;
   int count = 0;
   if (!meta_path_of(cache, meta_path))
@@ -102,13 +111,23 @@ static int meta_matches(const char *cache, long long source_size,
   file = fopen(meta_path, "r");
   if (!file)
     return 0;
-  count = fscanf(file, "%31s %lld %lld", tag, &size, &mtime);
+  count = fscanf(file, "%31s %lld %lld %d %d %d", tag, &size, &mtime, &x, &y,
+                 &side);
   fclose(file);
-  return count == 3 && strcmp(tag, "aniketos-avatar") == 0 &&
-         size == source_size && mtime == source_mtime;
+  if (count < 3 || strcmp(tag, "aniketos-avatar") != 0 ||
+      size != source_size || mtime != source_mtime)
+    return 0;
+  /* made with the same crop, or both without one */
+  if (!has_crop(crop))
+    return count == 3;
+  return count == 6 && x == crop->x && y == crop->y && side == crop->side;
 }
 
 int avatar_codec_should_fit(const char *path) {
+  return avatar_codec_should_fit_crop(path, NULL);
+}
+
+int avatar_codec_should_fit_crop(const char *path, const AvatarCrop *crop) {
   unsigned char header[10];
   unsigned width = 0;
   unsigned height = 0;
@@ -128,6 +147,8 @@ int avatar_codec_should_fit(const char *path) {
     return 0;
   if (memcmp(header, "GIF87a", 6) != 0 && memcmp(header, "GIF89a", 6) != 0)
     return 0;
+  if (has_crop(crop))
+    return 1;
   width = (unsigned)header[6] | ((unsigned)header[7] << 8);
   height = (unsigned)header[8] | ((unsigned)header[9] << 8);
   if (width > 256 || height > 256)
@@ -136,6 +157,11 @@ int avatar_codec_should_fit(const char *path) {
 }
 
 int avatar_codec_cache_valid(const char *source, const char *cache) {
+  return avatar_codec_cache_valid_crop(source, cache, NULL);
+}
+
+int avatar_codec_cache_valid_crop(const char *source, const char *cache,
+                                  const AvatarCrop *crop) {
   long long cache_size = 0;
   long long cache_mtime = 0;
   long long source_size = 0;
@@ -148,7 +174,7 @@ int avatar_codec_cache_valid(const char *source, const char *cache) {
     return 0;
   if (cache_mtime < source_mtime)
     return 0;
-  return meta_matches(cache, source_size, source_mtime);
+  return meta_matches(cache, source_size, source_mtime, crop);
 }
 
 /* stbi_load_gif_from_memory keeps every frame whole (92 MB for 480x480 x 100,
@@ -157,7 +183,8 @@ int avatar_codec_cache_valid(const char *source, const char *cache) {
    time, with a pause after each as this runs beside ShellUI's UI thread; when
    AVATAR_CODEC_MAX_FRAMES are kept, every second one is dropped and its time
    given to the one before it. */
-static int decode_kept(const unsigned char *data, size_t size, Kept *kept) {
+static int decode_kept(const unsigned char *data, size_t size,
+                       const AvatarCrop *crop, Kept *kept) {
   stbi__context context;
   stbi__gif *gif = (stbi__gif *)calloc(1, sizeof(stbi__gif));
   int step = 1;
@@ -180,10 +207,17 @@ static int decode_kept(const unsigned char *data, size_t size, Kept *kept) {
       step *= 2;
     }
     if (frame % step == 0) {
-      const int side = gif->w < gif->h ? gif->w : gif->h;
-      const size_t corner =
-          ((size_t)((gif->h - side) / 2) * (size_t)gif->w + (gif->w - side) / 2) *
-          4u;
+      int side = gif->w < gif->h ? gif->w : gif->h;
+      int x = (gif->w - side) / 2;
+      int y = (gif->h - side) / 2;
+      if (has_crop(crop)) {
+        /* ZhiThemes' crop (zt_avatar_codec.c by Zhi, modified for
+           AniketosHEN): the chosen square, kept inside the picture */
+        side = crop->side < side ? crop->side : side;
+        x = crop->x < 0 ? 0 : crop->x > gif->w - side ? gif->w - side : crop->x;
+        y = crop->y < 0 ? 0 : crop->y > gif->h - side ? gif->h - side : crop->y;
+      }
+      const size_t corner = ((size_t)y * (size_t)gif->w + (size_t)x) * 4u;
       unsigned char *pixels = (unsigned char *)malloc(
           (size_t)AVATAR_CODEC_KEPT_SIDE * AVATAR_CODEC_KEPT_SIDE * 4u);
       ok = pixels && stbir_resize_uint8_srgb(canvas + corner, side, side,
@@ -260,20 +294,31 @@ static bool save_file(const char *path, const void *data, size_t size) {
   return true;
 }
 
-static int write_meta(const char *source, const char *cache) {
+static int write_meta(const char *source, const char *cache,
+                      const AvatarCrop *crop) {
   char meta_path[AVATAR_CODEC_PATH_SIZE];
-  char text[64];
+  char text[96];
   long long size = 0;
   long long mtime = 0;
   if (file_info(source, &size, &mtime) != 0 || !meta_path_of(cache, meta_path))
     return -1;
   const int length =
-      snprintf(text, sizeof(text), "aniketos-avatar %lld %lld\n", size, mtime);
+      has_crop(crop)
+          ? snprintf(text, sizeof(text), "aniketos-avatar %lld %lld %d %d %d\n",
+                     size, mtime, crop->x, crop->y, crop->side)
+          : snprintf(text, sizeof(text), "aniketos-avatar %lld %lld\n", size,
+                     mtime);
   return save_file(meta_path, text, (size_t)length) ? 0 : -1;
 }
 
 int avatar_codec_fit(const char *source, const char *cache, char *error,
                      unsigned long error_size) {
+  return avatar_codec_fit_crop(source, cache, NULL, error, error_size);
+}
+
+int avatar_codec_fit_crop(const char *source, const char *cache,
+                          const AvatarCrop *crop, char *error,
+                          unsigned long error_size) {
   unsigned char *data = NULL;
   Kept kept = {0};
   MsfGifResult encoded;
@@ -307,7 +352,7 @@ int avatar_codec_fit(const char *source, const char *cache, char *error,
     set_error(error, error_size, "too big to decode");
     return -1;
   }
-  decoded = decode_kept(data, data_size, &kept);
+  decoded = decode_kept(data, data_size, crop, &kept);
   free(data);
   encoded = decoded ? encode_within_limit(&kept) : (MsfGifResult){0};
   if (!decoded) {
@@ -316,7 +361,7 @@ int avatar_codec_fit(const char *source, const char *cache, char *error,
     set_error(error, error_size, "output too large");
   } else if (!save_file(cache, encoded.data, encoded.dataSize)) {
     set_error(error, error_size, "write failed");
-  } else if (write_meta(source, cache) != 0) {
+  } else if (write_meta(source, cache, crop) != 0) {
     remove(cache);
     set_error(error, error_size, "meta failed");
   } else {

@@ -193,6 +193,16 @@ bool change_standalone_option(const Option &option, int direction) {
   case OptionId::HomeVideoFile:
     changed = step_home_video(direction);
     break;
+  case OptionId::ThemesChoice: { /* Themes: the next theme of the folder */
+    const std::vector<std::string> &names = ThemeState::Names();
+    const int at = selector_index_for(option.id);
+    const int next = names.empty() ? at
+                     : std::clamp(at + direction, 0, static_cast<int>(names.size()) - 1);
+    changed = next != at;
+    if (changed)
+      ThemeState::Use(names[static_cast<size_t>(next)]);
+    break;
+  }
   default:
     return false;
   }

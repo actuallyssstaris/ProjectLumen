@@ -8,9 +8,8 @@
 .smpv[open]>summary .chev{transform:rotate(90deg)}
 .smpv>summary:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;border-radius:var(--radius-lg)}
 .smpv[open]{padding-bottom:.75rem}
-.smpv-tv{margin:0 .75rem;padding:1rem;border-radius:var(--radius);
-  background:radial-gradient(120% 90% at 20% 10%,#2a3b66 0,transparent 60%),radial-gradient(90% 80% at 90% 100%,#4a2246 0,transparent 60%),#0d0f18}
-.smpv-w{container-type:inline-size;margin:0 auto}
+.smpv-tv{margin:0 1rem}
+.smpv-w{container-type:inline-size;max-width:var(--mw);margin:0 auto}
 .smpv-n{margin:.5rem 1rem 0;font-size:.8125rem;color:var(--muted-fg)}
 .smpv-m{position:relative;width:100%;color:#fff;font-family:"SST",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1;overflow:hidden}
 .smpv-m>div{position:absolute;box-sizing:border-box}
@@ -57,3 +56,44 @@
 .smpv-m .sw-lf{background:var(--sw-lf)}.smpv-m .sw-lf.on{background:var(--r)}
 .smpv-m .sw-th{border-radius:50%;background:#fff;box-shadow:0 0 0 1cqi rgba(255,255,255,.35)}
 .smpv-m .sw-c{border-radius:50%;box-shadow:0 0 0 .4cqi rgba(255,255,255,.6)}
+
+/* Desktop: the rows on the left, only the drawn menu on the right (no card), sticky and never taller than
+   the window between the header and the readings pill; --mw is the menu's TV width, --ar its width / height */
+@media (min-width:900px){
+  .smtab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);grid-template-rows:auto 1fr;column-gap:2.5rem;align-items:start}
+  .smtab>*{grid-column:1}
+  .smtab>.smpv{grid-column:2;grid-row:1/3;position:sticky;top:calc(var(--head) + var(--safe-t) + 1.25rem);margin:0;padding:0;background:none;box-shadow:none}
+  .smpv>summary{display:none}
+  .smpv-tv{margin:0}
+  .smpv-w{max-width:min(var(--mw),calc((100svh - var(--head) - var(--safe-t) - 11rem) * var(--ar)))}
+  .smpv-n{margin:.75rem 0 0;text-align:center;text-wrap:pretty}
+}
+
+/* Modern Aniketos (shell_menu/modern_layout.hpp): sizes in cqi of the card's own width (640) */
+.smpv-m .md-card{border-radius:3.125cqi;background:rgba(43,44,48,.97);box-shadow:0 1.5cqi 5cqi rgba(0,0,0,.55)}
+.smpv-m .md-fade{border-radius:3.125cqi;background:var(--r);filter:brightness(.8);
+  -webkit-mask-image:linear-gradient(180deg,transparent 46%,rgba(0,0,0,.32) 60%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.95));
+  mask-image:linear-gradient(180deg,transparent 46%,rgba(0,0,0,.32) 60%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.95))}
+.smpv-m.light .md-card{background:rgba(246,247,249,.97)}
+.smpv-m.light .md-fade{filter:none;opacity:.6}
+.smpv-m .md-brand{justify-content:center;font-weight:500;font-size:.964em;opacity:.92}
+.smpv-m .md-brand .pg>img{width:100%;height:100%;object-fit:contain}
+.smpv-m.light .md-brand .pg>img{filter:grayscale(1) brightness(.45)}
+.smpv-m .md-line{background:linear-gradient(90deg,transparent,rgba(255,255,255,.3) 10%,rgba(255,255,255,.3) 90%,transparent)}
+.smpv-m.light .md-line{background:linear-gradient(90deg,transparent,rgba(0,0,0,.15) 10%,rgba(0,0,0,.15) 90%,transparent)}
+.smpv-m .md-foot{font-size:.68em;font-weight:300;opacity:.55}
+.smpv-m .md-tab>img,.smpv-m .md-i>img,.smpv-m .md-q>img{width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1)}
+.smpv-m .md-tab{opacity:.6}.smpv-m .md-tab.on{opacity:1}.smpv-m .md-tab.edge{opacity:.35}
+.smpv-m .md-tab:not(.on)>img{filter:brightness(0) invert(.8)}
+.smpv-m.light .md-tab>img,.smpv-m.light .md-i>img,.smpv-m.light .md-q>img{filter:brightness(0) invert(.08)}
+.smpv-m .md-title{font-size:.786em;font-weight:300;color:var(--sw-sec)}
+.smpv-m .md-list{overflow:hidden}
+.smpv-m .md-list>div{position:absolute;box-sizing:border-box}
+.smpv-m .md-sep{background:rgba(255,255,255,.14)}.smpv-m.light .md-sep{background:rgba(0,0,0,.1)}
+.smpv-m .md-f{border-radius:1.875cqi;background:rgba(255,255,255,.16)}.smpv-m.light .md-f{background:rgba(0,0,0,.06)}
+.smpv-m .md-r{font-size:.93em}.smpv-m .md-r.pg{font-size:1em}
+.smpv-m .md-v{font-size:.857em;font-weight:300;color:var(--sw-sec)}
+.smpv-m .md-sw{border-radius:1.25cqi;box-shadow:none}
+.smpv-m .md-q{border-radius:1.56cqi;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center}
+.smpv-m .md-q>img{width:36%;height:auto}
+.smpv-m.light .md-q{background:rgba(255,255,255,.55)}

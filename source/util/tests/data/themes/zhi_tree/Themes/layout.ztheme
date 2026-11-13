@@ -1,0 +1,5 @@
+var THEME = {
+  themeName: 'layout',
+  tileSize: 120,
+  particlesImage: 'i.png',
+};

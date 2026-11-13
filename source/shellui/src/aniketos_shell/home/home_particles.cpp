@@ -1,3 +1,7 @@
+/* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
+   Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
+   GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
+   ZhiThemes by Zhi - modified for AniketosHEN. (Zhi's dots: the theme particles' size and opacity rule.) */
 #include "aniketos_shell/home/home_particles.hpp"
 
 #include "aniketos_shell/core/host_scene.hpp"
@@ -5,6 +9,7 @@
 #include "aniketos_ui/home_scene.hpp"
 #include "aniketos_ui/ui_color.hpp"
 #include "aniketos_theme/customization.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
 #include "external_symbols.hpp"
 #include "hooked_funcs.hpp"
@@ -136,6 +141,7 @@ MonoMethod *s_flock_need_update = nullptr;
 /* Vector3 reaches compiled code in two 8-byte slots: x,y then z. */
 void (*s_translate)(MonoObject *, uint64_t, uint64_t) = nullptr;
 int s_style = -1; /* what the layer was built for */
+int s_look = -1;  /* ThemeLook::Revision() the layer was built for */
 int s_hue = 0;    /* the tints' turn the widgets have */
 
 uint32_t s_layer = 0;
@@ -174,6 +180,14 @@ void set_float(MonoObject *object, MonoMethod *setter, float value) {
   void *arguments[1] = {&value};
   MonoObject *exception = nullptr;
   mono_runtime_invoke(setter, object, arguments, &exception);
+}
+
+/* Themes: the particles of a theme with no style (Zhi's dots): one picture
+   of the theme's, or the embedded dot tinted particlesColor, sized and lit
+   by particlesSize and particlesOpacity. The pictures folder stays ours
+   (aniketos_particlesFolder). */
+bool theme_dots() {
+  return ThemeLook::Active() && !ThemeLook::Current().particles_folder;
 }
 
 /* The defaults, where the user can see and replace them. */
@@ -261,7 +275,14 @@ void spawn(Particle &particle, bool dot, bool anywhere_in_life) {
   }
   /* depth: far ones are small, dim and slow */
   const float depth = std::pow(random01(), 1.8f);
-  if (dot) {
+  if (theme_dots()) {
+    /* Zhi's dots: near ones particlesSize, far ones down to a third */
+    const ThemeLook::Extras &theme = ThemeLook::Current();
+    const float near = 0.35f + 0.65f * depth;
+    particle.size =
+        std::max(1.0f, static_cast<float>(theme.particles_size) * near);
+    particle.peak = static_cast<float>(theme.particles_opacity) * near;
+  } else if (dot) {
     particle.size = 5.0f + depth * 22.0f;
     particle.peak = 0.18f + depth * 0.5f;
   } else {
@@ -327,7 +348,23 @@ int open_asset(const std::string &path, MonoClass *asset_class,
   return static_cast<int>(s_assets.size()) - 1;
 }
 
+int embedded_asset(const std::string &path, const unsigned char *start,
+                   const unsigned char *end, MonoClass *asset_class,
+                   MonoMethod *asset_ctor);
+
 void load_assets(MonoClass *asset_class, MonoMethod *asset_ctor) {
+  if (theme_dots()) {
+    const std::string &image = ThemeLook::Current().particles_image;
+    const int index =
+        !image.empty()
+            ? open_asset(image, asset_class, asset_ctor)
+            : embedded_asset(std::string(kBuiltinDirectory) + "/theme_dot.png",
+                             particle_dot_png_start, particle_dot_png_end,
+                             asset_class, asset_ctor);
+    if (index >= 0)
+      s_asset_is_dot[static_cast<size_t>(index)] = true;
+    return;
+  }
   for (const std::string &path : picture_paths())
     (void)open_asset(path, asset_class, asset_ctor);
 }
@@ -335,29 +372,33 @@ void load_assets(MonoClass *asset_class, MonoMethod *asset_ctor) {
 /* A built-in texture, written out where PUI can open it. shortcut: a file
    of the same size is taken as current; a redrawn texture of exactly the
    old size would need its file deleted. */
+int embedded_asset(const std::string &path, const unsigned char *start,
+                   const unsigned char *end, MonoClass *asset_class,
+                   MonoMethod *asset_ctor) {
+  const size_t size = static_cast<size_t>(end - start);
+  struct stat info {};
+  if (stat(path.c_str(), &info) != 0 ||
+      static_cast<size_t>(info.st_size) != size) {
+    (void)mkdir_tree(kBuiltinDirectory);
+    const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0)
+      return -1;
+    const bool written = write(fd, start, size) == static_cast<ssize_t>(size);
+    close(fd);
+    if (!written)
+      return -1;
+  }
+  return open_asset(path, asset_class, asset_ctor);
+}
+
 int builtin_asset(const char *name, MonoClass *asset_class,
                   MonoMethod *asset_ctor) {
-  for (const BuiltinTexture &texture : kBuiltinTextures) {
-    if (std::strcmp(texture.name, name))
-      continue;
-    const std::string path =
-        std::string(kBuiltinDirectory) + "/" + name + ".png";
-    const size_t size = static_cast<size_t>(texture.end - texture.start);
-    struct stat info {};
-    if (stat(path.c_str(), &info) != 0 ||
-        static_cast<size_t>(info.st_size) != size) {
-      (void)mkdir_tree(kBuiltinDirectory);
-      const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-      if (fd < 0)
-        return -1;
-      const bool written =
-          write(fd, texture.start, size) == static_cast<ssize_t>(size);
-      close(fd);
-      if (!written)
-        return -1;
-    }
-    return open_asset(path, asset_class, asset_ctor);
-  }
+  for (const BuiltinTexture &texture : kBuiltinTextures)
+    if (!std::strcmp(texture.name, name))
+      return embedded_asset(std::string(kBuiltinDirectory) + "/" + name +
+                                ".png",
+                            texture.start, texture.end, asset_class,
+                            asset_ctor);
   LOG_ERROR("[PARTICLES] no built-in texture '%s'", name);
   return -1;
 }
@@ -387,6 +428,15 @@ bool load_preset(const ParticleSim::Preset &preset, MonoClass *asset_class,
       return false;
   }
   return true;
+}
+
+/* A built-in style's particle; a theme sizes it (particlesScale). */
+void spawn_styled(ParticleSim::Particle &state, const ParticleSim::Preset &preset,
+                  int layer, bool prewarm) {
+  ParticleSim::Spawn(state, preset, layer, s_sim_random, s_width, s_height,
+                     prewarm);
+  if (ThemeLook::Active())
+    state.size *= static_cast<float>(ThemeLook::Current().particles_scale);
 }
 
 /* A layer's particles turn when they spin or follow their motion. */
@@ -569,8 +619,8 @@ void build_sprites(MonoObject *layer, MonoClass *box_class, MonoMethod *append,
   int members[3][4] = {};
   for (int index = 0; index < count; ++index) {
     ParticleSim::Particle &state = s_sprites[static_cast<size_t>(index)].state;
-    ParticleSim::Spawn(state, preset, ParticleSim::LayerFor(preset, index, count),
-                       s_sim_random, s_width, s_height, true);
+    spawn_styled(state, preset, ParticleSim::LayerFor(preset, index, count),
+                 true);
     if (!flocks || turns(preset.layers[state.layer]))
       continue;
     for (int texture = state.texture, tried = 0; tried < 4;
@@ -723,6 +773,7 @@ bool build(MonoObject *root) {
     return false;
   }
   s_style = style;
+  s_look = ThemeLook::Revision();
 
   Reflect::FloatProperty(root, "get_Width", &s_width);
   Reflect::FloatProperty(root, "get_Height", &s_height);
@@ -784,6 +835,15 @@ bool build(MonoObject *root) {
       mono_runtime_invoke(set_image, box, image_arguments, &exception);
     if (set_focusable)
       mono_runtime_invoke(set_focusable, box, focus_arguments, &exception);
+    if (theme_dots() && ThemeLook::Current().particles_image.empty() &&
+        s_set_filter_color) {
+      const uint32_t color = ThemeLook::Current().particles_color;
+      AniketosUI::UIColor tint{((color >> 16) & 255) / 255.0f,
+                               ((color >> 8) & 255) / 255.0f,
+                               (color & 255) / 255.0f, 1.0f, 0};
+      void *tint_arguments[1] = {&tint};
+      mono_runtime_invoke(s_set_filter_color, box, tint_arguments, &exception);
+    }
     set_float(box, s_set_opacity, 0.0f);
     void *child_arguments[1] = {box};
     if (append)
@@ -833,7 +893,8 @@ void animate(float seconds) {
     if (particle.age >= particle.life || particle.x < -margin ||
         particle.x > s_width + margin || particle.y < -margin ||
         particle.y > s_height + margin) {
-      const bool dot = particle.size < 28.0f && particle.peak < 0.7f;
+      const bool dot =
+          theme_dots() || (particle.size < 28.0f && particle.peak < 0.7f);
       const float size = particle.size;
       spawn(particle, dot, false);
       particle.size = size; /* the widget keeps its size */
@@ -917,18 +978,23 @@ void put_widget(Sprite &sprite, Particle &shown, MonoObject *box,
 }
 
 void animate_sprites(float seconds) {
+  const float brightness =
+      ThemeLook::Active()
+          ? static_cast<float>(ThemeLook::Current().particles_opacity) / 0.7f
+          : 1.0f;
   /* the simulation first, all of it, then the writes */
   for (size_t index = 0; index < s_sprites.size(); ++index) {
     ParticleSim::Particle &state = s_sprites[index].state;
     if (ParticleSim::Step(state, *s_preset, seconds, s_width, s_height))
       continue;
-    ParticleSim::Spawn(state, *s_preset, state.layer, s_sim_random, s_width,
-                       s_height, false);
+    spawn_styled(state, *s_preset, state.layer, false);
     dress(s_sprites[index], Reflect::Target(s_particles[index].widget));
   }
   for (size_t index = 0; index < s_sprites.size(); ++index) {
     Sprite &sprite = s_sprites[index];
-    float opacity = ParticleSim::Opacity(sprite.state, *s_preset);
+    /* a theme's particlesOpacity: 0.7 is the style as made (Zhi's rule) */
+    float opacity = std::min(
+        1.0f, ParticleSim::Opacity(sprite.state, *s_preset) * brightness);
     if (opacity <= 0.003f)
       opacity = 0;
     if (sprite.flock >= 0)
@@ -999,7 +1065,8 @@ void Tick() {
       layer = nullptr;
     }
     if (layer && (static_cast<int>(s_particles.size()) != wanted_count() ||
-                  s_style != current_style())) {
+                  s_style != current_style() ||
+                  s_look != ThemeLook::Revision())) {
       teardown();
       layer = nullptr;
     }

@@ -528,7 +528,7 @@ function uploadRow(u, ctx) {
 // container units so the menu fits any width. Look rows are found by their ShellUI OptionId (shell_menu/state.inc);
 // shortcut: the ids move when that enum changes, fine while the site ships in the same build as the ShellUI.
 const LOOK = ['menu_look', 'menu_colors', 'size_position', 'global_theme', 'settings'];
-const THEMES = { Akari: akari, Anomaly: anomaly, Apparition: apparition, Sweety: sweety };
+const THEMES = { Akari: akari, Anomaly: anomaly, Apparition: apparition, Kabuki: sweety, 'Modern Aniketos': modern };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hex3 = (hex) => { const n = parseInt(String(hex).slice(1), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
 const mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k);
@@ -728,7 +728,7 @@ function anomaly(L, p) {
   return { W, H: bodyY + bodyH + b, font, kids, rowsY: bodyY + inset, row };
 }
 
-// Sweety: the Kabuki-style panel (shell_menu/sweety_layout.hpp): a rounded card with the page's icon and title, section
+// Kabuki (Sweety in the code): the Kabuki-style panel (shell_menu/sweety_layout.hpp): a rounded card with the page's icon and title, section
 // headings, rows of 70 with the console's switch, thin progress lines for numbers and the glass focus on the row.
 // The card only: the TV adds a veil and the areas' icon rail, and keeps the card 810 tall.
 const SW_ICONS = { root: 'ps5', console: 'ps5', information: 'information', hidden_apps: 'games_and_apps', power: 'power',
@@ -814,13 +814,74 @@ function sweety(L, p) {
   return { W, H, font: 23, kids, sweety: true, rowsY: top, row: rowH, tops };
 }
 
+// Modern Aniketos (shell_menu/modern_layout.hpp): a 640 x 1032 card, "ANIKETOS" and the PS5 tag, round area tabs, big rows
+// of 88 with a glowing outline, the menu's colour rising from the bottom, five quick tiles and the site's address.
+// The TV's Now tab (running game, payload progress) has no data here: the open page is drawn under its area's tab.
+const MD_AREAS = ['console', 'controller', 'home', 'system_look', 'overlays', 'keyboard', 'debug', 'menu_look', 'settings'];
+const MD_QUICK = ['build', 'application', 'search', 'update', 'game_assists'];
+// Skin::Fade's alpha down the card (kit.hpp FadeProfile)
+const mdFade = (v) => (v <= 0.46 ? 0 : v <= 0.6 ? (0.32 * (v - 0.46)) / 0.14 : v <= 0.78 ? 0.32 + (0.38 * (v - 0.6)) / 0.18 : 0.7 + (0.25 * (v - 0.78)) / 0.22);
+function modern(L, p) {
+  const W = 640, H = 1032, P = 22, u = makeU(W), kids = [], top = 200, inset = 18, bottom = 880;
+  const img = (name) => h('img', { src: iconUrl(name), alt: '', decoding: 'async' });
+  // the outline: the menu's colour on the grey, whiter where the colour under it is strong
+  const ring = (y) => (L.light ? 'color-mix(in srgb,var(--r) 85%,#000)' : `color-mix(in srgb,var(--r) ${Math.round(90 * (1 - clamp(mdFade(y / H) * 1.2, 0, 1)))}%,#fff)`);
+  kids.push(box(u, 'md-card', 0, 0, W, H), box(u, 'md-fade', 0, 0, W, H),
+    h('div', { class: 'hd md-brand', style: { left: 0, top: u(50 - 27), width: u(W), height: u(36), gap: u(6) } },
+      h('span', { text: 'ANIKETOS' }), h('span', { class: 'pg', style: { width: u(64), height: u(64), margin: `0 ${u(-2)}` } }, ps5Tag())),
+    box(u, 'md-line', P + 24, 70, W - 2 * P - 48, 1.5), box(u, 'md-line', P + 24, 994, W - 2 * P - 48, 1.5),
+    txt(u, 'c md-foot', P, 1020 - 19, W - 2 * P, 24, 'https://goodfeelings.cc'));
+  const open = MD_AREAS.indexOf(String(p.page).split('.')[0]) + 1, n = MD_AREAS.length + 1, step = (W - 2 * P) / 6;
+  const first = clamp(open - 4, 0, n - 6);
+  ['quick_menu', ...MD_AREAS.map((a) => SW_ICONS[a])].forEach((name, i) => {
+    const slot = i - first;
+    if (slot < 0 || slot > 5) return;
+    const edge = (slot === 0 && i > 0) || (slot === 5 && i < n - 1);
+    kids.push(box(u, 'md-tab' + (i === open ? ' on' : '') + (edge ? ' edge' : ''), P + step * (slot + 0.5) - 20, 62 + 58 - 20, 40, 40, null, img(name)));
+  });
+  kids.push(txt(u, 'md-title', P, 186 - 22, W - 2 * P, 28, p.title));
+  // the rows, a line where Kabuki would start a section; the focused row kept inside the list
+  const heads = swHeadings(p.rows), ys = [];
+  let y = inset;
+  p.rows.forEach((r, i) => { if (i && heads[i] >= 0) y += 18; ys.push(y); y += 96; });
+  const view = bottom - top + inset, f = ys[p.focus];
+  const shift = f == null ? 0 : Math.max(0, f + 88 + 4 - view);
+  const list = [], tops = [];
+  p.rows.forEach((r, i) => {
+    const ry = ys[i] - shift, on = i === p.focus, fy = top - inset + ry;
+    tops.push(ry < 0 || ry + 88 > view ? -1000 : fy);
+    if (i && heads[i] >= 0) list.push(box(u, 'md-sep', P + 8, ry - 14, W - 2 * P - 16, 2));
+    if (on) list.push(box(u, 'md-f', P, ry, W - 2 * P, 88, { boxShadow: `0 0 0 ${u(4)} ${ring(fy + 44)},0 0 ${u(18)} ${ring(fy + 44)}` }));
+    const share = r.type === 'slider' ? clamp((Number(r.value) - Number(r.min || 0)) / ((Number(r.max) - Number(r.min || 0)) || 1), 0, 1)
+      : r.type === 'value' ? swShare(r.text ?? r.value) : -1;
+    const colour = r.type === 'colour' || r.type === 'color', line = share >= 0 || colour, base = line ? 48 : 54;
+    let x0 = P + 24, right = W - P - 24, val = '';
+    if (r.type === 'submenu') { list.push(box(u, 'md-i', P + 24, ry + 24, 40, 40, null, swIcon(r.target))); x0 = P + 96; }
+    else if (colour) { list.push(box(u, 'sw-c md-sw', P + 24, ry + 24, 40, 40, { background: colourOf(r) })); x0 = P + 96; }
+    if (r.type === 'toggle' || r.type === 'position') { list.push(box(u, 'sw-sw' + (r.value === true ? ' on' : ''), right + 4 - 52, ry + 29, 52, 30, null, h('i'))); right -= 52; }
+    else if (r.type === 'choice') val = choiceText(r);
+    else if (r.type === 'slider') val = r.text != null ? r.text : fmtNum(r, r.value);
+    else if (!colour && r.type !== 'submenu' && r.type !== 'action') val = String(r.text ?? r.value ?? '');
+    const vw = val ? Math.min(String(on && r.type === 'choice' ? `‹  ${val}  ›` : val).length * 14 + 10, 0.45 * (W - 2 * P)) : 0;
+    if (val) list.push(txt(u, 'r md-v', right - vw, ry + base - 30, vw, 40, on && r.type === 'choice' ? `‹  ${val}  ›` : val));
+    list.push(txt(u, 'md-r' + (r.type === 'submenu' ? ' pg' : ''), x0, ry + base - 32, Math.max(40, right - x0 - (val ? vw + 16 : 0)), 44, r.title));
+    if (!line) return;
+    const k = colour ? 0.5 : share, live = on && r.type !== 'value';
+    list.push(box(u, 'sw-lb', P + 24, ry + 72, W - 2 * P - 48, 4), box(u, 'sw-lf' + (live ? ' on' : ''), P + 24, ry + 72, Math.max(0.1, (W - 2 * P - 48) * k), 4));
+    if (live) list.push(box(u, 'sw-th', P + 24 + (W - 2 * P - 48) * k - 9, ry + 65, 18, 18));
+  });
+  kids.push(box(u, 'md-list', 0, top - inset, W, view, null, ...list));
+  MD_QUICK.forEach((name, i) => kids.push(box(u, 'md-q', P + i * (110 + 11.5), 896, 110, 84, null, img(name))));
+  return { W, H, font: 28, kids, sweety: true, tops, row: 88 };
+}
+
 function menuPreview() {
-  const KEY = 'sm.preview.open';
-  let open = true;
-  try { open = localStorage.getItem(KEY) !== '0'; } catch { /* blocked: open */ }
+  const KEY = 'sm.preview.open', desk = matchMedia('(min-width:900px)'); // desktop: always open, beside the rows (shellmenu.css)
+  const stored = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
   const stage = h('div', { class: 'smpv-tv' }), note = h('p', { class: 'smpv-n', text: t('sm.preview.tap') });
-  const el = h('details', { class: 'smpv', open }, h('summary', null, icon('tv'), h('span', { text: t('sm.preview') }), icon('chev', 'i chev')), stage, note);
-  el.addEventListener('toggle', () => { try { localStorage.setItem(KEY, el.open ? '1' : '0'); } catch { /* this visit only */ } if (el.open) paint(); });
+  const el = h('details', { class: 'smpv', open: desk.matches || stored() }, h('summary', null, icon('tv'), h('span', { text: t('sm.preview') }), icon('chev', 'i chev')), stage, note);
+  el.addEventListener('toggle', () => { if (!desk.matches) try { localStorage.setItem(KEY, el.open ? '1' : '0'); } catch { /* this visit only */ } if (el.open) paint(); });
+  desk.addEventListener('change', () => { el.open = desk.matches || stored(); });
   let page = 'root', focus = 0, look = null, frame = 0;
   const pal = (ms) => {
     const c = colours(look, ms), single = look.theme === 'Apparition' ? c.l : c.r;
@@ -851,7 +912,7 @@ function menuPreview() {
     const u = makeU(m.W); // tap a row: the cursor goes there, as with the D-pad
     rows.forEach((r, i) => menu.append(h('button', { class: 'hit', type: 'button', 'aria-label': r.title, 'aria-pressed': String(i === focus - scroll),
       style: { top: u(m.tops ? m.tops[i] : m.rowsY + i * m.row), height: u(m.row) }, onclick: () => { focus = scroll + i; paint(); } })));
-    clear(stage, h('div', { class: 'smpv-w', style: { maxWidth: m.W + 'px' } }, menu));
+    clear(stage, h('div', { class: 'smpv-w', style: `--mw:${m.W}px;--ar:${(m.W / m.H).toFixed(4)}` }, menu));
     pal(performance.now());
     if (look.anim && !frame) frame = requestAnimationFrame(tick);
   }
@@ -865,6 +926,6 @@ const tab = shellView({ base: ['shellmenu'], onDraw: preview.show });
 
 export default {
   id: 'shellmenu', icon: 'menu',
-  mount(el) { el.append(tab.nodes[0], preview.el, tab.nodes[1]); },
+  mount(el) { el.append(h('div', { class: 'smtab' }, tab.nodes[0], preview.el, tab.nodes[1])); },
   route(rest, dir) { tab.show(rest, dir); },
 };

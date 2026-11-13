@@ -3,6 +3,8 @@
 #include "aniketos_shell/system_ui/avatar_codec.h"
 #include "aniketos_shell/system_ui/avatar_image.hpp"
 #include "aniketos_shell/system_ui/game_icons.hpp"
+#include "aniketos_theme/themes/look_map.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 #include "aniketos_ui/home_scene.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
 #include "aniketos_ui/small_file.hpp"
@@ -91,12 +93,14 @@ bool s_cache_done = false;
 struct FitJob {
   std::string source;
   std::string cache;
+  AvatarCrop crop{0, 0, 0};
   unsigned long generation = 0;
 };
 
 FitJob s_fit_job;
 std::string s_fit_desired_source;
 std::string s_fit_desired_cache;
+AvatarCrop s_fit_desired_crop{0, 0, 0};
 unsigned long s_fit_generation = 0;
 /* not tried again while the file stays as it was */
 unsigned long s_fit_failed_generation = 0;
@@ -114,6 +118,20 @@ struct Inspected {
   AvatarImage::Info info;
 };
 Inspected s_file;
+
+/* Themes: the square a theme chose for its avatar (avatarCrop); none
+   otherwise. */
+AvatarCrop current_crop() {
+  AvatarCrop crop{0, 0, 0};
+  if (ThemeLook::Active())
+    (void)ThemeLook::Map::ParseCrop(ThemeLook::Current().avatar_crop, &crop.x,
+                                    &crop.y, &crop.side);
+  return crop;
+}
+
+bool same_crop(const AvatarCrop &a, const AvatarCrop &b) {
+  return a.x == b.x && a.y == b.y && a.side == b.side;
+}
 
 std::string lower(std::string text) {
   std::transform(text.begin(), text.end(), text.begin(),
@@ -276,9 +294,11 @@ bool loads_as_is(const Inspected &file) {
 /* A GIF the system would not play, or would decode too much of, is fitted
    to 256x256 (avatar_codec) and that copy is shown instead. */
 bool needs_fit(const Inspected &file) {
+  const AvatarCrop crop = current_crop();
   return has_extension(file.path, kFitted) &&
          file.info.format == AvatarImage::Format::Gif &&
-         (avatar_codec_should_fit(file.path.c_str()) || !loads_as_is(file));
+         (avatar_codec_should_fit_crop(file.path.c_str(), &crop) ||
+          !loads_as_is(file));
 }
 
 /* Tells the user at once why the chosen picture will not play. A GIF is
@@ -315,8 +335,9 @@ void *fit_worker(void *) {
   const std::string source = s_fit_job.source;
   const std::string cache = s_fit_job.cache;
   char error[256] = {};
-  const int result =
-      avatar_codec_fit(source.c_str(), cache.c_str(), error, sizeof(error));
+  const AvatarCrop crop = s_fit_job.crop;
+  const int result = avatar_codec_fit_crop(source.c_str(), cache.c_str(),
+                                           &crop, error, sizeof(error));
   if (result == 0) {
     struct stat info {};
     const long long bytes =
@@ -335,6 +356,7 @@ void start_fit() {
   pthread_t thread{};
   s_fit_job.source = s_fit_desired_source;
   s_fit_job.cache = s_fit_desired_cache;
+  s_fit_job.crop = s_fit_desired_crop;
   s_fit_job.generation = s_fit_generation;
   s_fit_done.store(false);
   s_fit_ok.store(false);
@@ -349,10 +371,13 @@ void start_fit() {
   pthread_detach(thread);
 }
 
-void request_fit(const std::string &source, const std::string &cache) {
-  if (source != s_fit_desired_source || cache != s_fit_desired_cache) {
+void request_fit(const std::string &source, const std::string &cache,
+                 const AvatarCrop &crop) {
+  if (source != s_fit_desired_source || cache != s_fit_desired_cache ||
+      !same_crop(crop, s_fit_desired_crop)) {
     s_fit_desired_source = source;
     s_fit_desired_cache = cache;
+    s_fit_desired_crop = crop;
     ++s_fit_generation;
   }
   if (s_fit_running.load() || (s_fit_failed_generation == s_fit_generation &&
@@ -367,9 +392,10 @@ std::string effective_path() {
     return source;
   (void)mkdir_tree(kCacheDirectory);
   const std::string cache = cache_path_for(source);
-  if (avatar_codec_cache_valid(source.c_str(), cache.c_str()))
+  const AvatarCrop crop = current_crop();
+  if (avatar_codec_cache_valid_crop(source.c_str(), cache.c_str(), &crop))
     return cache;
-  request_fit(source, cache);
+  request_fit(source, cache, crop);
   return source;
 }
 
@@ -397,8 +423,8 @@ void consume_fit() {
     return;
   }
   if (ok) {
-    if (avatar_codec_cache_valid(s_fit_job.source.c_str(),
-                                 s_fit_job.cache.c_str()))
+    if (avatar_codec_cache_valid_crop(s_fit_job.source.c_str(),
+                                      s_fit_job.cache.c_str(), &s_fit_job.crop))
       Refresh();
     return;
   }

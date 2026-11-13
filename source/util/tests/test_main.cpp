@@ -94,6 +94,10 @@ extern "C" int test_remote_packages_suite(void);
 extern "C" int test_remote_media_suite(void);
 extern "C" int test_remote_files_suite(void);
 extern "C" int test_remote_look_suite(void);
+extern "C" int test_themes_format_suite(void); /* Themes */
+extern "C" int test_theme_look_suite(void); /* Themes (ws-native) */
+extern "C" int test_themes_api_suite(void); /* Themes (Connect) */
+extern "C" int test_themes_layout_suite(void); /* Themes r2: layout model + API rules */
 extern "C" int test_remote_cheats_suite(void);
 extern "C" int test_connect_http_suite(void);
 extern "C" int test_connect_devices_suite(void);
@@ -196,6 +200,10 @@ int main() {
   failures += test_remote_media_suite();
   failures += test_remote_files_suite();
   failures += test_remote_look_suite();
+  failures += test_themes_format_suite(); /* Themes */
+  failures += test_theme_look_suite(); /* Themes (ws-native) */
+  failures += test_themes_api_suite(); /* Themes (Connect) */
+  failures += test_themes_layout_suite(); /* Themes r2: layout model + API rules */
   failures += test_remote_cheats_suite();
   failures += test_connect_http_suite();
   failures += test_connect_devices_suite();

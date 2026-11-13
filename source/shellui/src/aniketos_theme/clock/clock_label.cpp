@@ -3,6 +3,7 @@
 #include "aniketos_theme/customization.hpp"
 #include "aniketos_theme/global_theme.hpp"
 #include "aniketos_theme/theme_config.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 #include "aniketos_theme/tiles/space_switcher_labels.hpp"
 #include "clock_internal.hpp"
 
@@ -41,7 +42,7 @@ float s_applied_width = 0.0f;
 constexpr char kScriptClockMark[] = ".aniketos";
 
 AniketosTheme::RGB effective_clock_color() {
-  if (AniketosTheme::GlobalTheme::Active())
+  if (AniketosTheme::GlobalTheme::OwnsLook())
     return AniketosTheme::GlobalTheme::Color(MonotonicMs());
   if (!clock_animation_active()) {
     return {std::clamp(g_settings.shell_clock_time_r, 0, 255) / 255.0f,
@@ -52,7 +53,7 @@ AniketosTheme::RGB effective_clock_color() {
   if (!s_animation_started_ms)
     s_animation_started_ms = now;
   const AniketosTheme::ThemeConfig config =
-      AniketosTheme::ConfigFromSettings(g_settings);
+      clock_animation_config();
   const uint64_t elapsed_ms =
       ((now - s_animation_started_ms) / kAnimationFrameMs) *
       kAnimationFrameMs;
@@ -416,9 +417,20 @@ bool clock_test_id(const std::string &id) {
 } // namespace
 
 bool clock_animation_active() {
-  return AniketosTheme::GlobalTheme::Animated() ||
+  /* a theme's clock moves by its own field alone */
+  if (ThemeLook::Active())
+    return ThemeLook::Current().clock_rainbow;
+  return AniketosTheme::GlobalTheme::LookAnimated() ||
          g_settings.shell_background_animation ==
              static_cast<int>(AniketosTheme::AnimationMode::Rainbow);
+}
+
+AniketosTheme::ThemeConfig clock_animation_config() {
+  AniketosTheme::ThemeConfig config =
+      AniketosTheme::ConfigFromSettings(g_settings);
+  if (ThemeLook::Active() && ThemeLook::Current().clock_rainbow)
+    config.animation = AniketosTheme::AnimationMode::Rainbow;
+  return config;
 }
 
 /* Which class in an object's hierarchy declares a property never changes, and

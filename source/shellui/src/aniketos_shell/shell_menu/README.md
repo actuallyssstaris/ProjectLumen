@@ -42,7 +42,12 @@ split keeps its file as the ordered list of its parts.
 - `sweety_panel.inc` — Sweety: the pages as a Kabuki-style card with an icon
   rail, through the Kabuki kit's PUI backend; input, sounds and the fallback.
   Its layout is `sweety_layout.hpp`, pure C++ over the kit's `Backend`, so the
-  out-of-tree PC preview runs the same code.
+  out-of-tree PC preview runs the same code. Players see this style as
+  "Kabuki" (setting value 6).
+- `modern_panel.inc` — Modern Aniketos (setting value 7): a tall card with
+  round area tabs, a Now tab, quick tiles and its own focus outline; input,
+  live data and the fallback to Akari. Its layout is `modern_layout.hpp`
+  (pure C++, preview scene "modern"); rows come from Sweety's adapter.
 
 `easing.cpp` is a separate translation unit: the animation curves.
 

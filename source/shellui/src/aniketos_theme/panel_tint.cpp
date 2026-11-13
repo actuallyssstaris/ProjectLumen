@@ -232,7 +232,7 @@ Tracked<UIColor> *track_panel(MonoObject *object, UIColor original) {
 }
 
 RGB animated_theme_color(uint64_t now) {
-  if (GlobalTheme::Active())
+  if (GlobalTheme::OwnsLook())
     return GlobalTheme::Color(now);
   if (!s_animation_started_ms)
     s_animation_started_ms = now;
@@ -280,7 +280,7 @@ uint64_t config_signature() {
   add(101, g_settings.shell_ui_panels_strength, 0, 100);
   add(201, g_settings.shell_ui_panels_opacity, 0, 200);
   // The Global Theme replaces the panel colour, so its colour counts too.
-  add(2, GlobalTheme::Active() ? 1 : 0, 0, 1);
+  add(2, GlobalTheme::OwnsLook() ? 1 : 0, 0, 1);
   add(256, static_cast<int>(g_settings.vsh_left_r * 255.0f), 0, 255);
   add(256, static_cast<int>(g_settings.vsh_left_g * 255.0f), 0, 255);
   add(256, static_cast<int>(g_settings.vsh_left_b * 255.0f), 0, 255);
@@ -492,7 +492,7 @@ void Tick() {
   const uint64_t signature = config_signature();
   const bool config_changed = !s_last_enabled || signature != s_last_config;
   const bool animated = g_settings.shell_ui_panels_animation != 0 ||
-                        GlobalTheme::Animated();
+                        GlobalTheme::LookAnimated();
   if (animated && s_last_frame_ms && now - s_last_frame_ms < kFrameIntervalMs)
     return;
   if (!animated && !config_changed)

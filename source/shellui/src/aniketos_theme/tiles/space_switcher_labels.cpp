@@ -6,6 +6,7 @@
 
 #include "aniketos_shell/home/home_tabs_store.hpp"
 #include "aniketos_shell/home/home_tabs.hpp"
+#include "aniketos_theme/themes/theme_state.hpp" /* Themes r2 */
 #include "aniketos_theme/mono_text.hpp"
 #include "external_symbols.hpp"
 #include "hooked_funcs.hpp"
@@ -90,6 +91,16 @@ MonoObject *parent_of(MonoObject *object) {
       return parent;
   }
   return nullptr;
+}
+
+/* Themes r2: the theme draws the tabs itself (icons instead of names, the
+   tabs group): our glyph on the caption and the focus bounds step aside
+   (the snapshot, not the raw theme: the label hooks may run off the UI thread) */
+bool theme_draws_tabs() {
+  if (!ThemeState::Active()) /* no lock while Themes are off */
+    return false;
+  const std::shared_ptr<const ThemeState::Snapshot> snapshot = ThemeState::Current();
+  return snapshot && snapshot->theme_tabs;
 }
 
 bool derives_from(MonoObject *object, MonoClass *base) {
@@ -264,7 +275,7 @@ void RememberFocusPadding(MonoObject *settings, const std::string &test_id) {
 }
 
 MonoString *Decorate(MonoObject *label, MonoString *text) {
-  if (!label || !text)
+  if (!label || !text || theme_draws_tabs())
     return text;
   const std::string original = Mono_to_String(text);
   /* Already carrying an icon of ours: Home set the caption back while the
@@ -330,7 +341,7 @@ MonoString *Decorate(MonoObject *label, MonoString *text) {
 
 bool IsTabLabel(const std::string &text) {
   /* without the icons there is nothing to fit or put back on the label */
-  return HomeTabs::IconsShown() && localized_space_tab(text) >= 0;
+  return HomeTabs::IconsShown() && !theme_draws_tabs() && localized_space_tab(text) >= 0;
 }
 
 bool IsMediaTabLabel(const std::string &text) {
@@ -339,7 +350,7 @@ bool IsMediaTabLabel(const std::string &text) {
 }
 
 void UpdateFocusBounds(MonoObject *label, const std::string &text) {
-  if (!label || !s_pui_widget_class || !s_focus_settings_class ||
+  if (!label || theme_draws_tabs() || !s_pui_widget_class || !s_focus_settings_class ||
       s_label_layouts.empty() || s_focus_paddings.empty() ||
       dressed_space_tab(text) < 0 || !find_live(s_label_layouts, label))
     return;

@@ -73,6 +73,58 @@ startup it is deleted and a fresh `home_tabs.json` is created.
   the icons of all four tabs (Games, Media and the two custom tabs) to their
   defaults. Custom tab names are always the user's.
 
+<!-- Themes r3 (r3-tabs): a theme never adds tabs. -->
+## Themes and the tab bar
+
+A theme ([themes.md](themes.md); ZhiThemes by Zhi - modified for AniketosHEN)
+never adds a tab: the bar always shows exactly the console's tabs, Games and
+Media and the custom tabs above, in the user's order. A theme only styles them
+(names' font, colour and spacing, the pill, the tab group, tab icons).
+
+- ZhiThemes' extra tabs (`tabRecentOn`, `tabFavOn`, `tabNeverOn`, their names,
+  icons, `tabFavFirst`, `tabRecentMax` and `favMenu`) are read and kept in the
+  theme file, so ZhiThemes still reads it the same, but AniketosHEN does not
+  apply them. A theme that has them on shows no extra tab.
+- Tab icons: Games and Media take `tabsGameIcon` and `tabsMediaIcon`, the
+  custom tabs take `aniketos_tabsCustom1Icon` and `aniketos_tabsCustom2Icon`
+  by their place (★). An empty custom tab icon keeps the tab's own name.
+- The tab group (`tabsGroup`) is measured on Home together with the bar's
+  buttons on its right (Power, Trophies, controller); when they would meet,
+  the group is scaled down from its left edge until it ends before them.
+
+<!-- Themes r2: layout manager and game order (r2-docs). -->
+## Tabs in Connect: the Layout page ★
+
+*Connect from PC & Phone: Console > Customize > Themes > Layout* (also the
+*Layout* page of the theme editor) edits the same tabs as the Shell Menu, with
+drag and drop on phones and computers:
+
+- Games and Media are listed in their place; they are renamed and given
+  their icons in the Shell Menu as before, and are never deleted.
+- Custom tabs can be created (up to the limit above), renamed, given an icon
+  from the console's glyphs, shown or hidden, reordered and deleted, and games
+  are dragged from the game list into a tab and reordered inside it.
+- Below them, the open theme's icon for each tab the bar has, named as on
+  the console (only the theme changes).
+
+Connect reads and writes the tabs through ShellUI (ops `home_tabs.get` and
+`home_tabs.set`, routes `GET`/`PUT /api/v1/themes/layout/tabs` in
+[remote-api.md](remote-api.md#themes)), so the rules and limits of this page
+apply, the file is written by `HomeTabsStore` as from the Shell Menu, and Home
+reloads once after a save. This part works with Themes on or off; the ★ marks
+it as an AniketosHEN addition in the Themes section.
+
+## Game order ★
+
+While a theme is in use, *Layout > Games order* pins games to the front of the
+Games or Media row in the order you set; the other games follow in Home's own
+order, and folders of the theme ([themes.md](themes.md)) are placed after
+that at their own position. The order is kept in
+`/data/AniketosHEN/themes/layout.json` (`order.game`, `order.media`), not in
+`home_tabs.json`; it changes only how the stock rows are shown, never what a
+custom tab holds, and it does nothing with Themes off. Titles added to a stock
+row by Copy or Move are ordered like the others.
+
 ## Copy, Move and Remove
 
 A game's or app's Options menu gets **★ Copy / Move**. It opens *Copy to*,

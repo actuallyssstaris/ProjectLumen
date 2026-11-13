@@ -53,7 +53,9 @@ void log_list(ListKind kind, const std::string &where) {
     return;
   logged[at] = where;
   ++logs[at];
-  LOG_INFO("[HOMETABS] %s list: %s", kNames[at], where.substr(0, 400).c_str());
+  /* never the clause itself: it names the user's titles and klog is readable on the LAN */
+  const long quoted = static_cast<long>(std::count(where.begin(), where.end(), '\'')) / 2;
+  LOG_INFO("[HOMETABS] %s list: %zu chars, %ld quoted values", kNames[at], where.size(), quoted);
 }
 
 std::string with_added(const std::string &where, const std::string &ids) {

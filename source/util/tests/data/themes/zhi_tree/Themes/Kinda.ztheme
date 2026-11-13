@@ -1,0 +1,11 @@
+var THEME = {
+  themeName: 'Kinda',
+  wallpaperOn: true,
+  wallpaper: 'bg.jpg',
+  particlesOn: true,
+  particlesImage: '/user/data/ZhiThemes/Assets/particles/star.png',
+  systemFont: 'Titillium.ttf',
+  avatarOn: true,
+  avatar: 'me.png',
+  tileSize: 140,
+};

@@ -1,5 +1,6 @@
 #include "aniketos_shell/core/boot_uri.hpp"
 
+#include "aniketos_shell/games/game_options_menu.hpp" /* Themes: folder rows */
 #include "aniketos_shell/games/sprx_game_menu.hpp"
 #include "aniketos_shell/games/trophy_tools.hpp"
 #include "aniketos_shell/home/hen_menu.hpp"
@@ -30,6 +31,9 @@ namespace BootUri {
 
 bool Handle(const std::string &uri, bool is_top_nav, int opt) {
   if (HomeTabsStore::HandleUri(uri, g_ui.current_menu_tid))
+    return true;
+  /* Themes: the tile Options menu's folder rows */
+  if (GameOptionsMenu::HandleUri(uri, g_ui.current_menu_tid))
     return true;
   if (uri == HiddenApps::kMenuUri) {
     HiddenApps::Hide(g_ui.current_menu_tid);

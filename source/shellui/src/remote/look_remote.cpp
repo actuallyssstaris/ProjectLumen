@@ -8,18 +8,22 @@
 #include "remote_internal.hpp"
 
 #include "account_activator.h"
+#include "aniketos_shell/core/embedded_assets.hpp"
 #include "aniketos_shell/hardware/telemetry.hpp"
 #include "aniketos_shell/home/home_particles.hpp"
 #include "aniketos_shell/home/home_video.hpp"
 #include "aniketos_shell/home/particle_sim.hpp"
 #include "aniketos_shell/shell_menu/shell_menu.hpp"
 #include "aniketos_shell/system_ui/account_avatar.hpp"
+#include "aniketos_theme/clock/shell_clock.hpp"
+#include "aniketos_theme/custom_font.hpp"
 #include "aniketos_theme/customization.hpp"
 #include "aniketos_ui/small_file.hpp"
 #include "onion_cjson.hpp"
 #include "shellui_types.hpp"
 
 #include <cstdio>
+#include <ctime>
 #include <string>
 #include <vector>
 
@@ -66,6 +70,31 @@ bool look_op(const std::string &, std::string &result, std::string &) {
   cJSON *textures = cJSON_AddArrayToObject(particles, "textures");
   for (const std::string &path : HomeParticles::Textures(style))
     cJSON_AddItemToArray(textures, cJSON_CreateString(path.c_str()));
+  /* Themes r4: the clock as the console shows it (the system's 12/24-hour
+     format; our own clock's settings, drawn in the stock clock's place) and
+     whether our icon is in the top bar, for the editor's Console look */
+  cJSON *clock = cJSON_AddObjectToObject(out, "clock");
+  cJSON_AddBoolToObject(clock, "twelve_hour", ShellClock::SystemTwelveHour());
+  /* ShellUI's local time is the console's (util's libc has no zone); its
+     tm_gmtoff stays 0, so the offset is the local fields read as UTC */
+  const time_t now = time(nullptr);
+  struct tm local {};
+  if (localtime_r(&now, &local))
+    cJSON_AddNumberToObject(clock, "utc_offset",
+                            static_cast<double>((timegm(&local) - now) / 60));
+  cJSON *hen = cJSON_Parse(ShellClock::ScriptConfig().c_str());
+  cJSON_AddBoolToObject(clock, "hen_clock",
+                        cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(hen, "on")));
+  if (cJSON_IsObject(hen))
+    cJSON_AddItemToObject(clock, "hen", hen);
+  else
+    cJSON_Delete(hen);
+  cJSON_AddBoolToObject(out, "hen_icon", *AniketosIconPath() != '\0');
+  /* round 5 (r5-home API 5): the font the console's text is drawn with now */
+  const std::string font = AniketosTheme::CustomFont::InEffect();
+  cJSON *font_o = cJSON_AddObjectToObject(out, "font");
+  cJSON_AddBoolToObject(font_o, "custom", !font.empty());
+  cJSON_AddStringToObject(font_o, "file", AniketosUI::FileName(font).c_str());
   result = onion_cjson::print_owned(out);
   return true;
 }
@@ -142,7 +171,7 @@ std::string look_signature() {
                 HomeParticles::Style(), HomeParticles::Count(),
                 g_settings.home_particles_hue, g_settings.home_particles_speed,
                 AniketosTheme::CustomizationOn() ? 1 : 0);
-  return file + numbers;
+  return file + numbers + "|" + AniketosTheme::CustomFont::InEffect();
 }
 
 std::string account_signature() {

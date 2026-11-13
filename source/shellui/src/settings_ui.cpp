@@ -11,6 +11,7 @@
 #include <onion/log_settings.hpp>
 #include "ipc.hpp" // shellui_log + IPC_Client
 #include <onion/settings.hpp>
+#include "aniketos_theme/themes/theme_look.hpp"
 
 void apply_overlay_layout() {
   const float screen_w = g_overlay_layout.screen_w;
@@ -63,13 +64,18 @@ bool LoadSettings()
   /* Clear stale fps_overlay marker left by older shellui builds. */
   onion_ready_clear(ONION_FLAG_FPS_OVERLAY);
   apply_overlay_layout();
+  /* Themes: the active theme's look goes back over the loaded settings */
+  ThemeLook::OnSettingsLoaded();
   /* Always true once defaults-or-file applied (prx boot requires success). */
   return true;
 }
 
 bool SaveSettings()
 {
-  if (!onion::settings_save(g_settings)) {
+  /* Themes: the user's own values are saved, never the theme's */
+  onion::Settings saved = g_settings;
+  ThemeLook::FilterForSave(&saved);
+  if (!onion::settings_save(saved)) {
     LOG_ERROR("Failed to save settings to any config path");
     return false;
   }

@@ -6,6 +6,7 @@
 #include "aniketos_shell/input/osk_glyphs.hpp"
 #include "aniketos_shell/system_ui/popup_menu.hpp"
 #include "aniketos_shell/system_ui/system_dialogs.hpp"
+#include "aniketos_theme/themes/theme_layout.hpp"
 #include "aniketos_theme/clock/shell_clock.hpp"
 #include "aniketos_ui/small_file.hpp"
 #include "hooked_funcs.hpp"
@@ -40,6 +41,7 @@ constexpr const char *kOldFile =
 constexpr const char *kRegistryKey = "aniketos.home_tabs";
 constexpr const char *kClockKey = "aniketos.clock";
 constexpr size_t kMaxNameBytes = 40;
+constexpr size_t kMaxTabTitles = 512; /* Themes r2: the web's title lists */
 
 struct Tab {
   std::string id;
@@ -1102,6 +1104,89 @@ bool DeleteSlot(int slot) {
   return true;
 }
 
+/* Themes r2: the layout manager's edits (home_tabs_remote.cpp). Each saves
+   at once; the caller reloads Home once at the end. */
+bool SetTitles(int slot, const std::vector<std::string> &ids) {
+  std::vector<std::string> titles;
+  for (const std::string &id : ids)
+    if (TitleInfo::Usable(id) && !has(titles, id) && titles.size() < kMaxTabTitles)
+      titles.push_back(id);
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_mutex);
+    load_locked();
+    Tab *tab = find_tab_locked(slot);
+    if (!tab)
+      return false;
+    if (tab->titles == titles)
+      return true;
+    tab->titles = titles;
+    clean_moved_locked();
+    text = changed_locked();
+  }
+  save(text);
+  LOG_INFO("[HOMETABS] tab %d: %zu titles (web)", slot + 1, titles.size());
+  return true;
+}
+
+bool SetOrder(const std::vector<int> &slots) {
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_mutex);
+    load_locked();
+    std::vector<Tab> ordered;
+    for (const int slot : slots) {
+      const Tab *tab = find_tab_const_locked(slot);
+      if (!tab)
+        return false;
+      if (std::any_of(ordered.begin(), ordered.end(),
+                      [&](const Tab &t) { return t.id == tab->id; }))
+        return false;
+      ordered.push_back(*tab);
+    }
+    /* tabs left out keep their order after the named ones */
+    for (const Tab &tab : s_tabs)
+      if (std::none_of(ordered.begin(), ordered.end(),
+                       [&](const Tab &t) { return t.id == tab.id; }))
+        ordered.push_back(tab);
+    bool same = ordered.size() == s_tabs.size();
+    for (size_t i = 0; same && i < ordered.size(); ++i)
+      same = ordered[i].id == s_tabs[i].id;
+    if (same)
+      return true;
+    s_tabs = ordered;
+    text = changed_locked();
+  }
+  save(text);
+  LOG_INFO("[HOMETABS] tabs reordered (web)");
+  return true;
+}
+
+bool SetVisible(int slot, bool visible) {
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_mutex);
+    load_locked();
+    Tab *tab = find_tab_locked(slot);
+    if (!tab)
+      return false;
+    if (tab->visible == visible)
+      return true;
+    tab->visible = visible;
+    text = changed_locked();
+  }
+  save(text);
+  LOG_INFO("[HOMETABS] tab %d %s (web)", slot + 1, visible ? "shown" : "hidden");
+  return true;
+}
+
+std::vector<std::string> SlotTitles(int slot) {
+  std::lock_guard<std::mutex> lock(s_mutex);
+  load_locked();
+  const Tab *tab = find_tab_const_locked(slot);
+  return tab ? tab->titles : std::vector<std::string>();
+}
+
 void RequestCreate(int slot) {
   Request request;
   request.kind = RequestKind::Create;
@@ -1182,6 +1267,7 @@ void MoveSlot(int slot, int direction) {
 }
 
 void Tick() {
+  ThemeLayout::Tick(); /* Themes r2: folder dialogs, power (theme_layout.cpp) */
   Request request;
   {
     std::lock_guard<std::mutex> lock(s_request_mutex);

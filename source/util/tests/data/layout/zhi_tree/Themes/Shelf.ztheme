@@ -1,0 +1,8 @@
+var THEME = {
+  themeName: 'Shelf',
+  tileSize: 130,
+  folders: 'Shooters|shoot.png|2|game|#24345a|0.5: PPSA01234, cusa00001; Clips||||: PPSA05555; Mosaic|zt_folder_ab12.png|250|media: PPSA07777, PPSA01234; Dup|nothere.png: PPSA08888, BAD1; Dup: PPSA09999; |x: PPSA06666',
+  foldersIcon: 'default.png',
+  customTileChoice: 'PPSA01234:2; PPSA01234/2x3:3; CUSA00001/logo:1; PPSA05555/16x9:4; junk',
+  customBgChoice: 'PPSA01234:1; CUSA00001/16x9:0',
+};

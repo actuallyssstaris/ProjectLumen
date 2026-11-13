@@ -3,6 +3,7 @@
 #pragma once
 
 #include "aniketos_theme/clock/shell_clock.hpp"
+#include "aniketos_theme/theme_config.hpp"
 #include "aniketos_ui/home_scene.hpp"
 #include "aniketos_ui/mono_property_cache.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
@@ -94,6 +95,9 @@ std::string format_date(const std::tm &local);
 
 /* clock_label.cpp */
 bool clock_animation_active();
+/* The settings the moving clock colour comes from: the background's, made
+   Rainbow while a theme asks for it (aniketos_clockRainbow). */
+AniketosTheme::ThemeConfig clock_animation_config();
 MonoClass *property_class(MonoObject *object, const char *name);
 float label_dimension(MonoObject *label, const char *property);
 void prepare_space_tab_label(MonoObject *label, const std::string &stock);

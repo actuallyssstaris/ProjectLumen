@@ -52,6 +52,9 @@ bool &toggle_target(OptionId id) {
   case OptionId::CustomFontEnabled: return g_settings.custom_font_enabled;
   case OptionId::PadSpeakerMirror: return g_settings.pad_speaker_mirror;
   case OptionId::Ds4InPs5Games: return g_settings.ds4_in_ps5_games;
+  /* Themes */
+  case OptionId::ThemesEnabled: return g_settings.themes_enabled;
+  case OptionId::ThemesSystemApps: return g_settings.themes_system_apps;
   case OptionId::AccountAvatarEnabled:
     return g_settings.account_avatar_enabled;
   case OptionId::DevkitOverlayInfo: return g_settings.devkit_overlay_info;
@@ -190,6 +193,8 @@ int selector_index_for(OptionId id) {
     return account_avatar_index();
   case OptionId::PerformanceOverlayPosition:
     return g_settings.overlay_pos == 2 ? 1 : 0;
+  case OptionId::ThemesChoice: /* Themes: the theme in use among the folder's */
+    return std::max(0, index_of(ThemeState::Names(), ThemeState::ActiveName()));
   default:
     return std::max(0, int_target(id));
   }

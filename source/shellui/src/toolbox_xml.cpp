@@ -1318,6 +1318,10 @@ void append_toolbox_about_group(ps5ui::Group& g) {
                 .label("id_about_lineage_2",
                        toolbox_i18n::tr("about.lineage.goldhen"),
                        ps5ui::Style::Center)
+                /* Themes: ZhiThemes GPL 7(b) attribution (ws-docs). */
+                .label("id_about_lineage_zhithemes",
+                       toolbox_i18n::tr("about.lineage.zhithemes"),
+                       ps5ui::Style::Center)
                 .label("id_credit_andriushka",
                        "\xE2\x98\x85 " ONION_DIST_NAME ": AlexZero & Andriushka.exe",
                        ps5ui::Style::Center)
@@ -1379,6 +1383,11 @@ void append_toolbox_about_group(ps5ui::Group& g) {
                 .label("id_project_nanodns",
                        "nanoDNS (drakmor) - "
                        "https://github.com/drakmor/nanoDNS",
+                       ps5ui::Style::Center)
+                /* Themes: ZhiThemes GPL 7(b) attribution (ws-docs). */
+                .label("id_project_zhithemes",
+                       "ZhiThemes by Zhi - modified for AniketosHEN - "
+                       "https://github.com/itsRealZhi/ZhiThemes",
                        ps5ui::Style::Center);
           },
           toolbox_i18n::tr("about.projects.sub"), kIconProject);

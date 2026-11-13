@@ -12,6 +12,7 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace remote_sysicons {
 
@@ -176,6 +177,140 @@ inline const char *image_type(const unsigned char *p, size_t n) {
 inline bool is_font(const unsigned char *p, size_t n) {
   return n >= 12 && (std::memcmp(p, "\0\1\0\0", 4) == 0 || std::memcmp(p, "OTTO", 4) == 0 ||
                      std::memcmp(p, "true", 4) == 0);
+}
+
+/* ---- round 5: the system fonts (/api/v1/system/fonts) ---- */
+
+/* The folders the system's text fonts are in (SST family, script fonts, the
+   glyph fonts), listed at run time; a name is looked for in them in order. */
+constexpr const char *kFontFolders[] = {"/preinst/common/font", "/system_ex/common_ex/font2"};
+constexpr size_t kFontFolderCount = sizeof(kFontFolders) / sizeof(kFontFolders[0]);
+constexpr size_t kMaxSystemFont = 32u << 20;
+constexpr size_t kMaxCmap = 1u << 20;
+constexpr size_t kMaxHas = 16;
+
+/* A plain font file name: letters, digits, '.', '_', '-', ending in .otf or
+   .ttf, at most 96 bytes, not starting with '.'. */
+inline bool valid_font_name(std::string_view name) {
+  if (name.size() < 5 || name.size() > kMaxName || name[0] == '.')
+    return false;
+  for (const char c : name)
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+          c == '.' || c == '_' || c == '-'))
+      return false;
+  std::string ext(name.substr(name.size() - 4));
+  for (char &c : ext)
+    c = static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
+  return ext == ".otf" || ext == ".ttf";
+}
+
+inline const char *font_type(const unsigned char *p, size_t n) {
+  return !is_font(p, n) ? nullptr : std::memcmp(p, "OTTO", 4) == 0 ? "font/otf" : "font/ttf";
+}
+
+inline uint32_t be16(const unsigned char *p) { return uint32_t(p[0]) << 8 | p[1]; }
+inline uint32_t be32(const unsigned char *p) {
+  return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3];
+}
+
+/* The bytes of the table directory (12 + 16 per table) a font starts with. */
+inline size_t table_dir_size(const unsigned char *head, size_t n) {
+  return n >= 12 ? 12 + 16 * be16(head + 4) : 0;
+}
+
+/* Where table @tag is (offset, length) from the font's table directory
+   @dir of @n bytes; false when it is not there. */
+inline bool find_table(const unsigned char *dir, size_t n, const char *tag, uint32_t *offset,
+                       uint32_t *length) {
+  if (n < 12)
+    return false;
+  const size_t tables = be16(dir + 4);
+  for (size_t i = 0; i < tables && 12 + 16 * (i + 1) <= n; ++i) {
+    const unsigned char *e = dir + 12 + 16 * i;
+    if (std::memcmp(e, tag, 4) == 0) {
+      *offset = be32(e + 8);
+      *length = be32(e + 12);
+      return true;
+    }
+  }
+  return false;
+}
+
+/* Does the cmap table @cmap (@n bytes) map @code to a glyph? Unicode
+   subtables of format 4 and 12; every offset is checked against @n. */
+inline bool cmap_has(const unsigned char *cmap, size_t n, uint32_t code) {
+  if (n < 4)
+    return false;
+  const size_t count = be16(cmap + 2);
+  for (size_t i = 0; i < count && 4 + 8 * (i + 1) <= n; ++i) {
+    const unsigned char *rec = cmap + 4 + 8 * i;
+    const uint32_t platform = be16(rec), encoding = be16(rec + 2), at = be32(rec + 4);
+    const bool unicode = platform == 0 || (platform == 3 && (encoding == 1 || encoding == 10));
+    if (!unicode || at > n || n - at < 4)
+      continue;
+    const unsigned char *t = cmap + at;
+    const size_t room = n - at;
+    const uint32_t format = be16(t);
+    if (format == 12 && room >= 16) {
+      const uint64_t groups = be32(t + 12);
+      if (groups > (room - 16) / 12)
+        continue;
+      for (uint64_t g = 0; g < groups; ++g) {
+        const unsigned char *gr = t + 16 + 12 * g;
+        if (be32(gr) <= code && code <= be32(gr + 4))
+          return be32(gr + 8) + (code - be32(gr)) != 0;
+      }
+    } else if (format == 4 && code <= 0xffff && room >= 14) {
+      const size_t segs = be16(t + 6) / 2;
+      if (16 + 8 * segs > room)
+        continue;
+      const unsigned char *ends = t + 14, *starts = ends + 2 * segs + 2;
+      const unsigned char *deltas = starts + 2 * segs, *ranges = deltas + 2 * segs;
+      for (size_t s = 0; s < segs; ++s) {
+        if (be16(ends + 2 * s) < code)
+          continue;
+        if (be16(starts + 2 * s) > code)
+          break;
+        const uint32_t range = be16(ranges + 2 * s);
+        if (range == 0)
+          return ((code + be16(deltas + 2 * s)) & 0xffff) != 0;
+        const size_t gi = static_cast<size_t>(ranges + 2 * s - t) + range +
+                          2 * (code - be16(starts + 2 * s));
+        if (gi + 2 > room)
+          return false;
+        const uint32_t glyph = be16(t + gi);
+        return glyph != 0 && ((glyph + be16(deltas + 2 * s)) & 0xffff) != 0;
+      }
+    }
+  }
+  return false;
+}
+
+/* "efce,efaa": up to kMaxHas code points in hex (1-6 digits each, at most
+   0x10ffff); false for anything else. */
+inline bool parse_has(std::string_view text, std::vector<uint32_t> *out) {
+  out->clear();
+  if (!text.empty() && text.back() == ',')
+    return false;
+  while (!text.empty()) {
+    const size_t comma = text.find(',');
+    const std::string_view part = text.substr(0, comma);
+    text.remove_prefix(comma == std::string_view::npos ? text.size() : comma + 1);
+    if (part.empty() || part.size() > 6 || out->size() >= kMaxHas)
+      return false;
+    uint32_t v = 0;
+    for (const char c : part) {
+      const int d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10
+                    : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+      if (d < 0)
+        return false;
+      v = v * 16 + static_cast<uint32_t>(d);
+    }
+    if (v > 0x10ffff)
+      return false;
+    out->push_back(v);
+  }
+  return !out->empty();
 }
 
 } // namespace remote_sysicons

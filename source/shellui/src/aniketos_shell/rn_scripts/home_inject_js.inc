@@ -1,10 +1,12 @@
 /* JavaScript evaluated in Home's runtime right before its bundle (see
  * script_injector.cpp). `__aniketosConfig` is defined by the native side just
  * ahead of it: {app, tabs, tabsWatch, icon, glyph, presence, clock,
- * stockCaptions, tileRounding, webTiles}; app is 'home' or 'control-center', and tabs holds one
- * {id, caption, label, limit} entry for every visible custom tab, after Games
- * and Media. In the Control Center only the presence dot, the clock and the
- * size limit of action cards are touched.
+ * stockCaptions, tileRounding, webTiles, theme}; app is 'home' or
+ * 'control-center', and tabs holds one {id, caption, label, limit, slot}
+ * entry for every visible custom tab, after Games and Media (a theme never
+ * adds tabs). theme is true when the theme scripts went into this Home start
+ * (themes contract, 4.3-4.5). In the Control Center only
+ * the presence dot, the clock and the size limit of action cards are touched.
  *
  * Home is a webpack bundle (modules come through the prelude's
  * __aniketosModules) whose screens are driven by data: the tab bar is
@@ -19,7 +21,7 @@
 R"JS((function () {
   var cfg = globalThis.__aniketosConfig;
   if (!cfg || globalThis.__aniketos) return;
-  var A = globalThis.__aniketos = { patched: {}, errors: 0 };
+  var A = globalThis.__aniketos = { patched: {}, errors: 0, tabCtx: {} };
   var HOME = cfg.app === 'home';
   function log(message) {
     try {
@@ -58,6 +60,10 @@ R"JS((function () {
     var wrapped = function (ctxId, condition) {
       var extra = !A.off && condition &&
                   extraSpace(condition.filterTypeDispLocationSpace);
+      /* Themes r2: the theme's folders, order and row report leave the rows
+         of our tabs alone */
+      if (extra) A.tabCtx[ctxId] = extra.id;
+      else delete A.tabCtx[ctxId];
       if (extra) {
         var copy = {};
         for (var key in condition) copy[key] = condition[key];
@@ -177,27 +183,36 @@ R"JS((function () {
     if (!cfg.icon || A.patched.icon || !o) return;
     var Search = o.Search;
     if (!Search || !o.Settings || !o.Profile) return;
-    var inner = typeof Search === 'function' ? Search : Search.type;
+    /* Themes r2: the theme may have put its own Search here (moved out of
+       the bar, or with its bar buttons): our button is still made from the
+       bar's own Search, and the theme's one is drawn instead of it */
+    var themed = Search.__aniketosThemeOrig ? Search : null;
+    var base = themed ? Search.__aniketosThemeOrig : Search;
+    var inner = typeof base === 'function' ? base : base && base.type;
     if (typeof inner !== 'function') return;
     var press = function () { log(':menu'); };
     var Both = function AniketosIcon(props) {
       var search = inner(props || {});
       var React = A.React;
       if (!React || !drawable(search))
-        return React ? React.createElement(inner, props) : null;
+        return React ? React.createElement(themed || inner, props) : null;
+      var shown = themed ? React.createElement(themed, props) : search;
       if (A.off || !cfg.icon || !search || !search.type)
-        return search;
+        return shown;
       var own = {};
       for (var key in search.props) own[key] = search.props[key];
       own.iconId = cfg.glyph || { uri: cfg.icon };
       own.onPress = press;
       own.title = '';
       own.key = 'aniketos';
+      /* with the theme scripts in (a theme, or Home measured without one):
+         not the theme's Search (moved, hidden, measured) */
+      if (cfg.theme || globalThis.__aniketosThemeRT) own.testID = 'aniketos-hen';
       if (!A.IconBoundary) A.IconBoundary = makeIconBoundary(React);
       /* our button alone behind its own boundary: on 5.50 drawing it threw
          "Objects are not valid as a React child" and restarted Home; now a
          failure leaves Search as it is, without our button */
-      return React.createElement(React.Fragment, null, search,
+      return React.createElement(React.Fragment, null, shown,
           React.createElement(A.IconBoundary, { key: 'aniketos' },
               React.createElement(search.type, own)));
     };
@@ -353,6 +368,8 @@ R"JS((function () {
       if (W.tiles[i].id === titleId) return true;
     return false;
   }
+  /* the theme's row filters leave our websites alone */
+  A.isHostTile = isTile;
   function addTiles(results, spaces) {
     var row = results && Array.isArray(spaces) &&
               results[spaces.indexOf('media')];
@@ -849,6 +866,11 @@ R"JS((function () {
     return CK.rev + '|' + clockTime(now, '') + '|' +
            (c.date ? clockDate(now) : '') + '|' + (animColor() || '');
   }
+  /* Every clock drawn again now (the theme moved its place) */
+  A.redrawClock = function () {
+    CK.rev++;
+    for (var i = 0; i < CK.shown.length; i++) CK.shown[i]();
+  };
   /* A failure of ours leaves Sony's clock as it is, for good */
   function clockFailed(e) {
     if (!CK.failed) log('clock: ' + e);

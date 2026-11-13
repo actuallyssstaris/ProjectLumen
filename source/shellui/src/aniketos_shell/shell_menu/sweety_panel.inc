@@ -30,6 +30,10 @@ Sweety::View s_view{};
 bool s_view_dirty = true;
 uint64_t s_view_ms = 0;
 int s_presses = 0;
+/* The area page last left for the rail, with its row: entered again from
+   the rail, it comes back as it was. */
+PageState s_area{};
+bool s_area_kept = false;
 
 /* A system icon for each page (the rail, headers and links). */
 const char *page_icon(Page page) {
@@ -57,6 +61,7 @@ const char *page_icon(Page page) {
   case Page::HomeTabDetail: return "iconid_list";
   case Page::ShellTiles: return "iconid_grid";
   case Page::HomeProfile: return "iconid_person";
+  case Page::Themes: return "iconid_customize_menu"; /* Themes */
   case Page::SystemCustomize: return "iconid_contrast";
   case Page::GlobalCustomization:
   case Page::Colors: return "iconid_color_correction";
@@ -77,9 +82,17 @@ const char *page_icon(Page page) {
   return "iconid_option";
 }
 
+/* Everything the widgets are made with. Tick compares it every frame and
+   makes the panel again, in place, when a setting changed it. */
 Sweety::Look current_look() {
-  return {light_menu_appearance(), g_settings.vsh_menu_scale,
-          g_settings.vsh_menu_width};
+  constexpr int kWeights[] = {Kit::kLight, Kit::kNormal, Kit::kBold};
+  return {light_menu_appearance(),
+          g_settings.vsh_menu_scale,
+          g_settings.vsh_menu_width,
+          g_settings.vsh_text_size / 18.0f, /* 18: the setting's default */
+          kWeights[std::clamp(g_settings.vsh_font_weight, 0, 2)],
+          AniketosTheme::CustomFont::Generation(),
+          AniketosTheme::ToggleStyles::Current()};
 }
 
 bool Wanted() {
@@ -239,13 +252,18 @@ void make_view() {
   view.title = page_title(page);
   view.icon = Kit::Icon(page_icon(page));
   view.depth = static_cast<int>(s_stack.size());
+  /* an area beside the rail and the same area entered are one page: going
+     in and out moves only the focus, no cross-fade */
+  const bool area = on_rail(main) || (rail && s_stack.size() == 2);
   view.page = static_cast<uint32_t>(page) |
-              static_cast<uint32_t>(s_stack.size()) << 8 |
+              static_cast<uint32_t>(area ? 2 : s_stack.size()) << 8 |
               (page == Page::HomeTabDetail
                    ? static_cast<uint32_t>(s_home_tab_detail.slot + 1) << 16
                    : 0u);
   for (const Option &option : options)
     view.rows.push_back(row_of(option));
+  if (view.focus >= 0) /* (media) a file row's preview */
+    view.media = SweetyMedia::Of(options[static_cast<size_t>(view.focus)]);
   view.sections[Sweety::kPages] = tr("vsh.sweety.sec_pages");
   view.sections[Sweety::kSettings] = tr("vsh.sweety.sec_settings");
   view.sections[Sweety::kActions] = tr("vsh.sweety.sec_actions");
@@ -307,6 +325,10 @@ void enter(const Option &option) {
 
 void back() {
   s_armed_option = OptionId::None;
+  if (s_stack.size() == 2 && rail_for(build_page(Page::Main))) {
+    s_area = s_stack.back();
+    s_area_kept = true;
+  }
   if (s_stack.size() > 1) {
     s_stack.pop_back();
     play(Kit::Sound::Cancel);
@@ -351,7 +373,12 @@ void HandleInput(uint32_t down) {
     }
     if (down & (Cross | Right)) {
       ++s_presses;
-      enter(main[state.selected]);
+      if (s_area_kept && s_area.page == main[state.selected].target) {
+        s_stack.push_back(s_area); /* the area that is open: only the focus moves */
+        play(Kit::Sound::Decide);
+      } else {
+        enter(main[state.selected]);
+      }
     } else if (down & Circle) {
       back();
     }
@@ -437,3 +464,8 @@ void Tick() {
 }
 
 } // namespace SweetyPanel
+
+/* for the pages (pages.inc), which come before this file */
+namespace {
+bool sweety_panel_wanted() { return SweetyPanel::Wanted(); }
+} // namespace

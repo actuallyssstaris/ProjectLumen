@@ -29,6 +29,10 @@ void Tick();
    system's): widths and baselines measured before are stale then. */
 int Generation();
 
+/* round 5: the font file ShellUI's text is drawn with now (the user's or
+   the theme's), "" while it is the system font. Any thread. */
+std::string InEffect();
+
 /* The font files in kDirectory (.otf/.ttf), sorted. */
 const std::vector<std::string> &Files(bool rescan = false);
 

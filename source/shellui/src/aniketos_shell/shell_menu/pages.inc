@@ -251,10 +251,102 @@ std::string tab_caption(const std::string &icon, const std::string &name) {
   return icon.empty() || !HomeTabs::IconsShown() ? name : icon + " " + name;
 }
 
+/* Themes: Home Screen > Themes (themes contract, 6.4). */
+void themes_page(std::vector<Option> &options) {
+  const std::vector<std::string> &names = ThemeState::Names();
+  const std::string active = ThemeState::ActiveName();
+  /* the credit line is never translated (GPL 7(b) term of ZhiThemes) */
+  options = {value(AkThemes::kCredit, ""),
+             toggle(tr("vsh.themes.enable"), OptionId::ThemesEnabled,
+                    g_settings.themes_enabled)};
+  if (names.empty())
+    options.push_back(value(tr("vsh.themes.choice"), "-"));
+  else
+    options.push_back(strings(tr("vsh.themes.choice"), OptionId::ThemesChoice,
+                              (active.empty() ? names.front() : active).c_str(),
+                              static_cast<int>(names.size())));
+  options.push_back(toggle(tr("vsh.themes.system_apps"), OptionId::ThemesSystemApps,
+                           g_settings.themes_system_apps));
+  options.push_back(action(tr("vsh.themes.rebuild"), OptionId::ThemesRebuild));
+  options.push_back(value(ThemeState::StatusText().c_str(), ""));
+}
+
+/* Themes: while a theme is in use, the rows its values drive give way to one
+   line saying so (contract D18); the rest of a page stays (presence dot,
+   tabs, HEN button, toggle style, game icons). */
+void theme_owned_rows(Page page, std::vector<Option> &options) {
+  if (!ThemeState::Active())
+    return;
+  const std::string text = toolbox_i18n::format(
+      "vsh.themes.set_by_theme", ThemeState::ActiveName().c_str());
+  const Option info = value(text.c_str(), "");
+  switch (page) {
+  case Page::HomeVideo:
+  case Page::HomeBgVideo:
+  case Page::HomeBgImage:
+  case Page::HomeBgEffects:
+  case Page::HomeParticles:
+  case Page::ShellClock:
+  case Page::ShellBackground:
+  case Page::ShellOutline:
+  case Page::ShellUIPanels:
+  case Page::IconColor:
+    options = {info};
+    return;
+  case Page::HomeProfile:
+  case Page::SystemCustomize:
+  case Page::ShellTiles:
+    break;
+  default:
+    return;
+  }
+  /* the avatar, font and tile-corner rows, and the notes under them */
+  const char *const owned_notes[] = {
+      tr("vsh.account_avatar.folder"), tr("vsh.account_avatar.supported"),
+      tr("vsh.account_avatar.animated_limit"), tr("vsh.font.folder")};
+  const auto owned = [&owned_notes](const Option &option) {
+    switch (option.id) {
+    case OptionId::AccountAvatarEnabled:
+    case OptionId::AccountAvatarFile:
+    case OptionId::AccountAvatarRefresh:
+    case OptionId::CustomFontEnabled:
+    case OptionId::CustomFontFile:
+    case OptionId::ShellTilesCircular:
+    case OptionId::ShellTilesCornerRadius:
+      return true;
+    default:
+      break;
+    }
+    if (option.type != OptionType::Value)
+      return false;
+    for (const char *note : owned_notes)
+      if (option.title == note)
+        return true;
+    /* the "no files" line file_choice() shows in place of a list */
+    return option.title == tr("vsh.account_avatar.file") ||
+           option.title == tr("vsh.font.file");
+  };
+  std::vector<Option> kept;
+  bool shown = false;
+  for (const Option &option : options) {
+    if (!owned(option)) {
+      kept.push_back(option);
+    } else if (!shown) {
+      kept.push_back(info);
+      shown = true;
+    }
+  }
+  options = std::move(kept);
+}
+
 void home_pages(Page page, std::vector<Option> &options) {
   switch (page) {
+  case Page::Themes: /* Themes */
+    themes_page(options);
+    break;
   case Page::HomeScreen:
-    options = {submenu(Page::HomeVideo), submenu(Page::ShellClock),
+    options = {submenu(Page::Themes), /* Themes */
+               submenu(Page::HomeVideo), submenu(Page::ShellClock),
                submenu(Page::HomeTabs), submenu(Page::ShellTiles),
                submenu(Page::HomeProfile)};
     break;
@@ -792,6 +884,9 @@ void overlay_pages(Page page, std::vector<Option> &options) {
   }
 }
 
+bool sweety_panel_wanted(); /* sweety_panel.inc */
+bool modern_panel_wanted(); /* modern_panel.inc (Modern Aniketos) */
+
 /* This menu only. */
 void menu_look_pages(Page page, std::vector<Option> &options) {
   switch (page) {
@@ -829,21 +924,23 @@ void menu_look_pages(Page page, std::vector<Option> &options) {
         toggle(tr("vsh.m.shortcut_hint"), OptionId::MenuControls,
                g_settings.vsh_show_controls),
     };
-    /* Only what the skin in use draws: Apparition has no frame, and Sweety's
-       pages are the console's own, with its own surfaces and font. One font
-       file stands in for every weight while the custom font is on.
+    /* Only what the skin in use draws: Apparition has no frame; Sweety's
+       panel has its own card (no frame, no opacity) but takes the Font
+       Weight; Sweety's pop-up is the console's own, surfaces and font. One
+       font file stands in for every weight while the custom font is on.
        shortcut: a Sweety whose pop-up failed is drawn as Akari yet hides
        these (SweetyNative::Wanted comes after this file), share it if that
        fallback matters. */
-    const bool drawn_here = active_menu_theme() != kThemeSweety ||
+    const bool panel = sweety_panel_wanted() || modern_panel_wanted(); /* Modern Aniketos: its own card too */
+    const bool drawn_here = active_menu_theme() != kThemeSweety || panel ||
                             !SystemDialogs::PopupMenuAvailable();
-    std::erase_if(options, [drawn_here](const Option &option) {
+    std::erase_if(options, [drawn_here, panel](const Option &option) {
       switch (option.id) {
       case OptionId::MenuBorderEnabled:
       case OptionId::MenuBorder:
-        return !drawn_here || apparition_theme();
+        return !drawn_here || panel || apparition_theme();
       case OptionId::MenuOpacity:
-        return !drawn_here;
+        return !drawn_here || panel;
       case OptionId::MenuFontWeight:
         return !drawn_here || g_settings.custom_font_enabled;
       default:
@@ -939,6 +1036,7 @@ std::vector<Option> build_page(Page page) {
   system_look_pages(page, options);
   overlay_pages(page, options);
   menu_look_pages(page, options);
+  theme_owned_rows(page, options); /* Themes */
   return options;
 }
 

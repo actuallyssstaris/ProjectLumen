@@ -4,6 +4,7 @@
 #include "aniketos_shell/home/control_center_entry.hpp"
 #include "aniketos_shell/system_ui/popup_menu.hpp"
 #include "aniketos_shell/system_ui/system_dialogs.hpp"
+#include "aniketos_ui/monotonic_clock.hpp"
 #include "hooked_funcs.hpp"
 #include "ipc.hpp"
 #include "payload_progress.hpp"
@@ -94,6 +95,12 @@ std::string s_pending_post_name;
 std::string s_post_identity;
 std::string s_post_name;
 bool s_pending_navigate_installed = false;
+/* request_open_page: when it was asked (0: not), whether a Toolbox page
+   has come in front since, the page and the search after it */
+uint64_t s_open_page_ms = 0;
+bool s_open_page_seen = false;
+bool s_open_page_search = false;
+std::string s_open_page;
 
 std::string alias_data(std::string_view path) {
   if (path.starts_with(ONION_DIST_DATA_ROOT))
@@ -345,6 +352,21 @@ void Tick() {
   else
     s_autostart_focus_row.clear();
   tick_autostart_options();
+
+  if (s_open_page_ms) {
+    const uint64_t now = AniketosUI::MonotonicMs();
+    if (now - s_open_page_ms > 8000) {
+      LOG_WARN("[payload-center] the Toolbox did not open; %s not shown",
+               s_open_page.c_str());
+      s_open_page_ms = 0;
+    } else if (s_open_page_seen && !toolbox_is_stack_under_transition()) {
+      s_open_page_ms = 0;
+      if (!toolbox_push_resource(s_open_page.c_str()))
+        notify("notify.payload_center.navigation_failed");
+      else if (s_open_page_search)
+        request_search();
+    }
+  }
 
   if (s_pending_navigate_installed &&
       g_ui.active_page != toolbox::Page::PayloadPostInstall &&
@@ -601,6 +623,8 @@ void bind_autostart_page(MonoObject *page) {
 }
 
 void note_page_activated(MonoObject *page) {
+  if (s_open_page_ms && page)
+    s_open_page_seen = true;
   const bool autostart =
       page && onion::shellui::settings::page_id(page) == kAutostartPageId;
   if (autostart)
@@ -681,6 +705,13 @@ bool post_install_autostart_enabled() {
 }
 
 void request_navigate_installed() { s_pending_navigate_installed = true; }
+
+void request_open_page(std::string resource, bool search) {
+  s_open_page = std::move(resource);
+  s_open_page_ms = AniketosUI::MonotonicMs();
+  s_open_page_seen = false;
+  s_open_page_search = search;
+}
 
 void clear_post_install_page() {
   std::lock_guard<std::mutex> lock(s_pending_mu);

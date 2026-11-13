@@ -1,7 +1,13 @@
+/* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
+   Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
+   GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
+   ZhiThemes by Zhi - modified for AniketosHEN. (The SST style mapping, style_of.) */
 #include "aniketos_theme/custom_font.hpp"
 
 #include "aniketos_shell/rn_scripts/rn_reload.hpp"
 #include "aniketos_theme/customization.hpp"
+#include "aniketos_theme/themes/look_map.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
 #include "aniketos_ui/monotonic_clock.hpp"
 #include "external_symbols.hpp"
@@ -77,10 +83,15 @@ Name s_names[kMaxNames];
 int s_name_count = 0;
 int s_generation = 0;
 
-/* The file handed out for the renamed fonts. Written on the UI thread, read
-   on the text engine's threads: two buffers, swapped. */
-char s_paths[2][256];
-std::atomic<const char *> s_swap{nullptr};
+/* The files handed out for the renamed fonts, one per SST style (upright,
+   bold, italic, bold italic; "" = the system's file of that style). Written
+   on the UI thread, read on the text engine's threads: two buffers,
+   swapped. */
+struct StyleFiles {
+  char style[4][256];
+};
+StyleFiles s_paths[2];
+std::atomic<const StyleFiles *> s_swap{nullptr};
 
 /* Written while a font is being put in place and for a while after it: if
    ShellUI goes down meanwhile, its next start finds it and keeps the
@@ -99,6 +110,8 @@ bool s_held_back = false;
 std::vector<std::string> s_files;
 bool s_scanned = false;
 std::string s_applied; /* the file in effect; empty: the system's font */
+std::string s_applied_styles[4]; /* the file of each style in effect */
+int s_revision = -1;             /* ThemeLook::Revision() last seen */
 
 bool readable(const void *address, size_t length) {
   void *start = nullptr, *end = nullptr;
@@ -129,11 +142,34 @@ bool renamed(const char *path) {
          std::isalnum(static_cast<unsigned char>(name[length - 1]));
 }
 
+/* The style of an SST name, as ZhiThemes maps it (theme_system_font in
+   ZhiThemes' homeui_js_inject.cpp, by Zhi; modified for AniketosHEN):
+   SST-BoldItalic 3, SST-Bold 1, any other *Italic 2, the rest 0. */
+int style_of(const char *path) {
+  const char *name = std::strrchr(path, '/');
+  name = name ? name + 1 : path;
+  const char *dot = std::strchr(name, '.');
+  const size_t length = dot ? static_cast<size_t>(dot - name) : std::strlen(name);
+  const auto is = [&](const char *variant) {
+    return std::strlen(variant) == length &&
+           std::strncmp(name, variant, length) == 0;
+  };
+  if (is("SST-BoldItalic"))
+    return 3;
+  if (is("SST-Bold"))
+    return 1;
+  for (size_t i = 0; i + 6 <= length; ++i)
+    if (std::strncmp(name + i, "Italic", 6) == 0)
+      return 2;
+  return 0;
+}
+
 int open_hook(const char *path, int flags, int mode) {
   if (!path || !renamed(path))
     return s_open(path, flags, mode);
-  const char *swap = s_swap.load(std::memory_order_acquire);
-  const int fd = swap ? s_open(swap, flags, mode) : -1;
+  const StyleFiles *swap = s_swap.load(std::memory_order_acquire);
+  const char *file = swap ? swap->style[style_of(path)] : nullptr;
+  const int fd = file && *file ? s_open(file, flags, mode) : -1;
   if (fd >= 0)
     return fd;
   /* the user's file went away: the system's own font after all */
@@ -316,16 +352,36 @@ void rename_fonts(bool on) {
   }
 }
 
+/* Themes r2 (F2): the sfnt check of a file, done once per path. */
+bool checked_font(const std::string &path) {
+  static std::string last;
+  static bool last_ok = false;
+  if (path != last) {
+    last = path;
+    last_ok = ThemeLook::Map::IsFontFile(path);
+    if (!last_ok)
+      LOG_WARN("[FONT] %s is not a font file (.ttf/.otf with an sfnt header); "
+               "the system font stays", path.c_str());
+  }
+  return last_ok;
+}
+
 /* Asked every frame: a reference, so nothing is copied. */
 const std::string &wanted_file() {
   static const std::string kSystemFont;
   if (s_held_back || !g_settings.custom_font_enabled)
     return kSystemFont;
+  /* a theme's font is in the theme's folder, resolved by ThemeLook */
+  if (ThemeLook::Active())
+    return checked_font(g_settings.custom_font_path) ? g_settings.custom_font_path
+                                                     : kSystemFont;
   const std::vector<std::string> &files = Files();
-  if (std::find(files.begin(), files.end(), g_settings.custom_font_path) !=
-      files.end())
-    return g_settings.custom_font_path;
-  return files.empty() ? kSystemFont : files.front();
+  const std::string &chosen =
+      std::find(files.begin(), files.end(), g_settings.custom_font_path) != files.end()
+          ? g_settings.custom_font_path
+      : files.empty() ? kSystemFont
+                      : files.front();
+  return chosen.empty() || checked_font(chosen) ? chosen : kSystemFont;
 }
 
 /* A static PUI method by name, run here; false on a missing method or an
@@ -496,23 +552,50 @@ void Tick() {
   /* held back until the switch is turned off and on again */
   if (s_held_back && !g_settings.custom_font_enabled)
     s_held_back = false;
-  if (wanted_file() == s_applied)
+  if (wanted_file() == s_applied && ThemeLook::Revision() == s_revision)
     return;
-  const std::string &wanted = s_applied = wanted_file();
+  s_revision = ThemeLook::Revision();
+  /* the styles: a theme's own files, else the one file for all of them */
+  const std::string &wanted = wanted_file();
+  std::string styles[4] = {wanted, wanted, wanted, wanted};
+  if (ThemeLook::Active() && !wanted.empty()) {
+    const ThemeLook::Extras &theme = ThemeLook::Current();
+    const std::string *own[4] = {nullptr, &theme.font_bold, &theme.font_italic,
+                                 &theme.font_bold_italic};
+    /* each style's file passes the same sfnt check (F2) */
+    for (int i = 1; i < 4; ++i)
+      styles[i] = !own[i]->empty() && ThemeLook::Map::IsFontFile(*own[i]) ? *own[i]
+                  : theme.font_missing == "system" ? std::string()
+                                                   : wanted;
+  }
+  bool same = wanted == s_applied;
+  for (int i = 0; i < 4; ++i)
+    same = same && styles[i] == s_applied_styles[i];
+  if (same)
+    return;
+  s_applied = wanted;
+  for (int i = 0; i < 4; ++i)
+    s_applied_styles[i] = styles[i];
   if (!wanted.empty()) {
     const int fd = open(kPending, O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd >= 0)
       close(fd);
     s_pending_since = std::time(nullptr);
   }
-  const char *current = s_swap.load(std::memory_order_relaxed);
-  char *next = current == s_paths[0] ? s_paths[1] : s_paths[0];
-  std::snprintf(next, sizeof(s_paths[0]), "%s", wanted.c_str());
+  const StyleFiles *current = s_swap.load(std::memory_order_relaxed);
+  StyleFiles *next = current == &s_paths[0] ? &s_paths[1] : &s_paths[0];
+  for (int i = 0; i < 4; ++i)
+    std::snprintf(next->style[i], sizeof(next->style[i]), "%s",
+                  styles[i].c_str());
   s_swap.store(wanted.empty() ? nullptr : next, std::memory_order_release);
   ++s_generation;
   rename_fonts(!wanted.empty());
-  LOG_INFO("[FONT] text in %s (generation %d)",
-           wanted.empty() ? "the system font" : wanted.c_str(), s_generation);
+  LOG_INFO("[FONT] text in %s (generation %d; bold %s, italic %s, bold "
+           "italic %s)",
+           wanted.empty() ? "the system font" : wanted.c_str(), s_generation,
+           styles[1].empty() ? "system" : styles[1].c_str(),
+           styles[2].empty() ? "system" : styles[2].c_str(),
+           styles[3].empty() ? "system" : styles[3].c_str());
   refresh_text();
   s_relayout_at_ms = MonotonicMs() + kRelayoutDelayMs;
   /* Home and Control Center stay loaded and keep the text boxes React
@@ -521,6 +604,13 @@ void Tick() {
      other apps start fresh when opened. */
   shellui_request_home_reload_after(kReloadDelayMs);
   shellui_request_presence_reload(kReloadDelayMs, false);
+}
+
+/* round 5: the file text is drawn with now (any thread; the swap's
+   buffer of the font in effect) */
+std::string InEffect() {
+  const StyleFiles *swap = s_swap.load(std::memory_order_acquire);
+  return swap ? std::string(swap->style[0]) : std::string();
 }
 
 } // namespace AniketosTheme::CustomFont

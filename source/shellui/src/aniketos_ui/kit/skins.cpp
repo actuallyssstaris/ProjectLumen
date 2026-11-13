@@ -87,6 +87,7 @@ void SkinSize(Skin kind, float w, float h, float px_per_unit, int &pw,
     return;
   case Skin::Card:
   case Skin::Shadow:
+  case Skin::Fade:
     scale = std::min(scale, 1.0f);
     break;
   default:
@@ -137,6 +138,23 @@ std::vector<unsigned char> SkinPixels(Skin kind, float w, float h, float radius,
         r = c.r;
         g = c.g;
         b = c.b;
+        break;
+      }
+      case Skin::Outline: { /* `radius` is the stroke here */
+        const float d = rounded_distance(ux, uy, w, h, std::min(w, h) / 2);
+        a = std::clamp(std::min(-d, d + radius) * sx + 0.5f, 0.0f, 1.0f);
+        break;
+      }
+      case Skin::Fade: /* Modern Aniketos: the menu's colour rising from the bottom */
+        a = std::clamp(-rounded_distance(ux, uy, w, h, radius) * sx + 0.5f, 0.0f, 1.0f) *
+            FadeProfile(uy / h);
+        break;
+      case Skin::Halo: { /* Modern Aniketos: the focus outline and its glow */
+        const float d = rounded_distance(ux - kHaloPad, uy - kHaloPad, w - 2 * kHaloPad,
+                                         h - 2 * kHaloPad, radius) - 1.5f;
+        const float core = std::clamp((2.5f + 0.5f / sx - std::fabs(d)) * sx, 0.0f, 1.0f);
+        const float glow = std::exp(-(d / 10) * (d / 10));
+        a = std::max(core, glow * (d > 0 ? 1.0f : 0.5f));
         break;
       }
       case Skin::Shadow: { /* a soft drop shadow of the card inside the pad */

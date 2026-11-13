@@ -96,14 +96,16 @@ const char *theme_display_name(int theme) {
   switch (theme) {
   case 2: return "Anomaly";
   case 5: return "Apparition";
-  case kThemeSweety: return "Sweety";
+  case kThemeSweety: return "Kabuki"; /* the setting's id stays Sweety's */
+  case kThemeModern: return "Modern Aniketos";
   default: return "Akari";
   }
 }
 
 // Persisted theme ids 1, 3 and 4 belonged to styles that were removed. They
 // stay reserved so an old config cannot silently turn into a different one.
-constexpr int kThemeChoices[] = {0, 2, 5, kThemeSweety};
+// New styles go at the end.
+constexpr int kThemeChoices[] = {0, 2, 5, kThemeSweety, kThemeModern};
 constexpr int kThemeChoiceCount = static_cast<int>(std::size(kThemeChoices));
 
 int theme_choice_index(int theme) {

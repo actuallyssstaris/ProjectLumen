@@ -6,6 +6,12 @@
 
 extern onion::Settings g_settings;
 
+/* Themes (aniketos_theme/themes/theme_state.hpp): the theme goes into the
+   Home start now loading, and its script owns the tile corners. */
+namespace ThemeState {
+bool HomeThemed();
+}
+
 namespace AniketosTheme {
 
 /* The Shell Menu's master switch for the interface's look: background,
@@ -16,9 +22,11 @@ namespace AniketosTheme {
 inline bool CustomizationOn() { return g_settings.shell_customization_enabled; }
 
 /* How round the Home game tiles are, as a percentage of a full circle, or
- * -1 when they keep Sony's shape (the rounded-tiles switch off). */
+ * -1 when they keep Sony's shape (the rounded-tiles switch off) or a theme
+ * owns them (its tileCorners; the Hermes tile patch is then left out). */
 inline int TileRoundingPercent() {
-  if (!CustomizationOn() || !g_settings.shell_tiles_circular)
+  if (!CustomizationOn() || !g_settings.shell_tiles_circular ||
+      ThemeState::HomeThemed())
     return -1;
   return std::clamp(g_settings.shell_tiles_corner_radius, 0, 100);
 }

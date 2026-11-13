@@ -89,6 +89,7 @@ existing OnionHEN installation, and adds a large set of features of its own.
 
 - **Aniketos Shell Menu** — an overlay menu on the home screen (**L1 + R3**) with four menu styles; see [Shell Menu](#shell-menu)
 - **System look customization** — global colour theme, system background, focus outlines, interface panels, toggle-switch styles and a custom system font
+- **Themes** (off by default) — ZhiThemes by Zhi - modified for AniketosHEN: themes for Home, the game hub, Game Library, Settings, Trophies and Media in [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes)' `.ztheme` format, ported into AniketosHEN, with folders, your own tile pictures and a live Home preview editor in Connect from PC & Phone; see [Themes](#themes)
 - **Home screen customization** — video or picture background with effects and PlayStation particles, clock and date, circular or rounded game tiles, custom (also animated GIF/WebP) game icons, custom (also animated GIF/WebP) account avatar, avatar status dot
 - **Payload Manager** - installed payloads, a curated online catalog with icons, categories, search, installs and updates over HTTPS, included payloads (kstuff, ShadowMountPlus) and an Autostart list you rearrange in place; see [docs/payload-center.md](docs/payload-center.md)
 - **HEN Update Manager & Launcher** - checks the AniketosHEN releases on git.etawen.dev for a newer build at boot (on by default, once per version), downloads it with a mandatory SHA-256 and signature check, and the downloaded build starts the next time you load AniketosHEN, whatever loader you use; see [docs/update.md](docs/update.md)
@@ -137,12 +138,12 @@ The first page has one row per area:
 |---|---|
 | **Console** | *Console information* (name, model, masked serial / IDPS / PSID shown only after a confirmation, firmware, kernel, processor and clocks, disc drive, swap, RAM, disk, uptime, IP), *Hidden apps* (bring back apps hidden with *Hide App*; *Filter hidden apps* switches the Home filter off without emptying the list), *Power* (Rest Mode, reboot, power off), *Fan* (manual temperature threshold, with CPU/SoC temperature and fan duty), *Power light* (white, blue, orange), *Buzzer* |
 | **Controller** | Light bar colour and a second colour for pulses, brightness, animations (breathing, pulse, rainbow, fast spectrum, neon wave), player lights, vibration test and strength, console sound mirrored to the DualSense speaker with volume, DualShock 4 in PS5 games, restore |
-| **Home screen** | *Background*: looping video (with optional sound), still picture, effects (dim, haze, vignette, edges), PlayStation-symbol particles and their count, optionally behind Settings and system screens too · *Clock and date* · *Tabs* (Games and Media names and icons, up to two custom tabs that can be created, renamed, shown or hidden, reordered and deleted) · *Game tiles* (circular, corner rounding, custom game icons) · *Profile* (custom avatar, status dot) |
+| **Home screen** | *Themes* (ZhiThemes by Zhi - modified for AniketosHEN; see [Themes](#themes)) · *Background*: looping video (with optional sound), still picture, effects (dim, haze, vignette, edges), PlayStation-symbol particles and their count, optionally behind Settings and system screens too · *Clock and date* · *Tabs* (Games and Media names and icons, up to two custom tabs that can be created, renamed, shown or hidden, reordered and deleted) · *Game tiles* (circular, corner rounding, custom game icons) · *Profile* (custom avatar, status dot) |
 | **System look** | Global theme (one colour and animation for every themed surface), system background, focus outlines, interface panels, system icon colour (Home screen; not yet supported on Settings screen icons), toggle-switch style (Indicator, Classic, Metal, Skull, Indicator Light or the system's own), HEN button icon in Home's top bar (the AniketosHEN logo, or a toolbox icon in the system's own style like Search and Settings beside it), custom font |
 | **Overlays** | *Home Screen OSD* (frame rate, viewport, CPU/SoC temperature, fan, RAM used and free, disk, system software, uptime, IP; refresh rate, FPS precision, size, units, corner) and the in-game *Performance OSD* (FPS, CPU per core, GPU, memory, fan, IP; background, position) |
 | **Keyboard** | Mouse control of the system UI, glyph key and emoji on the system keyboard |
 | **Debug** | DevKit/TestKit System Info overlay, "expired" banner |
-| **Shell Menu look** | Menu style — **Apparition** (default), **Akari**, **Anomaly** or **Sweety** (a Kabuki-style card with an icon rail, the console's glass focus and sounds) — light or dark mode, colours, gradient, colour animation, menu motion (easing), border, scale, width, position, text, opacity, L1+R3 hint |
+| **Shell Menu look** | Menu style — **Apparition** (default), **Akari**, **Anomaly**, **Kabuki** (a Kabuki-style card with an icon rail, the console's glass focus and sounds) or **Modern Aniketos** (a tall card with round area tabs, a *Now* tab with the running game and payload updates, quick tiles for the Toolbox, Payload Center, search, interface restart and cheats, and a glowing focus outline) — light or dark mode, colours, gradient, colour animation, menu motion (easing), border, scale, width, position, text, opacity, L1+R3 hint |
 | **AniketosHEN** | PS5 customization master switch (turn the whole look back to stock while keeping the settings), refresh home, restart the system interface, restore default settings, unload AniketosHEN |
 
 Every colour is chosen with one colour slider: a rainbow track with white at
@@ -431,6 +432,60 @@ with the switches the web page's Toolbox shows on this row; on the PS5 the row
 shows how many are hidden and pressing it shows them all again. The console
 leaves out what you hide before anything goes to the PC. For retail games the
 companion app adds a "View on PlayStation Store" button.
+
+### Themes
+
+**ZhiThemes by Zhi - modified for AniketosHEN.** Themes are a port of
+[ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) by **Zhi**
+(GPL-3.0-or-later) into AniketosHEN's own code: AniketosHEN reads and writes
+ZhiThemes' `.ztheme` files and packs, so Zhi's and the community's themes load
+here, and themes made here are written in the same format (ZhiThemes ignores
+AniketosHEN's own `aniketos_*` fields). All credit for the theme engine, the
+format and the editor goes to Zhi; what was changed is in
+[NOTICE.md](NOTICE.md), and parts that are AniketosHEN's own and not in
+ZhiThemes are marked **★**.
+
+- **Shell Menu > Home Screen > Themes**: the **Themes** switch (off by
+  default; needs *PS5 customization*), the theme in use, **Theme the game hub,
+  Library, Settings, Trophies and Media ★** (on by default) and **Rebuild the
+  Aniketos theme from my settings ★**. The first time Themes is on, your
+  current look becomes a theme called *Aniketos*, and the themes of a ZhiThemes
+  installation (`/data/ZhiThemes/Themes`) are copied, never moved, with their
+  folders and tile pictures.
+- **Connect from PC & Phone: Console > Customize > Themes**: list, apply,
+  create, duplicate, rename, delete, import (`.ztheme` or a pack) and export
+  (file or pack) themes, and the editor: a live 1920×1080 picture of Home
+  drawn from the theme where you pick and drag elements, pages for the
+  background, games row, top bar, game page, text and fonts, Settings and
+  Trophies, a search over every field, the theme file as text, an avatar
+  maker, and *Save & apply* (Home reloads once; nothing is sent before).
+- **Layout** (personal, the same for every theme): your custom tabs ★ (with
+  the theme's icon for each), the order of your games ★ and **folders**
+  (drag games in, name, colour, place in the row, a picture or a mosaic made
+  from their games). Folders can also be made, renamed and deleted from a
+  game's Options menu on Home (**★ Add to folder** and the folder entries).
+- **Pictures** (personal): your own square tile picture and game background
+  per game (still pictures), uploaded or found on SteamGridDB (with your own
+  key), shown while the theme has *Custom tiles* / *Custom backgrounds* on.
+- A theme changes the games row, tabs (also as icons or with a tab group; it
+  never adds tabs, the bar keeps your console's own), top-bar icons (moved
+  icons get their own focus) and extra Power, Trophies and controller-battery
+  buttons (the Power menu does not carry out its choices yet),
+  tile name, clock place, what is hidden, text, the shape of the focus
+  frame (thickness, gap, corners, solid or shimmering), the game hub, Settings,
+  Trophies and the Options menu; the wallpaper, particles, avatar, font, panel
+  and icon tint, focus colour and clock text are drawn by AniketosHEN's own
+  Home features. Fields that add other new elements to Home (footer, boxes,
+  logo, vertical tiles and others) are kept in the file but not applied yet.
+- A theme never writes into `config.ini`: turning Themes off gives your own
+  look back. An empty `/data/AniketosHEN/no_themes` keeps Themes off without
+  deleting anything.
+- Files: `/data/AniketosHEN/themes/` (`<Name>.ztheme` and `<Name>/wallpapers`,
+  `icons`, `fonts`; `layout.json` for folders, game order and picture choices)
+  and `/data/AniketosHEN/covers/` (your tile pictures and backgrounds).
+
+Details, the format for theme makers and the differences from ZhiThemes are in
+[docs/themes.md](docs/themes.md).
 
 ### Remote Play
 
@@ -947,6 +1002,7 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/fonts/` | Custom system fonts |
 | `/data/AniketosHEN/connect/` | QR picture of the Connect from PC & Phone address |
 | `/data/AniketosHEN/connect/devices.json` | Paired browsers of the web page: hashed tokens, labels and expiry (delete it to forget them all) |
+| `/data/AniketosHEN/themes/` | Themes: `<Name>.ztheme` files with their `wallpapers/`, `icons/`, `fonts/` folders, `active.txt`, `favorites.txt`, `.backup/` ([docs/themes.md](docs/themes.md)) |
 | `/data/AniketosHEN/home_tabs.json` | Home's custom tabs, their names, icons and titles (v2) |
 | `/data/AniketosHEN/reports/` | Scrubbed error reports |
 | `/data/AniketosHEN/pin_lock` | Salted hash of the PIN lock's PIN (delete it to turn the lock off) |
@@ -967,7 +1023,7 @@ and are best changed from the menu itself.
 | `/data/AniketosHEN/migration.log`, `.migrated_from_OnionHEN` | Result and marker of the one-time OnionHEN import |
 | `/system_tmp/onionhen/` | Volatile sockets, ready markers and PID files (name shared with OnionHEN on purpose) |
 
-Empty files `no_kbm`, `no_home_video`, `no_home_js` and `no_osk_glyphs` in
+Empty files `no_kbm`, `no_home_video`, `no_home_js`, `no_themes` and `no_osk_glyphs` in
 `/data/AniketosHEN/` switch the matching feature off (see
 [docs/shell-menu.md](docs/shell-menu.md) and [docs/kbm.md](docs/kbm.md)); a
 `no_kstuff` file on the first USB drive (`/mnt/usb0`) skips `kstuff`. The
@@ -1109,7 +1165,7 @@ Everything that OnionHEN does not have is credited to its original authors:
   - **Akari** — [kernaltrap8/Akari](https://github.com/kernaltrap8/Akari), by kernaltrap8, original author **jordywastaken**; the order of the menu motion easings also follows Akari
   - **Anomaly** — the PS3 VSH menu by **Tazhys**, itself built on Akari
   - **Apparition** — [CF4x99/Apparition](https://github.com/CF4x99/Apparition), by **CF4x99**
-  - **Sweety** — a card in the style of [Kabuki](https://github.com/stupiditytries/kabuki-ps5) by **stupiditytries**, drawn with the console's own font, icons, switches, glass focus and sounds; where it cannot be drawn, the PS5 system's own pop-up menu by Sony Interactive Entertainment
+  - **Kabuki** — a card in the style of [Kabuki](https://github.com/stupiditytries/kabuki-ps5) by **stupiditytries**, drawn with the console's own font, icons, switches, glass focus and sounds; where it cannot be drawn, the PS5 system's own pop-up menu by Sony Interactive Entertainment
 - Toggle-switch styles, after switches published on [Uiverse.io](https://uiverse.io):
   Indicator and Indicator Light by **Admin12121**, Classic by **zanina-yassine**,
   Metal by **ashif_6672**; Skull is also from Uiverse.io (its author is not
@@ -1136,6 +1192,7 @@ Everything that OnionHEN does not have is credited to its original authors:
 - [nanoDNS](https://github.com/drakmor/nanoDNS) — drakmor; x5Guard™'s Built-in DNS is a port of its code into the util daemon, GPL-3.0
 - [PoorDS4](https://github.com/ItsBlurf/PoorDS4) — ItsBlurf, building on [Ghostcontrol](https://github.com/StonedModder/Ghostcontrol-PS5-USB-Controller-Patcher) by StonedModder; DualShock 4 in PS5 games is a port of its controller bridge into the HEN (ShellUI, the daemon and an agent in the game), GPL-3.0-or-later
 - [Kabuki](https://github.com/stupiditytries/kabuki-ps5) — stupiditytries; the Kabuki-style ShellUI menus (card, veil and focus skins, the console's glass focus and sounds, one layout for the console and a PC preview) are a port of its code, GPL-3.0-or-later
+- [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) — **ZhiThemes by Zhi - modified for AniketosHEN**; Themes are a port of its theme format, fields, page-script looks (folders and top-bar buttons included), focus-frame shape, power menu and web editor (Home preview, folders and mosaics, picture pickers, avatar maker) into AniketosHEN's injector, native Home features and Connect editor, GPL-3.0-or-later with a section 7(b) attribution term ([docs/licenses/ZhiThemes-NOTICE.txt](docs/licenses/ZhiThemes-NOTICE.txt)); ZhiThemes itself builds on OnionHEN and on parts of AniketosHEN
 - [HearBridge-PS5](https://github.com/X-F1REBALL-X/HearBridge-PS5) — X-F1REBALL-X, with ZiZc3 (MediaTek fixes) and jamesst20 (USB adapters, Realtek uploader); Bluetooth headphones is a port of its code into the util daemon, GPL-3.0-or-later
 - [onionHEN-ftpsrv-plugin](https://github.com/OnionBuddies/onionHEN-ftpsrv-plugin) — optional external FTP server plugin based on drakmor/ftpsrv
 - [onionHEN-shadowmountplus-plugin](https://github.com/OnionBuddies/onionHEN-shadowmountplus-plugin) — optional external ShadowMount+ plugin based on Drakmor's project

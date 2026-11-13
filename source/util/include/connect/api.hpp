@@ -30,5 +30,7 @@ void register_presence();  /* /presence: the running game for Discord Rich Prese
 void register_saves();     /* /saves: save games, backups as zips, restore */
 void register_files();     /* /files: the web file manager */
 void register_memdbg();    /* /memdbg: the Memory Debugger (source/memdbg) */
+/* Themes: /themes, ZhiThemes by Zhi - modified for AniketosHEN (themes*.cpp) */
+void register_themes();
 
 } // namespace web::api

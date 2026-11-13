@@ -33,6 +33,7 @@ constexpr RemotePageName kRemotePages[] = {
     {"home_tab_detail", Page::HomeTabDetail},
     {"tiles", Page::ShellTiles},
     {"home_profile", Page::HomeProfile},
+    {"themes", Page::Themes}, /* Themes */
     {"system_look", Page::SystemCustomize},
     {"global_theme", Page::GlobalCustomization},
     {"system_background", Page::ShellBackground},
@@ -156,6 +157,7 @@ RemoteRowFlag remote_flag(const Option &option) {
   case OptionId::UnloadStack:
     return RemoteRowFlag::Disconnects;
   case OptionId::ResetConfig:
+  case OptionId::ThemesRebuild: /* Themes: rewrites Aniketos.ztheme */
     return RemoteRowFlag::Danger;
   /* Home (or its presence badge) reloads behind them */
   case OptionId::ShellTilesCircular:
@@ -175,6 +177,8 @@ RemoteRowFlag remote_flag(const Option &option) {
   case OptionId::HomeTabMoveRight:
   case OptionId::HomeTabRestoreDefaults:
   case OptionId::CustomizationEnabled:
+  case OptionId::ThemesEnabled: /* Themes: Home reloads with or without it */
+  case OptionId::ThemesChoice:
   case OptionId::HomeTabCreate:
   case OptionId::HomeTabRename:
   case OptionId::HomeTabIcon:

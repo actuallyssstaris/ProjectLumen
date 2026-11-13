@@ -2,6 +2,7 @@
 
 #include "aniketos_theme/global_theme.hpp"
 #include "aniketos_theme/customization.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 
 #include <onion/settings.hpp>
 
@@ -30,6 +31,10 @@ bool Active() { return CustomizationOn() && g_settings.vsh_global_theme_enabled;
 bool Animated() {
   return Active() && std::clamp(g_settings.vsh_color_animation, 0, 4) != 0;
 }
+
+bool OwnsLook() { return Active() && !ThemeLook::Active(); }
+
+bool LookAnimated() { return Animated() && !ThemeLook::Active(); }
 
 RGB Color(uint64_t monotonic_ms) {
   const RGB base{clamp01(g_settings.vsh_left_r),

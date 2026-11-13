@@ -59,6 +59,8 @@ NOTIFY_I18N_CATALOG := $(BUILD_DIR)/generated/notify_i18n_catalog.inc
 
 # ready.h lives under source/include/onion/
 COMMON_FLAGS += -I$(REPO_ROOT)/source/include
+# Themes: the shared .ztheme model (source/themes)
+COMMON_FLAGS += -I$(REPO_ROOT)/source/themes/include
 
 CFLAGS := $(COMMON_FLAGS) -std=c11 -D_DEFAULT_SOURCE
 CXXFLAGS := $(COMMON_FLAGS) -std=c++20 -D_DEFAULT_SOURCE
@@ -249,6 +251,10 @@ TEST_CXX_SRCS := \
 	test_rn_reload_policy.cpp \
 	test_hotpatch.cpp \
 	test_x64_relocator.cpp \
+	test_themes_format.cpp \
+	test_theme_look.cpp \
+	test_themes_api.cpp \
+	test_themes_layout.cpp \
 	test_main.cpp
 
 PROD_C_OBJS := $(patsubst $(UTIL_ROOT)/%.c,$(BUILD_DIR)/prod/%.o,$(filter $(UTIL_ROOT)/%,$(PROD_C_SRCS)))
@@ -320,6 +326,13 @@ PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/connect_core.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/remote_toolbox_policy.o
 PROD_C_OBJS += $(BUILD_DIR)/prod/third_party/qrcodegen.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_payload_catalog/version_compare.o
+# Themes (ws-native): ThemeLook's pure mapping
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/shellui/look_map.o
+# Themes: the .ztheme model and store
+THEMES_SRCS := $(wildcard $(REPO_ROOT)/source/themes/source/*.cpp)
+PROD_CXX_OBJS += $(patsubst $(REPO_ROOT)/source/themes/source/%.cpp,$(BUILD_DIR)/prod/themes/%.o,$(THEMES_SRCS))
+# Themes (Connect): the pack reader/writer of connect/api/themes_pack.cpp
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/source/connect/api/themes_pack.o
 
 # Bluetooth headphones: the engine's pure parts, as they are built for util.
 BT_AUDIO_ROOT := $(REPO_ROOT)/source/bt_audio
@@ -427,6 +440,11 @@ $(BUILD_DIR)/prod/shellui/progress_auto_return.o: $(REPO_ROOT)/source/shellui/sr
 	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
 
 $(BUILD_DIR)/prod/shellui/particle_sim.o: $(REPO_ROOT)/source/shellui/src/aniketos_shell/home/particle_sim.cpp $(wildcard $(REPO_ROOT)/source/shellui/src/aniketos_shell/home/particle_presets/*.inc) | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
+
+# Themes (ws-native): ThemeLook's pure mapping
+$(BUILD_DIR)/prod/shellui/look_map.o: $(REPO_ROOT)/source/shellui/src/aniketos_theme/themes/look_map.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
 
@@ -593,6 +611,11 @@ $(BUILD_DIR)/prod/unpacker/update_chain.o: $(REPO_ROOT)/source/unpacker/source/u
 $(BUILD_DIR)/prod/third_party/qrcodegen.o: $(THIRD_PARTY_ROOT)/qrcodegen/qrcodegen.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(HOST_CC) $(CFLAGS) $(THIRD_PARTY_FLAGS) -c -o $@ $<
+
+# Themes: the .ztheme model and store
+$(BUILD_DIR)/prod/themes/%.o: $(REPO_ROOT)/source/themes/source/%.cpp | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
+	$(HOST_CXX) $(CXXFLAGS) -c -o $@ $<
 
 $(BUILD_DIR)/prod/shellui/remote_toolbox_policy.o: $(REPO_ROOT)/source/shellui/src/remote/toolbox_policy.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)

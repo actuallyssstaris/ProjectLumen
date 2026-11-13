@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
+#include <ctime>
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -147,6 +148,32 @@ void get_look(Request &, Response &res) {
     ++index;
   }
   cJSON_AddItemToObject(data, "particles", particles);
+  /* Themes r4: the console's clock (12/24-hour, our own clock's settings)
+     and whether our icon is in the top bar, as ShellUI reports them */
+  cJSON *clock = cJSON_DetachItemFromObjectCaseSensitive(look.get(), "clock");
+  /* (util's libc has no zone: ShellUI's clock.utc_offset gives it) */
+  const cJSON *zone = onion_cjson::item(clock, "utc_offset");
+  const bool zoned = cJSON_IsNumber(zone) && zone->valuedouble >= -720 && zone->valuedouble <= 840;
+  const double offset = zoned ? zone->valuedouble : 0;
+  if (cJSON_IsObject(clock))
+    cJSON_AddItemToObject(data, "clock", clock);
+  else
+    cJSON_Delete(clock);
+  cJSON_AddBoolToObject(data, "hen_icon",
+                        cJSON_IsTrue(onion_cjson::item(look.get(), "hen_icon")));
+  /* round 5: the font the console's text is drawn with now (only its file name) */
+  const cJSON *font = onion_cjson::item(look.get(), "font");
+  if (cJSON_IsObject(font)) {
+    cJSON *f = cJSON_AddObjectToObject(data, "font");
+    cJSON_AddBoolToObject(f, "custom", cJSON_IsTrue(onion_cjson::item(font, "custom")));
+    cJSON_AddStringToObject(f, "file", std::string(onion_cjson::string_item(font, "file", "")).substr(0, 128).c_str());
+  }
+  /* the console's own clock (its time and zone), so the editor's clocks show
+     what the TV shows even when the console's time differs from the phone's */
+  cJSON *at = cJSON_AddObjectToObject(data, "time");
+  cJSON_AddNumberToObject(at, "epoch", static_cast<double>(time(nullptr)));
+  if (zoned)
+    cJSON_AddNumberToObject(at, "offset", offset);
   ok(res, data);
 }
 

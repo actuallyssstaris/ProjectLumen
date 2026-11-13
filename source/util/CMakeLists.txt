@@ -67,6 +67,9 @@ set_source_files_properties(${BtAudioFiles} PROPERTIES INCLUDE_DIRECTORIES
 set_source_files_properties(${BtAudioEngineFiles} PROPERTIES COMPILE_OPTIONS
   "-include;${BT_AUDIO_ROOT}/engine/bta_statics.h")
 
+# Themes: the shared .ztheme model and store (source/themes), also built into ShellUI.
+file(GLOB ThemesSrc CONFIGURE_DEPENDS "${PROJECT_ROOT}/themes/source/*.cpp")
+target_sources(${PROJECT_NAME} PRIVATE ${ThemesSrc})
 target_sources(${PROJECT_NAME} PRIVATE ${SrcFiles} ${MemdbgFiles} ${BtAudioFiles}
   "${ONIONHEN_COMMON_DIR}/elfldr_remote.c"
   # the daemon's own checks for web uploads (connect/api/payload_upload.cpp)
@@ -92,6 +95,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   "${PROJECT_ROOT}/libonion_sprx/include"
   "${PROJECT_ROOT}/bt_audio/include"
   "${PROJECT_ROOT}/include"
+  "${PROJECT_ROOT}/themes/include" # Themes: shared .ztheme model
 )
 # CBC for MC4 / ShnExt AES
 target_compile_definitions(${PROJECT_NAME} PRIVATE CBC=1)

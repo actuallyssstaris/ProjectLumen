@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "folders": [
+    {"name": "Shooters", "space": "game", "pos": 1, "icon": "mosaic_1a2b3c4d.png",
+     "color": "#24345a", "alpha": null, "titles": ["PPSA01234", "CUSA00001"]},
+    {"name": "Café 🎮", "space": "media", "pos": null, "icon": "", "color": "", "alpha": 0.25, "titles": []}
+  ],
+  "default_icon": "",
+  "order": {"game": ["PPSA01234"], "media": []},
+  "covers": {"PPSA01234": {"1x1": 2, "2x3": 0, "logo": 1}},
+  "backgrounds": {"PPSA01234": 1},
+  "notes": ["dropped silently"]
+}

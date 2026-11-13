@@ -14,9 +14,13 @@ own addition to the OnionHEN tree it is forked from.
 - Controller: the DualShock 4 in PS5 games switch (off by default), which
   hands a wireless DualShock 4 to PS5 games as a connected controller (see the
   README's *DualShock 4 in PS5 games*).
-- Four menu styles (Akari, Anomaly, Apparition, and Sweety, a Kabuki-style
-  card with the menu's areas as an icon rail, the console's glass focus and
-  sounds; the console's own PUI pop-up menu where the card cannot be drawn),
+- Five menu styles (Akari, Anomaly, Apparition, Kabuki, a Kabuki-style card
+  with the menu's areas as an icon rail, the console's glass focus and sounds,
+  the console's own PUI pop-up menu where the card cannot be drawn; and Modern
+  Aniketos, a tall card with round area tabs, big rows, a "Now" tab with the
+  running game and payload updates, quick tiles and a glowing outline of its
+  own, Akari where it cannot be drawn; Kabuki is saved as theme 6, Modern
+  Aniketos as 7),
   colours, gradients, animations, scale and position.
 - Shell appearance: native background colour/animation/image, tile focus
   outline, panel tint, system icon colour, home-screen clock and date.
@@ -218,6 +222,42 @@ glyph through `MenuListItem.iconElement`, a `Lazy<ImageElement>` whose element
 is a value type; writing into the Lazy is unsafe, so the renderer path
 (`get_Renderers` / `RenderInRow`) still needs a diagnostic prototype.
 
+<!-- Themes: section added for the ZhiThemes port (ws-docs). -->
+## Themes
+
+*Home Screen → Themes* is the first row of *Home Screen*. Its page shows the
+credit line `ZhiThemes by Zhi - modified for AniketosHEN` (never translated),
+then **Themes** (`themes_enabled`, off by default; needs *PS5 customization*),
+**Theme** (Left/Right picks the theme in use), **Theme the game hub, Library,
+Settings, Trophies and Media ★** (`themes_system_apps`, on by default), **Rebuild the
+Aniketos theme from my settings ★** (press twice) and a status line. The ★
+marks AniketosHEN additions that are not in ZhiThemes.
+
+- **Settings:** only the two switches are saved in `[shell_menu]`. The
+  theme's values are laid over the user's settings in memory and filtered out
+  of every save, so `config.ini` never holds them; turning Themes off brings
+  the user's look back unchanged.
+- **Owned pages:** while a theme is in use, *Home video* and its sub-pages,
+  *Clock*, *Game tiles*, *System background*, *Focus outlines*, *Interface
+  panels*, *System icon colour*, the avatar rows of *Profile* and the custom
+  font rows show one line "Set by the theme ..." instead of their controls.
+  Tabs, the presence dot, the global theme and the logo colour stay.
+- **Safety:** `/data/AniketosHEN/no_themes` keeps Themes off for the session;
+  the theme's page scripts have their own crash marker (`aniketos-theme.js`)
+  and restart counter, so a crash leaves the theme out and keeps the rest.
+- **Folder entries** (Themes r2): while a theme with folders and `folderMenu`
+  is in use, a game's Options menu on Home gets **★ Add to folder** (a HEN-style
+  popup with the folders of that row and *New folder*; names come from the
+  system keyboard), a game in an open folder **★ Remove from folder**, and a
+  folder tile **★ Rename folder** and **★ Delete folder** (asks first; the
+  games go back to the row). They are native
+  rows of the Options menu with the HEN popup, no native sub-menu. Each edit
+  re-reads `/data/AniketosHEN/themes/layout.json`, writes it atomically and
+  reloads Home once. Folder tiles carry fake title ids `AKFLD####` that never
+  match a real game, so launch and the other Options entries leave them alone.
+- Everything else (files, format, editor, differences from ZhiThemes) is in
+  [themes.md](themes.md).
+
 ## Home tabs
 
 *Home screen → Tabs* lists one row per tab, in the order of the tab bar:
@@ -408,3 +448,9 @@ interaction references:
 jordywastaken) and [Apparition](https://github.com/CF4x99/Apparition)
 (CF4x99). These are PS5/PUI reimplementations of the look;
 none of the referenced projects' code or functionality is included.
+
+<!-- Themes: credit for the ZhiThemes port (ws-docs). -->
+Themes (*Home Screen → Themes*): ZhiThemes by Zhi - modified for AniketosHEN,
+a port of [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) by Zhi
+(GPL-3.0-or-later with a section 7(b) attribution term); see
+[themes.md](themes.md).

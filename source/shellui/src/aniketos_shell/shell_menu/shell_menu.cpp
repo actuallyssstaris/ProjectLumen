@@ -38,6 +38,8 @@
 #include "aniketos_theme/shell_background.hpp"
 #include "aniketos_theme/theme_config.hpp"
 #include "aniketos_theme/theme_manager.hpp"
+#include "aniketos_theme/themes/theme_state.hpp" /* Themes */
+#include "aniketos_themes/ztheme.hpp"              /* Themes */
 #include "aniketos_ui/home_scene.hpp"
 #include "aniketos_ui/menu_style.hpp"
 #include "aniketos_ui/mono_reflect.hpp"
@@ -45,6 +47,11 @@
 #include "aniketos_ui/pui_primitives.hpp"
 #include "aniketos_ui/kit/pui_backend.hpp"
 #include "sweety_layout.hpp"
+/* Modern Aniketos (modern_panel.inc) */
+#include "modern_layout.hpp"
+#include "aniketos_shell/core/boot_uri.hpp"
+#include "payload_center.hpp"
+#include "payload_progress.hpp"
 #include "aniketos_ui/small_file.hpp"
 #include "aniketos_shell/shell_menu/easing.hpp"
 #include "aniketos_shell/input/pad_reader.hpp"
@@ -94,13 +101,16 @@ namespace {
 #include "view.inc"
 #include "settings_actions.inc"
 #include "sweety_native.inc"
+#include "sweety_media.inc"
 #include "sweety_panel.inc"
+#include "modern_panel.inc"
 
 namespace {
 
 void release_bound_host(bool remove_managed_nodes) {
   using AniketosUI::Reflect::Release;
   SweetyPanel::Release(remove_managed_nodes);
+  ModernPanel::Release(remove_managed_nodes); /* Modern Aniketos */
   // Calling RemoveNamed/RemoveFromParent on Scene.Game after BigApp teardown
   // is unsafe: ShellUI may still expose the old native pointer while its
   // managed tree is already being destroyed.  In that transition the scene
@@ -176,6 +186,20 @@ void follow_renderer_choice() {
   const bool sweety_shown = SweetyNative::s_active || SweetyPanel::s_open;
   const bool others_shown = s_animation == AnimationState::Opening ||
                             s_animation == AnimationState::Visible;
+  /* Modern Aniketos: away from it, or over to it */
+  const bool modern = active_menu_theme() == kThemeModern;
+  if (ModernPanel::s_open && !modern) {
+    ModernPanel::Hide();
+    Show();
+    return;
+  }
+  if (modern && (sweety_shown || others_shown) && ModernPanel::Wanted()) {
+    SweetyNative::Hide();
+    SweetyPanel::Hide();
+    Hide();
+    Show();
+    return;
+  }
   if (sweety_shown && !sweety) {
     SweetyNative::Hide();
     SweetyPanel::Hide();
@@ -204,6 +228,34 @@ void poll_confirmation() {
   s_confirming = OptionId::None;
   Show();
   s_dirty = true;
+}
+
+/* The menu stepped aside for a dialog (step_aside): back on the same page
+   and row once the dialog is answered and its owner took the answer, so the
+   row shows the new value. A dialog that never opened: back after 1.5 s. */
+void come_back_after_dialog(uint64_t now) {
+  if (!s_aside.waiting)
+    return;
+  if (IsVisible()) { /* opened again by hand */
+    s_aside.waiting = false;
+    return;
+  }
+  if (SystemDialogs::PromptOpen() || SystemDialogs::AlertPending()) {
+    s_aside.seen = true;
+    return;
+  }
+  if (!s_aside.seen && now - s_aside.since_ms < 1500)
+    return;
+  s_aside.waiting = false;
+  /* a deleted tab's page is gone: its list instead */
+  if (s_stack.size() > 1 && s_stack.back().page == Page::HomeTabDetail &&
+      s_home_tab_detail.kind == HomeTabDetailKind::Custom &&
+      !HomeTabsStore::SlotUsed(s_home_tab_detail.slot))
+    s_stack.pop_back();
+  Show();
+  /* Show() starts a page on its first row */
+  if (IsVisible() && !s_stack.empty() && s_stack.back().page == s_aside.page.page)
+    s_stack.back() = s_aside.page;
 }
 
 void leave_deleted_tab() {
@@ -435,6 +487,8 @@ void UpdateDiagnostics(const Diagnostics &diagnostics) {
 void Show() {
   if (!s_host)
     return;
+  if (ModernPanel::Show()) /* Modern Aniketos, else Akari */
+    return;
   /* Sweety: the Kabuki-style panel, else PUI's own pop-up, else Akari */
   if (SweetyPanel::Show())
     return;
@@ -466,6 +520,7 @@ void Show() {
 void Hide() {
   SweetyNative::Hide();
   SweetyPanel::Hide();
+  ModernPanel::Hide(); /* Modern Aniketos */
   if (s_animation == AnimationState::Hidden)
     return;
   s_animation = AnimationState::Closing;
@@ -492,8 +547,10 @@ void Tick() {
     return;
   SweetyNative::Tick();
   SweetyPanel::Tick();
+  ModernPanel::Tick(); /* Modern Aniketos */
   follow_renderer_choice();
   poll_confirmation();
+  come_back_after_dialog(MonotonicMs());
   leave_deleted_tab();
   const bool store_changed = HomeTabsStore::ConsumeUiChange();
   const bool tabs_changed = HomeTabs::ConsumeUiChange();
@@ -527,7 +584,7 @@ void Tick() {
   sample_menu_color_clock(now);
   pace_color_animation(now);
   /* the Sweety panel draws itself: the other looks' widgets stay as they are */
-  if (s_dirty && !SweetyPanel::s_open)
+  if (s_dirty && !SweetyPanel::s_open && !ModernPanel::s_open)
     repaint_menu();
   if (page_transition_active() && s_page_transition_start_geometry.valid &&
       !s_page_transition_target_geometry.valid) {
@@ -565,7 +622,8 @@ void Tick() {
   // Keep them running through a page transition so the menu stays on the same
   // global animation phase as the background, clock and focus outline instead
   // of freezing and jumping when the transition finishes.
-  if (IsVisible() && s_color_dirty && !SweetyPanel::s_open) {
+  if (IsVisible() && s_color_dirty && !SweetyPanel::s_open &&
+      !ModernPanel::s_open) {
     if (active_menu_theme() == kThemeApparition)
       update_apparition_menu_colors_only();
     else if (anomaly_theme())
@@ -587,6 +645,10 @@ void HandleInput(uint32_t buttons_down, uint32_t repeated) {
   }
   if (SweetyPanel::s_open) {
     SweetyPanel::HandleInput(buttons_down);
+    return;
+  }
+  if (ModernPanel::s_open) { /* Modern Aniketos */
+    ModernPanel::HandleInput(buttons_down);
     return;
   }
 
@@ -646,7 +708,8 @@ void HandleInput(uint32_t buttons_down, uint32_t repeated) {
 }
 
 bool IsVisible() {
-  return SweetyPanel::s_open || s_animation == AnimationState::Opening ||
+  return SweetyPanel::s_open || ModernPanel::s_open ||
+         s_animation == AnimationState::Opening ||
          s_animation == AnimationState::Visible;
 }
 

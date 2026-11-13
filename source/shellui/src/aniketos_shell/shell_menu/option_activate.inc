@@ -1,3 +1,20 @@
+/* An action asks with the system's keyboard or a question: the menu steps
+   aside (it would take the controller) and comes back on the same page and
+   row once the answer is in (come_back_after_dialog, in Tick). */
+struct Aside {
+  bool waiting = false;
+  bool seen = false; /* the dialog was up */
+  uint64_t since_ms = 0;
+  PageState page{};
+};
+Aside s_aside;
+
+void step_aside() {
+  s_aside = {true, false, MonotonicMs(),
+             s_stack.empty() ? PageState{} : s_stack.back()};
+  Hide();
+}
+
 /* Shows the system's pop-up asking to show data that singles this console
    out. The menu steps aside for it and comes back when it is answered
    (Tick, by s_confirming). With no dialog the menu just stays. */
@@ -121,6 +138,12 @@ void after_look_toggle(OptionId id, bool on) {
     reapply_customization();
     LOG_INFO("[ANIVSH:CUSTOMIZATION] enabled=%d", on ? 1 : 0);
     break;
+  case OptionId::ThemesEnabled: /* Themes: first enable builds the Aniketos theme */
+    ThemeState::SetEnabled(on);
+    break;
+  case OptionId::ThemesSystemApps: /* Themes: taken when those apps next open */
+    LOG_INFO("[THEMES] system apps themed=%d", on ? 1 : 0);
+    break;
   case OptionId::GlobalThemeEnabled:
     if (on)
       apply_global_theme(g_settings.vsh_left_r, g_settings.vsh_left_g,
@@ -231,6 +254,12 @@ void run_settings_action(const Option &option) {
     AniketosTheme::RequestRestore();
     (void)flush_save();
     notify("notify.vsh.background.restored");
+    break;
+  case OptionId::ThemesRebuild: /* Themes: a backup of the old file is kept */
+    if (!confirmed(option))
+      break;
+    ThemeState::RequestRebuild();
+    notify("%s", tr("vsh.themes.rebuild.confirm"));
     break;
   case OptionId::ResetConfig:
     if (!confirmed(option))
@@ -366,7 +395,7 @@ void run_home_action(const Option &option) {
     break;
   case OptionId::HomeTabRenameGames:
   case OptionId::HomeTabRenameMedia:
-    Hide();
+    step_aside();
     HomeTabs::RequestRename(option.id == OptionId::HomeTabRenameGames
                                 ? HomeTabs::StockTab::Games
                                 : HomeTabs::StockTab::Media);
@@ -377,7 +406,7 @@ void run_home_action(const Option &option) {
     break;
   case OptionId::HomeTabIconGames:
   case OptionId::HomeTabIconMedia:
-    Hide();
+    step_aside();
     HomeTabs::RequestIcon(option.id == OptionId::HomeTabIconGames
                               ? HomeTabs::StockTab::Games
                               : HomeTabs::StockTab::Media);
@@ -387,22 +416,22 @@ void run_home_action(const Option &option) {
       notify("%s", toolbox_i18n::tr("home_tabs.tab_full"));
       break;
     }
-    Hide();
+    step_aside();
     HomeTabsStore::RequestCreate(static_cast<int>(option.payload));
     break;
   case OptionId::HomeTabRename:
-    Hide();
+    step_aside();
     HomeTabsStore::RequestRename(static_cast<int>(option.payload));
     break;
   case OptionId::HomeTabIcon:
-    Hide();
+    step_aside();
     HomeTabsStore::RequestIcon(static_cast<int>(option.payload));
     break;
   case OptionId::HomeTabToggle:
     HomeTabsStore::ToggleVisible(static_cast<int>(option.payload));
     break;
   case OptionId::HomeTabDelete:
-    Hide();
+    step_aside();
     HomeTabsStore::RequestDelete(static_cast<int>(option.payload));
     break;
   case OptionId::HomeTabMoveLeft:

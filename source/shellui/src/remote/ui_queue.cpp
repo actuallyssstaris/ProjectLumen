@@ -62,6 +62,8 @@ void Tick() {
     detail::trophies_register();
     detail::packages_register();
     detail::look_register();
+    detail::themes_register(); /* Themes */
+    detail::home_tabs_register(); /* Themes r2: layout manager tabs */
     toolbox_remote_register();
     connect_presence_register();
     shellmenu_remote_register();

@@ -4,11 +4,13 @@
 #include "aniketos_shell/games/trophy_tools.hpp"
 #include "aniketos_shell/home/hidden_apps.hpp"
 #include "aniketos_shell/home/home_tabs_store.hpp"
+#include "aniketos_theme/themes/theme_layout.hpp"
 #include "hooked_funcs.hpp"
 #include "toolbox_i18n.hpp"
 
 #include <onion/log.h>
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cstring>
@@ -80,7 +82,17 @@ void add_tabs_row(const Entry &entry, const std::string &title) {
   add_row(entry, "MENU_ID_ANIKETOS_TABS", label.c_str(),
           HomeTabsStore::kMenuUri);
 }
+/* Themes r2: Add to folder / Remove from folder (theme_layout.cpp) */
+void add_folder_rows(const Entry &entry, const std::string &title) {
+  for (const ThemeLayout::Row &row : ThemeLayout::FolderRows(title))
+    add_row(entry, row.id, row.label.c_str(), row.uri);
+}
 } // namespace
+
+bool HandleUri(const std::string &uri, const std::string &title_id) {
+  /* Themes r2: the folder rows, ours and the folder tile's */
+  return ThemeLayout::HandleFolderRow(uri, title_id);
+}
 
 void OnEntry(const Entry &entry) {
   const auto now = std::chrono::steady_clock::now();
@@ -104,6 +116,7 @@ void OnEntry(const Entry &entry) {
   add_row(entry, "MENU_ID_TROPHY_UNLOCK_ALL",
           toolbox_i18n::tr("trophy.game_menu"), TrophyTools::kUnlockAllUri);
   add_tabs_row(entry, title);
+  add_folder_rows(entry, title);
   if (HiddenApps::FilterEnabled() && HiddenApps::Allowed(title))
     add_row(entry, "MENU_ID_ANIKETOS_HIDE",
             toolbox_i18n::tr("hideapp.game_menu"), HiddenApps::kMenuUri);
@@ -113,8 +126,11 @@ void OnEntry(const Entry &entry) {
 }
 
 void OnEntryOptionsOff(const Entry &entry) {
-  if (entry.id == "MENU_ID_APPLICATION_DELETE")
-    add_tabs_row(entry, note_title(entry));
+  if (entry.id == "MENU_ID_APPLICATION_DELETE") {
+    const std::string title = note_title(entry);
+    add_tabs_row(entry, title);
+    add_folder_rows(entry, title);
+  }
 }
 
 } // namespace GameOptionsMenu

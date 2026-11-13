@@ -448,3 +448,15 @@ void shellui_poll_payload_progress(void) {
   }
   g_auto_return.poll(outcome);
 }
+
+bool payload_progress_running(std::string &item, std::string &phase,
+                              int &percent) {
+  std::lock_guard<std::mutex> lock(g_progress.mu);
+  if (g_progress.state != State::Running)
+    return false;
+  const Presentation view = presentation_locked();
+  item = view.title;
+  phase = view.phase;
+  percent = g_progress.progress;
+  return true;
+}
