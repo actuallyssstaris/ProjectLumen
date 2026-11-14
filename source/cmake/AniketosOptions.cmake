@@ -30,7 +30,7 @@ endif()
 # Version shown to users (welcome notification, About page, Settings banner,
 # error reports). Bump it for every build handed out. Empty falls back to the
 # git tag, or dirty-<sha> for an untagged tree.
-set(ANIKETOSHEN_VERSION "0.04u" CACHE STRING
+set(ANIKETOSHEN_VERSION "0.04v" CACHE STRING
 	"Release version shown to users (empty: derive from git)")
 # Updates must be signed with the release key (<onion/update_key.h>). Test
 # builds may trust their own key instead: the 64 hex characters
