@@ -96,6 +96,13 @@ bool Open_Utility_Elf(const char *path, uint8_t **buffer);
 /** Update the app-jailbreak gate and wake its runtime to rebuild. */
 void app_jailbreak_set_enabled(bool enabled);
 /**
+ * Apply full app-jailbreak privileges (uid0 + authid + caps + sandbox escape)
+ * to one process now, synchronously. Used by the SPRX loader to elevate the
+ * target game before injection: a retail game never files the sandbox request
+ * the lifecycle path waits on, so the loader must elevate it directly.
+ */
+bool app_jailbreak_elevate_pid(pid_t pid);
+/**
  * Run Big App lifecycle work on the SceSysCore kqueue owner thread.
  * These calls synchronously wait for the listener to acknowledge the work.
  */

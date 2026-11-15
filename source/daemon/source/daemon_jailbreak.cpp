@@ -1394,6 +1394,14 @@ bool set_nonblocking_close_on_exec(int fd) {
 
 } // namespace
 
+bool app_jailbreak_elevate_pid(pid_t pid) {
+  if (pid <= 1 || !isProcessAlive(pid))
+    return false;
+  if (jb_read_uid(pid) == 0)
+    return true; // already elevated
+  return jb_apply_privileges(pid, /*escape_sandbox=*/true);
+}
+
 void app_lifecycle_listener_stop() {
   pthread_mutex_lock(&lifecycle_control_lock);
   if (lifecycle_control_write_fd >= 0) {

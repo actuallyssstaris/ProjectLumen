@@ -51,9 +51,12 @@ public:
                                      std::string_view) noexcept override {
     if (pid <= 1 || !onion_proc_is_alive(pid) || kernel_get_proc(pid) == 0)
       return {onion::sprx::AccessStatus::PrepareFailed};
-    return kernel_get_ucred_uid(pid) == 0
-               ? onion::sprx::AccessResult{onion::sprx::AccessStatus::Allowed}
-               : onion::sprx::AccessResult{onion::sprx::AccessStatus::Denied};
+    /* The target must be uid0 to be ptrace-attached and to open the module
+       path. A retail game never files the sandbox jailbreak request the
+       lifecycle path waits on, so elevate it here, directly. */
+    if (kernel_get_ucred_uid(pid) != 0 && !app_jailbreak_elevate_pid(pid))
+      return {onion::sprx::AccessStatus::Denied};
+    return {onion::sprx::AccessStatus::Allowed};
   }
 
   onion::sprx::AccessResult restore(pid_t pid,
@@ -287,6 +290,34 @@ void load_folder_plugins(Runtime &current, std::unique_lock<std::mutex> &lock,
              static_cast<int>(title_id.size()), title_id.data());
 }
 
+/* A PS4/BC title re-execs right after launch, so its pid changes for a moment;
+   injecting into that transient process fails (thread-create-failed, with the
+   cleanup unresolved because the target is mid-exec). Wait until the foreground
+   game pid for this title stops changing before we act on the start event. A
+   native PS5 title that does not re-exec clears this after the first reads. */
+void wait_for_stable_game_pid(std::string_view title_id) {
+  int last_pid = -1;
+  int stable = 0;
+  for (int i = 0; i < 24 && stable < 3; ++i) { // ~12 s cap, 0.5 s per read
+    std::string tid;
+    int app_id = -1;
+    const int pid = get_game_pid();
+    if (pid > 1 && Get_Running_App_TID(tid, app_id) && tid == title_id) {
+      if (pid == last_pid)
+        ++stable;
+      else {
+        last_pid = pid;
+        stable = 0;
+      }
+    } else {
+      last_pid = -1;
+      stable = 0;
+    }
+    if (stable < 3)
+      usleep(500000);
+  }
+}
+
 } // namespace
 
 void start() {
@@ -365,6 +396,7 @@ onion::sprx::SprxOperationResult remove(std::string_view id) {
 
 void on_big_app_started(pid_t pid, uint32_t app_id,
                         std::string_view title_id) {
+  wait_for_stable_game_pid(title_id);
   Runtime &current = runtime();
   std::unique_lock<std::mutex> lock(current.mutex);
   if (!is_current_target(current, pid, app_id, title_id))
