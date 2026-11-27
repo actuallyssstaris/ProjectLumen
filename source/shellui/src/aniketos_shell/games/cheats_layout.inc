@@ -179,7 +179,7 @@ public:
       b.Focus({}, v.presses);
     else
       b.Focus({selected % kSlots,
-               {kCardX + kRowInset, kCardY + kListTop + (selected - top_) * kRowH + 3, row_w, kRowH - 6},
+               {kCardX + kRowInset, kCardY + kListTop + (sel_ - scroll_) * kRowH + 3, row_w, kRowH - 6},
                12},
               v.presses);
 
