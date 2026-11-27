@@ -202,6 +202,7 @@ void get_game(Request &req, Response &res) {
   cJSON_AddStringToObject(data, "name", is_installed && !meta.title.empty() ? meta.title.c_str()
                                         : file_name[0] ? file_name : id.c_str());
   cJSON_AddBoolToObject(data, "installed", is_installed);
+  cJSON_AddStringToObject(data, "platform", is_installed ? meta.platform.c_str() : "");
   if (is_installed)
     cJSON_AddStringToObject(data, "icon", ("/api/v1/apps/" + id + "/icon").c_str());
   else

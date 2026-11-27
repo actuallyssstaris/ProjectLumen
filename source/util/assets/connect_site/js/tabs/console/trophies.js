@@ -318,10 +318,11 @@ function setPage(id) {
   paintHero(known ? { ...known, id } : { id });
   if (known && known.total) paintSummary(known);
   const load = () => refreshSet(id).then((d) => {
+    if (cur !== id) return;
     paintHero({ ...d, id });
     paintSummary(d);
     paintTrophies();
-  }).catch((e) => clear(parts.list, failView(e, load)));
+  }).catch((e) => { if (cur === id) clear(parts.list, failView(e, load)); });
   if (details.has(id)) paintTrophies();
   load();
   paintJob();

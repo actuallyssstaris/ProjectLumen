@@ -186,7 +186,7 @@ function gamePage(id) {
       const d = await get(`/cheats/${enc(id)}` + (version ? '?version=' + enc(version) : ''));
       if (!box.isConnected && box.dataset.sig) return;
       head.querySelector('.h1').textContent = d.name;
-      prependPlatform(clear(head.querySelector('.lead'), d.title_id), known && known.platform);
+      prependPlatform(clear(head.querySelector('.lead'), d.title_id), d.platform || (known && known.platform));
       if (sum.firstChild.classList.contains('none') && d.icon) sum.firstChild.replaceWith(thumb(d.icon, 'pad', 'lg'));
       clear(sum.querySelector('.tx'), h('p', { class: 'big mono', text: String(d.count) }),
         h('p', { class: 'muted', text: t('cheats.for_version', { n: d.count, version: d.version }) + (d.installed_version ? ' · ' + t('cheats.installed_version', { version: d.installed_version }) : '') }));

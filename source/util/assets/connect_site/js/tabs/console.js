@@ -244,7 +244,8 @@ function mainPage(c) {
       h('div', null,
         ordered(1, section(c.game ? t('console.now_playing') : t('console.games'), c.game ? gameCard(c.game) : null, h('div', { class: 'list' }, appsRow(), trophiesRow(), cheatsRow(), memdbgRow(), savesRow()))),
         /* Themes: its own row first; the Shell Menu's themes row stays in the Shell Menu tab */
-        sm(3, t('console.customize'), ['home', 'system_look'], { head: h('div', { class: 'list' }, themesRow()), pick: (r) => r.target !== 'themes' })),
+        ordered(3, section(t('console.customize'), h('div', { class: 'list' }, themesRow()),
+          ['home', 'system_look'].some(cachedPage) ? smRows(['home', 'system_look'], { pick: (r) => r.target !== 'themes' }) : null))),
       h('div', null,
         ordered(2, section(t('tab.console'), consoleRows())),
         sm(4, t('console.overlay'), ['overlays']),

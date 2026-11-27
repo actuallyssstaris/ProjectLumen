@@ -84,10 +84,10 @@ const btn = (label, ic, onclick, cls = 'outline') => h('button', { class: 'btn s
 const phase = (p) => t('jobs.phase.' + (['start', 'check', 'download', 'verify', 'save', 'run', 'cancel'].includes(p) ? p : 'check'));
 
 // Speed and time left from this task's progress samples (the API reports only the %).
-const rate = { id: -1, t: 0, b: 0 };
-function speed(s, done) {
-  const now = Date.now();
-  if (rate.id !== s.task_id || done < rate.b) Object.assign(rate, { id: s.task_id, t: now, b: done });
+const rate = { key: '', t: 0, b: 0 };
+function speed(s, done, kind) {
+  const now = Date.now(), key = kind + ':' + s.task_id;
+  if (rate.key !== key || done < rate.b) Object.assign(rate, { key, t: now, b: done });
   const sec = (now - rate.t) / 1000, bps = (done - rate.b) / sec;
   if (sec < 1.5 || !(bps > 0) || done >= s.size) return '';
   const left = Math.ceil((s.size - done) / bps);
@@ -107,7 +107,7 @@ function updateBody(s) {
     stop.disabled = s.phase === 'cancel';
     return { ...source, st: 'run', mode: dl ? 'dl' : 'ind', ic: dl ? 'download' : 'refresh', t: dl ? t('jobs.update.downloading') : s.phase === 'cancel' ? t('jobs.update.cancelling') : t('jobs.update.checking'),
       from, to: dl ? s.version : '', sub: phase(s.phase), prog: f,
-      amt: dl && s.size ? t('common.of', { done: fmtBytes(done), total: fmtBytes(s.size) }) : '', rate: s.phase === 'download' && s.size ? speed(s, done) : '', acts: [stop] };
+      amt: dl && s.size ? t('common.of', { done: fmtBytes(done), total: fmtBytes(s.size) }) : '', rate: s.phase === 'download' && s.size ? speed(s, done, 'update') : '', acts: [stop] };
   }
   const check = (cls) => btn(t('jobs.update.check'), 'refresh', () => start('update', 'check'), cls || 'outline');
   if (s.downloaded) return { ...source, st: 'ready', ic: 'restart', t: t('jobs.update.ready'), from, to: s.version, toLabel: t('jobs.update.after_restart'),
@@ -208,7 +208,7 @@ function launcherBody(s) {
     return { ...source, st: 'run', mode: dl ? 'dl' : 'ind', ic: dl ? 'download' : 'refresh',
       t: dl ? t('jobs.launcher.downloading') : s.phase === 'run' ? t('jobs.launcher.running') : s.phase === 'cancel' ? t('jobs.launcher.cancelling') : t('jobs.launcher.preparing'),
       from, to: dl ? s.version : '', sub: phase(s.phase), prog: f,
-      amt: dl && s.size ? t('common.of', { done: fmtBytes(done), total: fmtBytes(s.size) }) : '', rate: s.phase === 'download' && s.size ? speed(s, done) : '', acts: [stop] };
+      amt: dl && s.size ? t('common.of', { done: fmtBytes(done), total: fmtBytes(s.size) }) : '', rate: s.phase === 'download' && s.size ? speed(s, done, 'launcher') : '', acts: [stop] };
   }
   const installed = !!s.installed;
   const install = (cls) => btn(installed ? t('jobs.launcher.run_again') : t('jobs.launcher.install'), 'download', installLauncher, cls || 'primary');
