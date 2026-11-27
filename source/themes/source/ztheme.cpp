@@ -50,6 +50,26 @@ struct Block {
   bool found() const { return from != std::string_view::npos; }
 };
 
+/* The first `};` after `open` that is not inside a quoted value. */
+size_t block_end(std::string_view src, size_t open) {
+  char quote = 0;
+  for (size_t at = open; at + 1 < src.size(); ++at) {
+    const char c = src[at];
+    if (quote) {
+      if (c == quote)
+        quote = 0;
+      continue;
+    }
+    if (c == '\'' || c == '"') {
+      quote = c;
+      continue;
+    }
+    if (c == '}' && src[at + 1] == ';')
+      return at;
+  }
+  return std::string_view::npos;
+}
+
 /* From the first `{` after `head` to the first `};` after it (Zhi's
    find_block). `start` lets TOKENS be looked for after THEME only. */
 Block find_block(std::string_view src, std::string_view head, size_t start = 0) {
@@ -59,7 +79,7 @@ Block find_block(std::string_view src, std::string_view head, size_t start = 0) 
     return b;
   const size_t open = src.find('{', at);
   const size_t end =
-      open == std::string_view::npos ? open : src.find("};", open);
+      open == std::string_view::npos ? open : block_end(src, open);
   if (end == std::string_view::npos)
     return b;
   b.from = open + 1;

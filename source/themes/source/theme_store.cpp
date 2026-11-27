@@ -272,7 +272,8 @@ bool Create(const std::string &root, const std::string &name,
             const std::string &from, std::string *error) {
   if (!ValidThemeName(name))
     return fail(error, "not a valid theme name");
-  if (access(theme_file(root, name).c_str(), F_OK) == 0)
+  if (access(theme_file(root, name).c_str(), F_OK) == 0 ||
+      access((root + "/" + name).c_str(), F_OK) == 0)
     return fail(error, "exists");
   Theme theme;
   if (!from.empty()) {
@@ -314,6 +315,17 @@ bool Rename(const std::string &root, const std::string &from,
       rename((root + "/" + from).c_str(), (root + "/" + to).c_str()) != 0)
     return fail(error, "cannot rename the theme's folder");
   theme.name = to; /* themeName follows the file name */
+  const std::string old_prefix = "/data/AniketosHEN/themes/" + from + "/";
+  for (Entry &entry : theme.values) {
+    const Field *field = FindField(entry.key);
+    if (!field || field->type != Type::File)
+      continue;
+    const std::string text = Internal::Unquote(entry.raw);
+    if (!text.starts_with(old_prefix))
+      continue;
+    entry.raw = Quote("/data/AniketosHEN/themes/" + to + "/" +
+                      text.substr(old_prefix.size()));
+  }
   if (!Write(root, theme, error)) {
     rename((root + "/" + to).c_str(), (root + "/" + from).c_str());
     return false;
@@ -397,6 +409,11 @@ std::string ResolveFile(const std::string &root, const std::string &data_root,
   const std::string folder = Internal::MediaFolder(kind, text);
   if (folder.empty())
     return {};
+  if (folder.starts_with("themes/")) {
+    const std::string_view rest = std::string_view(folder).substr(7);
+    if (rest.substr(0, rest.find('/')) != name)
+      return {};
+  }
   const std::string dir = data_root + "/" + folder;
   const std::string path = data_root + "/" + text.substr(kDataView.size());
   return inside(path, dir) ? path : std::string();
@@ -487,10 +504,23 @@ ImportReport ImportZhiThemes(const std::string &root, const std::string &data_ro
         report.notes.push_back(name + ": " + entry.key + " named a file it cannot use; left empty");
         continue;
       }
-      const std::string target = dir + "/" + bare;
-      if (access(target.c_str(), F_OK) == 0 || copy_file(root, source, target)) {
+      std::string file_name = bare;
+      std::string target = dir + "/" + file_name;
+      for (int n = 2; access(target.c_str(), F_OK) == 0; ++n) {
+        const size_t dot = bare.rfind('.');
+        const std::string stem = dot == std::string::npos ? bare : bare.substr(0, dot);
+        const std::string ext = dot == std::string::npos ? std::string() : bare.substr(dot);
+        file_name = stem + "-" + std::to_string(n) + ext;
+        target = dir + "/" + file_name;
+      }
+      if (!ValidAssetName(file_name)) {
+        entry.raw = "''";
+        report.notes.push_back(name + ": " + entry.key + " has no room for its file; left empty");
+        continue;
+      }
+      if (copy_file(root, source, target)) {
         ++report.files;
-        entry.raw = "'" + bare + "'";
+        entry.raw = "'" + file_name + "'";
       } else {
         ++report.failed;
         entry.raw = "''";

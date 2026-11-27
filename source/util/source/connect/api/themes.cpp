@@ -645,6 +645,40 @@ std::string read_small(const std::string &path, size_t max) {
   return text;
 }
 
+std::string raw_value(const std::string &text, const std::string &key) {
+  const auto ident = [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+           (c >= '0' && c <= '9') || c == '_';
+  };
+  for (size_t at = text.find(key); at != std::string::npos;
+       at = text.find(key, at + key.size())) {
+    if (at > 0 && ident(text[at - 1]))
+      continue;
+    size_t p = at + key.size();
+    while (p < text.size() && (text[p] == ' ' || text[p] == '\t'))
+      ++p;
+    if (p >= text.size() || text[p] != ':')
+      continue;
+    ++p;
+    while (p < text.size() && (text[p] == ' ' || text[p] == '\t'))
+      ++p;
+    if (p < text.size() && text[p] == '\'') {
+      const size_t close = text.find('\'', p + 1);
+      if (close != std::string::npos)
+        return text.substr(p, close - p + 1);
+      continue;
+    }
+    size_t e = p;
+    while (e < text.size() && text[e] != ',' && text[e] != '\n' && text[e] != '}')
+      ++e;
+    while (e > p && (text[e - 1] == ' ' || text[e - 1] == '\t' || text[e - 1] == '\r'))
+      --e;
+    if (e > p)
+      return text.substr(p, e - p);
+  }
+  return {};
+}
+
 /* POST /themes/import?name=: a .ztheme text or a pack (.zip, "PK\3\4"). */
 void import_theme(Request &req, Response &res) {
   const uint64_t size = static_cast<uint64_t>(req.content_length);
@@ -743,12 +777,19 @@ void import_theme(Request &req, Response &res) {
   AkThemes::ParseReport old_report;
   std::string ignored;
   const bool had_old = there && AkThemes::Store::Read(kRoot, name, &old, &old_report, &ignored);
+  const std::string salvage = there && !had_old ? read_small(theme_path(name), AkThemes::kMaxThemeFile) : std::string();
   for (const Field &f : AkThemes::Fields()) {
     if (!(f.flags & AkThemes::kPersonal))
       continue;
     theme.Reset(f.key);
-    if (const std::string *raw = had_old ? old.Raw(f.key) : nullptr)
+    const std::string *raw = had_old ? old.Raw(f.key) : nullptr;
+    if (raw) {
       theme.Set(f.key, *raw, &ignored);
+    } else if (!salvage.empty()) {
+      const std::string found = raw_value(salvage, f.key);
+      if (!found.empty())
+        theme.Set(f.key, found, &ignored);
+    }
   }
   theme.name = name;
   if (!AkThemes::Store::Write(kRoot, theme, &error)) {
@@ -759,10 +800,26 @@ void import_theme(Request &req, Response &res) {
   for (const th::Unpacked::Asset &a : pack.assets) {
     const std::string dir = AkThemes::Store::AssetDir(kRoot, name, a.kind->asset);
     const std::string from = slot.dir + "/assets/" + a.kind->name + "/" + a.file;
-    if (!dir.empty() && make_folders(dir) && rename(from.c_str(), (dir + "/" + a.file).c_str()) == 0)
-      ++files;
-    else
+    if (dir.empty() || !AkThemes::ValidAssetName(a.file) || !make_folders(dir)) {
       ++failed;
+      continue;
+    }
+    const std::string target = dir + "/" + a.file;
+    std::string keep;
+    if (access(target.c_str(), F_OK) == 0) {
+      keep = std::string(kRoot) + "/.backup/" + name + "/" + a.kind->name;
+      if (!make_folders(keep) || rename(target.c_str(), (keep + "/" + a.file).c_str()) != 0) {
+        ++failed;
+        continue;
+      }
+    }
+    if (rename(from.c_str(), target.c_str()) == 0) {
+      ++files;
+    } else {
+      if (!keep.empty())
+        (void)rename((keep + "/" + a.file).c_str(), target.c_str());
+      ++failed;
+    }
   }
   const bool reloaded = there && AkThemes::Store::ActiveName(kRoot) == name && bridge_reload();
   changed("themes");
