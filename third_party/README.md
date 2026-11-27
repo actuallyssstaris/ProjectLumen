@@ -13,7 +13,7 @@ component.
 | [`cheat_support/`](cheat_support/) | Vendored source | `aes.c` + `mc4/aes.h` (tiny-AES-c), `base64.c` + `mc4/base64.h` (hostap), `miniz.*`, `sha256.*` (Brad Conte), used by the cheat parsers; `base64.c` and `sha256.c` also by the unpacker's update check | Unlicense, BSD-3-Clause, MIT, public domain |
 | [`cjson/`](cjson/) | Vendored source, cJSON 1.7.17 (`onion_cjson.hpp` is the project's own wrapper) | JSON parsing and serialization | MIT |
 | [`keystone/`](keystone/) | Headers + prebuilt archive | ShnExt cheat assembly; see [its README](keystone/README.md) | GPL-2.0 + FOSS License Exception |
-| [`kstuff-lite/`](kstuff-lite/) | Git submodule (commit `aaf921e`) | Produces the embedded `kstuff.elf` | payload unlicensed; loader GPL-3.0-or-later |
+| [`kstuff-lite/`](kstuff-lite/) | Pinned upstream release `v1.11` (Git submodule kept as a source fallback) | the embedded `kstuff.elf` | payload unlicensed; loader GPL-3.0-or-later |
 | [`licenses/`](licenses/) | License texts | the texts THIRD_PARTY_LICENSES.md points to | — |
 | [`msf_gif/`](msf_gif/) | Vendored header, msf_gif 2.4 | Animated GIF encoding for avatar fitting | MIT or public domain |
 | [`qrcodegen/`](qrcodegen/) | Vendored source, QR Code generator 1.8.0 (C), unmodified | QR code of the address on the Toolbox page Connect from PC & Phone | MIT |
@@ -43,7 +43,9 @@ review.
 
 - `shadowmountplus.elf` — ShadowMountPlus 1.7beta11 (GPL-3.0), downloaded and
   SHA-256 checked by `scripts/sync_dependencies.sh`, embedded unmodified.
-- `kstuff.elf` — built from the `kstuff-lite` submodule (or its pinned cache).
+- `kstuff.elf` — kstuff-lite `v1.11`, downloaded from its GitHub release and
+  SHA-256 checked by `scripts/sync_dependencies.sh`, embedded unmodified (the
+  submodule is only a fallback build).
 - libcurl 8.18.0, OpenSSL 3.5.2, libpsl 0.21.5, zstd 1.5.6, zlib 1.3.2 and
   the Mozilla CA bundle `ca-bundle.crt`, from the PS5 payload SDK's pacbrew
   packages in `$PS5_PAYLOAD_SDK/target/user/homebrew`, statically linked into
