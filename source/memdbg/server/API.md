@@ -23,6 +23,7 @@ below is checked by `server/tests/test_api.cpp`.
 | status | when |
 |---|---|
 | 400 | bad JSON, a missing or malformed field, `session` missing |
+| 403 | attach asked for a process that is not the running game |
 | 404 | unknown session, process, table entry or path |
 | 405 | known path, wrong method (with an `Allow` header) |
 | 409 | wrong moment: a job is running, nothing to undo, no first scan yet, pointer leads nowhere, no room for a dump |
@@ -55,12 +56,12 @@ GET /api/v1/info
 -> {"version":1,"attached":false,"sessions":[]}
 -> {"version":1,"attached":true,"pid":42,"sessions":[{"session":"s1-5f3a9c01","pid":42,"name":"eboot.bin","titleId":"PPSA01234"}]}
 
-GET /api/v1/processes                       (games first)
--> [{"pid":42,"name":"eboot.bin","titleId":"PPSA01234"},{"pid":10,"name":"SceShellUI","titleId":""}]
+GET /api/v1/processes                       (the running game only)
+-> [{"pid":42,"name":"eboot.bin","titleId":"PPSA01234"}]
 
 POST /api/v1/attach  {"pid":42}
 -> {"session":"s1-5f3a9c01","pid":42,"name":"eboot.bin","titleId":"PPSA01234"}
-   404 no such process / 500 cannot open the process / 429 too many sessions: detach one first
+   403 not the running game / 404 no such process / 500 cannot open the process / 429 too many sessions: detach one first
 
 POST /api/v1/detach  {"session":"s1-5f3a9c01"}
 -> {"detached":true}                        (cancels the session's running job)

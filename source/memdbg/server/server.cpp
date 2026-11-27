@@ -480,6 +480,14 @@ struct Server::Impl {
     std::vector<ProcessInfo> list = processes.list();
     std::stable_partition(list.begin(), list.end(),
                           [](const ProcessInfo &process) { return !process.title_id.empty(); });
+    if (options.running_title) {
+      const std::string running = options.running_title();
+      list.erase(std::remove_if(list.begin(), list.end(),
+                                [&running](const ProcessInfo &process) {
+                                  return running.empty() || process.title_id != running;
+                                }),
+                 list.end());
+    }
     Value out = Value::array();
     for (const ProcessInfo &process : list)
       out.push(Value::object()
@@ -502,6 +510,11 @@ struct Server::Impl {
         known = true;
       }
     if (!known) return http::error_response(404, "no such process");
+    if (options.running_title) {
+      const std::string running = options.running_title();
+      if (running.empty() || session->process.title_id != running)
+        return http::error_response(403, "only the running game can be attached");
+    }
     {
       std::lock_guard<std::mutex> lock(mutex);
       if (sessions.size() >= options.max_sessions)

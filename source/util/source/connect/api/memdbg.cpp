@@ -43,6 +43,7 @@ memdbg::Server &engine() {
     server.dump_dir = kDumpDir;
     /* one line when a scan, search or dump starts and one when it ends: ties an incident to an operation */
     server.log = [](const std::string &line) { LOG_INFO("[memdbg] %s", line.c_str()); };
+    server.running_title = [] { return web::api::running_title(); };
     made->server = std::make_unique<memdbg::Server>(*made->processes, *made->backend, server);
     LOG_INFO("[memdbg] started (spill %s)", kSpillDir);
   });

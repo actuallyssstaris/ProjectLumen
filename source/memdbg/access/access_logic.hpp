@@ -429,8 +429,12 @@ inline std::string title_id_from_app_info(const uint8_t *info) {
 }
 
 /* System apps carry NPXS ids; everything else with a title id is a game or homebrew. */
+inline bool is_game_title(const std::string &title_id) {
+  return !title_id.empty() && title_id.compare(0, 4, "NPXS") != 0;
+}
+
 inline bool is_game(const ProcessInfo &process) {
-  return !process.title_id.empty() && process.title_id.compare(0, 4, "NPXS") != 0;
+  return is_game_title(process.title_id);
 }
 
 inline void games_first(std::vector<ProcessInfo> &processes) {

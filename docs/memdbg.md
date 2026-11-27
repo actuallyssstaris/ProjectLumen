@@ -50,7 +50,7 @@ Every reply is in the site's envelope: `{"data": ...}`, or HTTP 4xx/5xx with
 field and status, is `source/memdbg/server/API.md` (written without the `/memdbg` part of the path).
 
 - `GET /api/v1/memdbg/info` -> `{version, pid?, attached}`
-- `GET /api/v1/memdbg/processes` -> `[{pid, name, titleId}]` (games first)
+- `GET /api/v1/memdbg/processes` -> `[{pid, name, titleId}]` (the running game only)
 - `POST /api/v1/memdbg/attach {pid}` -> `{session, pid, name, titleId}`; `POST /api/v1/memdbg/detach {session}`
 - `GET /api/v1/memdbg/regions?session=` -> `[{start, end, size, protection: "rw-", graphics, name}]`
 - Scan (one scan per session at a time, runs in the background):

@@ -290,15 +290,18 @@ public:
       uint8_t app_info[kAppInfoBytes] = {};
       if (sceKernelGetAppInfo(process.ki_pid, app_info) == 0)
         info.title_id = title_id_from_app_info(app_info);
+      if (!is_game(info)) continue;
       out.push_back(std::move(info));
     }
-    games_first(out);
     return out;
   }
 
   std::unique_ptr<MemoryAccess> open(int pid) override {
     timeval start{};
     if (pid <= 0 || !process_start(pid, &start)) return nullptr;
+    uint8_t app_info[kAppInfoBytes] = {};
+    if (sceKernelGetAppInfo(pid, app_info) != 0) return nullptr;
+    if (!is_game_title(title_id_from_app_info(app_info))) return nullptr;
     const Backend backend = backend_for_firmware(kernel_get_fw_version());
     onion_proc_dmap_ctx context{};
     if (backend == Backend::Dmap) {

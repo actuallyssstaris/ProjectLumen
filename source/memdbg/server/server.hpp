@@ -28,6 +28,9 @@ struct ServerOptions {
    * looks, hits, time), for the host's log: an incident can then be tied to an operation. May be
    * called from a job's thread. Empty: nothing is logged. */
   std::function<void(const std::string &)> log;
+  /* The running game or app: its title id, "" when none. When set, only that process is listed and
+   * attach refuses every other one. */
+  std::function<std::string()> running_title;
 };
 
 class Server {

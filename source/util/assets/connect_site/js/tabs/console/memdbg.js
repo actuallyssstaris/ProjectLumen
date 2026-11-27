@@ -369,7 +369,7 @@ function procSheet() {
   const opt = (value, lead, label, sub) => h('button', { class: 'row tap', type: 'button', role: 'radio', 'aria-checked': String(value === cur), autofocus: value === cur || null, onclick: () => closeFn(value) },
     lead, h('span', { class: 'tx' }, h('span', { class: 't' }, label), h('span', { class: 's', text: sub })), icon('check', 'i chk'));
   const list = h('div', { class: 'list opts', role: 'radiogroup' },
-    state.procs.map((p) => opt(String(p.pid), procArt(p), procName(p), [p.titleId && p.name, t('memdbg.attach.pid', { pid: p.pid })].filter(Boolean).join(' · '))),
+    state.procs.filter(isGame).map((p) => opt(String(p.pid), procArt(p), procName(p), [p.titleId && p.name, t('memdbg.attach.pid', { pid: p.pid })].filter(Boolean).join(' · '))),
     state.session ? opt('detach', h('span', { class: 'art thumb none' }, icon('plug')), t('memdbg.attach.detach'), t('memdbg.attach.detach.sub')) : null);
   return openSheet({ title: t('memdbg.attach.choose'), text: t('memdbg.attach.choose.text'), body: list, onOpen: (c) => { closeFn = c; } });
 }
