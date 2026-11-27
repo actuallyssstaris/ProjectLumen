@@ -53,10 +53,16 @@ DIR *open_child(const std::string &path, const struct stat &st, Err *err) {
 }
 
 void measure_at(const std::string &path, dev_t dev, uint64_t *bytes, uint64_t *entries,
-                uint64_t max, int depth, const std::atomic<bool> *cancel) {
+                uint64_t max, int depth, const std::atomic<bool> *cancel,
+                bool skip_parts) {
   struct stat st {};
   if (*entries >= max || (cancel && cancel->load()) || lstat(path.c_str(), &st) != 0)
     return;
+  if (skip_parts) {
+    const size_t n = std::strlen(rules::kPart);
+    if (path.size() > n && path.compare(path.size() - n, n, rules::kPart) == 0)
+      return;
+  }
   ++*entries;
   if (S_ISREG(st.st_mode))
     *bytes += static_cast<uint64_t>(st.st_size);
@@ -68,7 +74,8 @@ void measure_at(const std::string &path, dev_t dev, uint64_t *bytes, uint64_t *e
     return;
   while (const dirent *c = readdir(d))
     if (!dot(c->d_name))
-      measure_at(join(path, c->d_name), dev, bytes, entries, max, depth + 1, cancel);
+      measure_at(join(path, c->d_name), dev, bytes, entries, max, depth + 1, cancel,
+                 skip_parts);
   closedir(d);
 }
 
@@ -314,8 +321,8 @@ bool holds(const std::string &src_real, const std::string &dir_real) {
 }
 
 void measure(const std::string &path, dev_t dev, uint64_t *bytes, uint64_t *entries,
-             uint64_t max, const std::atomic<bool> *cancel) {
-  measure_at(path, dev, bytes, entries, max, 0, cancel);
+             uint64_t max, const std::atomic<bool> *cancel, bool skip_parts) {
+  measure_at(path, dev, bytes, entries, max, 0, cancel, skip_parts);
 }
 
 Err copy_tree(Walk &w, const std::string &src, const std::string &dst_dir,

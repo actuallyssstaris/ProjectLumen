@@ -162,10 +162,12 @@ Err add(Writer &z, const std::string &path, const std::string &entry, int depth)
       return from_errno(in.err);
     return ok ? Err::None : zip_err(z.out);
   }
-  if (!S_ISDIR(st.st_mode) || st.st_dev != w.dev || depth >= kMaxDepth) {
+  if (!S_ISDIR(st.st_mode) || st.st_dev != w.dev) {
     ++w.skipped; /* links, devices, another drive mounted below */
     return Err::None;
   }
+  if (depth >= kMaxDepth)
+    return Err::BadPath;
   if (!mz_zip_writer_add_mem(&z.zip, (entry + "/").c_str(), nullptr, 0, MZ_NO_COMPRESSION))
     return zip_err(z.out);
   if (!same_folder(path, &st))
@@ -281,8 +283,13 @@ Err place(tree::Walk &w, Reader &r, mz_uint index, const std::string &top,
       close(out.fd);
       if (out.stop)
         return Err::Io;
-      if (out.err)
-        return from_errno(out.err == EFBIG ? EIO : out.err);
+      if (out.err) {
+        if (out.err == EFBIG) {
+          *why = "bad_zip";
+          return Err::BadPath;
+        }
+        return from_errno(out.err);
+      }
       if (!ok) { /* CRC or size mismatch, broken data */
         *why = "bad_zip";
         return Err::BadPath;

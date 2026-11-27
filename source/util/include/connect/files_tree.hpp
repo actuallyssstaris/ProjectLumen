@@ -57,7 +57,8 @@ struct Walk {
 /* Bytes of regular files and entries under @path on @dev (stops at @max
    entries, or when @cancel turns true). */
 void measure(const std::string &path, dev_t dev, uint64_t *bytes, uint64_t *entries,
-             uint64_t max, const std::atomic<bool> *cancel = nullptr);
+             uint64_t max, const std::atomic<bool> *cancel = nullptr,
+             bool skip_parts = false);
 /* @src into folder @dst_dir (lstat @dst_st) as @name, never over anything.
    Links, devices, other filesystems and folders this job made are skipped
    (counted), never followed. */

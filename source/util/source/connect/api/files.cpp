@@ -888,7 +888,8 @@ void *job_thread(void *) {
     struct stat st {};
     uint64_t bytes = 0, entries = 0;
     if (lstat(p.c_str(), &st) == 0)
-      tree::measure(p, st.st_dev, &bytes, &entries, kMaxMeasured, &job.cancel);
+      tree::measure(p, st.st_dev, &bytes, &entries, kMaxMeasured, &job.cancel,
+                    kind == "zip");
     if (kind == "unzip") { /* what comes out of it */
       files_zip::Plan plan;
       (void)files_zip::plan_file(p, &plan);
