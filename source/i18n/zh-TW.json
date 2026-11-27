@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "儲存中",
     "launcher.phase.run": "正在啟動安裝程式",
     "launcher.error.launch": "無法啟動安裝程式",
+    "launcher.failed": "啟動器安裝失敗",
+    "launcher.ok.sub": "可以在工具箱中重新執行安裝。",
     "hen_update.card.loading": "正在讀取更新狀態…",
     "hen_update.card.checking": "正在檢查更新",
     "hen_update.card.downloading": "正在下載更新",

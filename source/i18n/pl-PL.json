@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Zapisywanie",
     "launcher.phase.run": "Uruchamianie instalatora",
     "launcher.error.launch": "Nie udało się uruchomić instalatora",
+    "launcher.failed": "Instalacja launchera nie powiodła się",
+    "launcher.ok.sub": "Możesz ponownie uruchomić instalację ze Skrzynki narzędziowej.",
     "hen_update.card.loading": "Ładowanie stanu aktualizacji…",
     "hen_update.card.checking": "Sprawdzanie aktualizacji",
     "hen_update.card.downloading": "Pobieranie aktualizacji",

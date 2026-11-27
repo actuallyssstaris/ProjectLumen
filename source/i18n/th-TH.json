@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "กำลังบันทึก",
     "launcher.phase.run": "กำลังเริ่มตัวติดตั้ง",
     "launcher.error.launch": "ไม่สามารถเริ่มตัวติดตั้งได้",
+    "launcher.failed": "การติดตั้งตัวเรียกใช้ล้มเหลว",
+    "launcher.ok.sub": "คุณเรียกใช้ตัวติดตั้งอีกครั้งได้จากกล่องเครื่องมือ",
     "hen_update.card.loading": "กำลังโหลดสถานะการอัปเดต…",
     "hen_update.card.checking": "กำลังตรวจหาการอัปเดต",
     "hen_update.card.downloading": "กำลังดาวน์โหลดการอัปเดต",

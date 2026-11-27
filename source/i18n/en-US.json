@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Saving",
     "launcher.phase.run": "Starting the setup",
     "launcher.error.launch": "The setup could not be started",
+    "launcher.failed": "Launcher setup failed",
+    "launcher.ok.sub": "You can run the setup again from the Toolbox.",
     "hen_update.card.loading": "Loading the update status…",
     "hen_update.card.checking": "Checking for updates",
     "hen_update.card.downloading": "Downloading the update",

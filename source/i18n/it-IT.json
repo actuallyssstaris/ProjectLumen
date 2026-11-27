@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Salvataggio",
     "launcher.phase.run": "Avvio del setup",
     "launcher.error.launch": "Impossibile avviare il setup",
+    "launcher.failed": "Installazione del launcher non riuscita",
+    "launcher.ok.sub": "Puoi avviare di nuovo l'installazione dalla Cassetta degli attrezzi.",
     "hen_update.card.loading": "Caricamento dello stato aggiornamenti…",
     "hen_update.card.checking": "Ricerca aggiornamenti",
     "hen_update.card.downloading": "Download dell'aggiornamento",

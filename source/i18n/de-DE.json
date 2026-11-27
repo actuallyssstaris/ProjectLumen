@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Speichern",
     "launcher.phase.run": "Setup wird gestartet",
     "launcher.error.launch": "Das Setup konnte nicht gestartet werden",
+    "launcher.failed": "Launcher-Einrichtung fehlgeschlagen",
+    "launcher.ok.sub": "Du kannst die Einrichtung erneut über die Toolbox starten.",
     "hen_update.card.loading": "Update-Status wird geladen…",
     "hen_update.card.checking": "Suche nach Updates",
     "hen_update.card.downloading": "Update wird heruntergeladen",

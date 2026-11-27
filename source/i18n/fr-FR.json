@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Enregistrement",
     "launcher.phase.run": "Démarrage de l'installateur",
     "launcher.error.launch": "L'installateur n'a pas pu démarrer",
+    "launcher.failed": "Échec de l'installation du lanceur",
+    "launcher.ok.sub": "Tu peux relancer l'installation depuis la Boîte à outils.",
     "hen_update.card.loading": "Chargement de l'état de mise à jour…",
     "hen_update.card.checking": "Recherche de mises à jour",
     "hen_update.card.downloading": "Téléchargement de la mise à jour",

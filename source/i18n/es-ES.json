@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Guardando",
     "launcher.phase.run": "Iniciando el instalador",
     "launcher.error.launch": "No se pudo iniciar el instalador",
+    "launcher.failed": "Error al instalar el lanzador",
+    "launcher.ok.sub": "Puedes volver a ejecutar la instalación desde la Caja de herramientas.",
     "hen_update.card.loading": "Cargando el estado de actualización…",
     "hen_update.card.checking": "Buscando actualizaciones",
     "hen_update.card.downloading": "Descargando la actualización",

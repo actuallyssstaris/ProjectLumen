@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "الحفظ",
     "launcher.phase.run": "بدء أداة التثبيت",
     "launcher.error.launch": "تعذر بدء أداة التثبيت",
+    "launcher.failed": "فشل إعداد المشغّل",
+    "launcher.ok.sub": "يمكنك تشغيل أداة التثبيت مرة أخرى من صندوق الأدوات.",
     "hen_update.card.loading": "جارٍ تحميل حالة التحديث…",
     "hen_update.card.checking": "جارٍ البحث عن تحديثات",
     "hen_update.card.downloading": "جارٍ تنزيل التحديث",

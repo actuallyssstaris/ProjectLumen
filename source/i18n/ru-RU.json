@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "Сохранение",
     "launcher.phase.run": "Запуск установщика",
     "launcher.error.launch": "Не удалось запустить установщик",
+    "launcher.failed": "Не удалось установить лаунчер",
+    "launcher.ok.sub": "Можно снова запустить установку из «Инструментов».",
     "hen_update.card.loading": "Загрузка состояния обновления…",
     "hen_update.card.checking": "Проверка обновлений",
     "hen_update.card.downloading": "Загрузка обновления",

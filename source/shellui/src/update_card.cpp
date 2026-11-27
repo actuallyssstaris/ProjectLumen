@@ -131,6 +131,18 @@ std::string update_error_text(const std::string &error) {
   return toolbox_i18n::tr("hen_update.error.unknown");
 }
 
+std::string launcher_error_text(const std::string &error) {
+  if (error == "launch")
+    return toolbox_i18n::tr("launcher.error.launch");
+  if (error == "unsupported")
+    return toolbox_i18n::tr("launcher.unsupported");
+  if (error == "no_youtube")
+    return toolbox_i18n::tr("launcher.no_youtube");
+  if (error == "busy")
+    return toolbox_i18n::tr("notify.launcher.busy");
+  return update_error_text(error);
+}
+
 std::string launcher_phase_text(const std::string &phase) {
   if (phase == "download")
     return toolbox_i18n::tr("launcher.phase.download");
@@ -607,6 +619,11 @@ UpdateView update_view(const Status &s) {
     v.note = s.summary;
     return v;
   }
+  if (s.version.empty()) {
+    v.dot = kGrey;
+    v.status = toolbox_i18n::tr("hen_update.card.never");
+    return v;
+  }
   v.dot = kGreen;
   v.status = toolbox_i18n::tr("hen_update.card.up_to_date");
   return v;
@@ -626,7 +643,6 @@ struct LauncherView {
 
 LauncherView launcher_view(const Status &s) {
   LauncherView v;
-  v.last = last_check_text(s);
   if (!s.launcher_known) {
     v.dot = kGrey;
     v.status = toolbox_i18n::tr("launcher.card.loading");
@@ -657,7 +673,7 @@ LauncherView launcher_view(const Status &s) {
     v.status = toolbox_i18n::tr("launcher.failed");
     v.detail = s.launcher_error.empty()
                    ? toolbox_i18n::tr("launcher.install.sub")
-                   : update_error_text(s.launcher_error);
+                   : launcher_error_text(s.launcher_error);
     return v;
   }
   if (!s.launcher_installed.empty()) {

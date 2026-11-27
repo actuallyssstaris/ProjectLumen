@@ -63,6 +63,7 @@ RowClass classify(std::string_view id) {
               "id_connect_pin"}))
     return RowClass::Disconnects;
   if (in(id, {"id_download_cheats", "id_update_check", "id_update_download",
+              "id_launcher_install",
               "id_pldc_install", "id_pldc_add_source", "id_pldc_search",
               "id_pldc_clear_filter", "id_pldc_post_done",
               "id_pldc_post_installed", "id_pin_unlock", "id_pin_set",

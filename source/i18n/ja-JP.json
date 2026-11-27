@@ -1491,6 +1491,8 @@
     "launcher.phase.save": "保存中",
     "launcher.phase.run": "セットアップを起動中",
     "launcher.error.launch": "セットアップを起動できませんでした",
+    "launcher.failed": "ランチャーのセットアップに失敗しました",
+    "launcher.ok.sub": "ツールボックスからセットアップを再実行できます。",
     "hen_update.card.loading": "更新状態を読み込み中…",
     "hen_update.card.checking": "更新を確認中",
     "hen_update.card.downloading": "更新をダウンロード中",
