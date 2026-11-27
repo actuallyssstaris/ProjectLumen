@@ -285,12 +285,16 @@ void theme_owned_rows(Page page, std::vector<Option> &options) {
   case Page::HomeBgVideo:
   case Page::HomeBgImage:
   case Page::HomeBgEffects:
-  case Page::HomeParticles:
   case Page::ShellClock:
   case Page::ShellBackground:
   case Page::ShellOutline:
   case Page::ShellUIPanels:
   case Page::IconColor:
+    options = {info};
+    return;
+  case Page::HomeParticles:
+    if (ThemeLook::Current().particles_folder)
+      return;
     options = {info};
     return;
   case Page::HomeProfile:
@@ -941,8 +945,12 @@ void menu_look_pages(Page page, std::vector<Option> &options) {
         return !drawn_here || panel || apparition_theme();
       case OptionId::MenuOpacity:
         return !drawn_here || panel;
+      case OptionId::MenuTextSize:
+      case OptionId::MenuWidth:
+        return modern_panel_wanted();
       case OptionId::MenuFontWeight:
-        return !drawn_here || g_settings.custom_font_enabled;
+        return !drawn_here || g_settings.custom_font_enabled ||
+               modern_panel_wanted();
       default:
         return false;
       }

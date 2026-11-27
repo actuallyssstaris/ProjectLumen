@@ -1119,18 +1119,24 @@ void on_update_hook(MonoObject *instance) {
     register_layer(instance);
 }
 
-void apply_color(MonoObject *settings, UIColor color, bool enabled) {
+void apply_color(MonoObject *settings, UIColor line, bool line_on,
+                 UIColor glow, bool glow_on) {
   if (!settings || !s_set_focus_image_color || !s_set_line_color)
     return;
+  NullableUIColor area{};
+  if (glow_on) {
+    area.has_value = 1;
+    area.value = glow;
+  }
   NullableUIColor value{};
-  if (enabled) {
+  if (line_on) {
     value.has_value = 1;
-    value.value = color;
+    value.value = line;
   }
   // FocusImageFilterColor tints the visible animated focus asset.  The
   // separate line filter only affects its thin line component, so both must
   // be updated to recolor the complete Home tile outline.
-  s_set_focus_image_color(settings, value);
+  s_set_focus_image_color(settings, area);
   s_set_line_color(settings, value);
 }
 
@@ -1293,13 +1299,13 @@ void Tick() {
     return;
   s_last_frame_ms = now;
   const bool outline = outline_enabled();
-  /* the settings tint the whole frame: the line's colour, so a theme's glow
-     alone goes through the shader tint only */
+  /* the settings tint the whole frame: the line and the area (the glow) that
+     a theme can colour or hide on its own */
   const FocusLook focus = focus_look(outline);
   const bool enabled = focus.line;
   /* a theme's focusCorners reaches the tile layers with or without colour */
   const float radius = focus_radius();
-  const bool colours = enabled || s_last_enabled;
+  const bool colours = enabled || focus.glow || s_last_enabled;
   if (!colours && radius == s_applied_radius)
     return;
   /* no outline is seen while a game has the screen */
@@ -1334,13 +1340,17 @@ void Tick() {
     s_last_config_signature = signature;
   }
   const UIColor color = focus.line_color;
-  /* The layers are written when the setting, the colour (to the byte) or the
-     corner changed or a layer was added, and once a second besides in case
-     anything else wrote them. */
+  const UIColor glow = focus.glow_color;
+  /* The layers are written when the setting, the colour (to the byte), the
+     glow or the corner changed or a layer was added, and once a second
+     besides in case anything else wrote them. */
   uint64_t look = signature;
   for (const uint32_t value :
        {RGBBytes(RGB{color.r, color.g, color.b}),
         static_cast<uint32_t>(std::lround(color.a * 255.0f)),
+        RGBBytes(RGB{glow.r, glow.g, glow.b}),
+        static_cast<uint32_t>(std::lround(glow.a * 255.0f)),
+        focus.glow ? 1u : 0u,
         static_cast<uint32_t>(std::lround(radius * 1000.0f))}) {
     look ^= value;
     look *= 1099511628211ULL;
@@ -1355,7 +1365,7 @@ void Tick() {
     if (layer.tile)
       apply_radius(settings);
     if (colours)
-      apply_color(settings, color, enabled);
+      apply_color(settings, color, enabled, glow, focus.glow);
     return false;
   });
   s_last_enabled = enabled;

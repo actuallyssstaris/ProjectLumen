@@ -38,6 +38,7 @@
 #include "aniketos_theme/shell_background.hpp"
 #include "aniketos_theme/theme_config.hpp"
 #include "aniketos_theme/theme_manager.hpp"
+#include "aniketos_theme/themes/theme_look.hpp"
 #include "aniketos_theme/themes/theme_state.hpp" /* Themes */
 #include "aniketos_themes/ztheme.hpp"              /* Themes */
 #include "aniketos_ui/home_scene.hpp"
