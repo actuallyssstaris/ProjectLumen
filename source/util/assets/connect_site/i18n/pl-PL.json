@@ -2855,6 +2855,7 @@
  "themes.pic.sub": "Okładki i tła dla każdej gry",
  "themes.pic.tiles_off": "Własne kafelki są wyłączone w tym motywie.",
  "themes.pic.upload": "Wyślij ({name})",
+ "themes.pic.full": "Ta gra ma 999 obrazów w tym formacie; najpierw usuń kilka.",
  "themes.pic.use": "Użyj tego obrazu",
  "themes.pic.use_n": "Użyj obrazu {n}",
  "themes.pic.zoom": "Powiększenie",

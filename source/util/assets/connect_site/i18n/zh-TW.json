@@ -2666,6 +2666,7 @@
  "themes.pic.sub": "每款遊戲的封面與背景",
  "themes.pic.tiles_off": "此主題已關閉自訂方塊。",
  "themes.pic.upload": "上傳（{name}）",
+ "themes.pic.full": "這個遊戲已有 999 張此格式的圖片，請先刪除一些。",
  "themes.pic.use": "使用此圖片",
  "themes.pic.use_n": "使用圖片 {n}",
  "themes.pic.zoom": "縮放",

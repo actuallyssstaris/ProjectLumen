@@ -2729,6 +2729,7 @@
  "themes.pic.sub": "Covers and backgrounds per game",
  "themes.pic.tiles_off": "Custom tiles are off in this theme.",
  "themes.pic.upload": "Upload ({name})",
+ "themes.pic.full": "This game has 999 pictures of this format; delete some first.",
  "themes.pic.use": "Use this picture",
  "themes.pic.use_n": "Use picture {n}",
  "themes.pic.zoom": "Zoom",

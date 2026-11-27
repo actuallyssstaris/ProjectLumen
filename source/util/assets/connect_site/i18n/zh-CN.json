@@ -2666,6 +2666,7 @@
  "themes.pic.sub": "每个游戏的封面和背景",
  "themes.pic.tiles_off": "此主题已关闭自定义图块。",
  "themes.pic.upload": "上传（{name}）",
+ "themes.pic.full": "这个游戏已有 999 张此格式的图片，请先删除一些。",
  "themes.pic.use": "使用此图片",
  "themes.pic.use_n": "使用图片 {n}",
  "themes.pic.zoom": "缩放",

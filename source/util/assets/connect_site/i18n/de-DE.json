@@ -2729,6 +2729,7 @@
  "themes.pic.sub": "Cover und Hintergründe je Spiel",
  "themes.pic.tiles_off": "Eigene Kacheln sind in diesem Theme aus.",
  "themes.pic.upload": "Hochladen ({name})",
+ "themes.pic.full": "Dieses Spiel hat 999 Bilder dieses Formats; lösche zuerst einige.",
  "themes.pic.use": "Dieses Bild verwenden",
  "themes.pic.use_n": "Bild {n} verwenden",
  "themes.pic.zoom": "Zoom",

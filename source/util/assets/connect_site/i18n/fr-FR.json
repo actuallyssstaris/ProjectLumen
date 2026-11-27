@@ -2790,6 +2790,7 @@
  "themes.pic.sub": "Jaquettes et fonds par jeu",
  "themes.pic.tiles_off": "Les vignettes personnalisées sont désactivées dans ce thème.",
  "themes.pic.upload": "Envoyer ({name})",
+ "themes.pic.full": "Ce jeu a 999 images de ce format ; supprimez-en d'abord.",
  "themes.pic.use": "Utiliser cette image",
  "themes.pic.use_n": "Utiliser l'image {n}",
  "themes.pic.zoom": "Zoom",

@@ -2790,6 +2790,7 @@
  "themes.pic.sub": "Capas e fundos por jogo",
  "themes.pic.tiles_off": "Blocos personalizados estão desligados neste tema.",
  "themes.pic.upload": "Enviar ({name})",
+ "themes.pic.full": "Este jogo tem 999 imagens deste formato; exclua algumas primeiro.",
  "themes.pic.use": "Usar esta imagem",
  "themes.pic.use_n": "Usar a imagem {n}",
  "themes.pic.zoom": "Zoom",

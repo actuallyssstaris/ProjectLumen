@@ -120,7 +120,9 @@ async function upload(id, fmt) {
     try {
       const blob = await cutter(f, fmt);
       if (!blob) return;
-      const n = nextCoverN(files(), id, fmt), name = `${id}_${fmt}_${n}.${FMT[fmt].ext}`;
+      const n = nextCoverN(files(), id, fmt);
+      if (!n) { toast(t('themes.pic.full'), 'err'); return; }
+      const name = `${id}_${fmt}_${n}.${FMT[fmt].ext}`;
       await sendFile('PUT', '/themes/covers/' + enc(name), new File([blob], name, { type: blob.type }), null, null);
       await loadCovers(true);
       editLayout((L) => chooseCover(L, files(), id, fmt, n));
@@ -313,7 +315,7 @@ function detail(game, status) {
     formats, roleNote,
     h('div', { class: 'zt-pics' }, own, cards,
       h('button', { class: 'zt-pic add', type: 'button', onclick: () => upload(game.id, fmt) }, h('span', { class: 'zt-pthumb ' + shapeCls(fmt) }, icon('upload')),
-        h('span', { class: 'zt-pl', text: t('themes.pic.upload', { name: `${game.id}_${fmt}_${nextCoverN(fs, game.id, fmt)}` }) }))),
+        h('span', { class: 'zt-pl', text: nextCoverN(fs, game.id, fmt) ? t('themes.pic.upload', { name: `${game.id}_${fmt}_${nextCoverN(fs, game.id, fmt)}` }) : t('themes.pic.full') }))),
     h('p', { class: 'hdr', text: 'SteamGridDB' }), sgBox(game, fmt, status),
     HOME_PLAYS_VIDEO && fmt === '16x9' ? [h('p', { class: 'hdr', text: 'motionbgs.com' }), mbgBox(game, status)] : null);
 }

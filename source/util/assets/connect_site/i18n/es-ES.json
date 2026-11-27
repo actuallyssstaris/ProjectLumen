@@ -2790,6 +2790,7 @@
  "themes.pic.sub": "Portadas y fondos por juego",
  "themes.pic.tiles_off": "Los mosaicos propios están desactivados en este tema.",
  "themes.pic.upload": "Subir ({name})",
+ "themes.pic.full": "Este juego tiene 999 imágenes de este formato; elimina algunas primero.",
  "themes.pic.use": "Usar esta imagen",
  "themes.pic.use_n": "Usar la imagen {n}",
  "themes.pic.zoom": "Zoom",

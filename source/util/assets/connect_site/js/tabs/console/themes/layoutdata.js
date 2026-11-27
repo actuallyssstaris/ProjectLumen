@@ -157,11 +157,11 @@ export function coverPics(files, id, fmt) {
   }
   return out.sort((a, b) => a.n - b.n);
 }
-// The next free number for a title/format (Zhi: the highest + 1).
+// The next free number for a title/format (Zhi: the highest + 1); 0 when 999 is in use.
 export function nextCoverN(files, id, fmt) {
   let max = 0;
   for (const f of files) { const m = COVER_RE.exec(f); if (m && m[1] === id && m[2] === fmt) max = Math.max(max, Number(m[3])); }
-  return Math.min(999, max + 1);
+  return max >= 999 ? 0 : max + 1;
 }
 // The chosen number: layout.backgrounds for 16x9, layout.covers[id][fmt] for the others; undefined = not chosen.
 export function coverChoice(layout, id, fmt) {

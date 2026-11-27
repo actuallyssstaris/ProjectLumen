@@ -2790,6 +2790,7 @@
  "themes.pic.sub": "Copertine e sfondi per gioco",
  "themes.pic.tiles_off": "I riquadri personalizzati sono disattivati in questo tema.",
  "themes.pic.upload": "Carica ({name})",
+ "themes.pic.full": "Questo gioco ha 999 immagini di questo formato: eliminane qualcuna prima.",
  "themes.pic.use": "Usa questa immagine",
  "themes.pic.use_n": "Usa l'immagine {n}",
  "themes.pic.zoom": "Zoom",

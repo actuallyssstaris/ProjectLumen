@@ -2666,6 +2666,7 @@
  "themes.pic.sub": "ゲームごとのカバーと背景",
  "themes.pic.tiles_off": "このテーマではカスタムタイルがオフです。",
  "themes.pic.upload": "アップロード（{name}）",
+ "themes.pic.full": "このゲームにはこの形式の画像が999枚あります。先にいくつか削除してください。",
  "themes.pic.use": "この画像を使う",
  "themes.pic.use_n": "画像 {n} を使う",
  "themes.pic.zoom": "ズーム",

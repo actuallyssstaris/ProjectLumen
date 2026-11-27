@@ -2981,6 +2981,7 @@
  "themes.pic.sub": "أغلفة وخلفيات لكل لعبة",
  "themes.pic.tiles_off": "المربعات المخصصة متوقفة في هذه السمة.",
  "themes.pic.upload": "رفع ({name})",
+ "themes.pic.full": "هذه اللعبة لديها 999 صورة بهذا التنسيق؛ احذف بعضها أولاً.",
  "themes.pic.use": "استخدام هذه الصورة",
  "themes.pic.use_n": "استخدام الصورة {n}",
  "themes.pic.zoom": "تكبير",

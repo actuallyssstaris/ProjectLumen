@@ -2666,6 +2666,7 @@
  "themes.pic.sub": "ปกและพื้นหลังของแต่ละเกม",
  "themes.pic.tiles_off": "ไทล์ที่กำหนดเองปิดอยู่ในธีมนี้",
  "themes.pic.upload": "อัปโหลด ({name})",
+ "themes.pic.full": "เกมนี้มีภาพรูปแบบนี้ครบ 999 ภาพแล้ว ลบบางภาพก่อน",
  "themes.pic.use": "ใช้รูปนี้",
  "themes.pic.use_n": "ใช้รูปที่ {n}",
  "themes.pic.zoom": "ซูม",
