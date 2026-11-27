@@ -192,7 +192,16 @@ static void fetch_names(a2dp_session *s, a2dp_inq_dev *devs, int n)
     /* Audio devices first. */
     for (i = 0; i < n; i++) {
         for (j = i + 1; j < n; j++) {
-            if (devs[order[j]].audio_likely && !devs[order[i]].audio_likely) {
+            const a2dp_inq_dev *a = &devs[order[i]], *b = &devs[order[j]];
+            const int ra = bta_dev_rank_class(a->cod), rb = bta_dev_rank_class(b->cod);
+            int better = 0;
+            if (ra != rb) {
+                if (ra < 0) better = rb >= 0;
+                else if (rb >= 0) better = rb < ra;
+            } else if (a->have_rssi && b->have_rssi) {
+                better = b->rssi > a->rssi;
+            }
+            if (better) {
                 int t = order[i];
                 order[i] = order[j];
                 order[j] = t;
@@ -200,8 +209,8 @@ static void fetch_names(a2dp_session *s, a2dp_inq_dev *devs, int n)
         }
     }
 
-    left = n < 6 ? n : 6; /* cap time on console */
-    for (i = 0; i < left && !INQ_ABORTED() && !PAST_DEADLINE(); i++) {
+    left = 0; /* cap time on console */
+    for (i = 0; i < n && left < 6 && !INQ_ABORTED() && !PAST_DEADLINE(); i++) {
         a2dp_inq_dev *d = &devs[order[i]];
         unsigned char p[10];
         long deadline;
@@ -211,6 +220,7 @@ static void fetch_names(a2dp_session *s, a2dp_inq_dev *devs, int n)
         if (d->name[0]) continue;
         /* Only audio devices that would be listed (no TVs) need a name. */
         if (!d->audio_likely || bta_dev_rank_class(d->cod) < 0) continue;
+        ++left;
 
         memcpy(p, d->addr, 6);
         p[6] = 0x01; /* R1 page scan repetition (common default) */

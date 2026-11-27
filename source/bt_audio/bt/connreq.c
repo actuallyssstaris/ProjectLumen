@@ -68,5 +68,5 @@ int bta_dropped_recent(const bta_dropped *d, const unsigned char addr[6], long n
 
 int bta_drop_is_away(int reason)
 {
-    return reason == 0x13;
+    return reason == 0x13 || reason == 0x15;
 }

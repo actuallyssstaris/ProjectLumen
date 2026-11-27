@@ -50,10 +50,11 @@ void bta_dropped_note(bta_dropped *d, const unsigned char addr[6], long now);
 int  bta_dropped_recent(const bta_dropped *d, const unsigned char addr[6], long now, long within_ms);
 
 /* Why the stream link went down -> what the main loop does next.
- * 0x13 (remote user terminated): the headset closed it itself (case, power
- * button), so we stay idle and listen. Everything else, 0x08 supervision
- * timeout above all, is link loss: the normal gentle rejoin runs. Only a
- * Disconnect press on the page holds a headset off. */
+ * 0x13/0x15 (remote user terminated, powered off): the headset closed it
+ * itself (case, power button, switch), so we stay idle and listen.
+ * Everything else, 0x08 supervision timeout above all, is link loss: the
+ * normal gentle rejoin runs. Only a Disconnect press on the page holds a
+ * headset off. */
 int bta_drop_is_away(int reason);
 
 int bta_cod_is_av(unsigned cod);

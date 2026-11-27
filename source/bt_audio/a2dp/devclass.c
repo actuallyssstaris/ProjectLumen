@@ -70,7 +70,7 @@ int bta_dev_rank_class(uint32_t cod)
 int bta_dev_rank(uint32_t cod, const char *name)
 {
     int r = dev_rank(cod, name);
-    if (r > 0 && (!name || !name[0])) return -1;
+    if (r > 1 && (!name || !name[0])) return -1;
     return r;
 }
 

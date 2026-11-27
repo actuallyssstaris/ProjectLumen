@@ -97,6 +97,7 @@ void ctl_clear_link(bta_ctl_t *c, int drop_device)
 void ctl_event_locked(bta_ctl_t *c, const char *line)
 {
     if (!c || !line || !line[0]) return;
+    if (c->event_n && strcmp(c->events[c->event_n - 1], line) == 0) return;
     if (c->event_n >= BTA_EVENT_N) {
         memmove(c->events[0], c->events[1], sizeof c->events[0] * (BTA_EVENT_N - 1));
         c->event_n = BTA_EVENT_N - 1;

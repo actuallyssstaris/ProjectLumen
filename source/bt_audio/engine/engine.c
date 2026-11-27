@@ -2296,10 +2296,10 @@ stream_setup:
 
         if (bta_stop_requested()) { rc = RUN_STOP; break; }
         if (btlink_pump(link, 1) < 0 || !btlink_is_up(link)) {
-            /* 0x13 remote user: buds went in the case or were switched
-             * off, a disconnect, not a reason to page. 0x08 supervision
-             * timeout is the radio link lost (out of range, interference):
-             * the normal rejoin runs, like any other drop. */
+            /* 0x13/0x15 remote user / power off: buds went in the case or
+             * were switched off, a disconnect, not a reason to page. 0x08
+             * supervision timeout is the radio link lost (out of range,
+             * interference): the normal rejoin runs, like any other drop. */
             int dr = btlink_last_disc_reason();
             if (bta_drop_is_away(dr)) {
                 note_event("Headset turned off");
