@@ -1,6 +1,7 @@
 /* /api/v1/payloads: the Toolbox's Payload Manager and Autostart rules
    (R4), applied by util to the same files the Toolbox and the bootstrapper
    use. Payloads are named by identity only, never by path. */
+#include <onion/etahen_plugin.h>
 #include "api_common.hpp"
 #include "connect/api.hpp"
 #include "connect/payload_rules.hpp"
@@ -59,6 +60,7 @@ const char *const kDirs[] = {
     "/mnt/usb3/" ONION_DIST_LEGACY_DIR_NAME "/payloads",
     ONION_DIST_USER_DATA_ROOT "/payloads",
     ONION_DIST_DATA_ROOT "/payloads",
+    ONION_ETAHEN_PAYLOAD_DIRS,
 };
 constexpr const char *kInternal = ONION_DIST_DATA_ROOT "/payloads/";
 
@@ -104,8 +106,9 @@ std::vector<Payload> scan() {
     seen.emplace_back(dst.st_dev, dst.st_ino);
     while (const dirent *entry = readdir(dir)) {
       const size_t n = std::strlen(entry->d_name);
-      if (!onion_elf_name_has_suffix(entry->d_name, n) ||
-          onion_elf_name_stem_n(entry->d_name, n) == 0)
+      const bool elf = onion_elf_name_has_suffix(entry->d_name, n) &&
+                       onion_elf_name_stem_n(entry->d_name, n) > 0;
+      if (!elf && !onion_etahen_plugin_name(entry->d_name))
         continue;
       const std::string path = std::string(directory) + "/" + entry->d_name;
       struct stat st {};

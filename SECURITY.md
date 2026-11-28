@@ -1,17 +1,9 @@
 # Security
 
-Lumen is unofficial PS5 homebrew. There is no warranty.
+Lumen is unofficial PS5 homebrew, with no warranty.
 
-If Lumen crashes, hangs, or a setting is wrong, open a bug report in
-this repository's issue tracker (the "Bug report" template). Include firmware,
-version, how it was loaded, and logs from `/data/lumen/`.
+Bugs go to the issue tracker of [ssstaris/ProjectLumen](https://git.etawen.dev/ssstaris/ProjectLumen/issues). Include firmware, Lumen version, how you loaded it, and the logs in `/data/lumen/`.
 
-Please do not report Lumen problems to the OnionHEN project unless you
-have reproduced them with an OnionHEN build: its maintainers did not ship
-this distribution.
+For a security problem, open the issue as confidential instead of posting it publicly.
 
-To keep a report private (for example a security problem), do not post it
-publicly: send it to the maintainer in a private message on the AniketosHEN
-Discord server, or open an issue in
-[git.etawen.dev/Alex0/AniketosHEN](https://git.etawen.dev/Alex0/AniketosHEN/issues)
-and mark it confidential.
+Don't send Lumen bugs to AniketosHEN, OnionHEN or etaHEN. They didn't ship this build.

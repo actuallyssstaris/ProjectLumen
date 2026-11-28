@@ -86,7 +86,7 @@ std::string BannerPrefix() {
      script paints the same yellow in the notification overlay (the banner's
      text colour is fixed white there). Keep in step with kPrefix in
      psn_shield_js.inc. */
-  return "\xE2\x9A\xA0\xEF\xB8\x8E x5Guard\xE2\x84\xA2";
+  return "\xE2\x9A\xA0\xEF\xB8\x8E Lumen Guard";
 }
 
 static SendById sender() {

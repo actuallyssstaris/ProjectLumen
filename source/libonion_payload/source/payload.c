@@ -5,6 +5,7 @@
 
 #include <onion/payload.h>
 #include <onion/elf_name.h>
+#include <onion/etahen_plugin.h>
 
 #include <elfldr_remote.h>
 #include <onion/log.h>
@@ -212,8 +213,57 @@ static bool read_head(const char *path, unsigned char *head, size_t size) {
   return true;
 }
 
+/* etaHEN .plugin: strip the header, stage the ELF, run it under its title
+ * ID like etaHEN does. */
+static bool load_etahen_plugin(const char *path, const char *base) {
+  size_t size = 0;
+  uint8_t *buf = onion_payload_read_file(path, &size);
+  if (!buf)
+    return false;
+  OnionEtahenPlugin plugin;
+  if (!onion_etahen_plugin_parse(buf, size, &plugin)) {
+    LOG_ERROR("Invalid etaHEN plugin: %s", base);
+    onion_notify(1, "notify.payload.invalid_elf", base);
+    free(buf);
+    return false;
+  }
+  if (onion_payload_running(plugin.title_id)) {
+    LOG_INFO("etaHEN plugin %s is already running", plugin.title_id);
+    free(buf);
+    return true;
+  }
+  if (!elfldr_remote_onion_available()) {
+    LOG_WARN("Private elfldr :%u unavailable; plugin %s not started",
+             ONION_ELFLDR_PORT, plugin.title_id);
+    free(buf);
+    return false;
+  }
+  char stage[256];
+  mkdir(ONION_SYSTEM_TMP_ROOT "/etahen", 0777);
+  snprintf(stage, sizeof(stage), ONION_SYSTEM_TMP_ROOT "/etahen/%s.elf",
+           plugin.title_id);
+  LOG_INFO("etaHEN plugin %s %s v%s", base, plugin.title_id, plugin.version);
+  const pid_t pid = elfldr_remote_onion_write_and_launch_get_pid(
+      stage, plugin.elf, plugin.elf_size);
+  free(buf);
+  char pid_path[256];
+  onion_payload_pid_path(pid_path, sizeof(pid_path), plugin.title_id);
+  onion_payload_write_pid_file(pid_path, pid > 1 ? pid : -1);
+  return pid > 1;
+}
+
 bool onion_payload_load_with_key(const char *path, const char *filename,
                                  const char *requested_key) {
+  {
+    char tmp[256];
+    const char *name = filename && filename[0] ? filename : NULL;
+    if (!name) {
+      snprintf(tmp, sizeof(tmp), "%s", path ? path : "");
+      name = basename(tmp);
+    }
+    if (onion_etahen_plugin_name(name))
+      return load_etahen_plugin(path, name);
+  }
   unsigned char head[4];
   if (!read_head(path, head, sizeof(head)))
     return false;

@@ -166,6 +166,8 @@ void start_worker_threads(pthread_t* app_jailbreak_thr, pthread_t* msg_thr) {
               "not ready");
   }
   pthread_create(msg_thr, nullptr, IPC_loop, nullptr);
+  pthread_t etahen_ipc_thr = nullptr;
+  pthread_create(&etahen_ipc_thr, nullptr, etahen_ipc_loop, nullptr);
   if (!onion::daemon::plugin_ipc::start())
     LOG_ERROR("plugin IPC server failed to start");
   pthread_t ctrl_thr = nullptr;

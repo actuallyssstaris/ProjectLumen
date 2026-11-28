@@ -388,6 +388,13 @@ std::vector<PayloadEntry> shellui_scan_payloads() {
       "/usb2/onionhen/payloads",
       "/usb3/" ONION_DIST_LEGACY_DIR_NAME "/payloads",
       "/usb3/onionhen/payloads",
+      /* etaHEN's folders as ShellUI sees them (<onion/etahen_plugin.h>) */
+      "/user/data/etaHEN/plugins",
+      "/user/data/etaHEN/payloads",
+      "/usb0/etaHEN/plugins",
+      "/usb1/etaHEN/plugins",
+      "/usb2/etaHEN/plugins",
+      "/usb3/etaHEN/plugins",
   };
 
   std::vector<PayloadEntry> list;

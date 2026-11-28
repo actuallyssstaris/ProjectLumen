@@ -428,7 +428,7 @@ bool init_version_string(const OrbisKernelSwVersion& sw) {
   /* XOR ONION_DIST_NAME " " ("Lumen ") with SISTR0_I_SEE_YOU, byte i
      against key byte i % 16. Regenerate when the distribution name changes;
      test_migration.cpp checks this table against ONION_DIST_NAME. */
-  const char enc_ver[] = "\x12\x27\x3a\x3f\x37\x44\x30\x3a\x17\x16\x0b\x65"; /* "Lumen " */
+  const char enc_ver[] = "\x1f\x3c\x3e\x31\x3c\x10"; /* "Lumen " */
   const std::string key = base64_decode(kXorKeyB64);
   auto dev_ver_bytes =
       encrypt_decrypt(reinterpret_cast<const unsigned char*>(enc_ver),

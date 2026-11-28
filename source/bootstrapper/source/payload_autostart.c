@@ -9,6 +9,7 @@
 
 #include <elfldr_remote.h>
 #include <onion/log.h>
+#include <onion/etahen_plugin.h>
 #include <onion/payload.h>
 #include <onion/payload_config.h>
 #include <onion/platform.h>
@@ -56,6 +57,7 @@ static const char *const kPayloadDirectories[] = {
     "/mnt/usb3/" ONION_DIST_LEGACY_DIR_NAME "/payloads",
     ONION_DIST_USER_DATA_ROOT "/payloads",
     ONION_DIST_DATA_ROOT "/payloads",
+    ONION_ETAHEN_PAYLOAD_DIRS,
 };
 
 static void payload_list_destroy(PayloadList *list) {
@@ -105,7 +107,8 @@ static bool payload_list_append(PayloadList *list, const char *path,
 
 static bool is_elf_filename(const char *filename) {
   const char *extension = strrchr(filename, '.');
-  return extension && strcmp(extension, ".elf") == 0;
+  return extension &&
+         (strcmp(extension, ".elf") == 0 || onion_etahen_plugin_name(filename));
 }
 
 static void scan_payload_directory(PayloadList *list, const char *directory,

@@ -48,7 +48,8 @@ static int test_payload_name_reject(void) {
   TEST_ASSERT_TRUE(!is_payload_elf_name(nullptr));
   TEST_ASSERT_TRUE(!is_payload_elf_name(""));
   TEST_ASSERT_TRUE(!is_payload_elf_name("readme.txt"));
-  TEST_ASSERT_TRUE(!is_payload_elf_name("foo.plugin"));
+  TEST_ASSERT_TRUE(is_payload_elf_name("foo.plugin")); /* etaHEN plugin */
+  TEST_ASSERT_TRUE(!is_payload_elf_name(".plugin"));
   TEST_ASSERT_TRUE(!is_payload_elf_name("bar.elf.auto_start"));
   TEST_ASSERT_TRUE(!is_payload_elf_name(".elf"));
   TEST_ASSERT_TRUE(!is_payload_elf_name("."));

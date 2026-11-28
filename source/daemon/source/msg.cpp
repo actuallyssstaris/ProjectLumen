@@ -1,6 +1,7 @@
 /* Copyright (C) 2025 OnionHEN / LightningMods */
 
 #include "daemon_ops.hpp"
+#include <onion/distribution.h>
 #include <onion/platform.h>
 #include <onion/ipc_server.hpp>
 #include <msg.hpp>
@@ -43,6 +44,32 @@ void *IPC_loop(void *args) {
 
 void restart_crit_ipc_server() {
   onion::ipc_server_restart(&g_crit_ipc_opts);
+}
+
+/* etaHEN compatibility: the same commands on etaHEN's socket path, for
+ * homebrew built against etaHEN (Itemzflow and others). Off unless
+ * /data/lumen/etahen_ipc exists: any local app can use these file calls. */
+#define ETAHEN_IPC_SOC "/system_tmp/etaHEN_crit_service"
+#define ETAHEN_IPC_MARKER ONION_DIST_DATA_ROOT "/etahen_ipc"
+
+static std::atomic_bool g_etahen_ipc_running{true};
+static std::atomic<int> g_etahen_ipc_server_fd{-1};
+
+static onion::IpcServerOptions g_etahen_ipc_opts = {
+    ETAHEN_IPC_SOC,
+    handleIPC_adapt,
+    BREW_RETURN_VALUE,
+    true,
+    "etahen",
+    &g_etahen_ipc_running,
+    &g_etahen_ipc_server_fd,
+};
+
+void *etahen_ipc_loop(void *args) {
+  (void)args;
+  if (access(ETAHEN_IPC_MARKER, F_OK) != 0)
+    return nullptr;
+  return onion::ipc_server_loop(&g_etahen_ipc_opts);
 }
 
 bool crit_ipc_is_listening() {

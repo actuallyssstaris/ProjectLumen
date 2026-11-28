@@ -142,7 +142,7 @@ R"JS((function () {
       if (typeof lm[name] !== 'function') return;
       var refused = function () {
         report('signin.native', 'LoginMgr.' + name);
-        var error = new Error('PlayStation Network blocked by x5Guard');
+        var error = new Error('PlayStation Network blocked by Lumen Guard');
         error.code = '0x8041013D';
         return Promise.reject(error);
       };
@@ -284,7 +284,7 @@ R"JS((function () {
       waiting = [];
       gaveUp = true;
       for (var i = 0; i < list.length; i++)
-        try { list[i](new Error('System update blocked by x5Guard')); }
+        try { list[i](new Error('System update blocked by Lumen Guard')); }
         catch (e) {}
     };
     var stop = function (name) {
@@ -296,7 +296,7 @@ R"JS((function () {
           setTimeout(giveUp, 3000);
         }
         return new Promise(function (resolve, reject) {
-          if (gaveUp) reject(new Error('System update blocked by x5Guard'));
+          if (gaveUp) reject(new Error('System update blocked by Lumen Guard'));
           else waiting.push(reject);
         });
       };
@@ -463,7 +463,7 @@ R"JS((function () {
      nested Text in that same yellow; the rest stays as it was. Only in the
      overlay (cfg.overlay), only for a string starting with the prefix. */
   var kSign = '\u26A0\uFE0E ';
-  var kName = 'x5Guard\u2122';
+  var kName = 'Lumen Guard';
   var kPrefix = kSign + kName;
   var kColor = '#FFC83D'; /* the warning emoji's yellow */
   function paintFactory(target, name) {

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <onion/etahen_plugin.h>
 #include <onion/elf_name.h>
 
 #include <cstddef>
@@ -38,8 +39,9 @@ inline bool is_payload_elf_name(const char *name) {
   if (std::strstr(name, ".auto_start") != nullptr)
     return false;
   const std::size_t n = std::strlen(name);
-  return onion_elf_name_has_suffix(name, n) &&
-         onion_elf_name_stem_n(name, n) > 0;
+  return (onion_elf_name_has_suffix(name, n) &&
+          onion_elf_name_stem_n(name, n) > 0) ||
+         onion_etahen_plugin_name(name);
 }
 
 /**

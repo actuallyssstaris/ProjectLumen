@@ -16,6 +16,7 @@ along with this program; see the file COPYING. If not, see
 */
 
 #include "bootstrap_assets.h"
+#include <onion/firmware_profiles.h>
 #include "bootstrap_config.h"
 #include "bootstrap_filesystem.h"
 #include "bootstrap_migration.h"
@@ -134,6 +135,17 @@ int main(void) {
   if (conflict) {
     LOG_ERROR("refusing start: %s already running", conflict);
     bootstrap_notify("notify.boot.conflict", conflict);
+    return 0;
+  }
+
+  const onion_fw_profile *profile = onion_fw_profile_find(config.firmware_version);
+  LOG_INFO("firmware %s: %s, fpkg %s", config.firmware_text,
+           profile ? onion_fw_status_name(profile->status) : "no profile",
+           profile && profile->fpkg ? "yes" : "no");
+  if (profile && profile->status == ONION_FW_INCOMPATIBLE) {
+    LOG_ERROR("refusing start: firmware %s is marked incompatible",
+              config.firmware_text);
+    bootstrap_notify("notify.boot.fw_incompatible", config.firmware_text);
     return 0;
   }
 

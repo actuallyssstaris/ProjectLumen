@@ -4,6 +4,7 @@
 
 #include <onion/payload.h>
 #include <onion/elf_name.h>
+#include <onion/etahen_plugin.h>
 #include <elfldr_remote.h>
 
 #include <stdio.h>
@@ -303,9 +304,38 @@ static int test_load_checks_header_only(void) {
   return 0;
 }
 
+static int test_etahen_plugin_header(void) {
+  unsigned char buf[64] = "etaHEN_PLUGIN\0ABCD12345\0" "1.00\0\x7f" "ELF";
+  OnionEtahenPlugin p;
+  TEST_ASSERT_TRUE(onion_etahen_plugin_parse(buf, sizeof(buf), &p));
+  TEST_ASSERT_STREQ("ABCD12345", p.title_id);
+  TEST_ASSERT_STREQ("1.00", p.version);
+  TEST_ASSERT_TRUE(p.elf == buf + ONION_ETAHEN_PLUGIN_HEADER_SIZE);
+  TEST_ASSERT_TRUE(p.elf_size == sizeof(buf) - ONION_ETAHEN_PLUGIN_HEADER_SIZE);
+
+  unsigned char bad[64];
+  memcpy(bad, buf, sizeof(buf));
+  bad[18] = 'x'; /* title ID: letters then digits */
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_parse(bad, sizeof(bad), &p));
+  memcpy(bad, buf, sizeof(buf));
+  bad[25] = ','; /* version x.xx */
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_parse(bad, sizeof(bad), &p));
+  memcpy(bad, buf, sizeof(buf));
+  bad[29] = 0; /* no ELF after the header */
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_parse(bad, sizeof(bad), &p));
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_parse(buf, 20, &p));
+
+  TEST_ASSERT_TRUE(onion_etahen_plugin_name("trainer.plugin"));
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_name(".plugin"));
+  TEST_ASSERT_TRUE(!onion_etahen_plugin_name("trainer.elf"));
+  return 0;
+}
+
 int test_payload_suite(void) {
   int failures = 0;
   failures += onion_test_run("payload.is_elf", test_is_elf);
+  failures += onion_test_run("payload.etahen_plugin_header",
+                             test_etahen_plugin_header);
   failures += onion_test_run("payload.pid_path", test_pid_path);
   failures += onion_test_run("payload.elf_name_stem", test_elf_name_stem);
   failures += onion_test_run("payload.elf_key_from_name", test_elf_key_from_name);
