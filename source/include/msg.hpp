@@ -101,12 +101,7 @@ enum DaemonCommands : unsigned int {
   // Toolbox > x5Guard > System UI Dumper > Send app dumps: util uploads the
   // saved bundles the team's relay does not have yet, on its own thread.
   BREW_UTIL_SEND_DUMPS = 0x800002Au,
-  // Toolbox > HEN Update Manager > Install Lumen & Y2JB Launcher:
-  // util downloads the setup payload and runs it once.
-  BREW_UTIL_LAUNCHER_INSTALL = 0x800002Bu,
-  BREW_UTIL_LAUNCHER_STATUS = 0x800002Cu,
-  BREW_UTIL_LAUNCHER_CANCEL = 0x800002Du,
-  BREW_UTIL_LAUNCHER_RUN = 0x800002Eu,
+  // 0x800002B to 0x800002E were the old launcher setup. Do not reuse them.
   // Toolbox > System & Hardware > Bluetooth headphones: the state of util's
   // Bluetooth audio engine with its saved and found headsets, and a command
   // for it: {"command": scan|connect|forget|disconnect|reconnect|volume|stop,

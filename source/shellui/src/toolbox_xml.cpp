@@ -861,16 +861,6 @@ constexpr const char* kIconThanks =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_thanks.png";
 constexpr const char* kIconProject =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_project.png";
-constexpr const char* kIconSocialX =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_x.png";
-constexpr const char* kIconSocialYouTube =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_youtube.png";
-constexpr const char* kIconSocialDiscord =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_discord.png";
-constexpr const char* kIconSocialTelegram =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_telegram.png";
-constexpr const char* kIconSocialTikTok =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_tiktok.png";
 constexpr const char* kIconUpdate =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_update.png";
 
@@ -891,9 +881,7 @@ void append_toolbox_pkg_group(ps5ui::Group& g) {
          toolbox_i18n::tr("pkg.installer.sub"))
       .link("id_game_add_content_manager", toolbox_i18n::tr("pkg.add_content"),
             "Addcontent/data/addcontent.xml",
-            toolbox_i18n::tr("pkg.add_content.sub"))
-      .link("id_plugins", toolbox_i18n::tr("plugins.link"), "plugins.xml",
-            toolbox_i18n::tr("plugins.link.sub"), kIconPlugins);
+            toolbox_i18n::tr("pkg.add_content.sub"));
 }
 
 void append_toolbox_game_group(ps5ui::Group& g) {
@@ -1306,9 +1294,6 @@ void append_toolbox_about_group(ps5ui::Group& g) {
 
   g.label("id_about_build", build_line, ps5ui::Style::Center)
       .group(
-          "id_find_me", toolbox_i18n::tr("about.find_me"), append_find_me_rows,
-          toolbox_i18n::tr("about.find_me.sub"), kIconAbout)
-      .group(
           "id_onionhen_credits", toolbox_i18n::tr("about.credits"),
           [](ps5ui::Group& c) {
             const std::string ver =
@@ -1330,7 +1315,7 @@ void append_toolbox_about_group(ps5ui::Group& g) {
                        toolbox_i18n::tr("about.lineage.zhithemes"),
                        ps5ui::Style::Center)
                 .label("id_credit_andriushka",
-                       "\xE2\x98\x85 " ONION_DIST_NAME ": AlexZero & Andriushka.exe",
+                       "\xE2\x98\x85 Based on work by AlexZero & Andriushka.exe",
                        ps5ui::Style::Center)
                 .label("id_about_more", toolbox_i18n::tr("about.more"),
                        ps5ui::Style::Center);
@@ -1411,6 +1396,8 @@ void generate_toolbox_xml(std::string& new_xml) {
       .link("id_payload_manager", toolbox_i18n::tr("payload_center.title"),
             "pldc_center.xml", toolbox_i18n::tr("payload_manager.sub"),
             kIconPlugins)
+      .link("id_plugins", toolbox_i18n::tr("plugins.link"), "plugins.xml",
+            toolbox_i18n::tr("plugins.link.sub"), kIconPlugins)
       .link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
             toolbox_i18n::tr("connect.sub"), kIconNetwork)
       .group(

@@ -29,26 +29,10 @@ static OnPressResult id_cheats_visual_render(OnPressContext &ctx) {
   return OnPressResult::Handled;
 }
 
-/* The rows of "Find me on": show where that is, nothing to save. */
-static OnPressResult find_me(const char *where) {
-  notify("%s", where);
-  return OnPressResult::EarlyReturn;
-}
-
 static const OnPressExactEntry kExact[] = {
     {"id_error_reports", id_error_reports},
     {"id_cheats_visual_menu", id_cheats_visual_menu},
     {"id_cheats_visual_render", id_cheats_visual_render},
-    {"id_find_me_x",
-     +[](OnPressContext &) { return find_me("X: x.com/Alex0_SH"); }},
-    {"id_find_me_youtube",
-     +[](OnPressContext &) { return find_me("YouTube: AlexZero"); }},
-    {"id_find_me_discord",
-     +[](OnPressContext &) { return find_me("Discord: alex0sh"); }},
-    {"id_find_me_telegram",
-     +[](OnPressContext &) { return find_me("Telegram: t.me/missgoodpussy"); }},
-    {"id_find_me_tiktok",
-     +[](OnPressContext &) { return find_me("TikTok: tiktok.com/@mealexzero"); }},
 };
 
 const OnPressExactEntry *onpress_aniketos_exact(size_t *count) {

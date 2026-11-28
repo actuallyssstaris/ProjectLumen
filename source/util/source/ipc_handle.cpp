@@ -27,7 +27,6 @@ extern "C" {
 #include "cheats/sync/cheat_sync_service.hpp"
 #include "payload_center/payload_center_service.hpp"
 #include "payload_center/payload_center_install.hpp"
-#include "update/launcher_service.hpp"
 #include "update/update_service.hpp"
 #include "web_tile_icon.hpp"
 #include "connect_server.hpp"
@@ -154,43 +153,6 @@ std::string make_update_status_json(const onion::update::Status &status) {
                                static_cast<double>(status.checked_at)) ||
       !cJSON_AddBoolToObject(root, "newer", status.newer) ||
       !cJSON_AddBoolToObject(root, "downloaded", status.downloaded)) {
-    cJSON_Delete(root);
-    return {};
-  }
-  return onion_cjson::print_owned(root);
-}
-
-const char *launcher_state_name(onion::launcher::Status::State state) {
-  using State = onion::launcher::Status::State;
-  switch (state) {
-  case State::Running:
-    return "running";
-  case State::Ok:
-    return "ok";
-  case State::Error:
-    return "error";
-  case State::Idle:
-  default:
-    return "idle";
-  }
-}
-
-std::string make_launcher_status_json(const onion::launcher::Status &status) {
-  cJSON *root = cJSON_CreateObject();
-  if (!root ||
-      !cJSON_AddNumberToObject(root, "task_id", status.task_id) ||
-      !cJSON_AddStringToObject(root, "state",
-                               launcher_state_name(status.state)) ||
-      !cJSON_AddStringToObject(root, "phase", status.phase.c_str()) ||
-      !cJSON_AddNumberToObject(root, "progress", status.progress) ||
-      !cJSON_AddStringToObject(root, "error", status.error.c_str()) ||
-      !cJSON_AddStringToObject(root, "version", status.version.c_str()) ||
-      !cJSON_AddStringToObject(root, "installed", status.installed.c_str()) ||
-      !cJSON_AddNumberToObject(root, "size",
-                               static_cast<double>(status.size)) ||
-      !cJSON_AddBoolToObject(root, "youtube", status.youtube) ||
-      !cJSON_AddBoolToObject(root, "supported", status.supported) ||
-      !cJSON_AddBoolToObject(root, "downloaded", status.installed_flag)) {
     cJSON_Delete(root);
     return {};
   }
@@ -578,57 +540,6 @@ void handleIPC(clientArgs *client, std::string &inputStr,
     const bool requested =
         requested_task_id > 0 &&
         onion::update::Service::instance().cancel(
-            static_cast<uint32_t>(requested_task_id));
-    const std::string body = make_state_json(
-        requested ? "cancel_requested" : "cancel_ignored",
-        requested_task_id > 0 ? static_cast<uint32_t>(requested_task_id) : 0);
-    reply(sender_app, body.empty(), body);
-    break;
-  }
-  case BREW_UTIL_LAUNCHER_INSTALL: {
-    using onion::launcher::Service;
-    uint32_t task_id = 0;
-    LOG_INFO("launcher install: starting the job");
-    const auto started = Service::instance().install(&task_id);
-    LOG_INFO("launcher install: result=%d task=%u", static_cast<int>(started),
-             task_id);
-    const std::string body = make_state_json(
-        started == Service::StartResult::Started
-            ? "started"
-            : started == Service::StartResult::AlreadyRunning ? "already_running"
-                                                              : "rejected",
-        task_id);
-    reply(sender_app, started == Service::StartResult::Rejected, body);
-    break;
-  }
-  case BREW_UTIL_LAUNCHER_RUN: {
-    using onion::launcher::Service;
-    uint32_t task_id = 0;
-    LOG_INFO("launcher run: fetching the setup again and starting it");
-    const auto started = Service::instance().run_again(&task_id);
-    LOG_INFO("launcher run: result=%d task=%u", static_cast<int>(started),
-             task_id);
-    const std::string body = make_state_json(
-        started == Service::StartResult::Started
-            ? "started"
-            : started == Service::StartResult::AlreadyRunning ? "already_running"
-                                                              : "rejected",
-        task_id);
-    reply(sender_app, started == Service::StartResult::Rejected, body);
-    break;
-  }
-  case BREW_UTIL_LAUNCHER_STATUS: {
-    const auto status = onion::launcher::Service::instance().status();
-    const std::string body = make_launcher_status_json(status);
-    reply(sender_app, body.empty(), body);
-    break;
-  }
-  case BREW_UTIL_LAUNCHER_CANCEL: {
-    const int requested_task_id =
-        onion_cjson::int_item(my_json.get(), "task_id", 0);
-    const bool requested =
-        requested_task_id > 0 &&
-        onion::launcher::Service::instance().cancel(
             static_cast<uint32_t>(requested_task_id));
     const std::string body = make_state_json(
         requested ? "cancel_requested" : "cancel_ignored",

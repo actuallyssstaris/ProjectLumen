@@ -370,10 +370,10 @@ constexpr Color rgb(uint32_t hex, float alpha = 1.0f) {
 
 constexpr Color kWhite = rgb(0xFFFFFF);
 constexpr Color kInk = rgb(0x1B1D23);
-constexpr Color kGreen = rgb(0x2ECC71);
-constexpr Color kAmber = rgb(0xF5B841);
-constexpr Color kRed = rgb(0xE5484D);
-constexpr Color kGrey = rgb(0x8A8F98);
+constexpr Color kGreen = rgb(0x4ADE80);
+constexpr Color kAmber = rgb(0xFBBF24);
+constexpr Color kRed = rgb(0xFF7A7C);
+constexpr Color kGrey = rgb(0xA8A8B0);
 
 bool retain_widget(MonoObject *object, void *context) {
   if (!object || !mono_gchandle_new)

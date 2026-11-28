@@ -1,4 +1,4 @@
-// Lumen update, launcher setup and cheat download: jobs util runs; progress comes as SSE `update` / `launcher` / `cheats`.
+// Lumen update and cheat download: jobs util runs; progress comes as SSE `update` / `cheats`.
 // One card per job (Toolbox, the Console hero's update button) and a sheet for the Toolbox rows that start them on the TV.
 import { h, icon, clear } from './dom.js';
 import { t, has, fmtBytes, fmtPct, fmtSpan } from '../i18n.js';
@@ -9,7 +9,7 @@ import { toast, toastErr } from './toast.js';
 import { confirmSheet, openSheet } from './sheet.js';
 import { withApproval } from './approve.js';
 
-const state = { update: null, launcher: null, cheats: null };
+const state = { update: null, cheats: null };
 const subs = new Set();
 let poll = 0;
 
@@ -22,7 +22,7 @@ function set(kind, s) {
   const was = state[kind];
   state[kind] = s;
   if (running(was) && s && !running(s) && was.task_id === s.task_id) {
-    if (s.state === 'ok') toast(kind === 'cheats' ? t('jobs.cheats.done') : kind === 'launcher' ? t('jobs.launcher.done') : s.downloaded ? t('jobs.update.downloaded') : s.newer ? t('jobs.update.available', { version: s.version }) : t('jobs.update.latest'), 'ok', 4200);
+    if (s.state === 'ok') toast(kind === 'cheats' ? t('jobs.cheats.done') : s.downloaded ? t('jobs.update.downloaded') : s.newer ? t('jobs.update.available', { version: s.version }) : t('jobs.update.latest'), 'ok', 4200);
     else toast(errText(s), 'err', 4200);
   }
   for (const fn of subs) fn();
@@ -31,19 +31,17 @@ function set(kind, s) {
 
 async function load() {
   try { set('update', await get('/update')); } catch { /* the card shows what it has */ }
-  try { set('launcher', await get('/launcher')); } catch { /* same */ }
   try { set('cheats', await get('/cheats/sync')); } catch { /* same */ }
 }
 
 // Progress comes as SSE; poll only while the event stream is down and a job runs.
 function watch() {
   clearInterval(poll);
-  if (!running(state.update) && !running(state.launcher) && !running(state.cheats)) return;
+  if (!running(state.update) && !running(state.cheats)) return;
   poll = setInterval(() => { if (store.get('conn') !== 'online') load(); }, 1500);
 }
 
 on('update', (d) => set('update', d));
-on('launcher', (d) => set('launcher', d));
 on('cheats', (d) => set('cheats', d));
 on('resync', load);
 let loaded = null;
@@ -52,7 +50,6 @@ const ensure = () => (loaded = loaded || load());
 async function start(kind, what) {
   try {
     if (kind === 'cheats') set('cheats', await post('/cheats/sync'));
-    else if (kind === 'launcher') set('launcher', await withApproval(() => post('/launcher/install')));
     else if (what === 'download') set('update', await withApproval(() => post('/update/download')));
     else set('update', await post('/update/check'));
   } catch (e) {
@@ -63,7 +60,7 @@ async function start(kind, what) {
 async function cancel(kind) {
   const s = state[kind];
   if (!running(s)) return;
-  const path = kind === 'cheats' ? '/cheats/sync/tasks/' : kind === 'launcher' ? '/launcher/tasks/' : '/update/tasks/';
+  const path = kind === 'cheats' ? '/cheats/sync/tasks/' : '/update/tasks/';
   try { set(kind, await del(path + enc(s.task_id))); } catch (e) { toastErr(e); }
 }
 
@@ -190,68 +187,6 @@ function paintUpdate(el, b) {
   setProg(el, b);
 }
 
-// Launcher setup: download the LumenSetup payload, check it, run it once. Needs YouTube and a
-// firmware Y2JB supports; the server reports both, so the card says what is missing.
-const confirmLauncher = () => confirmSheet({ title: t('jobs.launcher.confirm.title'), ok: t('jobs.launcher.install'), danger: true, text: t('jobs.launcher.confirm.text') });
-
-async function installLauncher() { if (await confirmLauncher()) start('launcher'); }
-
-function launcherBody(s) {
-  const source = { eyebrow: t('jobs.launcher.title') };
-  if (!s) return { ...source, st: 'run', mode: 'ind', ic: 'refresh', t: t('jobs.launcher.loading'), sub: t('jobs.launcher.loading.sub'), from: '' };
-  const from = s.installed || '';
-  if (running(s)) {
-    const dl = ['download', 'verify', 'save'].includes(s.phase);
-    const f = dl ? pct(s) : 0, done = (s.size || 0) * f;
-    const stop = btn(t('common.cancel'), 'x', () => cancel('launcher'), 'outline');
-    stop.disabled = s.phase === 'cancel';
-    return { ...source, st: 'run', mode: dl ? 'dl' : 'ind', ic: dl ? 'download' : 'refresh',
-      t: dl ? t('jobs.launcher.downloading') : s.phase === 'run' ? t('jobs.launcher.running') : s.phase === 'cancel' ? t('jobs.launcher.cancelling') : t('jobs.launcher.preparing'),
-      from, to: dl ? s.version : '', sub: phase(s.phase), prog: f,
-      amt: dl && s.size ? t('common.of', { done: fmtBytes(done), total: fmtBytes(s.size) }) : '', rate: s.phase === 'download' && s.size ? speed(s, done, 'launcher') : '', acts: [stop] };
-  }
-  const installed = !!s.installed;
-  const install = (cls) => btn(installed ? t('jobs.launcher.run_again') : t('jobs.launcher.install'), 'download', installLauncher, cls || 'primary');
-  if (!installed) {
-    if (!s.supported) return { ...source, st: 'err', ic: 'alert', t: t('jobs.launcher.unsupported'), from, sub: t('jobs.launcher.unsupported.sub') };
-    if (!s.youtube) return { ...source, st: 'err', ic: 'alert', t: t('jobs.launcher.no_youtube'), from, sub: t('jobs.launcher.no_youtube.sub') };
-  }
-  if (s.state === 'error' && s.error === 'cancelled') return { ...source, st: 'idle', ic: 'x', t: t('jobs.cancelled'), from, sub: t('jobs.cancelled.sub'), acts: [install()] };
-  if (s.state === 'error') return { ...source, st: 'err', ic: 'alert', t: t('jobs.launcher.failed'), from, sub: errText(s), acts: [install()] };
-  if (s.state === 'ok' || installed) return { ...source, st: 'ok', ic: 'check', t: t('jobs.launcher.ok'), from: s.version || from, sub: t('jobs.launcher.ok.sub'), acts: [install('outline')] };
-  return { ...source, st: 'idle', ic: 'sparkles', t: t('jobs.launcher.idle'), from, sub: t('jobs.launcher.idle.sub'), acts: [install()] };
-}
-
-// The orange prompt on the Console tab, only when the console is in Y2JB's firmware range and YouTube is installed.
-export function launcherBanner() {
-  const el = h('button', { class: 'launcher-tip', type: 'button', hidden: true, onclick: openLauncher },
-    icon('sparkles'),
-    h('span', { class: 'tx' }, h('b', { text: t('jobs.launcher.tip') }), h('span', { text: t('jobs.launcher.tip.sub') })),
-    icon('chev', 'i chev'));
-  const paint = () => {
-    if (!el.isConnected && el.dataset.on) { subs.delete(paint); return; }
-    if (el.isConnected) el.dataset.on = '1';
-    const s = state.launcher;
-    el.hidden = !(s && s.supported && s.youtube && !s.installed);
-  };
-  subs.add(paint);
-  paint();
-  ensure();
-  return el;
-}
-
-export function openLauncher() {
-  ensure();
-  openSheet({ title: t('jobs.launcher.title'), body: jobCard('launcher'), dismiss: false, actions: [{ label: t('common.close'), cls: 'outline', value: false }] });
-}
-
-// The HEN update and the launcher in one place: the same cards as their own sheets, stacked.
-function updateCenter() {
-  return h('div', { class: 'ucenter' }, jobCard('update'),
-    h('div', { class: 'usplit' }, h('p', { class: 'k', text: t('jobs.launcher.title') })),
-    jobCard('launcher'));
-}
-
 function cheatsBody(s) {
   if (running(s)) {
     const f = pct(s);
@@ -263,14 +198,14 @@ function cheatsBody(s) {
   return { ic: 'download', t: t('jobs.cheats.title'), sub: t('jobs.cheats.idle'), acts: [go] };
 }
 
-// A live card for `update`, `launcher` or `cheats`.
+// A live card for `update` or `cheats`.
 export function jobCard(kind) {
   const el = h('div', { class: 'up' });
   const paint = () => {
     if (!el.isConnected && el.dataset.on) { subs.delete(paint); return; }
     if (el.isConnected) el.dataset.on = '1';
-    if (kind === 'update' || kind === 'launcher') {
-      paintUpdate(el, kind === 'update' ? updateBody(state.update) : launcherBody(state.launcher));
+    if (kind === 'update') {
+      paintUpdate(el, updateBody(state.update));
       return;
     }
     const b = cheatsBody(state[kind]);
@@ -288,7 +223,7 @@ export function jobCard(kind) {
 }
 
 // Toolbox rows that start these jobs on the TV (they open TV pages there): the web runs them itself.
-export const JOB_ROWS = { id_update_check: ['update', 'check'], id_update_download: ['update', 'download'], id_launcher_install: ['launcher', 'install'], id_download_cheats: ['cheats', 'start'] };
+export const JOB_ROWS = { id_update_check: ['update', 'check'], id_update_download: ['update', 'download'], id_download_cheats: ['cheats', 'start'] };
 
 // Resolves once the job started (true while it still runs), so a caller's spinner can stop.
 export async function runJobRow(id) {
@@ -297,11 +232,10 @@ export async function runJobRow(id) {
   let started = null;
   if (!running(state[kind])) {
     if (kind === 'cheats' && !(await confirmCheats())) return false;
-    if (kind === 'launcher' && !(await confirmLauncher())) return false;
     started = start(kind, what);
   }
-  const body = kind === 'update' ? updateCenter() : jobCard(kind);
-  const title = kind === 'cheats' ? t('jobs.cheats.sheet') : kind === 'launcher' ? t('jobs.launcher.title') : t('jobs.update.center');
+  const body = jobCard(kind);
+  const title = kind === 'cheats' ? t('jobs.cheats.sheet') : t('jobs.update.center');
   openSheet({ title, body, dismiss: false, actions: [{ label: t('common.close'), cls: 'outline', value: false }] });
   await started;
   return running(state[kind]);

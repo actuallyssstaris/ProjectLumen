@@ -229,7 +229,7 @@ static int test_partial_ini_keeps_defaults(void) {
   /* Removed keys are ignored; unspecified keys stay at defaults. */
   TEST_ASSERT_EQ_INT(onion::kStartupOpenNone, out.startup_open_after_load);
   TEST_ASSERT_EQ_INT(77, out.fan_threshold);
-  TEST_ASSERT_TRUE(out.overlay_enabled);
+  TEST_ASSERT_TRUE(!out.overlay_enabled); /* the monitor bar is off */
   TEST_ASSERT_TRUE(out.overlay_background);
   TEST_ASSERT_TRUE(out.app_jailbreak_enabled);
   /* No [payload_center]: written before kstuff/ShadowMountPlus became
@@ -750,10 +750,11 @@ static int test_shell_menu_section_roundtrip(void) {
   TEST_ASSERT_TRUE(!path.empty());
 
   onion::Settings in{};
-  TEST_ASSERT_TRUE(in.home_osd_enabled);     /* home-screen OSD is on */
+  TEST_ASSERT_TRUE(!in.home_osd_enabled);    /* home-screen OSD is off */
   TEST_ASSERT_EQ_INT(5, in.vsh_menu_theme);  /* Apparition skin */
-  TEST_ASSERT_TRUE(in.vsh_global_theme_enabled);
-  in.home_osd_enabled = false;
+  TEST_ASSERT_TRUE(!in.vsh_global_theme_enabled); /* no theme until one is picked */
+  TEST_ASSERT_TRUE(in.x5guard_dns);          /* built-in DNS is on */
+  in.home_osd_enabled = true;
   in.vsh_menu_theme = 3;
   in.vsh_menu_x = 512.25f;
   in.vsh_menu_y = -4.5f;
@@ -763,7 +764,7 @@ static int test_shell_menu_section_roundtrip(void) {
 
   const std::string text = onion::settings_serialize(in);
   TEST_ASSERT_TRUE(text.find("\n[shell_menu]\n") != std::string::npos);
-  TEST_ASSERT_TRUE(text.find("\nhome_osd_enabled=false\n") != std::string::npos);
+  TEST_ASSERT_TRUE(text.find("\nhome_osd_enabled=true\n") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("\nvsh_menu_x=512.25\n") != std::string::npos);
   size_t keys = 0;
   for (size_t at = 0; (at = text.find("\n", at)) != std::string::npos; ++at) {
@@ -779,7 +780,7 @@ static int test_shell_menu_section_roundtrip(void) {
   TEST_ASSERT_TRUE(onion::settings_save_file(path.c_str(), in));
   onion::Settings out{};
   TEST_ASSERT_TRUE(onion::settings_load_file(path.c_str(), &out));
-  TEST_ASSERT_TRUE(!out.home_osd_enabled);
+  TEST_ASSERT_TRUE(out.home_osd_enabled);
   TEST_ASSERT_EQ_INT(3, out.vsh_menu_theme);
   TEST_ASSERT_TRUE(out.vsh_menu_x == 512.25f);
   TEST_ASSERT_TRUE(out.vsh_menu_y == -4.5f);

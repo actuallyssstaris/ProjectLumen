@@ -71,29 +71,6 @@ OnPressResult reboot_to_apply(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
-OnPressResult install_launcher(OnPressContext &ctx) {
-  ctx.dirty = false;
-  /* Install and Run again are the same job: the util fetches the setup again
-     and starts it, like the web sheet's Install button. */
-  IPC_Client &ipc = IPC_Client::getInstance(true);
-  std::string reply;
-  const bool sent = ipc.LauncherInstall(reply);
-  onion_cjson::Root root(reply);
-  const char *state = root ? onion_cjson::string_item(root.get(), "state", "")
-                           : "";
-  const int task_id =
-      root ? onion_cjson::int_item(root.get(), "task_id", 0) : 0;
-  if (sent && state && (std::string(state) == "started" ||
-                        std::string(state) == "already_running")) {
-    update_progress_show_launcher(static_cast<std::uint32_t>(task_id));
-    return OnPressResult::Consumed;
-  }
-  LOG_WARN("launcher install: sent=%d state=%s task=%d reply=%s",
-           sent ? 1 : 0, state ? state : "", task_id, reply.c_str());
-  notify("notify.launcher.failed");
-  return OnPressResult::Consumed;
-}
-
 OnPressResult delete_update(OnPressContext &ctx) {
   ctx.dirty = false;
   if (onion::update::remove_downloaded_update())
@@ -110,7 +87,6 @@ const OnPressExactEntry kExact[] = {
     {"id_update_download", download_update},
     {"id_update_reboot", reboot_to_apply},
     {"id_update_delete", delete_update},
-    {"id_launcher_install", install_launcher},
 };
 
 } // namespace

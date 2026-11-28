@@ -16,9 +16,6 @@
 namespace onion::update {
 struct Status;
 }
-namespace onion::launcher {
-struct Status;
-}
 namespace onion::cheats::sync {
 struct CheatSyncStatus;
 }
@@ -81,7 +78,6 @@ cJSON *read_telemetry(cJSON *statics, int timeout_ms);
 cJSON *task_json(const onion::payload_center::Status &status);
 /* HEN update job status (update.cpp) and cheat download status (cheats.cpp). */
 cJSON *update_json(const onion::update::Status &status);
-cJSON *launcher_json(const onion::launcher::Status &status);
 cJSON *cheats_json(const onion::cheats::sync::CheatSyncStatus &status);
 
 /* The {id} path parameter when it names @current (the only job a service

@@ -10,7 +10,6 @@ file(GLOB_RECURSE AniketosSrc CONFIGURE_DEPENDS
 	${D_SRC}/remote/*.cpp)
 
 set(ANIKETOS_ICON_PNG "${D_CWD}/../bootstrapper/assets/lumen_sicon.png")
-set(LAUNCHER_ICON_PNG "${D_CWD}/../bootstrapper/assets/icon_xml_launcher.png")
 set(HOME_MENU_ASSETS "${D_CWD}/assets/home_menu")
 set(PARTICLE_ASSETS "${D_CWD}/assets/particles")
 set(HOME_BACKGROUND_ASSETS "${D_CWD}/assets/home_background")
@@ -28,7 +27,6 @@ configure_file("${D_SRC}/aniketos_shell/core/embedded_assets.s.in" "${EMBEDDED_A
 set(EMBEDDED_ASSET_FILES
 	"${ANIKETOS_ICON_RGBA}"
 	"${ANIKETOS_ICON_PNG}"
-	"${LAUNCHER_ICON_PNG}"
 	"${HOME_MENU_ASSETS}/internet_on.png"
 	"${HOME_MENU_ASSETS}/internet_off.png"
 	"${HOME_MENU_ASSETS}/color_track.png"

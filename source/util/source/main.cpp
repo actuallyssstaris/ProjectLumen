@@ -24,7 +24,6 @@ along with this program; see the file COPYING. If not, see
 #include "x5guard_dns_service.hpp"
 #include "connect/presence.hpp"
 #include "bt_audio/service.hpp"
-#include "update/launcher_service.hpp"
 #include "update/update_service.hpp"
 #include <onion/settings.hpp>
 #include <onion/log_settings.hpp>

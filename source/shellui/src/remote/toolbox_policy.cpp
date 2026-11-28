@@ -63,7 +63,6 @@ RowClass classify(std::string_view id) {
               "id_connect_pin"}))
     return RowClass::Disconnects;
   if (in(id, {"id_download_cheats", "id_update_check", "id_update_download",
-              "id_launcher_install",
               "id_pldc_install", "id_pldc_add_source", "id_pldc_search",
               "id_pldc_clear_filter", "id_pldc_post_done",
               "id_pldc_post_installed", "id_pin_unlock", "id_pin_set",
@@ -80,7 +79,7 @@ RowClass classify(std::string_view id) {
               "id_pldc_refresh", "id_pldc_refresh_list", "id_pldc_clear_cache",
               "id_pldc_remove", "id_pldc_post_autostart", "id_remote_play"}) ||
       any_prefix(id, {"id_external_plugin_delete_", "id_payload_remove_",
-                      "id_pldc_remove_source_", "id_find_me_",
+                      "id_pldc_remove_source_",
                       "id_bt_audio_forget_"}))
     return RowClass::Confirm;
   if (in(id, {"id_plugin_kstuff_autoload", "id_plugin_shadowmount_autoload",

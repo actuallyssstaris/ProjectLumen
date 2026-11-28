@@ -273,7 +273,7 @@ struct Settings {
 
   // [overlay]
   /** Master visibility switch for the complete ShellUI game monitor bar. */
-  bool overlay_enabled = true;
+  bool overlay_enabled = false;
   /** Show the translucent background panel behind the game monitor bar. */
   bool overlay_background = true;
   bool overlay_ram = true;

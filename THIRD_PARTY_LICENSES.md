@@ -66,6 +66,7 @@ Last reviewed: 2026-11-12.
 | Poggers | the ANIKETOS wordmark of the remote-control website (`source/util/assets/connect_site/fonts/poggers.ttf`, served by `util.elf`) | as published by its author on dafont.com | Travis Howell, Creative Grenade | <https://www.dafont.com>, <http://www.creativegrenade.com> | the font's page on dafont.com |
 | Simple Icons 13.21.0 | five social-network glyphs in `source/bootstrapper/assets/icons/icon_xml_social_*.svg` | CC0-1.0 | Simple Icons contributors; the marks belong to their owners | <https://simpleicons.org/> | not required |
 | Uiverse.io switch designs | toggle-switch styles in `source/shellui/src/aniketos_theme/toggle_styles.cpp` (redrawn with the system's panels, no CSS copied) | MIT | Admin12121 (Indicator, Indicator Light: `uiverse.io/Admin12121/massive-dodo-67`), zanina-yassine (Classic), ashif_6672 (Metal), author of Skull not yet identified | <https://uiverse.io>, <https://github.com/uiverse-io/galaxy> | [third_party/licenses/Uiverse-MIT.txt](third_party/licenses/Uiverse-MIT.txt) |
+| PS5 photo | web home page | CC BY-SA 4.0 | Osh33m | <https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png> | <https://creativecommons.org/licenses/by-sa/4.0/> |
 
 ## Only in the repository (not in the release ELF)
 

@@ -76,6 +76,8 @@ Everything that OnionHEN does not have is credited to its original authors:
 - [tiny-AES-c](https://github.com/kokke/tiny-AES-c) — kokke; cheat-file decryption
 - SHA-1 by Steve Reid, base64 by Jouni Malinen, SHA-256 by Brad Conte
 - libcurl, OpenSSL, libpsl, zstd, zlib and the Mozilla CA bundle — HTTPS, from the PS5 payload SDK's packages
+- [PS5 photo](https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png) — Osh33m, CC BY-SA 4.0
+- PS5 Slim and Pro photos — free to reuse
 
 Licenses, copyright lines and upstreams of everything above are in
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

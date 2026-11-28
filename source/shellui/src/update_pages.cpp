@@ -24,8 +24,6 @@ namespace {
 
 constexpr const char *kIconDownload =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_download.png";
-constexpr const char *kIconLauncher =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_social_youtube.png";
 
 std::string alias_data(std::string_view path) {
   constexpr std::string_view kData = "/data/";
@@ -106,28 +104,6 @@ std::string format_size(std::uint64_t size) {
   return text;
 }
 
-// util knows the firmware range, YouTube and the installed launcher: ask it for
-// the row's state. Without an answer the row is still offered; util refuses it.
-struct LauncherInfo {
-  bool supported = true;
-  bool youtube = true;
-  std::string installed;
-};
-
-LauncherInfo read_launcher_info() {
-  LauncherInfo info;
-  std::string reply;
-  if (!IPC_Client::getInstance(true).LauncherStatus(reply))
-    return info;
-  onion_cjson::Root root(reply);
-  if (!root || !cJSON_IsObject(root.get()))
-    return info;
-  info.supported = onion_cjson::bool_item(root.get(), "supported", true);
-  info.youtube = onion_cjson::bool_item(root.get(), "youtube", true);
-  info.installed = onion_cjson::string_item(root.get(), "installed", "");
-  return info;
-}
-
 bool hen_update_model(ps5ui::Node &model) {
   ps5ui::Page page("id_hen_update", toolbox_i18n::tr("hen_update.entry"));
   const std::string channel = selected_channel();
@@ -203,37 +179,6 @@ bool hen_update_model(ps5ui::Node &model) {
             "hen_update_options.xml",
             toolbox_i18n::tr("hen_update.options.sub"));
 
-  /* Card two: the Y2JB launcher, with its own action under it. It needs
-     YouTube and a firmware in Y2JB's range, which util checks; the card and
-     the row say why it cannot run instead of hiding it. */
-  page.user_custom(kLauncherCardId, "290");
-  const LauncherInfo launcher = read_launcher_info();
-  page.label("id_launcher_section",
-             toolbox_i18n::tr("launcher.section.short"), ps5ui::Style::None,
-             kIconLauncher);
-  const bool launcher_installed = !launcher.installed.empty();
-  if (launcher_installed) {
-    page.button("id_launcher_install",
-                toolbox_i18n::tr("launcher.run_again"),
-                toolbox_i18n::tr("launcher.run_again.sub"), std::nullopt,
-                std::nullopt, ps5ui::Style::None,
-                toolbox_i18n::tr("launcher.confirm"),
-                toolbox_i18n::confirm_phrase());
-  } else if (!launcher.supported) {
-    page.label("id_launcher_unsupported",
-               toolbox_i18n::tr("launcher.unsupported"),
-               ps5ui::Style::Center);
-  } else if (!launcher.youtube) {
-    page.label("id_launcher_no_youtube",
-               toolbox_i18n::tr("launcher.no_youtube"), ps5ui::Style::Center);
-  } else {
-    page.button("id_launcher_install",
-                toolbox_i18n::tr("launcher.install"),
-                toolbox_i18n::tr("launcher.install.sub"), std::nullopt,
-                std::nullopt, ps5ui::Style::None,
-                toolbox_i18n::tr("launcher.confirm"),
-                toolbox_i18n::confirm_phrase());
-  }
   model = page.root();
   return true;
 }

@@ -65,7 +65,7 @@ static int test_default_zh(void) {
   TEST_ASSERT_TRUE(std::strcmp(tr("cheats.repo.mirror.auto"), "自动") == 0);
   TEST_ASSERT_TRUE(std::strcmp(tr("pkg.msg.options"),
                                "PKG 安装器选项") == 0);
-  TEST_ASSERT_TRUE(std::strcmp(tr("about.find_me"), "在这里找到我") == 0);
+  TEST_ASSERT_TRUE(std::strcmp(tr("about.credits"), "Lumen 致谢") == 0);
   return 0;
 }
 
@@ -130,7 +130,10 @@ static int test_en(void) {
   TEST_ASSERT_TRUE(std::strcmp(tr("pkg.msg.installing"),
                                "Lumen is installing the selected PKG") == 0);
   TEST_ASSERT_TRUE(std::strcmp(tr("pkg.msg.select_all"), "Select all") == 0);
-  TEST_ASSERT_TRUE(std::strcmp(tr("about.find_me"), "Find me on") == 0);
+  TEST_ASSERT_TRUE(std::strcmp(tr("about.credits"), "Lumen Credits") == 0);
+  /* The old author page and the launcher are gone. */
+  TEST_ASSERT_TRUE(std::strcmp(tr("about.find_me"), "about.find_me") == 0);
+  TEST_ASSERT_TRUE(std::strcmp(tr("launcher.section"), "launcher.section") == 0);
   /* The donation page is gone; its keys must not linger in the catalog. */
   TEST_ASSERT_TRUE(std::strcmp(tr("about.donate"), "about.donate") == 0);
   return 0;

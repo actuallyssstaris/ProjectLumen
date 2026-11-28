@@ -90,7 +90,8 @@ function setArt(kind) {
   view.kind = kind;
   try { localStorage.setItem('ps5.kind', kind); } catch { /* private mode: the generic PS5 shows until /console answers */ }
   const abs = (t) => new URL(`img/ps5-${kind}-${t}.svg`, document.baseURI).href; // url() set from JS: no stylesheet to resolve against
-  Promise.all(['dark', 'light', 'led'].map((t) => artUrl(abs(t), ''))).then(([d, l, led]) => {
+  const photo = new URL(`img/ps5-${kind}.webp`, document.baseURI).href; // a real photo, both themes, no light strip
+  artUrl(photo, '').then((p) => (p ? [p, p, ''] : Promise.all(['dark', 'light', 'led'].map((t) => artUrl(abs(t), ''))))).then(([d, l, led]) => {
     if (view.kind !== kind) return;
     const st = view.parts.art.style;
     const set = (k, u) => (u ? st.setProperty(k, `url("${u}")`) : st.removeProperty(k));

@@ -1,19 +1,11 @@
-/* Toolbox > HEN Update Manager & Launcher.
+/* Toolbox > Lumen Update.
  *
- * Two cards, drawn from our own UI3 widgets in the language of Connect from
- * PC & Phone: the HEN update card (installed/latest version, status, last
- * check, live download progress, release summary) and, under it, the
- * Lumen & Y2JB Launcher card (eligibility, installed version, last
- * check and install progress). The native rows under each card start the
- * jobs: Download / Latest release / Update options under the first, Install
- * (or Run again) under the second.
+ * One card, drawn from our own UI3 widgets: installed and latest version,
+ * status, last check, download progress and the release summary. The
+ * native rows under it start the jobs.
  *
- * The tiles use pictures, not UI3 glyphs: the classic round Lumen icon for
- * HEN and the Y2JB launcher emblem for the launcher, so they look the same on
- * every firmware. A small dot on each plate follows the card's state.
- *
- * Threads: util is polled once a second while the page is open, on a worker
- * thread; the UI thread copies that snapshot (try_lock) and writes widgets.
+ * util is polled once a second while the page is open, on a worker thread.
+ * The UI thread copies that snapshot and writes the widgets.
  */
 
 #include "update_card.hpp"
@@ -54,7 +46,6 @@ using AniketosUI::MonoPropertyCache::Set;
 using AniketosUI::MonoPropertyCache::SetInvoke;
 
 constexpr float kUpdateHeight = 440.0f;
-constexpr float kLauncherHeight = 290.0f;
 constexpr float kFallbackWidth = 1312.0f;
 constexpr int kUnreachableAfter = 3;
 
@@ -74,16 +65,6 @@ struct Status {
   bool newer = false;
   bool downloaded = false;
 
-  bool launcher_known = false;
-  bool launcher_supported = true;
-  bool launcher_youtube = true;
-  std::string launcher_state;
-  std::string launcher_phase;
-  std::string launcher_error;
-  std::string launcher_version;
-  std::string launcher_installed;
-  int launcher_progress = -1;
-  std::uint64_t launcher_size = 0;
 };
 
 std::mutex s_status_mu;
@@ -131,32 +112,6 @@ std::string update_error_text(const std::string &error) {
   return toolbox_i18n::tr("hen_update.error.unknown");
 }
 
-std::string launcher_error_text(const std::string &error) {
-  if (error == "launch")
-    return toolbox_i18n::tr("launcher.error.launch");
-  if (error == "unsupported")
-    return toolbox_i18n::tr("launcher.unsupported");
-  if (error == "no_youtube")
-    return toolbox_i18n::tr("launcher.no_youtube");
-  if (error == "busy")
-    return toolbox_i18n::tr("notify.launcher.busy");
-  return update_error_text(error);
-}
-
-std::string launcher_phase_text(const std::string &phase) {
-  if (phase == "download")
-    return toolbox_i18n::tr("launcher.phase.download");
-  if (phase == "verify")
-    return toolbox_i18n::tr("launcher.phase.verify");
-  if (phase == "save")
-    return toolbox_i18n::tr("launcher.phase.save");
-  if (phase == "run")
-    return toolbox_i18n::tr("launcher.phase.run");
-  if (phase == "check")
-    return toolbox_i18n::tr("launcher.phase.check");
-  return toolbox_i18n::tr("launcher.phase.start");
-}
-
 std::string last_check_text(const Status &s) {
   return s.checked_at
              ? toolbox_i18n::format("hen_update.card.last_check_fmt",
@@ -195,30 +150,6 @@ void parse_update(const std::string &json, Status *next) {
   next->downloaded = onion_cjson::bool_item(root.get(), "downloaded");
 }
 
-void parse_launcher(const std::string &json, Status *next) {
-  onion_cjson::Root root(json);
-  if (!root || !cJSON_IsObject(root.get()))
-    return;
-  next->launcher_known = true;
-  next->launcher_supported =
-      onion_cjson::bool_item(root.get(), "supported", true);
-  next->launcher_youtube = onion_cjson::bool_item(root.get(), "youtube", true);
-  next->launcher_state =
-      onion_cjson::string_item(root.get(), "state", "idle");
-  next->launcher_phase =
-      onion_cjson::string_item(root.get(), "phase", "");
-  next->launcher_error =
-      onion_cjson::string_item(root.get(), "error", "");
-  next->launcher_version =
-      onion_cjson::string_item(root.get(), "version", "");
-  next->launcher_installed =
-      onion_cjson::string_item(root.get(), "installed", "");
-  next->launcher_progress =
-      onion_cjson::int_item(root.get(), "progress", -1);
-  next->launcher_size = static_cast<std::uint64_t>(
-      onion_cjson::int_item(root.get(), "size", 0));
-}
-
 void *poll_worker(void *raw) {
   const uint64_t generation =
       static_cast<uint64_t>(reinterpret_cast<uintptr_t>(raw));
@@ -239,9 +170,6 @@ void *poll_worker(void *raw) {
       ++failures;
       next.unreachable = failures >= kUnreachableAfter;
     }
-    std::string launcher_json;
-    if (ipc.LauncherStatus(launcher_json))
-      parse_launcher(launcher_json, &next);
     {
       std::lock_guard<std::mutex> lock(s_status_mu);
       if (generation_current(generation))
@@ -285,10 +213,10 @@ constexpr Color rgb(uint32_t hex, float alpha = 1.0f) {
 }
 
 constexpr Color kWhite = rgb(0xFFFFFF);
-constexpr Color kGreen = rgb(0x2ECC71);
-constexpr Color kAmber = rgb(0xF5B841);
-constexpr Color kRed = rgb(0xE5484D);
-constexpr Color kGrey = rgb(0x8A8F98);
+constexpr Color kGreen = rgb(0x4ADE80);
+constexpr Color kAmber = rgb(0xFBBF24);
+constexpr Color kRed = rgb(0xFF7A7C);
+constexpr Color kGrey = rgb(0xA8A8B0);
 
 struct Card {
   uint32_t item_handle = 0;
@@ -310,14 +238,12 @@ struct Card {
   MonoObject *version = nullptr; /* HEN card */
   MonoObject *latest = nullptr;
   MonoObject *note = nullptr;
-  MonoObject *detail = nullptr; /* launcher card */
   float width = 0.0f;
   bool pulse = false;
   uint64_t last_frame_ms = 0;
 };
 
 Card s_update;
-Card s_launcher;
 uint32_t s_page_handle = 0;
 MonoObject *s_page = nullptr;
 std::string s_rows_signature;
@@ -415,8 +341,6 @@ void release_card(Card &card) {
 
 constexpr float kUTileX = 40.0f, kUTileY = 40.0f, kUTile = 240.0f;
 constexpr float kUColX = 320.0f;
-constexpr float kLTileX = 40.0f, kLTileY = 40.0f, kLTile = 160.0f;
-constexpr float kLColX = 240.0f;
 
 void layout_update(Card &c, float w) {
   const Pui::Runtime &rt = c.rt;
@@ -437,25 +361,6 @@ void layout_update(Card &c, float w) {
   Pui::LabelGeometry(rt, c.phase, kUColX, 270, col, 28);
   Pui::LabelGeometry(rt, c.last, kUColX, 298, col, 26);
   Pui::LabelGeometry(rt, c.note, kUColX, 326, col, 96);
-}
-
-void layout_launcher(Card &c, float w) {
-  const Pui::Runtime &rt = c.rt;
-  c.width = w;
-  const float col = w - kLColX - 40.0f;
-  Pui::PanelGeometry(rt, c.root, 0, 0, w, kLauncherHeight);
-  Pui::PanelGeometry(rt, c.tile, kLTileX, kLTileY, kLTile, kLTile);
-  Pui::ImageGeometry(rt, c.tile_image, kLTileX, kLTileY, kLTile, kLTile);
-  Pui::PanelGeometry(rt, c.tile_dot, kLTileX + kLTile - 26, kLTileY + 14, 14,
-                     14);
-  Pui::LabelGeometry(rt, c.heading, kLColX, 38, col, 36);
-  Pui::PanelGeometry(rt, c.dot, kLColX + 2, 92, 12, 12);
-  Pui::LabelGeometry(rt, c.status, kLColX + 26, 80, col - 26, 34);
-  Pui::LabelGeometry(rt, c.detail, kLColX, 120, col, 28);
-  Pui::LabelGeometry(rt, c.last, kLColX, 150, col, 26);
-  Pui::PanelGeometry(rt, c.track, kLColX, 182, col, 8);
-  Pui::LabelGeometry(rt, c.percent, kLColX, 196, col, 24);
-  Pui::LabelGeometry(rt, c.phase, kLColX, 222, col, 28);
 }
 
 float item_width(Card &c, MonoObject *item) {
@@ -498,43 +403,6 @@ bool build_update_card(Card &c, MonoObject *item) {
   set_opacity(c, c.percent, 0.0f);
   set_opacity(c, c.phase, 0.0f);
   set_opacity(c, c.note, 0.0f);
-  return true;
-}
-
-bool build_launcher_card(Card &c, MonoObject *item) {
-  if (!ui3_runtime(c)) {
-    LOG_ERROR("launcher card: PUI UI3 classes not found");
-    return false;
-  }
-  const Pui::Runtime &rt = c.rt;
-  c.root = Pui::CreatePanel(rt, item, "id_launcher_card_root");
-  if (!c.root)
-    return false;
-  c.tile = panel(c, "id_launcher_tile", rgb(0x0B0B0B), 12.0f);
-  c.tile_image =
-      image(c, "id_launcher_tile_image", LauncherIconPath());
-  c.tile_dot = panel(c, "id_launcher_tile_dot", kGrey, 7.0f);
-  c.heading = label(c, "id_launcher_heading", 26, 400, rgb(0xFFFFFF, 0.85f));
-  c.dot = panel(c, "id_launcher_dot", kGrey, 6.0f);
-  c.status = label(c, "id_launcher_status", 24, 400, rgb(0xFFFFFF, 0.7f));
-  c.detail =
-      label(c, "id_launcher_detail", 22, 400, rgb(0xFFFFFF, 0.55f));
-  c.last = label(c, "id_launcher_last", 20, 400, rgb(0xFFFFFF, 0.45f));
-  c.track = panel(c, "id_launcher_track", rgb(0xFFFFFF, 0.14f), 4.0f);
-  c.fill = panel(c, "id_launcher_fill", kWhite, 4.0f);
-  c.percent = label(c, "id_launcher_percent", 20, 400,
-                    rgb(0xFFFFFF, 0.7f));
-  c.phase = label(c, "id_launcher_phase", 20, 400, rgb(0xFFFFFF, 0.5f));
-  if (!c.tile || !c.tile_image || !c.status || !c.dot || !c.detail) {
-    LOG_ERROR("launcher card: widgets not made");
-    return false;
-  }
-  Pui::LabelText(rt, c.heading, toolbox_i18n::tr("launcher.section"));
-  layout_launcher(c, item_width(c, item));
-  set_opacity(c, c.track, 0.0f);
-  set_opacity(c, c.fill, 0.0f);
-  set_opacity(c, c.percent, 0.0f);
-  set_opacity(c, c.phase, 0.0f);
   return true;
 }
 
@@ -629,83 +497,10 @@ UpdateView update_view(const Status &s) {
   return v;
 }
 
-struct LauncherView {
-  Color dot = kGrey;
-  bool pulse = false;
-  std::string status;
-  std::string detail;
-  std::string last;
-  std::string phase;
-  std::string percent;
-  float progress = -1.0f;
-  bool show_progress = false;
-};
-
-LauncherView launcher_view(const Status &s) {
-  LauncherView v;
-  if (!s.launcher_known) {
-    v.dot = kGrey;
-    v.status = toolbox_i18n::tr("launcher.card.loading");
-    v.detail = toolbox_i18n::tr("launcher.install.sub");
-    return v;
-  }
-  if (s.launcher_state == "running") {
-    v.dot = kAmber;
-    v.pulse = true;
-    v.detail = launcher_phase_text(s.launcher_phase);
-    if (s.launcher_phase == "download") {
-      v.status = toolbox_i18n::tr("launcher.card.downloading");
-      v.progress =
-          static_cast<float>(std::clamp(s.launcher_progress, 0, 100)) / 100.0f;
-      v.show_progress = true;
-      if (s.launcher_progress >= 0)
-        v.percent = toolbox_i18n::format("hen_update.card.percent_fmt",
-                                         s.launcher_progress);
-    } else if (s.launcher_phase == "run") {
-      v.status = toolbox_i18n::tr("launcher.card.running");
-    } else {
-      v.status = toolbox_i18n::tr("launcher.card.installing");
-    }
-    return v;
-  }
-  if (s.launcher_state == "error") {
-    v.dot = kRed;
-    v.status = toolbox_i18n::tr("launcher.failed");
-    v.detail = s.launcher_error.empty()
-                   ? toolbox_i18n::tr("launcher.install.sub")
-                   : launcher_error_text(s.launcher_error);
-    return v;
-  }
-  if (!s.launcher_installed.empty()) {
-    v.dot = kGreen;
-    v.status = toolbox_i18n::format("launcher.installed_fmt",
-                                    s.launcher_installed.c_str());
-    v.detail = toolbox_i18n::tr("launcher.ok.sub");
-    return v;
-  }
-  if (!s.launcher_supported) {
-    v.dot = kRed;
-    v.status = toolbox_i18n::tr("launcher.unsupported");
-    v.detail = toolbox_i18n::tr("launcher.install.sub");
-    return v;
-  }
-  if (!s.launcher_youtube) {
-    v.dot = kRed;
-    v.status = toolbox_i18n::tr("launcher.no_youtube");
-    v.detail = toolbox_i18n::tr("launcher.install.sub");
-    return v;
-  }
-  v.dot = kAmber;
-  v.status = toolbox_i18n::tr("launcher.card.ready");
-  v.detail = toolbox_i18n::tr("launcher.install.sub");
-  return v;
-}
-
 void maybe_refresh_rows(const Status &s) {
   const std::string signature =
       s.state + "|" + s.phase + "|" + s.version + "|" +
-      std::to_string(s.newer) + "|" + std::to_string(s.downloaded) + "|" +
-      s.launcher_state + "|" + s.launcher_installed;
+      std::to_string(s.newer) + "|" + std::to_string(s.downloaded);
   if (s_rows_signature.empty()) {
     s_rows_signature = signature;
     return;
@@ -713,7 +508,7 @@ void maybe_refresh_rows(const Status &s) {
   if (signature == s_rows_signature)
     return;
   s_rows_signature = signature;
-  if (s_page && s.state != "running" && s.launcher_state != "running")
+  if (s_page && s.state != "running")
     onion::shellui::settings::refresh(s_page);
 }
 
@@ -770,42 +565,6 @@ void refresh_update(const Status &s, const UpdateView &v) {
   c.pulse = v.pulse;
 }
 
-void refresh_launcher(const Status &s, const LauncherView &v) {
-  Card &c = s_launcher;
-  if (!c.root)
-    return;
-  const Pui::Runtime &rt = c.rt;
-  const float w = item_width(c, c.item);
-  if (std::fabs(w - c.width) > 0.5f)
-    layout_launcher(c, w);
-  Pui::LabelText(rt, c.status, v.status);
-  Pui::LabelText(rt, c.detail, v.detail);
-  Pui::LabelText(rt, c.last, v.last);
-  Pui::PanelColor(rt, c.dot, v.dot);
-  Pui::PanelColor(rt, c.tile_dot, v.dot);
-
-  const float col = c.width - kLColX - 40.0f;
-  if (v.show_progress) {
-    set_opacity(c, c.track, 1.0f);
-    set_opacity(c, c.fill, 1.0f);
-    set_opacity(c, c.percent, 1.0f);
-    set_opacity(c, c.phase, v.phase.empty() ? 0.0f : 1.0f);
-    const float visible = std::clamp(v.progress, 0.0f, 1.0f);
-    Pui::PanelGeometry(rt, c.fill, kLColX, 182,
-                       std::max(0.0f, col * visible), 8);
-    Pui::LabelText(rt, c.percent, v.percent);
-    Pui::LabelText(rt, c.phase, v.phase);
-  } else {
-    set_opacity(c, c.track, 0.0f);
-    set_opacity(c, c.fill, 0.0f);
-    set_opacity(c, c.percent, 0.0f);
-    set_opacity(c, c.phase, 0.0f);
-    Pui::LabelText(rt, c.percent, "");
-    Pui::LabelText(rt, c.phase, "");
-  }
-  c.pulse = v.pulse;
-}
-
 void refresh_cards() {
   Status snapshot;
   {
@@ -815,9 +574,7 @@ void refresh_cards() {
     snapshot = s_status;
   }
   const UpdateView uv = update_view(snapshot);
-  const LauncherView lv = launcher_view(snapshot);
   refresh_update(snapshot, uv);
-  refresh_launcher(snapshot, lv);
   maybe_refresh_rows(snapshot);
   if (!uv.pulse) {
     if (s_update.dot)
@@ -825,33 +582,20 @@ void refresh_cards() {
     if (s_update.tile_dot)
       set_opacity(s_update, s_update.tile_dot, 1.0f);
   }
-  if (!lv.pulse) {
-    if (s_launcher.dot)
-      set_opacity(s_launcher, s_launcher.dot, 1.0f);
-    if (s_launcher.tile_dot)
-      set_opacity(s_launcher, s_launcher.tile_dot, 1.0f);
-  }
 }
 
 /* Per frame, only while something moves: the status dots breathe. */
 void animate(uint64_t now) {
-  const bool pulse = s_update.pulse || s_launcher.pulse;
-  if (!pulse)
+  if (!s_update.pulse)
     return;
   const float value =
       0.55f + 0.45f * std::sin(static_cast<float>(now % 1200) / 1200.0f *
                                6.2831853f);
-  if (s_update.pulse) {
-    set_opacity(s_update, s_update.dot, value);
-    set_opacity(s_update, s_update.tile_dot, value);
-  }
-  if (s_launcher.pulse) {
-    set_opacity(s_launcher, s_launcher.dot, value);
-    set_opacity(s_launcher, s_launcher.tile_dot, value);
-  }
+  set_opacity(s_update, s_update.dot, value);
+  set_opacity(s_update, s_update.tile_dot, value);
 }
 
-void attach_card(Card &card, bool update, MonoObject *item) {
+void attach_card(Card &card, MonoObject *item) {
   if (item == card.item && card.root &&
       !AniketosUI::HomeScene::IsDisposed(card.root))
     return;
@@ -863,8 +607,7 @@ void attach_card(Card &card, bool update, MonoObject *item) {
   if (!card.item_handle)
     return;
   card.item = item;
-  if (!(update ? build_update_card(card, item)
-               : build_launcher_card(card, item))) {
+  if (!build_update_card(card, item)) {
     if (card.root)
       Pui::Remove(card.rt, card.root);
     release_card(card);
@@ -889,7 +632,6 @@ bool update_handle_popping(MonoObject *outgoing) {
     return false;
   stop_poll();
   release_card(s_update);
-  release_card(s_launcher);
   s_rows_signature.clear();
   AniketosUI::Reflect::Release(s_page_handle);
   s_page = nullptr;
@@ -900,9 +642,7 @@ void update_attach_card(const std::string &id, MonoObject *item) {
   if (!item)
     return;
   if (id == kUpdateCardId)
-    attach_card(s_update, true, item);
-  else if (id == kLauncherCardId)
-    attach_card(s_launcher, false, item);
+    attach_card(s_update, item);
 }
 
 namespace UpdateCard {
@@ -912,9 +652,7 @@ void Tick() {
     return;
   if (s_update.root && AniketosUI::HomeScene::IsDisposed(s_update.root))
     release_card(s_update);
-  if (s_launcher.root && AniketosUI::HomeScene::IsDisposed(s_launcher.root))
-    release_card(s_launcher);
-  if (!s_update.root && !s_launcher.root)
+  if (!s_update.root)
     return;
   const uint64_t now = now_ms();
   s_last_tick_ms.store(now, std::memory_order_relaxed);

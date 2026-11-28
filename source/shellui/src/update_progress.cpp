@@ -40,7 +40,6 @@ struct ProgressState {
   std::string version;
   std::uint32_t task_id = 0;
   bool task_may_be_running = false;
-  bool launcher = false; /* the Lumen & Y2JB launcher setup, not the HEN update */
   progress_ui3::Panel panel;
   progress_ui3::BoundWidget page;
   std::string applied_title;
@@ -61,12 +60,6 @@ toolbox::ProgressAutoReturn g_auto_return(
 struct PollArgs {
   std::uint64_t generation = 0;
   std::uint32_t task_id = 0;
-  bool launcher = false;
-};
-
-struct CancelArgs {
-  std::uint32_t task_id = 0;
-  bool launcher = false;
 };
 
 bool current(std::uint64_t generation) {
@@ -94,7 +87,6 @@ void reset_locked() {
   g_progress.version.clear();
   g_progress.task_id = 0;
   g_progress.task_may_be_running = false;
-  g_progress.launcher = false;
   progress_ui3::release_widget(g_progress.page);
   g_auto_return.reset();
 }
@@ -147,39 +139,24 @@ std::string error_text(const std::string &error) {
     key = "hen_update.error.cancelled";
   else if (error == "not_found")
     key = "hen_update.error.not_found";
-  else if (error == "launch")
-    key = "launcher.error.launch";
-  else if (error == "unsupported")
-    key = "launcher.unsupported";
-  else if (error == "no_youtube")
-    key = "launcher.no_youtube";
   return toolbox_i18n::tr(key);
 }
 
 Presentation presentation_locked() {
   Presentation view;
-  const bool launcher = g_progress.launcher;
-  view.title = toolbox_i18n::tr(launcher ? "launcher.progress.title"
-                                         : "hen_update.progress.title");
+  view.title = toolbox_i18n::tr("hen_update.progress.title");
   switch (g_progress.state) {
   case State::Running:
     if (g_progress.phase == "download")
-      view.phase = toolbox_i18n::tr(launcher ? "launcher.phase.download"
-                                             : "hen_update.phase.download");
+      view.phase = toolbox_i18n::tr("hen_update.phase.download");
     else if (g_progress.phase == "verify")
-      view.phase = toolbox_i18n::tr(launcher ? "launcher.phase.verify"
-                                             : "hen_update.phase.verify");
+      view.phase = toolbox_i18n::tr("hen_update.phase.verify");
     else if (g_progress.phase == "save")
-      view.phase = toolbox_i18n::tr(launcher ? "launcher.phase.save"
-                                             : "hen_update.phase.save");
-    else if (g_progress.phase == "run")
-      view.phase = toolbox_i18n::tr("launcher.phase.run");
+      view.phase = toolbox_i18n::tr("hen_update.phase.save");
     else if (g_progress.phase == "check")
-      view.phase = toolbox_i18n::tr(launcher ? "launcher.phase.check"
-                                             : "hen_update.phase.check");
+      view.phase = toolbox_i18n::tr("hen_update.phase.check");
     else
-      view.phase = toolbox_i18n::tr(launcher ? "launcher.phase.start"
-                                             : "hen_update.phase.start");
+      view.phase = toolbox_i18n::tr("hen_update.phase.start");
     if (g_progress.progress >= 0) {
       view.bar = g_progress.displayed_progress;
       view.percent = std::to_string(view.bar) + '%';
@@ -188,12 +165,9 @@ Presentation presentation_locked() {
     }
     return view;
   case State::Ok:
-    if (launcher)
-      view.phase = toolbox_i18n::tr("launcher.progress.ok");
-    else
-      view.phase = g_progress.phase == "check"
-                       ? toolbox_i18n::tr("hen_update.progress.check_ok")
-                       : toolbox_i18n::tr("hen_update.progress.download_ok");
+    view.phase = g_progress.phase == "check"
+                     ? toolbox_i18n::tr("hen_update.progress.check_ok")
+                     : toolbox_i18n::tr("hen_update.progress.download_ok");
     view.percent = "100%";
     view.bar = 100;
     return view;
@@ -261,35 +235,28 @@ void apply_locked() {
 }
 
 void *cancel_worker(void *raw) {
-  std::unique_ptr<CancelArgs> args(static_cast<CancelArgs *>(raw));
-  const std::uint32_t task_id = args ? args->task_id : 0;
-  const bool launcher = args && args->launcher;
+  const auto task_id =
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(raw));
   std::string reply;
-  IPC_Client &ipc = IPC_Client::getInstance(true);
-  const bool sent = launcher ? ipc.LauncherCancel(task_id, reply)
-                             : ipc.UpdateCancel(task_id, reply);
-  if (!sent)
+  if (!IPC_Client::getInstance(true).UpdateCancel(task_id, reply))
     LOG_ERROR("update_progress: cancel failed task_id=%u", task_id);
   return nullptr;
 }
 
-void request_cancel(std::uint32_t task_id, bool launcher) {
+void request_cancel(std::uint32_t task_id) {
   if (task_id == 0)
     return;
-  auto *args = new CancelArgs{task_id, launcher};
   pthread_t thread;
-  if (pthread_create(&thread, nullptr, cancel_worker, args) != 0) {
-    delete args;
-    return;
-  }
-  pthread_detach(thread);
+  if (pthread_create(&thread, nullptr, cancel_worker,
+                     reinterpret_cast<void *>(
+                         static_cast<std::uintptr_t>(task_id))) == 0)
+    pthread_detach(thread);
 }
 
 void *poll_worker(void *raw) {
   std::unique_ptr<PollArgs> args(static_cast<PollArgs *>(raw));
   const std::uint64_t generation = args ? args->generation : 0;
   const std::uint32_t task_id = args ? args->task_id : 0;
-  const bool launcher = args && args->launcher;
   IPC_Client &ipc = IPC_Client::getInstance(true);
   int failures = 0;
   bool terminal = false;
@@ -299,9 +266,7 @@ void *poll_worker(void *raw) {
       return nullptr;
     ipc.set_recv_timeout_ms(kRecvTimeoutMs);
     std::string json;
-    const bool answered = launcher ? ipc.LauncherStatus(json)
-                                   : ipc.UpdateStatus(json);
-    if (!answered) {
+    if (!ipc.UpdateStatus(json)) {
       if (++failures >= kMaxFailures) {
         std::lock_guard<std::mutex> lock(g_progress.mu);
         if (current(generation)) {
@@ -369,7 +334,7 @@ void *poll_worker(void *raw) {
 
 } // namespace
 
-void show_progress(std::uint32_t task_id, bool launcher) {
+void update_progress_show(std::uint32_t task_id) {
   if (!shellui_hooks_are_ready()) {
     LOG_ERROR("update_progress: hooks not ready");
     return;
@@ -382,8 +347,7 @@ void show_progress(std::uint32_t task_id, bool launcher) {
     g_progress.state = State::Running;
     g_progress.task_id = task_id;
     g_progress.task_may_be_running = task_id != 0;
-    g_progress.launcher = launcher;
-    g_progress.phase = launcher ? "start" : "check";
+    g_progress.phase = "check";
     g_progress.progress = 0;
   }
   if (!toolbox_push_resource("hen_update_progress.xml")) {
@@ -391,7 +355,7 @@ void show_progress(std::uint32_t task_id, bool launcher) {
     reset_locked();
     return;
   }
-  auto *args = new PollArgs{generation, task_id, launcher};
+  auto *args = new PollArgs{generation, task_id};
   pthread_t thread;
   if (pthread_create(&thread, nullptr, poll_worker, args) != 0) {
     delete args;
@@ -405,23 +369,9 @@ void show_progress(std::uint32_t task_id, bool launcher) {
   pthread_detach(thread);
 }
 
-void update_progress_show(std::uint32_t task_id) {
-  show_progress(task_id, false);
-}
-
-void update_progress_show_launcher(std::uint32_t task_id) {
-  show_progress(task_id, true);
-}
-
 void generate_hen_update_progress_xml(std::string &xml_buffer) {
-  bool launcher = false;
-  {
-    std::lock_guard<std::mutex> lock(g_progress.mu);
-    launcher = g_progress.launcher;
-  }
   ps5ui::Page page("id_hen_update_progress",
-                   toolbox_i18n::tr(launcher ? "launcher.progress.title"
-                                            : "hen_update.progress.title"));
+                   toolbox_i18n::tr("hen_update.progress.title"));
   page.root_list_size("1340,740")
       .root_restorable(false)
       .user_custom(std::string(kCustomElementId));
@@ -448,19 +398,16 @@ void update_progress_bind_page(MonoObject *page) {
 
 bool update_progress_handle_popping(MonoObject *outgoing) {
   std::uint32_t cancel_task = 0;
-  bool cancel_launcher = false;
   {
     std::lock_guard<std::mutex> lock(g_progress.mu);
     if (!outgoing || outgoing != g_progress.page.object)
       return false;
-    if (g_progress.task_may_be_running) {
+    if (g_progress.task_may_be_running)
       cancel_task = g_progress.task_id;
-      cancel_launcher = g_progress.launcher;
-    }
     g_generation.fetch_add(1, std::memory_order_acq_rel);
     reset_locked();
   }
-  request_cancel(cancel_task, cancel_launcher);
+  request_cancel(cancel_task);
   return true;
 }
 

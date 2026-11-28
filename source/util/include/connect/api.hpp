@@ -12,7 +12,6 @@ void register_console();   /* /console, identity + TV approval */
 void register_payloads();  /* /payloads incl. upload */
 void register_catalog();   /* /catalog */
 void register_update();    /* /update (HEN update check/download) */
-void register_launcher();  /* /launcher (Y2JB launcher setup) */
 void register_cheats();    /* /cheats/sync */
 void register_plugins();   /* /plugins, /sprx */
 void register_toolbox();   /* /toolbox */

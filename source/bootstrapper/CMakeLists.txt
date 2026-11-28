@@ -57,7 +57,6 @@ endforeach()
 foreach(_raster_icon IN ITEMS
 		icon_xml_monitor.png
 		icon_xml_network.png
-		icon_xml_launcher.png
 		)
 	set(_raster_source "${D_CWD}/assets/${_raster_icon}")
 	set(_raster_output "${_icon_output_dir}/${_raster_icon}")

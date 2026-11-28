@@ -17,7 +17,6 @@
 
 embed aniketos_icon_png, "@ANIKETOS_ICON_PNG@"
 embed aniketos_icon_rgba, "@ANIKETOS_ICON_RGBA@"
-embed launcher_icon_png, "@LAUNCHER_ICON_PNG@"
 embed home_menu_internet_on_png, "@HOME_MENU_ASSETS@/internet_on.png"
 embed home_menu_internet_off_png, "@HOME_MENU_ASSETS@/internet_off.png"
 embed color_track_png, "@HOME_MENU_ASSETS@/color_track.png"

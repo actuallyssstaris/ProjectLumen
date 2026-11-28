@@ -7,7 +7,6 @@
 #include <string_view>
 
 void update_progress_show(std::uint32_t task_id);
-void update_progress_show_launcher(std::uint32_t task_id);
 void generate_hen_update_progress_xml(std::string &xml_buffer);
 void update_progress_attach_panel(std::string_view id, MonoObject *widget);
 void update_progress_bind_page(MonoObject *page);

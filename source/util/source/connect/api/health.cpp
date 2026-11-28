@@ -33,7 +33,6 @@ void web::register_api_routes() {
   register_payloads();
   register_catalog();
   register_update();
-  register_launcher();
   register_cheats();
   register_plugins();
   register_toolbox();

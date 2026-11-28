@@ -550,7 +550,7 @@ function lookOf() {
     anim: clamp(Number(v('177', 3)), 0, 4), speed: clamp(Number(v('178', 100)), 25, 400) / 100,
     opacity: Number(v('179', 0.75)), text: Number(v('172', 18)), weight: [300, 400, 700][v('173', 1)] || 400,
     borderOn: !!v('170', true), border: Number(v('171', 4)), scale: Number(v('169', 1)), width: Number(v('174', 450)),
-    left: hex3(v('164', '#ff0a14')), right: hex3(v('165', '#ff0a14')), dual: !!v('175', false), dir: Number(v('176', 0)),
+    left: hex3(v('164', '#a5c9ee')), right: hex3(v('165', '#a5c9ee')), dual: !!v('175', false), dir: Number(v('176', 0)),
     global: !!v('151', true) && !!v('1', true),
   };
 }
