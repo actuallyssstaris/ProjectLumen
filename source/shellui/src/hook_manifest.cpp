@@ -21,6 +21,12 @@
 #include "external_sprx_ui.hpp"
 #include "aniketos_shell/toolbox/kbm_toolbox.hpp"
 #include "aniketos_shell/toolbox/bt_audio_page.hpp"
+#include "aniketos_shell/toolbox/monitor_page.hpp"
+#include "aniketos_shell/toolbox/network_page.hpp"
+#include "aniketos_shell/toolbox/dev_center_page.hpp"
+#include "aniketos_shell/toolbox/library_page.hpp"
+#include "aniketos_shell/toolbox/apps_page.hpp"
+#include "aniketos_shell/toolbox/mods_page.hpp"
 #include "aniketos_shell/system_ui/pin_lock.hpp"
 #include "x5guard/diag.hpp"
 #include <onion/platform.h>
@@ -168,6 +174,27 @@ bool toolbox_render_page(const toolbox::RouteResult &route,
     break;
   case toolbox::Page::BtAudio:
     BtAudioPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Monitor:
+    MonitorPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Network:
+    NetworkPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::DevCenter:
+    DevCenterPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Library:
+    LibraryPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Apps:
+    AppsPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Arcade:
+    LibraryPage::GenerateArcadeXml(xml);
+    break;
+  case toolbox::Page::Mods:
+    ModsPage::GenerateXml(xml);
     break;
   default:
     return false;

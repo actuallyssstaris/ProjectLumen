@@ -121,6 +121,21 @@ bool IPC_Client::BtAudioStatus(std::string &out) {
   return true;
 }
 
+bool IPC_Client::LumenTool(const std::string &tool, const std::string &command,
+                           const std::string &argument, std::string &out) {
+  if (!require_util("LumenTool"))
+    return false;
+  cJSON *j = cJSON_CreateObject();
+  cJSON_AddStringToObject(j, "tool", tool.c_str());
+  cJSON_AddStringToObject(j, "command", command.c_str());
+  cJSON_AddStringToObject(j, "argument", argument.c_str());
+  if (!IPCSendCommand(BREW_UTIL_LUMEN_TOOL, out, onion_cjson::print_owned(j))) {
+    LOG_ERROR("Lumen tool %s %s failed", tool.c_str(), command.c_str());
+    return false;
+  }
+  return true;
+}
+
 bool IPC_Client::BtAudioCommand(const std::string &command,
                                 const std::string &argument, std::string &out) {
   if (!require_util("BtAudioCommand"))

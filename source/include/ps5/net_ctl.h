@@ -30,9 +30,14 @@ extern "C" {
 #define SCE_NET_CTL_HOSTNAME_LEN (255 + 1)
 #define SCE_NET_CTL_IPV4_ADDR_STR_LEN (16)
 
-/* `code` arguments to sceNetCtlGetInfo: the MAC address, the IPv4 address. */
+/* `code` arguments to sceNetCtlGetInfo. */
+#define SCE_NET_CTL_INFO_DEVICE 1 /* 0 wired, 1 Wi-Fi */
 #define SCE_NET_CTL_INFO_ETHER_ADDR 2
+#define SCE_NET_CTL_INFO_SSID 6
+#define SCE_NET_CTL_INFO_RSSI_PERCENTAGE 9
 #define SCE_NET_CTL_INFO_IP_ADDRESS 14
+#define SCE_NET_CTL_INFO_DEFAULT_ROUTE 16
+#define SCE_NET_CTL_INFO_PRIMARY_DNS 17
 
 /*
  * Returned as a positive 0x8041xxxx bit pattern, so compare against the

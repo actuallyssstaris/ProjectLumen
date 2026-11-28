@@ -59,5 +59,7 @@ InstallResult install_payload(const InstallRequest &request,
                               InstallCancelFn cancelled, void *cancel_user);
 
 InstallResult remove_payload_by_identity(const std::string &identity);
+/* Puts back the version an update replaced. False when there is none. */
+bool rollback_payload(const std::string &filename);
 
 }

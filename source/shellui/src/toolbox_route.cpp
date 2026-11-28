@@ -123,6 +123,20 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::Connect;
   } else if (is_bt_audio_resource(in.resource)) {
     out.page = Page::BtAudio;
+  } else if (is_monitor_resource(in.resource)) {
+    out.page = Page::Monitor;
+  } else if (is_network_tools_resource(in.resource)) {
+    out.page = Page::Network;
+  } else if (is_dev_center_resource(in.resource)) {
+    out.page = Page::DevCenter;
+  } else if (is_library_resource(in.resource)) {
+    out.page = Page::Library;
+  } else if (is_apps_resource(in.resource)) {
+    out.page = Page::Apps;
+  } else if (is_arcade_resource(in.resource)) {
+    out.page = Page::Arcade;
+  } else if (is_mods_resource(in.resource)) {
+    out.page = Page::Mods;
   } else {
     out.page = Page::None;
   }

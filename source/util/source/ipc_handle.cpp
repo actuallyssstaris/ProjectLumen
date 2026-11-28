@@ -31,6 +31,12 @@ extern "C" {
 #include "web_tile_icon.hpp"
 #include "connect_server.hpp"
 #include "bt_audio/service.hpp"
+#include "lumen_tools/net_test.hpp"
+#include "lumen_tools/dev_tools.hpp"
+#include "lumen_tools/app_store.hpp"
+#include "lumen_tools/game_patches.hpp"
+#include "lumen_tools/mods.hpp"
+#include "payload_center/payload_center_install.hpp"
 #include "connect/bridge.hpp"
 #include "connect/http.hpp"
 #include "report_sender.hpp"
@@ -599,6 +605,64 @@ void handleIPC(clientArgs *client, std::string &inputStr,
         onion_cjson::string_item(my_json.get(), "command", ""),
         onion_cjson::string_item(my_json.get(), "argument", ""));
     const std::string body = bt_audio::status_json();
+    reply(sender_app, !done, body);
+    break;
+  }
+  case BREW_UTIL_LUMEN_TOOL: {
+    const std::string tool =
+        onion_cjson::string_item(my_json.get(), "tool", "");
+    const std::string command =
+        onion_cjson::string_item(my_json.get(), "command", "");
+    const std::string argument =
+        onion_cjson::string_item(my_json.get(), "argument", "");
+    bool done = false;
+    std::string body;
+    if (tool == "net") {
+      if (command == "start")
+        done = lumen::net_test::start(argument);
+      else if (command == "cancel") {
+        lumen::net_test::cancel();
+        done = true;
+      } else
+        done = command == "status";
+      body = lumen::net_test::status_json();
+    } else if (tool == "store" && command == "rollback") {
+      done = onion::payload_center::rollback_payload(argument);
+      body = done ? "{\"ok\":true}" : "{\"ok\":false}";
+    } else if (tool == "mods") {
+      done = true;
+      if (command == "toggle")
+        done = lumen::mods::toggle(argument);
+      else if (command == "apply")
+        done = lumen::mods::apply(argument);
+      body = lumen::mods::list_json();
+    } else if (tool == "patches") {
+      done = command == "sync" ? lumen::game_patches::sync() : command == "status";
+      body = lumen::game_patches::status_json();
+    } else if (tool == "apps") {
+      if (command == "list") {
+        done = true;
+        body = lumen::app_store::list_json();
+      } else {
+        if (command == "install")
+          done = lumen::app_store::install(argument);
+        else if (command == "rollback")
+          done = lumen::app_store::rollback(argument);
+        else
+          done = command == "status";
+        body = lumen::app_store::status_json();
+      }
+    } else if (tool == "dev") {
+      done = true;
+      if (command == "procs")
+        body = lumen::dev_tools::processes_json();
+      else if (command == "log")
+        body = lumen::dev_tools::log_tail_json(argument, 40);
+      else if (command == "library")
+        body = lumen::dev_tools::library_json();
+      else
+        done = false;
+    }
     reply(sender_app, !done, body);
     break;
   }

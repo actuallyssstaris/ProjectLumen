@@ -898,7 +898,9 @@ void append_toolbox_game_group(ps5ui::Group& g) {
               toolbox_i18n::tr("cheats.repo.download.desc"), std::nullopt,
               kIconDownload, ps5ui::Style::None,
               toolbox_i18n::tr("cheats.repo.download.confirm"),
-              toolbox_i18n::tr("cheats.repo.download.confirm_phrase"));
+              toolbox_i18n::tr("cheats.repo.download.confirm_phrase"))
+      .link("id_mods", toolbox_i18n::tr("mods.title"), "mods.xml",
+            toolbox_i18n::tr("mods.sub"), kIconGame);
 }
 
 void append_toolbox_network_group(ps5ui::Group& g) {
@@ -1164,6 +1166,8 @@ void append_toolbox_system_group(ps5ui::Group& g) {
        toolbox_i18n::tr("fan.group.sub"), kIconFan, "id_enable_fan_speed")
       .link("id_bt_audio", toolbox_i18n::tr("bt_audio.title"), "bt_audio.xml",
             toolbox_i18n::tr("bt_audio.sub"), kIconSettings)
+      .link("id_monitor", toolbox_i18n::tr("monitor.title"), "monitor.xml",
+            toolbox_i18n::tr("monitor.sub"), kIconMonitor)
       .group(
           "id_rest_mode", toolbox_i18n::tr("rest.group"),
           [](ps5ui::Group& r) {
@@ -1253,6 +1257,8 @@ void append_toolbox_preferences_group(ps5ui::Group& g) {
 }
 
 void append_toolbox_debug_group(ps5ui::Group& g) {
+  g.link("id_dev_center", toolbox_i18n::tr("dev.title"), "dev_center.xml",
+         toolbox_i18n::tr("dev.sub"), kIconDebug);
   g.list("id_log_level", toolbox_i18n::tr("log.level"),
          [](ps5ui::ListBuilder& L) {
            L.item("id_log_level_off", toolbox_i18n::tr("log.off"), "0")
@@ -1288,39 +1294,36 @@ void append_toolbox_debug_group(ps5ui::Group& g) {
 }
 
 void append_toolbox_about_group(ps5ui::Group& g) {
-  /* About page top: same ONIONHEN_VERSION as welcome toast / beta banner. */
-  const std::string build_line =
-      toolbox_i18n::format("about.build", ONIONHEN_VERSION);
+  g.label("id_about_build",
+          toolbox_i18n::format("about.build", ONIONHEN_VERSION),
+          ps5ui::Style::Center);
+}
 
-  g.label("id_about_build", build_line, ps5ui::Style::Center)
-      .group(
-          "id_onionhen_credits", toolbox_i18n::tr("about.credits"),
-          [](ps5ui::Group& c) {
-            const std::string ver =
-                std::string("★ " ONION_DIST_NAME " ") + ONIONHEN_VERSION;
-            c.label("id_about_version", ver, ps5ui::Style::Center)
-                .label("id_about_lineage", toolbox_i18n::tr("about.lineage"),
-                       ps5ui::Style::Center)
-                .label("id_about_lineage_0",
-                       toolbox_i18n::tr("about.lineage.onionhen"),
-                       ps5ui::Style::Center)
-                .label("id_about_lineage_1",
-                       toolbox_i18n::tr("about.lineage.etahen"),
-                       ps5ui::Style::Center)
-                .label("id_about_lineage_2",
-                       toolbox_i18n::tr("about.lineage.goldhen"),
-                       ps5ui::Style::Center)
-                /* Themes: ZhiThemes GPL 7(b) attribution (ws-docs). */
-                .label("id_about_lineage_zhithemes",
-                       toolbox_i18n::tr("about.lineage.zhithemes"),
-                       ps5ui::Style::Center)
-                .label("id_credit_andriushka",
-                       "\xE2\x98\x85 Based on work by AlexZero & Andriushka.exe",
-                       ps5ui::Style::Center)
-                .label("id_about_more", toolbox_i18n::tr("about.more"),
-                       ps5ui::Style::Center);
-          },
-          toolbox_i18n::tr("about.credits.sub"), kIconThanks)
+/* The Lumen Credits tab, laid out like OnionHEN's. */
+void append_toolbox_credits_group(ps5ui::Group& g) {
+  const std::string ver =
+      std::string("★ " ONION_DIST_NAME " ") + ONIONHEN_VERSION;
+  g.label("id_about_version", ver, ps5ui::Style::Center)
+      .label("id_about_lineage", toolbox_i18n::tr("about.lineage"),
+             ps5ui::Style::Center)
+      .label("id_credit_andriushka",
+             "- Based on work by AlexZero & Andriushka.exe",
+             ps5ui::Style::Center)
+      .label("id_about_lineage_0", toolbox_i18n::tr("about.lineage.onionhen"),
+             ps5ui::Style::Center)
+      .label("id_about_lineage_1", toolbox_i18n::tr("about.lineage.etahen"),
+             ps5ui::Style::Center)
+      .label("id_about_lineage_2", toolbox_i18n::tr("about.lineage.goldhen"),
+             ps5ui::Style::Center)
+      /* ZhiThemes asks for this line under GPL 7(b). */
+      .label("id_about_lineage_zhithemes",
+             toolbox_i18n::tr("about.lineage.zhithemes"), ps5ui::Style::Center)
+      .label("id_about_contributor", toolbox_i18n::tr("about.contributor"),
+             ps5ui::Style::Center)
+      .label("id_about_contributor_ssstaris", "actuallyssstaris — github.com/actuallyssstaris",
+             ps5ui::Style::Center)
+      .label("id_about_more", toolbox_i18n::tr("about.more"),
+             ps5ui::Style::Center)
       .group(
           "id_inc_project", toolbox_i18n::tr("about.projects"),
           [](ps5ui::Group& p) {
@@ -1398,6 +1401,12 @@ void generate_toolbox_xml(std::string& new_xml) {
             kIconPlugins)
       .link("id_plugins", toolbox_i18n::tr("plugins.link"), "plugins.xml",
             toolbox_i18n::tr("plugins.link.sub"), kIconPlugins)
+      .link("id_library", toolbox_i18n::tr("lib.title"), "library.xml",
+            toolbox_i18n::tr("lib.sub"), kIconGame)
+      .link("id_apps", toolbox_i18n::tr("apps.title"), "apps.xml",
+            toolbox_i18n::tr("apps.sub"), kIconDownload)
+      .link("id_arcade", toolbox_i18n::tr("arcade.title"), "arcade.xml",
+            toolbox_i18n::tr("arcade.sub"), kIconGame)
       .link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
             toolbox_i18n::tr("connect.sub"), kIconNetwork)
       .group(
@@ -1414,6 +1423,8 @@ void generate_toolbox_xml(std::string& new_xml) {
           [](ps5ui::Group& g) {
             append_toolbox_network_group(g);
             append_toolbox_account_group(g);
+            g.link("id_net_tools", toolbox_i18n::tr("net.title"),
+                   "network_tools.xml", toolbox_i18n::tr("net.sub"), kIconNetwork);
           },
           toolbox_i18n::tr("group.network.sub"), kIconAccount,
           "id_remote_play")
@@ -1446,6 +1457,11 @@ void generate_toolbox_xml(std::string& new_xml) {
           "id_onionhen_credit_options", toolbox_i18n::tr("group.about"),
           [](ps5ui::Group& g) { append_toolbox_about_group(g); },
           toolbox_i18n::tr("group.about.sub"), kIconAbout, std::nullopt,
+          ps5ui::Style::Center)
+      .group(
+          "id_group_credits", toolbox_i18n::tr("about.credits"),
+          [](ps5ui::Group& g) { append_toolbox_credits_group(g); },
+          toolbox_i18n::tr("about.credits.sub"), kIconThanks, std::nullopt,
           ps5ui::Style::Center);
 
   new_xml = page.build();

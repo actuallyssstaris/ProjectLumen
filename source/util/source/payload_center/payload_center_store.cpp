@@ -3,6 +3,8 @@
 #include "cheats/sync/http_transport_ps5.hpp"
 
 #include <onion/payload_identity.h>
+#include <onion/payload_sources_json.hpp>
+#include <openssl/evp.h>
 #include <onion/platform.h>
 
 #include <cJSON.hpp>
@@ -354,16 +356,76 @@ bool find_payload_by_identity(const std::string &identity, std::string *path) {
   return false;
 }
 
+namespace {
+
+std::string source_key(const std::string &source_url) {
+  onion::payload_catalog::SourcesFile sources;
+  if (!onion::payload_catalog::load_sources_file(kSourcesPath, &sources))
+    return {};
+  for (const auto &source : sources.sources)
+    if (source.url == source_url)
+      return source.key;
+  return {};
+}
+
+/* key and sig are base64. The signature covers the catalog bytes. */
+bool catalog_signed(const std::string &key, const std::string &sig,
+                    const std::string &body) {
+  unsigned char raw_key[33], raw_sig[66];
+  std::string trimmed = sig;
+  while (!trimmed.empty() && (trimmed.back() == '\n' || trimmed.back() == '\r' ||
+                              trimmed.back() == ' '))
+    trimmed.pop_back();
+  if (key.size() != 44 || trimmed.size() != 88 ||
+      EVP_DecodeBlock(raw_key, reinterpret_cast<const unsigned char *>(key.data()), 44) != 33 ||
+      EVP_DecodeBlock(raw_sig, reinterpret_cast<const unsigned char *>(trimmed.data()), 88) != 66)
+    return false;
+  EVP_PKEY *pkey = EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, nullptr, raw_key, 32);
+  EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+  const bool ok =
+      pkey && ctx && EVP_DigestVerifyInit(ctx, nullptr, nullptr, nullptr, pkey) == 1 &&
+      EVP_DigestVerify(ctx, raw_sig, 64,
+                       reinterpret_cast<const unsigned char *>(body.data()), body.size()) == 1;
+  EVP_MD_CTX_free(ctx);
+  EVP_PKEY_free(pkey);
+  return ok;
+}
+
+bool fetch_url(const std::string &url, std::size_t max, std::string *body,
+               std::string *error);
+
+} // namespace
+
 bool fetch_source_catalog(const std::string &source_url, std::string *body,
                           std::string *error) {
+  if (!fetch_url(source_url, onion::payload_catalog::kMaxCatalogBytes, body, error))
+    return false;
+  const std::string key = source_key(source_url);
+  if (key.empty())
+    return true;
+  std::string sig;
+  if (!fetch_url(source_url + ".sig", 256, &sig, error) ||
+      !catalog_signed(key, sig, *body)) {
+    body->clear();
+    if (error)
+      *error = "signature";
+    return false;
+  }
+  return true;
+}
+
+namespace {
+
+bool fetch_url(const std::string &url, std::size_t max, std::string *body,
+               std::string *error) {
   using onion::cheats::sync::HttpRequest;
   using onion::cheats::sync::Ps5HttpTransport;
   using onion::cheats::sync::SyncStatus;
   body->clear();
   HttpRequest request;
-  request.url = source_url.c_str();
+  request.url = url.c_str();
   request.timeout_ms = 60000;
-  request.max_body_bytes = onion::payload_catalog::kMaxCatalogBytes;
+  request.max_body_bytes = max;
   Ps5HttpTransport http;
   const SyncStatus status = http.perform(request, [&](const void *data,
                                                       std::size_t size) {
@@ -376,5 +438,7 @@ bool fetch_source_catalog(const std::string &source_url, std::string *body,
     *error = onion::cheats::sync::sync_status_name(status);
   return false;
 }
+
+} // namespace
 
 }

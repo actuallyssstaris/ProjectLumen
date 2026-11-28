@@ -142,6 +142,9 @@ public:
    * command is scan, connect, forget, disconnect, reconnect, volume or stop,
    * argument a headset's address or the volume in percent. */
   bool BtAudioStatus(std::string &out);
+  /* Lumen tools (msg.hpp BREW_UTIL_LUMEN_TOOL); out is the tool state. */
+  bool LumenTool(const std::string &tool, const std::string &command,
+                 const std::string &argument, std::string &out);
   bool BtAudioCommand(const std::string &command, const std::string &argument,
                       std::string &out);
   bool CancelPayloadInstall(uint32_t task_id, std::string &out);

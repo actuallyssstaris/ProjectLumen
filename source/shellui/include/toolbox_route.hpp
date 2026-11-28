@@ -47,6 +47,13 @@ enum class Page : unsigned char {
   HenUpdateProgress,
   Connect,            /**< Connect from PC & Phone (connect.xml) */
   BtAudio,            /**< Bluetooth headphones (bt_audio.xml) */
+  Monitor,            /**< Hardware monitor (monitor.xml) */
+  Network,            /**< Network tools (network_tools.xml) */
+  DevCenter,          /**< Developer Center (dev_center.xml) */
+  Library,            /**< Library (library.xml) */
+  Apps,               /**< Apps store (apps.xml) */
+  Arcade,             /**< Arcade (arcade.xml) */
+  Mods,               /**< Mods (mods.xml) */
 };
 
 struct ResourceNames {
@@ -117,7 +124,11 @@ constexpr bool restores_parent_on_pop(Page page) {
          page == Page::PayloadPostInstall ||
          page == Page::PayloadProgress || page == Page::HenUpdateOptions ||
          page == Page::HenUpdateReleases || page == Page::HenUpdateProgress ||
-         page == Page::Connect || page == Page::BtAudio;
+         page == Page::Connect || page == Page::BtAudio ||
+         page == Page::Monitor || page == Page::Network ||
+         page == Page::DevCenter || page == Page::Library ||
+         page == Page::Apps || page == Page::Arcade ||
+         page == Page::Mods;
 }
 
 enum class PayloadCenterPage : unsigned char {
@@ -231,6 +242,55 @@ inline bool is_bt_audio_resource(std::string_view resource) {
   std::string_view relative;
   return settings_plugins_relative(resource, &relative) &&
          relative == "bt_audio.xml";
+}
+
+/** Hardware monitor: monitor.xml. */
+inline bool is_monitor_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "monitor.xml";
+}
+
+/** Network tools: network_tools.xml. */
+inline bool is_network_tools_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "network_tools.xml";
+}
+
+/** Developer Center: dev_center.xml. */
+inline bool is_dev_center_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "dev_center.xml";
+}
+
+/** Library: library.xml. */
+inline bool is_library_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "library.xml";
+}
+
+/** Apps store: apps.xml. */
+inline bool is_apps_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "apps.xml";
+}
+
+/** Arcade: arcade.xml. */
+inline bool is_arcade_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "arcade.xml";
+}
+
+/** Mods: mods.xml. */
+inline bool is_mods_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "mods.xml";
 }
 
 /** Keyboard and Mouse pages: kbm.xml and kbm-<path>.xml (kbm_toolbox). */

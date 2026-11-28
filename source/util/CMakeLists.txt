@@ -29,6 +29,7 @@ file(GLOB SrcFiles CONFIGURE_DEPENDS
   ${D_SRC}/connect/*.cpp
   ${D_SRC}/connect/api/*.cpp
   ${D_SRC}/update/*.cpp
+  ${D_SRC}/lumen_tools/*.cpp
   ${ONIONHEN_THIRD_PARTY_DIR}/cheat_support/*.c
   ${D_SRC}/../include/*.h
   ${D_SRC}/../include/*.hpp

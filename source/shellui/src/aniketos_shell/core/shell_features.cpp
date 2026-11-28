@@ -31,6 +31,9 @@
 #include "payload_center.hpp"
 #include "connect_page.hpp"
 #include "aniketos_shell/toolbox/bt_audio_page.hpp"
+#include "aniketos_shell/toolbox/monitor_page.hpp"
+#include "aniketos_shell/toolbox/network_page.hpp"
+#include "aniketos_shell/toolbox/apps_page.hpp"
 #include "update_card.hpp"
 #include "remote/remote_bridge.hpp"
 #include "aniketos_theme/clock/shell_clock.hpp"
@@ -114,6 +117,9 @@ void BeforeNativeFrame() {
     UpdateCard::Tick();
     ConnectPage::Tick();
     BtAudioPage::Tick();
+    MonitorPage::Tick();
+    NetworkPage::Tick();
+    AppsPage::Tick();
     RemoteBridge::Tick();
   }
   {

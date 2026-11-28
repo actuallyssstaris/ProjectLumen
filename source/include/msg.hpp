@@ -108,6 +108,10 @@ enum DaemonCommands : unsigned int {
   // "argument": the headset's address, or the volume in percent}.
   BREW_UTIL_BT_AUDIO_STATUS = 0x8000030u,
   BREW_UTIL_BT_AUDIO_COMMAND = 0x8000031u,
+  // Lumen's own tools (Network, and later ones): {"tool": "net",
+  // "command": "status" | "start" | "cancel", "argument": "..."}.
+  // The reply is that tool's state as JSON.
+  BREW_UTIL_LUMEN_TOOL = 0x8000032u,
 
   // Crit daemon plugin management. Payloads contain only validated plugin IDs;
   // filesystem paths never cross the IPC boundary.

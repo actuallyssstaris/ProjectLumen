@@ -19,6 +19,9 @@ struct Source {
   std::string name;
   std::string url;
   bool builtin = false;
+  /* Base64 ed25519 public key. When set, the catalog must come with a
+     matching <url>.sig file. */
+  std::string key;
 };
 
 struct Item {

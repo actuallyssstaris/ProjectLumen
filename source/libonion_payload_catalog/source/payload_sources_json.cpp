@@ -127,6 +127,9 @@ bool parse_sources(std::string_view json, SourcesFile *out) {
       source.name = source_url;
     source.name = source.name.substr(0, kMaxNameLength);
     source.builtin = cJSON_IsTrue(builtin);
+    const cJSON *key = cJSON_GetObjectItemCaseSensitive(entry, "key");
+    if (cJSON_IsString(key) && key->valuestring && std::strlen(key->valuestring) == 44)
+      source.key = key->valuestring;
     bool duplicate = false;
     for (const Source &existing : parsed.sources) {
       if (existing.url == source.url) {
@@ -186,6 +189,8 @@ std::string serialize_sources(const SourcesFile &sources) {
     cJSON_AddStringToObject(entry, "name", source.name.c_str());
     cJSON_AddStringToObject(entry, "url", source.url.c_str());
     cJSON_AddBoolToObject(entry, "builtin", source.builtin);
+    if (!source.key.empty())
+      cJSON_AddStringToObject(entry, "key", source.key.c_str());
     cJSON_AddItemToArray(array, entry);
     builtin_written = builtin_written || source.builtin;
   }

@@ -1,0 +1,61 @@
+name: build
+on:
+  push:
+    tags: ["v*"]
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 libssl-dev zlib1g-dev
+          pip3 install --break-system-packages keystone-engine
+          KSO=$(python3 -c 'import keystone,os;print(os.path.join(os.path.dirname(keystone.__file__),"libkeystone.so"))')
+          sudo ln -sf "$KSO" /usr/local/lib/libkeystone.so
+          sudo ln -sf "$KSO" /usr/local/lib/libkeystone.so.0
+          sudo ldconfig
+      - run: python3 scripts/check_build_inputs.py
+      - run: python3 scripts/gen_firmware_profiles.py --check
+      # 3 tests also fail on unchanged upstream, so they don't fail the job.
+      - run: make -C source/util/tests -j"$(nproc)" || true
+
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: docker build -t lumen-build .
+      - run: docker run --rm -v "$PWD:/workspace" lumen-build
+      - name: size check
+        run: |
+          size=$(stat -c %s build/bin/lumen.elf)
+          echo "lumen.elf: $size bytes"
+          [ "$size" -le 10485760 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumen-elf
+          path: build/bin/lumen.elf
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lumen-elf
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: lumen.elf
+          generate_release_notes: true

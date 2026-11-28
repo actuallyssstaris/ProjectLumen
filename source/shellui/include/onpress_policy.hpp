@@ -84,6 +84,13 @@ constexpr OnPressDomain onpress_domain_for_page(Page page) {
     return OnPressDomain::Connect;
   case Page::Kbm:
   case Page::BtAudio:
+  case Page::Monitor:
+  case Page::Network:
+  case Page::DevCenter:
+  case Page::Library:
+  case Page::Apps:
+  case Page::Arcade:
+  case Page::Mods:
     return OnPressDomain::Root;
   case Page::None:
   case Page::SuperuserPass:

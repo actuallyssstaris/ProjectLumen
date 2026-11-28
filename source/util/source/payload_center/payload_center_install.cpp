@@ -308,6 +308,12 @@ InstallResult install_payload(const InstallRequest &request,
     unlink(temp_path.c_str());
     return fail("io");
   }
+  /* Keep the installed version as <file>.prev for a rollback. */
+  struct stat old_file {};
+  if (stat(target.c_str(), &old_file) == 0 && S_ISREG(old_file.st_mode)) {
+    rename(target.c_str(), (target + ".prev").c_str());
+    rename(meta_path(target).c_str(), (meta_path(target) + ".prev").c_str());
+  }
   if (rename(temp_path.c_str(), target.c_str()) != 0) {
     unlink(temp_path.c_str());
     return fail("io");
@@ -383,3 +389,30 @@ InstallResult remove_payload_by_identity(const std::string &identity) {
 }
 
 }
+
+namespace onion::payload_center {
+
+bool rollback_payload(const std::string &filename) {
+  if (!onion::payload_catalog::valid_filename(filename))
+    return false;
+  const std::string target = std::string(kPayloadDir) + "/" + filename;
+  const std::string prev = target + ".prev";
+  struct stat st {};
+  if (stat(prev.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
+    return false;
+  const std::string swap = target + ".swap";
+  rename(target.c_str(), swap.c_str());
+  if (rename(prev.c_str(), target.c_str()) != 0) {
+    rename(swap.c_str(), target.c_str());
+    return false;
+  }
+  rename(swap.c_str(), prev.c_str());
+  const std::string meta = meta_path(target);
+  rename(meta.c_str(), (meta + ".swap").c_str());
+  rename((meta + ".prev").c_str(), meta.c_str());
+  rename((meta + ".swap").c_str(), (meta + ".prev").c_str());
+  fsync_directory(kPayloadDir);
+  return true;
+}
+
+} // namespace onion::payload_center
