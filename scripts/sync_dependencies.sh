@@ -18,14 +18,14 @@ STUB_MISSING=0
 INIT_SUBMODULES=0
 FORCE_DOWNLOAD=0
 
-# kstuff-lite v1.11, which supports firmware 1.00-13.60 (PS4 fpkg up to
-# 11.60, per its release notes), plus the 13.60 fix that keeps PS4-format
-# homebrew from showing "isn't playable on PS5". Keep ONION_KSTUFF_MAX_FIRMWARE
-# in source/bootstrapper/source/launch_pipeline.c in step with this version.
-KSTUFF_VERSION="v1.11"
-KSTUFF_URL="https://github.com/EchoStretch/kstuff-lite/releases/download/${KSTUFF_VERSION}/kstuff.elf"
-# Pinned: an upstream file that changed after review is refused, not embedded.
-KSTUFF_SHA256="ab9a6cb4d3b1daf139d4d646e402b1cf569071acd64599c936d7a3a6164dc779"
+# kstuff 1.15-dr-test3: fpkg build, fpkg on 12.00-13.60. Vendored in
+# third_party/kstuff/ because it has no public release. KSTUFF_ELF points at another local file to try a
+# different build; it must still match KSTUFF_SHA256.
+KSTUFF_VERSION="1.15-dr-test3"
+KSTUFF_ELF="${KSTUFF_ELF:-${TP}/kstuff/kstuff.elf}"
+KSTUFF_URL=""
+# Pinned: a file that changed after review is refused, not embedded.
+KSTUFF_SHA256="6c3758c2cc84e3aa7e3c41952371fd04e641647d46d03f8d4bea2ab77c16ecf5"
 KSTUFF_SOURCE_DIR="${TP}/kstuff-lite"
 # Real release blob is hundreds of KB+; stubs are tiny markers.
 KSTUFF_MIN_BYTES=65536
@@ -163,6 +163,14 @@ sync_kstuff() {
       kstuff_looks_cached "${dest}"; then
     ok "kstuff.elf already present ($(wc -c < "${dest}" | tr -d ' ') bytes) — skip download"
     return 0
+  fi
+
+  if [[ "${FROM_SOURCE}" -eq 0 && -f "${KSTUFF_ELF}" ]]; then
+    if [[ "$(file_sha256 "${KSTUFF_ELF}")" == "${KSTUFF_SHA256}" ]]; then
+      place "${KSTUFF_ELF}" "${dest}"
+      return 0
+    fi
+    warn "${KSTUFF_ELF} does not match the pinned sha256"
   fi
 
   if [[ "${FROM_SOURCE}" -eq 0 && -n "${KSTUFF_URL}" ]]; then

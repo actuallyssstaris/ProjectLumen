@@ -1,0 +1,18 @@
+{
+  "inputs": {
+    "kstuff": {
+      "version": "1.15-dr-test3",
+      "source": "third_party/kstuff/kstuff.elf (fpkg build, fpkg on 12.00-13.60, no public release)",
+      "sha256": "6c3758c2cc84e3aa7e3c41952371fd04e641647d46d03f8d4bea2ab77c16ecf5"
+    },
+    "shadowmountplus": {
+      "version": "1.7beta11",
+      "source": "https://github.com/drakmor/ShadowMountPlus/releases/download/1.7beta11/shadowmountplus.elf",
+      "sha256": "08c843018750bef013fe3a4de5f80c5c9738c6c2dafa2406e6b6e68d7585f3da"
+    },
+    "ps5-payload-sdk": {
+      "version": "4122b71",
+      "source": "https://github.com/ps5-payload-dev/sdk"
+    }
+  }
+}

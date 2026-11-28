@@ -100,9 +100,9 @@ int test_header_values_and_names() {
 
 int test_relay_base() {
   ASSERT_STR("https://relay.example",
-             RelayBase("https://relay.example/aniketoshen/report"));
+             RelayBase("https://relay.example/lumen/report"));
   ASSERT_STR("https://relay.example:8443/x",
-             RelayBase("https://relay.example:8443/x/aniketoshen/report"));
+             RelayBase("https://relay.example:8443/x/lumen/report"));
   ASSERT_STR("https://relay.example", RelayBase("https://relay.example/report"));
   ASSERT_STR("http://h", RelayBase("http://h"));
   ASSERT_STR("", RelayBase(""));

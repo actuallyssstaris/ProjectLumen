@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen on TV (mockup)</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#141924; --line:#232a38; --text:#e8ecf4; --dim:#8a93a6; --accent:#5aa9ff; --ok:#3ecf8e; --warn:#f2c14e; --bad:#ef5d5d; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  html { background:#000; overflow:hidden }
+  body { transform-origin:0 0; width:1920px; height:1080px; overflow:hidden; background:radial-gradient(1200px 700px at 80% -10%, #1b2a48 0%, var(--bg) 60%); color:var(--text); font:28px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .screen { display:none; width:1920px; height:1080px; padding:72px 110px; position:relative }
+  .screen.on { display:block }
+  .top { display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:24px }
+  .top b { color:var(--text); font-size:40px; font-weight:600; letter-spacing:.5px }
+  .clock { font-variant-numeric:tabular-nums }
+  .cols { display:grid; grid-template-columns:720px 1fr; gap:64px; margin-top:40px }
+  .list { display:flex; flex-direction:column; gap:6px }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:15px 28px; border-radius:14px; color:var(--text) }
+  .row .hint { color:var(--dim); font-size:24px }
+  .row.sel { background:#fff; color:#0b0e14; box-shadow:0 0 0 4px rgba(90,169,255,.35) }
+  .row.sel .hint { color:#4a5363 }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:40px }
+  .panel h2 { font-size:34px; font-weight:600; margin-bottom:18px }
+  .muted { color:var(--dim) }
+  .kv { display:grid; grid-template-columns:260px 1fr; row-gap:14px; margin-top:20px; font-size:26px }
+  .dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:10px; vertical-align:middle }
+  .foot { position:absolute; left:110px; right:110px; bottom:56px; display:flex; gap:40px; color:var(--dim); font-size:22px }
+  .btn { display:inline-flex; align-items:center; gap:10px }
+  .glyph { display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; border:2px solid var(--dim); font-size:18px }
+  .tabs { display:flex; gap:44px; margin-top:44px; font-size:30px; color:var(--dim) }
+  .tabs .on { color:var(--text); border-bottom:4px solid var(--text); padding-bottom:10px }
+  .grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:32px; margin-top:44px }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:30px; height:300px; display:flex; flex-direction:column; gap:14px }
+  .card.sel { outline:4px solid #fff; outline-offset:4px }
+  .icon { width:84px; height:84px; border-radius:20px; display:grid; place-items:center; font-size:40px; font-weight:700 }
+  .badge { margin-top:auto; font-size:20px; padding:6px 14px; border-radius:999px; align-self:flex-start; font-weight:600 }
+  .b-ok { background:rgba(62,207,142,.15); color:var(--ok) } .b-warn { background:rgba(242,193,78,.15); color:var(--warn) } .b-bad { background:rgba(239,93,93,.15); color:var(--bad) }
+  .hometabs { display:flex; gap:56px; font-size:34px; color:var(--dim); margin-top:30px }
+  .hometabs .on { color:var(--text); font-weight:600 }
+  .shelf h3 { font-size:28px; color:var(--dim); font-weight:500; margin:52px 0 22px }
+  .tiles { display:flex; gap:28px }
+  .tile { width:300px; height:300px; border-radius:22px; position:relative; overflow:hidden; display:flex; align-items:flex-end; padding:22px; font-weight:600; font-size:26px }
+  .tile.sel { width:380px; height:380px; outline:5px solid #fff; outline-offset:5px }
+  .tile .sys { position:absolute; top:18px; left:18px; font-size:18px; background:rgba(0,0,0,.45); padding:4px 12px; border-radius:999px; font-weight:600 }
+  .table { margin-top:40px; border-top:1px solid var(--line) }
+  .tr { display:grid; grid-template-columns:90px 1fr 220px 220px 200px; align-items:center; padding:24px 10px; border-bottom:1px solid var(--line); font-size:26px }
+  .tr.sel { background:rgba(255,255,255,.06); border-radius:14px }
+  .pill { font-size:20px; padding:5px 14px; border-radius:999px; background:#232a38; color:var(--dim); justify-self:start }
+  .ovl { position:absolute; top:40px; right:60px; background:rgba(8,10,16,.72); border-radius:14px; padding:14px 22px; font:600 22px/1.5 "Cascadia Mono", Consolas, monospace; color:#d8f5e6 }
+  .game { position:absolute; inset:0; background:linear-gradient(160deg,#30425e 0%,#1d2738 40%,#0e131c 100%) }
+  .toast { position:absolute; top:60px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px 32px; display:flex; gap:20px; align-items:center; font-size:26px }
+</style>
+</head>
+<body>
+
+<!-- 1. Settings > Lumen -->
+<section class="screen" id="menu">
+  <div class="top"><b>Lumen</b><span>v0.1 · 13.60 · stable &nbsp;&nbsp; <span class="clock">21:42</span></span></div>
+  <div class="cols">
+    <div class="list">
+      <div class="row">Store <span class="hint">3 updates</span></div>
+      <div class="row">Library &amp; Apps</div>
+      <div class="row">Saves</div>
+      <div class="row">Cheats &amp; Patches</div>
+      <div class="row">Files</div>
+      <div class="row sel">Network <span class="hint">FTP · 192.168.1.40:2121</span></div>
+      <div class="row">Services</div>
+      <div class="row">Plugins <span class="hint">12 installed</span></div>
+      <div class="row">Developer Center</div>
+      <div class="row">Settings</div>
+    </div>
+    <div class="panel">
+      <h2>Network</h2>
+      <div class="muted">Wired · 1 Gbps</div>
+      <div class="kv">
+        <span class="muted">IP address</span><span>192.168.1.40</span>
+        <span class="muted">Gateway</span><span>192.168.1.1</span>
+        <span class="muted">DNS</span><span>1.1.1.1</span>
+        <span class="muted">FTP</span><span><i class="dot" style="background:var(--ok)"></i>Running · port 2121</span>
+        <span class="muted">SMB</span><span><i class="dot" style="background:var(--dim)"></i>Stopped</span>
+        <span class="muted">Lumen Link</span><span><i class="dot" style="background:var(--dim)"></i>Stopped</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="btn"><i class="glyph">✕</i>Open</span><span class="btn"><i class="glyph">○</i>Back</span><span class="btn"><i class="glyph">△</i>Options</span></div>
+</section>
+
+<!-- 2. Store -->
+<section class="screen" id="store">
+  <div class="top"><b>Store</b><span>Official · 2 community sources &nbsp;&nbsp; <span class="clock">21:43</span></span></div>
+  <div class="tabs"><span>Featured</span><span class="on">Plugins</span><span>Tools</span><span>Emulators</span><span>Trainers</span><span>Patches</span><span>Updates · 3</span></div>
+  <div class="grid">
+    <div class="card sel"><div class="icon" style="background:#1f3a5f">F</div><b>Fan Control</b><span class="muted">Set your own fan curve.</span><span class="badge b-ok">Stable on 13.60</span></div>
+    <div class="card"><div class="icon" style="background:#3a2a5c">L</div><b>Lumen Link</b><span class="muted">Play LAN games online.</span><span class="badge b-warn">Experimental</span></div>
+    <div class="card"><div class="icon" style="background:#24463a">D</div><b>DNS Blocker</b><span class="muted">Block update and telemetry hosts.</span><span class="badge b-ok">Stable on 13.60</span></div>
+    <div class="card"><div class="icon" style="background:#5a2f2f">K</div><b>Klog Viewer</b><span class="muted">Kernel log on your phone.</span><span class="badge b-bad">Not for 13.60</span></div>
+  </div>
+  <div class="foot"><span class="btn"><i class="glyph">✕</i>Details</span><span class="btn"><i class="glyph">□</i>Search</span><span class="btn"><i class="glyph">○</i>Back</span></div>
+</section>
+
+<!-- 3. Arcade tab -->
+<section class="screen" id="arcade">
+  <div class="hometabs"><span>Games</span><span>Media</span><span class="on">Arcade</span></div>
+  <div class="shelf">
+    <h3>Recently played</h3>
+    <div class="tiles">
+      <div class="tile sel" style="background:linear-gradient(135deg,#d94f3d,#6b1d3a)"><span class="sys">N64</span>Star Racer 64</div>
+      <div class="tile" style="background:linear-gradient(135deg,#2f7dd1,#1a2c6b)"><span class="sys">GBA</span>Metro Quest</div>
+      <div class="tile" style="background:linear-gradient(135deg,#f2a33a,#8a3b12)"><span class="sys">Arcade</span>Road Rush</div>
+      <div class="tile" style="background:linear-gradient(135deg,#46b37c,#14503a)"><span class="sys">Homebrew</span>Pico Climb</div>
+    </div>
+    <h3>Favourites &nbsp;·&nbsp; Nintendo 64 &nbsp;·&nbsp; Game Boy Advance &nbsp;·&nbsp; Homebrew &nbsp;·&nbsp; + Add</h3>
+  </div>
+  <div class="foot"><span class="btn"><i class="glyph">✕</i>Play</span><span class="btn"><i class="glyph">△</i>Favourite, edit, home tile</span></div>
+</section>
+
+<!-- 4. Plugins -->
+<section class="screen" id="plugins">
+  <div class="top"><b>Plugins</b><span>12 installed · 2 running &nbsp;&nbsp; <span class="clock">21:45</span></span></div>
+  <div class="table">
+    <div class="tr muted" style="font-size:22px"><span></span><span>Name</span><span>Version</span><span>Status</span><span>Type</span></div>
+    <div class="tr sel"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#1f3a5f">F</span><span>Fan Control</span><span>1.2.0</span><span style="color:var(--ok)">Running</span><span class="pill">system</span></div>
+    <div class="tr"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#24463a">T</span><span>FTP</span><span>1.0.0</span><span style="color:var(--ok)">Running</span><span class="pill">service</span></div>
+    <div class="tr"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#3a2a5c">L</span><span>Lumen Link</span><span>0.1.0</span><span class="muted">Stopped</span><span class="pill">service</span></div>
+    <div class="tr"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#4a3a1e">G</span><span>Speed Trainer (PPSA03016)</span><span>—</span><span class="muted">Loads with game</span><span class="pill">GoldHEN .prx</span></div>
+    <div class="tr"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#4a3a1e">G</span><span>60 FPS patch (CUSA00419)</span><span>—</span><span class="muted">Loads with game</span><span class="pill">GoldHEN .prx</span></div>
+  </div>
+  <div class="foot"><span class="btn"><i class="glyph">✕</i>Open</span><span class="btn"><i class="glyph">△</i>Enable, settings, permissions, logs, remove</span></div>
+</section>
+
+<!-- 5. In-game overlay -->
+<section class="screen" id="overlay" style="padding:0">
+  <div class="game"></div>
+  <div class="ovl">FPS 60 · CPU 41% · GPU 78%<br>RAM 9.8 GB · 63 °C</div>
+  <div class="toast"><span class="icon" style="width:56px;height:56px;font-size:24px;background:#4a3a1e">G</span><span>Speed Trainer loaded · press <b>L3 + R3</b> for its menu</span></div>
+</section>
+
+<script>
+  function show() {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+    document.getElementById(location.hash.slice(1) || "menu").classList.add("on");
+  }
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.body.style.transform = `scale(${k})`;
+  }
+  addEventListener("hashchange", show);
+  addEventListener("resize", fit);
+  show(); fit();
+</script>
+</body>
+</html>

@@ -856,7 +856,7 @@ int test_distribution_identity(void) {
   TEST_ASSERT_STREQ("/user/data/lumen", ONION_DIST_USER_DATA_ROOT);
   TEST_ASSERT_STREQ("/data/OnionHEN", ONION_DIST_LEGACY_DATA_ROOT);
   TEST_ASSERT_STREQ("/user/data/OnionHEN", ONION_DIST_LEGACY_USER_DATA_ROOT);
-  TEST_ASSERT_STREQ("/data/lumen/lumen.log", ONION_DIST_LOG_PATH);
+  TEST_ASSERT_STREQ("/data/lumen/Lumen.log", ONION_DIST_LOG_PATH);
   TEST_ASSERT_STREQ("/data/lumen/Lumen_crash.log",
                     ONION_DIST_CRASH_LOG_PATH);
   TEST_ASSERT_STREQ(".migrated_from_OnionHEN", ONION_DIST_MIGRATION_MARKER);

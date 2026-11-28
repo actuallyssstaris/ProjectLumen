@@ -11,7 +11,7 @@ set(D_SRC ${D_CWD}/source)
 
 set(PROJECT_NAME Lumen)
 add_executable(${PROJECT_NAME})
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}.elf")
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "lumen.elf")
 
 # Finalize main target sources
 target_compile_options(${PROJECT_NAME} PUBLIC

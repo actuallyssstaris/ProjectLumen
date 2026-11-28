@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORGEJO_URL="${FORGEJO_URL:-https://git.etawen.dev}"
-REPO="${LUMEN_REPO:-}"
+REPO="${LUMEN_REPO:-ssstaris/ProjectLumen}"
 API="${FORGEJO_URL}/api/v1/repos/${REPO}"
 
 usage() {
