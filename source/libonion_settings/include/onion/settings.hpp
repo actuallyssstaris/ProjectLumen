@@ -328,7 +328,7 @@ struct Settings {
   // [reports]
   // Send error reports (<onion/report.h>) to the maintainers' relay. They are
   // scrubbed of console and user identifiers and kept locally either way.
-  bool reports_send = true;
+  bool reports_send = false;
 
   // [shell_menu]
   // Shell Menu (L1+R3) and the shell appearance features it controls.

@@ -12,6 +12,10 @@ Send `lumen.elf` to the elfldr on port 9021. Lumen keeps its data in `/data/lume
 
 It refuses to start next to another HEN. Restart the console first.
 
+Settings and files from `/data/AniketosHEN/` are copied over on the first run.
+
+The control port 9048 only answers on the console. To shut Lumen down from a PC, create `/data/lumen/remote_control` and restart Lumen.
+
 ## Plugins
 
 | Kind | Where | Notes |
@@ -21,6 +25,8 @@ It refuses to start next to another HEN. Restart the console first.
 | Game plugin folders | `/data/lumen/pluginloader/<TITLEID>/` | `.prx` and `.elf` |
 | etaHEN `.plugin` | `/data/etaHEN/plugins/` | autostart with a `<name>.auto_start` file |
 | Payloads | `/data/lumen/payloads/` | `.elf`, same `.auto_start` marker |
+
+A Lumen plugin can ship `foo.json` next to `foo.elf` to list dependencies, permissions and firmware range. A plugin that crashes 3 times in a minute is not restarted again until you start it.
 
 Homebrew built for etaHEN can reach Lumen on etaHEN's socket. Create `/data/lumen/etahen_ipc` to turn that on.
 

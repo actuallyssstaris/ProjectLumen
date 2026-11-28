@@ -5,6 +5,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <dirent.h>
 #include <fcntl.h>
 #include <map>
@@ -75,6 +76,82 @@ bool read_file(const std::string &path, size_t limit, std::vector<uint8_t> &out,
   }
   close(descriptor);
   return true;
+}
+
+/* Reads foo.json next to foo.elf if there is one. */
+bool load_manifest(PluginFile &plugin, uint32_t firmware, std::string &error) {
+  const std::string_view name(plugin.path);
+  const size_t slash = name.rfind('/') + 1;
+  const size_t stem = onion_elf_name_stem_n(name.data() + slash,
+                                            name.size() - slash);
+  const std::string json_path = plugin.path.substr(0, slash + stem) + ".json";
+  std::vector<uint8_t> raw;
+  struct stat entry {};
+  if (lstat(json_path.c_str(), &entry) != 0) return true;
+  if (!read_file(json_path, 64 * 1024, raw, error)) {
+    error = "manifest: " + error;
+    return false;
+  }
+  error = parse_manifest({reinterpret_cast<const char *>(raw.data()), raw.size()},
+                         &plugin.manifest);
+  if (!error.empty()) {
+    error = "manifest: " + error;
+    return false;
+  }
+  if (plugin.manifest.id != plugin.descriptor.plugin_id) {
+    error = "manifest id does not match the plugin";
+    return false;
+  }
+  if (!firmware_in_range(plugin.manifest, firmware)) {
+    error = "not made for this firmware";
+    return false;
+  }
+  plugin.has_manifest = true;
+  plugin.descriptor.permissions = plugin.manifest.permissions;
+  return true;
+}
+
+/* Drops plugins whose dependencies are missing, too old or in a loop. */
+void drop_unmet_dependencies(Discovery &result) {
+  for (bool changed = true; changed;) {
+    changed = false;
+    std::map<std::string, const PluginFile *> by_id;
+    for (const PluginFile &plugin : result.plugins)
+      by_id[plugin.descriptor.plugin_id] = &plugin;
+    for (auto it = result.plugins.begin(); it != result.plugins.end(); ++it) {
+      std::string problem;
+      for (const auto &[dep, range] : it->manifest.requires_) {
+        const auto found = by_id.find(dep);
+        if (found == by_id.end()) problem = "needs " + dep;
+        else if (!version_satisfies(found->second->has_manifest
+                                        ? found->second->manifest.version
+                                        : found->second->descriptor.version,
+                                    range))
+          problem = "needs " + dep + " " + range;
+        if (!problem.empty()) break;
+      }
+      if (problem.empty()) {
+        /* walk the chain; coming back to this plugin means a loop */
+        std::set<std::string> seen;
+        std::vector<std::string> todo;
+        for (const auto &[dep, range] : it->manifest.requires_) todo.push_back(dep);
+        while (!todo.empty() && problem.empty()) {
+          const std::string id = todo.back();
+          todo.pop_back();
+          if (id == it->descriptor.plugin_id) problem = "dependency loop";
+          if (!seen.insert(id).second || !by_id.contains(id)) continue;
+          for (const auto &[dep, range] : by_id[id]->manifest.requires_)
+            todo.push_back(dep);
+        }
+      }
+      if (!problem.empty()) {
+        result.issues.push_back({it->path, problem});
+        result.plugins.erase(it);
+        changed = true;
+        break;
+      }
+    }
+  }
 }
 
 void stop_instance(ProcessRuntime &runtime, const Instance &instance) {
@@ -183,6 +260,10 @@ Discovery Repository::discover() const {
     }
     plugin.descriptor = std::move(inspection.descriptor);
     plugin.fingerprint = fingerprint_elf(plugin.image);
+    if (!load_manifest(plugin, firmware_, error)) {
+      result.issues.push_back({path, std::move(error)});
+      continue;
+    }
     result.plugins.push_back(std::move(plugin));
   }
 
@@ -199,6 +280,7 @@ Discovery Repository::discover() const {
     unique.push_back(std::move(plugin));
   }
   result.plugins = std::move(unique);
+  drop_unmet_dependencies(result);
   return result;
 }
 
@@ -246,7 +328,21 @@ ReconcileReport Manager::reconcile(bool apply_auto_start) {
       const bool supervised =
           (current->descriptor.flags & kFlagLongRunning) != 0 &&
           !suppressed_.contains(instance->descriptor.plugin_id);
-      if (supervised) relaunch.insert(instance->descriptor.plugin_id);
+      if (supervised) {
+        /* stop restarting after 3 crashes in a minute */
+        const std::string &id = instance->descriptor.plugin_id;
+        const long long now = static_cast<long long>(std::time(nullptr));
+        auto &times = crashes_[id];
+        std::erase_if(times, [&](long long t) { return now - t >= 60; });
+        times.push_back(now);
+        if (times.size() >= 3) {
+          suppressed_.insert(id);
+          times.clear();
+          report.issues.push_back({current->path, "crashed 3 times, stopped"});
+        } else {
+          relaunch.insert(id);
+        }
+      }
       instance = instances_.erase(instance);
       continue;
     }

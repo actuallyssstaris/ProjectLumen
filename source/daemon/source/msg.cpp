@@ -114,7 +114,9 @@ void *control_tcp_loop(void *args) {
 
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    /* open to the LAN only if the remote_control file exists */
+    const bool lan = access(ONION_DIST_DATA_ROOT "/remote_control", F_OK) == 0;
+    addr.sin_addr.s_addr = htonl(lan ? INADDR_ANY : INADDR_LOOPBACK);
     addr.sin_port = htons(ONION_CTRL_TCP_PORT);
     if (bind(s, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) < 0) {
       LOG_ERROR("control_tcp: bind :%d failed: %s", ONION_CTRL_TCP_PORT,
@@ -135,7 +137,7 @@ void *control_tcp_loop(void *args) {
       continue;
     }
     g_ctrl_fd.store(s);
-    LOG_INFO("control_tcp: listening on 0.0.0.0:%d (PC shutdown)",
+    LOG_INFO("control_tcp: listening on %s:%d", lan ? "0.0.0.0" : "127.0.0.1",
              ONION_CTRL_TCP_PORT);
 
     while (is_handler_enabled) {

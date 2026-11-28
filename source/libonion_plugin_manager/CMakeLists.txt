@@ -9,8 +9,10 @@ set(D_CWD "${PROJECT_SOURCE_DIR}")
 add_library(${PROJECT_NAME} STATIC
   source/plugin_descriptor.cpp
   source/plugin_manager.cpp
+  source/plugin_manifest.cpp
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}")
 set(CMAKE_CXX_FLAGS "${ONION_PS5_TARGET_FLAGS_MARCH} -fPIC -fstack-protector-all -O2 -Wall -Wextra -Werror")
 
-target_include_directories(${PROJECT_NAME} PUBLIC "${D_CWD}/include")
+target_include_directories(${PROJECT_NAME} PUBLIC "${D_CWD}/include"
+  PRIVATE "${ONIONHEN_THIRD_PARTY_DIR}/cjson")

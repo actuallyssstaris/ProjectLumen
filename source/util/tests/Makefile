@@ -130,6 +130,7 @@ PROD_CXX_SRCS := \
 	$(REPO_ROOT)/source/libonion_ipc/source/ipc_server.cpp \
 	$(REPO_ROOT)/source/libonion_plugin_manager/source/plugin_descriptor.cpp \
 	$(REPO_ROOT)/source/libonion_plugin_manager/source/plugin_manager.cpp \
+	$(REPO_ROOT)/source/libonion_plugin_manager/source/plugin_manifest.cpp \
 	$(REPO_ROOT)/source/shellui/src/ps5_settings_ui.cpp \
 	$(REPO_ROOT)/source/shellui/src/toolbox_route.cpp \
 	$(REPO_ROOT)/source/shellui/src/toolbox_i18n.cpp \
@@ -291,6 +292,7 @@ PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_ipc/ipc_server.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_ipc/ipc_client.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_plugin_manager/plugin_descriptor.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_plugin_manager/plugin_manager.o
+PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_plugin_manager/plugin_manifest.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_detour/hotpatch.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_detour/trampoline_arena.o
 PROD_CXX_OBJS += $(BUILD_DIR)/prod/libonion_detour/x64_relocator.o

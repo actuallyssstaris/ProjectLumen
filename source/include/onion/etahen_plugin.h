@@ -14,8 +14,7 @@
 
 #define ONION_ETAHEN_PLUGIN_HEADER_SIZE 29
 
-/* etaHEN's folders, read where they are (real paths; ShellUI uses its own
- * sandbox view). Same .auto_start marker as Lumen's payloads. */
+/* etaHEN plugin folders. Autostart works like Lumen payloads. */
 #define ONION_ETAHEN_PAYLOAD_DIRS                                              \
   "/data/etaHEN/plugins", "/data/etaHEN/payloads",                             \
       "/mnt/usb0/etaHEN/plugins", "/mnt/usb1/etaHEN/plugins",                  \

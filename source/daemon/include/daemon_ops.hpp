@@ -82,7 +82,7 @@ void control_tcp_restart();
 bool control_tcp_is_listening();
 /** Re-bind the crit Unix IPC listener after resume or accept failure. */
 void restart_crit_ipc_server();
-/** etaHEN-compatible socket; returns at once unless the marker file exists. */
+/** etaHEN socket. Off unless the marker file exists. */
 void *etahen_ipc_loop(void *args);
 /** True while the crit Unix IPC accept loop holds a live listen fd. */
 bool crit_ipc_is_listening();

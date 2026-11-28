@@ -1,5 +1,6 @@
 #include "plugin_manager_runtime.hpp"
 #include "plugin_directory_watcher.hpp"
+#include "ipc.hpp"
 
 #include <elfldr_remote.h>
 #include <onion/log.h>
@@ -97,9 +98,17 @@ public:
   }
 };
 
+plugin::Repository make_repository() {
+  plugin::Repository repository;
+  OrbisKernelSwVersion version{};
+  if (sceKernelGetProsperoSystemSwVersion(&version) == 0)
+    repository.set_firmware(version.version);
+  return repository;
+}
+
 plugin::Manager &manager() {
   static DaemonRuntime runtime;
-  static plugin::Manager instance(plugin::Repository{}, runtime);
+  static plugin::Manager instance(make_repository(), runtime);
   return instance;
 }
 

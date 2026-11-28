@@ -234,6 +234,12 @@ void *boot_thread(void *) {
     return nullptr;
   if (development_version(installed_version()))
     return nullptr;
+  /* once a week, not every boot */
+  CheckInfo last;
+  const long long now = static_cast<long long>(std::time(nullptr));
+  if (read_check_info(&last) && last.fetched_at > 0 &&
+      now - last.fetched_at < 7LL * 24 * 3600)
+    return nullptr;
   (void)Service::instance().check(channel_from_setting(),
                                   true);
   return nullptr;

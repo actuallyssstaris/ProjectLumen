@@ -127,7 +127,7 @@ toolbox=off
 autostart_enabled=true
 
 [update]
-# auto_check checks git.etawen.dev for a newer Lumen build at boot. Downloads are
+# auto_check looks for a newer Lumen build once a week. Downloads are
 # always started manually from the Toolbox.
 # Available values: true, false
 auto_check=true

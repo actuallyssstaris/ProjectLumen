@@ -333,10 +333,112 @@ int test_manager_flags(void) {
   return 0;
 }
 
+int test_versions(void) {
+  using onion::plugin::version_satisfies;
+  TEST_ASSERT_TRUE(version_satisfies("1.4.2", ">=1.2 <2"));
+  TEST_ASSERT_TRUE(!version_satisfies("2.0.0", ">=1.2 <2"));
+  TEST_ASSERT_TRUE(version_satisfies("1.9.0", "^1.2.0"));
+  TEST_ASSERT_TRUE(!version_satisfies("2.0.0", "^1.2.0"));
+  TEST_ASSERT_TRUE(!version_satisfies("0.3.0", "^0.2.1"));
+  TEST_ASSERT_TRUE(version_satisfies("1.2.9", "~1.2"));
+  TEST_ASSERT_TRUE(!version_satisfies("1.3.0", "1.2"));
+  TEST_ASSERT_TRUE(version_satisfies("3.0.0", "*"));
+  TEST_ASSERT_TRUE(!version_satisfies("1.00", ">=1"));
+  return 0;
+}
+
+int test_manifest_parse(void) {
+  onion::plugin::Manifest m;
+  TEST_ASSERT_TRUE(onion::plugin::parse_manifest(
+                       R"({"id":"fan","version":"1.0.0","requires":{"core":">=1"},)"
+                       R"("permissions":["sys.fan"],"firmware":{"min":"4.03","max":"13.60"}})",
+                       &m)
+                       .empty());
+  TEST_ASSERT_EQ_U64(0x13600000u, m.fw_max);
+  TEST_ASSERT_TRUE(onion::plugin::firmware_in_range(m, 0x13600000u));
+  TEST_ASSERT_TRUE(!onion::plugin::firmware_in_range(m, 0x14000000u));
+  TEST_ASSERT_TRUE(!onion::plugin::parse_manifest(
+                        R"({"id":"x","version":"1.0.0","permissions":["root"]})", &m)
+                        .empty());
+  TEST_ASSERT_TRUE(!onion::plugin::parse_manifest("{", &m).empty());
+  return 0;
+}
+
+bool write_text(const std::string &path, std::string_view text) {
+  std::ofstream output(path, std::ios::trunc);
+  output << text;
+  return output.good();
+}
+
+int test_manifest_dependencies(void) {
+  const std::string root = std::string(ONION_DATA_ROOT) + "/plugins_deps";
+  (void)mkdir(ONION_DATA_ROOT, 0777);
+  (void)mkdir(root.c_str(), 0777);
+  const char *names[] = {"base", "user", "loopa", "loopb", "old"};
+  for (const char *name : names) {
+    unlink((root + "/" + name + ".elf").c_str());
+    unlink((root + "/" + name + ".json").c_str());
+  }
+  auto add = [&](const char *name, const char *id, std::string_view json) {
+    return write_plugin(root + "/" + name + ".elf", make_plugin(id, 0, 1)) &&
+           write_text(root + "/" + name + ".json", json);
+  };
+  TEST_ASSERT_TRUE(add("base", "BASE00001", R"({"id":"BASE00001","version":"1.2.0"})"));
+  TEST_ASSERT_TRUE(add("user", "USER00001",
+                       R"({"id":"USER00001","version":"1.0.0","requires":{"BASE00001":"^1.1"}})"));
+  TEST_ASSERT_TRUE(add("old", "OLDX00001",
+                       R"({"id":"OLDX00001","version":"1.0.0","requires":{"BASE00001":">=2"}})"));
+  TEST_ASSERT_TRUE(add("loopa", "LOPA00001",
+                       R"({"id":"LOPA00001","version":"1.0.0","requires":{"LOPB00001":"*"}})"));
+  TEST_ASSERT_TRUE(add("loopb", "LOPB00001",
+                       R"({"id":"LOPB00001","version":"1.0.0","requires":{"LOPA00001":"*"}})"));
+  onion::plugin::Repository repo(root);
+  repo.set_firmware(0x13600000u);
+  const onion::plugin::Discovery found = repo.discover();
+  std::vector<std::string> ids;
+  for (const auto &p : found.plugins) ids.push_back(p.descriptor.plugin_id);
+  std::sort(ids.begin(), ids.end());
+  TEST_ASSERT_EQ_INT(2, static_cast<int>(ids.size()));
+  TEST_ASSERT_TRUE(ids[0] == "BASE00001" && ids[1] == "USER00001");
+  TEST_ASSERT_EQ_INT(3, static_cast<int>(found.issues.size()));
+  for (const char *name : names) {
+    unlink((root + "/" + name + ".elf").c_str());
+    unlink((root + "/" + name + ".json").c_str());
+  }
+  return 0;
+}
+
+int test_crash_limit(void) {
+  const std::string root = std::string(ONION_DATA_ROOT) + "/plugins_crash";
+  (void)mkdir(ONION_DATA_ROOT, 0777);
+  (void)mkdir(root.c_str(), 0777);
+  const std::string path = root + "/crash.elf";
+  TEST_ASSERT_TRUE(
+      write_plugin(path, make_plugin("CRSH00001", onion::plugin::kFlagLongRunning, 1)));
+  FakeRuntime runtime;
+  onion::plugin::Manager manager(onion::plugin::Repository(root), runtime);
+  TEST_ASSERT_TRUE(manager.start("CRSH00001"));
+  for (int i = 0; i < 2; ++i) {
+    runtime.alive_pids[runtime.last_pid] = false;
+    TEST_ASSERT_EQ_INT(1, static_cast<int>(manager.reconcile().started));
+  }
+  runtime.alive_pids[runtime.last_pid] = false;
+  TEST_ASSERT_EQ_INT(0, static_cast<int>(manager.reconcile().started));
+  TEST_ASSERT_TRUE(manager.start("CRSH00001"));
+  unlink(path.c_str());
+  (void)manager.reconcile();
+  return 0;
+}
+
 } // namespace
 
 extern "C" int test_plugin_manager_suite(void) {
   int failures = 0;
+  failures += onion_test_run("plugin_manager.versions", test_versions);
+  failures += onion_test_run("plugin_manager.manifest_parse", test_manifest_parse);
+  failures += onion_test_run("plugin_manager.manifest_dependencies",
+                             test_manifest_dependencies);
+  failures += onion_test_run("plugin_manager.crash_limit", test_crash_limit);
   failures += onion_test_run("plugin_manager.fingerprint",
                              test_fingerprint_changes_with_content);
   failures += onion_test_run("plugin_manager.lifecycle",

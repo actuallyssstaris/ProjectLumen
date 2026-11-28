@@ -6,6 +6,7 @@
 #include "bootstrap_safety.h"
 
 #include <onion/distribution.h>
+#include <onion/log.h>
 #include <onion/log_settings.hpp>
 #include <onion/migrate.h>
 #include <onion/notify.h>
@@ -24,6 +25,13 @@ bool config_loads(const char *path, void *) {
 } // namespace
 
 void bootstrap_migrate_legacy_data(void) {
+  /* AniketosHEN has the same layout, so copy it first if it is there */
+  const OnionMigrateOptions aniketos = {"/data/AniketosHEN", ONION_DIST_DATA_ROOT,
+                                        config_loads, nullptr, 0};
+  const onion_migrate_status first = onion_migrate_legacy_root(&aniketos, nullptr);
+  if (first != ONION_MIGRATE_NO_LEGACY)
+    LOG_INFO("AniketosHEN import: %s", onion_migrate_status_name(first));
+
   /* A first import can copy thousands of cheat files. Say so up front: a
      start that looked stuck is what got the payload sent again. */
   if (onion_migrate_pending(ONION_DIST_LEGACY_DATA_ROOT,

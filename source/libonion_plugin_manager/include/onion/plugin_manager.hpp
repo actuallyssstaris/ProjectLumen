@@ -1,8 +1,10 @@
 #pragma once
 
 #include <onion/distribution.h>
+#include <onion/plugin_manifest.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <mutex>
 #include <span>
 #include <set>
@@ -41,6 +43,7 @@ struct Descriptor {
   std::string plugin_id;
   std::string version;
   std::string name;
+  std::vector<std::string> permissions; /* from foo.json, empty without one */
 };
 
 struct Inspection {
@@ -57,6 +60,8 @@ struct PluginFile {
   Descriptor descriptor;
   std::vector<uint8_t> image;
   uint64_t fingerprint = 0;
+  Manifest manifest;
+  bool has_manifest = false;
 };
 
 uint64_t fingerprint_elf(std::span<const uint8_t> image);
@@ -78,10 +83,13 @@ public:
 
   Discovery discover() const;
   const std::string &root() const { return root_; }
+  /* 0 skips the firmware check */
+  void set_firmware(uint32_t firmware) { firmware_ = firmware; }
 
 private:
   std::string root_;
   size_t max_elf_size_;
+  uint32_t firmware_ = 0;
 };
 
 class ProcessRuntime {
@@ -159,6 +167,7 @@ private:
   std::vector<Instance> instances_;
   std::vector<InventoryEntry> inventory_;
   std::set<std::string> suppressed_;
+  std::map<std::string, std::vector<long long>> crashes_; // recent crash times
 };
 
 } // namespace onion::plugin
