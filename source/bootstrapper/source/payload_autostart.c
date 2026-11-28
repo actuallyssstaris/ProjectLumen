@@ -147,7 +147,7 @@ static void scan_payload_directory(PayloadList *list, const char *directory,
   }
 }
 
-/* True when @path carries the AniketosHEN version tag: a copy of the HEN
+/* True when @path carries the Lumen version tag: a copy of the HEN
  * itself, which would start a second bootstrapper. Read in pieces that
  * overlap by the tag length, so a tag across two reads is still found. */
 static bool is_hen_copy(const char *path) {
@@ -226,7 +226,7 @@ void bootstrap_payload_autostart(bool enabled) {
     const PayloadEntry *entry = &list.entries[i];
     if (strcasestr(entry->filename, "elfldr") != NULL)
       continue;
-    /* A copy of AniketosHEN (an old build, a staged update) would start a
+    /* A copy of Lumen (an old build, a staged update) would start a
        second bootstrapper; updates start through the unpacker instead. */
     if (is_hen_copy(entry->path)) {
       LOG_WARN("Auto-start skips %s: it is a copy of " ONION_DIST_NAME,

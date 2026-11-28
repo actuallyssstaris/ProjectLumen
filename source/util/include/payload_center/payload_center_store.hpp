@@ -10,13 +10,13 @@
 
 namespace onion::payload_center {
 
-inline constexpr const char *kRoot = "/data/AniketosHEN/payload_center";
-inline constexpr const char *kIconDir = "/data/AniketosHEN/payload_center/icons";
-inline constexpr const char *kCacheDir = "/data/AniketosHEN/payload_center/cache";
-inline constexpr const char *kTmpDir = "/data/AniketosHEN/payload_center/cache/tmp";
+inline constexpr const char *kRoot = "/data/lumen/payload_center";
+inline constexpr const char *kIconDir = "/data/lumen/payload_center/icons";
+inline constexpr const char *kCacheDir = "/data/lumen/payload_center/cache";
+inline constexpr const char *kTmpDir = "/data/lumen/payload_center/cache/tmp";
 inline constexpr const char *kSourcesPath =
-    "/data/AniketosHEN/payload_center/sources.json";
-inline constexpr const char *kPayloadDir = "/data/AniketosHEN/payloads";
+    "/data/lumen/payload_center/sources.json";
+inline constexpr const char *kPayloadDir = "/data/lumen/payloads";
 
 struct CacheStatus {
   std::string url;

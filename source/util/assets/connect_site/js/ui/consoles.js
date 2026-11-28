@@ -1,4 +1,4 @@
-// "Your consoles": the PS5s on this network that run AniketosHEN (GET /consoles + SSE `consoles`), opened from the
+// "Your consoles": the PS5s on this network that run Lumen (GET /consoles + SSE `consoles`), opened from the
 // header wordmark and Settings & About. Consoles seen before stay listed (greyed) while one is quiet or off.
 import { h, icon, row, clear, skeletonRows } from './dom.js';
 import { helpNote } from './kit.js';

@@ -27,7 +27,7 @@ export async function checkElf(file, exts = ['elf']) {
   return '';
 }
 
-const keepText = () => (keep ? t('upload.keep.on', { folder: '/data/AniketosHEN/payloads' }) : t('upload.keep.off'));
+const keepText = () => (keep ? t('upload.keep.on', { folder: '/data/lumen/payloads' }) : t('upload.keep.off'));
 
 function idle() {
   card.removeAttribute('data-busy');

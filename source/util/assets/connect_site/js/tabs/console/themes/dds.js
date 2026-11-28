@@ -1,4 +1,4 @@
-// Themes editor (★ AniketosHEN, not from ZhiThemes): reads the DDS textures Home draws behind the row (its stock
+// Themes editor (★ Lumen, not from ZhiThemes): reads the DDS textures Home draws behind the row (its stock
 // bg_hub_default.dds, a system tile's bg_NPXS*.dds) so the Console look can show them like the TV. Only the first level;
 // uncompressed 32-bit, BC1, BC2, BC3 and BC7 (13.42 draws its 4K art as BC7). Always opaque: these are full-screen
 // backgrounds. A block texture wider than 2048 comes out at a quarter size (one pixel per 4x4 block, its average), plenty for

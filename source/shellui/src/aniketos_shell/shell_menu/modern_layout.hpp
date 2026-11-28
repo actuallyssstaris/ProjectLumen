@@ -1,4 +1,4 @@
-/* Modern Aniketos: the Shell Menu as a tall rounded card. "ANIKETOS" and the
+/* Modern Lumen: the Shell Menu as a tall rounded card. "ANIKETOS" and the
  * console's PS5 tag on top, a strip of round icon tabs (the menu's areas),
  * big rows with icons, square tiles with two lines and a progress line, and
  * a row of square quick tiles at the bottom over the site's address. Grey at

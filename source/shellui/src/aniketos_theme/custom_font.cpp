@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. (The SST style mapping, style_of.) */
+   ZhiThemes by Zhi - modified for Lumen. (The SST style mapping, style_of.) */
 #include "aniketos_theme/custom_font.hpp"
 
 #include "aniketos_shell/rn_scripts/rn_reload.hpp"
@@ -143,7 +143,7 @@ bool renamed(const char *path) {
 }
 
 /* The style of an SST name, as ZhiThemes maps it (theme_system_font in
-   ZhiThemes' homeui_js_inject.cpp, by Zhi; modified for AniketosHEN):
+   ZhiThemes' homeui_js_inject.cpp, by Zhi; modified for Lumen):
    SST-BoldItalic 3, SST-Bold 1, any other *Italic 2, the rest 0. */
 int style_of(const char *path) {
   const char *name = std::strrchr(path, '/');

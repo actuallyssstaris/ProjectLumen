@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // The layout manager (themes contract r2 7.4): personal, shared by every theme. Tabs ★ (the console's tabs only: Games and
 // Media, our custom tabs, and the theme's icon for each; a theme adds no tab, round 3), Games order ★ (titles pinned first,
 // the rest as the Home orders them),

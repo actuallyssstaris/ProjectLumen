@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. (The avatar crop.) */
+   ZhiThemes by Zhi - modified for Lumen. (The avatar crop.) */
 
 #include "aniketos_shell/system_ui/avatar_codec.h"
 
@@ -212,7 +212,7 @@ static int decode_kept(const unsigned char *data, size_t size,
       int y = (gif->h - side) / 2;
       if (has_crop(crop)) {
         /* ZhiThemes' crop (zt_avatar_codec.c by Zhi, modified for
-           AniketosHEN): the chosen square, kept inside the picture */
+           Lumen): the chosen square, kept inside the picture */
         side = crop->side < side ? crop->side : side;
         x = crop->x < 0 ? 0 : crop->x > gif->w - side ? gif->w - side : crop->x;
         y = crop->y < 0 ? 0 : crop->y > gif->h - side ? gif->h - side : crop->y;

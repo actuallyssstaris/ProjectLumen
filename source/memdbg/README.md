@@ -29,5 +29,5 @@ A source that needs the console SDK is named `*_ps5.cpp` and stays out of the ho
 `glue/tests/test_end_to_end.cpp` runs the real server, glue and engines over `FakeMemory` through
 HTTP on 127.0.0.1.
 
-Files on the console: the scans' work files `scan-<n>.<k>` under `/data/AniketosHEN/memdbg` (removed
-on reset, detach and at the next start) and dumps under `/data/AniketosHEN/memdbg/dumps`.
+Files on the console: the scans' work files `scan-<n>.<k>` under `/data/lumen/memdbg` (removed
+on reset, detach and at the next start) and dumps under `/data/lumen/memdbg/dumps`.

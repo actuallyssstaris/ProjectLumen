@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 
 /* Themes in Connect (/api/v1/themes, themes*.cpp): the pure rules the routes
    use, kept apart from the server so the host tests can check them

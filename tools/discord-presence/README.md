@@ -1,4 +1,4 @@
-# AniketosHEN Discord presence
+# Lumen Discord presence
 
 Shows the game you are playing on your PS5 in your Discord status
 ("Playing PlayStation 5 · Astro's Playroom · PS5 · 12:34 elapsed"). It runs
@@ -22,8 +22,8 @@ What Discord shows:
 | Next line | trophy progress, `🏆 34/78 · 45%` (`· Platinum` once earned); for 20 s after a trophy unlocks `🏆 Unlocked: <trophy>` | | |
 | Time | since the game started | same | |
 | Big picture | the icon the PS5 shows for the title (see *Game icon* below), else the `ps5` picture; hover: `<game> · v<version>` | `ps5` (no icon is uploaded) | `ps5` |
-| Small picture | the AniketosHEN logo (`ANIKETOS_LOGO`, on the image host); hover: `AniketosHEN <version> · <PS5 / PS5 Slim / PS5 Pro>` | same | same |
-| Buttons (others see them, you do not) | "View on PlayStation Store" for retail games, "Get AniketosHEN" (the project page) | none | |
+| Small picture | the Lumen logo (`ANIKETOS_LOGO`, on the image host); hover: `Lumen <version> · <PS5 / PS5 Slim / PS5 Pro>` | same | same |
+| Buttons (others see them, you do not) | "View on PlayStation Store" for retail games, "Get Lumen" (the project page) | none | |
 
 What the console sends is up to the player: on the PS5, **Show on Discord**
 (Toolbox → Connect from PC & Phone) picks *Game and trophies*, *Game only*
@@ -31,7 +31,7 @@ What the console sends is up to the player: on the PS5, **Show on Discord**
 games at "Playing on PS5". The console leaves the game's name, icon, store
 link and trophies out itself, so the companion never learns them. Trophies
 show a few seconds after the game starts and within about 15 s of an unlock.
-An older AniketosHEN without these fields still works (no trophy line, no
+An older Lumen without these fields still works (no trophy line, no
 store button).
 
 Turning **Discord Rich Presence** off on the PS5 (Toolbox → Connect from PC &
@@ -48,7 +48,7 @@ the companion with `--pin <PIN>`.
 ## Setup (once)
 
 Discord shows the name of a Discord *application* as "Playing ...". When your
-copy has the AniketosHEN application built in, skip this. If it says it needs
+copy has the Lumen application built in, skip this. If it says it needs
 an Application ID, make your own (free, two minutes):
 
 1. Open <https://discord.com/developers/applications> and click
@@ -59,7 +59,7 @@ an Application ID, make your own (free, two minutes):
 3. In **Rich Presence → Art Assets**, upload two pictures (at least
    512 x 512 px, PNG or JPG) with exactly these names:
    - `ps5`: the big picture when the game has no icon (a PS5 console or
-     logo). The small AniketosHEN badge needs no asset: its link is
+     logo). The small Lumen badge needs no asset: its link is
      built in (`ANIKETOS_LOGO`).
 
    New assets can take a few minutes to show up in Discord.

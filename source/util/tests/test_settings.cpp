@@ -47,7 +47,7 @@ static int test_defaults_and_serialize_keys(void) {
   TEST_ASSERT_TRUE(text.find("[app_jailbreak]\n# enabled controls the App "
                                  "lifecycle and sandbox event listeners. "
                                  "When false,\n"
-                                 "# AniketosHEN does not register either listener.\n"
+                                 "# Lumen does not register either listener.\n"
                                  "# Available values: true, false\n"
                                  "enabled=true\n") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("edge=top") != std::string::npos);
@@ -758,7 +758,7 @@ static int test_shell_menu_section_roundtrip(void) {
   in.vsh_menu_x = 512.25f;
   in.vsh_menu_y = -4.5f;
   in.shell_clock_enabled = !in.shell_clock_enabled;
-  in.shell_background_image_path = "/user/data/AniketosHEN/ShellUI/background/a b.png";
+  in.shell_background_image_path = "/user/data/lumen/ShellUI/background/a b.png";
   in.kstuff_autoload = false; /* a key that precedes the section */
 
   const std::string text = onion::settings_serialize(in);

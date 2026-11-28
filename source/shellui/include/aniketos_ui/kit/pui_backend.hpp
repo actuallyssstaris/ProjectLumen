@@ -42,7 +42,7 @@ public:
      glass is shown, so a caller that follows "the focused scene" must treat it
      as its own and not as another scene taking over. */
   bool OwnsScene(const void *scene) const;
-  /* v1.3: the UI2 widget behind `w` (Modern Aniketos measures its brand
+  /* v1.3: the UI2 widget behind `w` (Modern Lumen measures its brand
      label with the label's own GetTextWidth); null when none. */
   MonoObject *Managed(Widget w) { return object(w); }
 

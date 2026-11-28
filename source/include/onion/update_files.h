@@ -26,11 +26,11 @@
 /* The version whose first chained start util announced. */
 #define ONION_UPDATE_APPLIED_PATH ONION_UPDATE_DIR "/applied.txt"
 
-/* A file of this name in ONION_DIST_DATA_ROOT or /mnt/usb<0-7>/AniketosHEN
+/* A file of this name in ONION_DIST_DATA_ROOT or /mnt/usb<0-7>/lumen
  * stops the unpacker from starting the staged build. */
 #define ONION_UPDATE_SKIP_NAME "skip_update"
 
-/* Every AniketosHEN.elf carries "AniketosHEN version=<version>;" as plain
+/* Every lumen.elf carries "Lumen version=<version>;" as plain
  * text: the unpacker only starts a staged build whose tag names the version
  * in ready.json, and the payload autostart skips any ELF with the prefix (a
  * copy of the HEN itself). */
@@ -39,5 +39,5 @@
 /* Largest staged build accepted. */
 #define ONION_UPDATE_MAX_BYTES (64ull * 1024ull * 1024ull)
 
-/* What a release signs: "AniketosHEN|<version>|<size>|<sha256 hex>". */
+/* What a release signs: "Lumen|<version>|<size>|<sha256 hex>". */
 #define ONION_UPDATE_SIGNED_FORMAT ONION_DIST_NAME "|%s|%llu|%s"

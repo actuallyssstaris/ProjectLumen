@@ -305,7 +305,7 @@ POST /api/v1/dump {"session":"..","start":"0x20003040","end":"0x20003050","label
 POST /api/v1/dump {"session":"..","start":"0x20003040","size":16}                 end or size, one of them
 -> {"state":"running","progress":0,"count":0,"truncated":false,"elapsedMs":0,"start":"0x800000","end":"0x804000",
     "size":16384,"file":"PPSA01234-libgame.prx-0x800000-0x804000.bin",
-    "path":"/data/AniketosHEN/memdbg/dumps/PPSA01234-libgame.prx-0x800000-0x804000.bin"}
+    "path":"/data/lumen/memdbg/dumps/PPSA01234-libgame.prx-0x800000-0x804000.bin"}
    400 a bad range, or more than 2 GiB / 404 no such module / 409 a job is running, dumps are not set up
    (no folder was given to the server), or "not enough free space: the dump takes 16 MB and 1024 MB must stay free"
 
@@ -322,7 +322,7 @@ POST /api/v1/dump/cancel {"session":".."}   -> the status, at once; poll until s
 - `module` takes a name of `GET /modules`; `eboot` and `eboot.bin` mean `executable`. `label` (optional) goes
   into the file name; only letters, digits, `.`, `_`, `-` are kept, 48 at most.
 - The file is `<title id, or "pid<n>">[-<label>]-<start>-<end>.bin` in the server's dump folder (the HEN:
-  `/data/AniketosHEN/memdbg/dumps`, made on the first dump). The same range dumped again replaces the file.
+  `/data/lumen/memdbg/dumps`, made on the first dump). The same range dumped again replaces the file.
   `path` is there while the job runs and when it is done; a cancelled or failed dump removes its file.
 - Limits: 2 GiB per dump, and 1 GiB must stay free on the disk after it. The dump reads 1 MiB at a time and
   holds nothing else in memory. It only reads the game.

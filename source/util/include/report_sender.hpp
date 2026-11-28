@@ -9,7 +9,7 @@
  *   report_sender_start()  marks this start "running" once the stack has been
  *       up for ONION_BOOT_RUNNING_AFTER_SECONDS (or "ended" when the console
  *       goes to rest mode, off or restarts first), then sends pending reports
- *       when the build has a report URL (-DANIKETOSHEN_REPORT_URL=...) and
+ *       when the build has a report URL (-DLUMEN_REPORT_URL=...) and
  *       config.ini [reports] send is true. A few per session, scrubbed again
  *       (now with the local user names), deleted once the relay accepted them.
  */

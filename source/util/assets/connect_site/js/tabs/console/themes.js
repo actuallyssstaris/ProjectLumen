@@ -1,8 +1,8 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
-// Themes (#/console/themes...): ZhiThemes' Home themes, ported into AniketosHEN, edited here with our own components (themes
+   ZhiThemes by Zhi - modified for Lumen. */
+// Themes (#/console/themes...): ZhiThemes' Home themes, ported into Lumen, edited here with our own components (themes
 // contract D11, 6.1). Routes: #/console/themes (list), .../edit/<name>/<group> (editor), .../assets/<name> (wallpapers, icons,
 // fonts, SteamGridDB and motionbgs), .../favourites ★, .../log. Each entry from outside the section shows the disclaimer
 // (6.2) unless this device said not to; every page starts with the credit bar. API: /api/v1/themes (docs/remote-api.md).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shows the game running on your PS5 (AniketosHEN) as Discord Rich Presence.
+"""Shows the game running on your PS5 (Lumen) as Discord Rich Presence.
 
 usage: aniketos_presence.py [--host IP[:PORT]] [--pin PIN] [--app-id ID]
                             [--idle-text TEXT] [--scan] [--config FILE] [-v]
@@ -439,7 +439,7 @@ def public_icon(title_id):
     if url:
         import urllib.request
         try:
-            req = urllib.request.Request(url % title_id, headers={"User-Agent": "AniketosHEN-presence"})
+            req = urllib.request.Request(url % title_id, headers={"User-Agent": "Lumen-presence"})
             with urllib.request.urlopen(req, timeout=8) as res:
                 icon = _public_url(json.loads(res.read(256 * 1024)).get("metadata", {}).get("icon"))
         except (OSError, ValueError):
@@ -786,10 +786,10 @@ class Discord:
             self._drop()
 
 
-# The corner badge: source/bootstrapper/assets/aniketoshen_sicon.png on the
+# The corner badge: source/bootstrapper/assets/lumen_sicon.png on the
 # image host (git.etawen.dev answers Discord's image fetcher with 429).
 ANIKETOS_LOGO = "https://files.catbox.moe/5731mc.png"
-# The "Get AniketosHEN" button: the project page the README links.
+# The "Get Lumen" button: the project page the README links.
 ANIKETOS_PAGE = "https://git.etawen.dev/Alex0/AniketosHEN"
 STORE_PREFIX = "https://store.playstation.com/"
 PS5_NAME = "PlayStation\u00ae5"
@@ -828,7 +828,7 @@ def unlock_banner(p, seen, now):
 def build_activity(presence, idle_text="", unlocked=None):
     """The SET_ACTIVITY activity for a presence (None = clear it); @unlocked:
     the name of a trophy just won, shown instead of the progress."""
-    small = {"small_image": ANIKETOS_LOGO, "small_text": "AniketosHEN"}
+    small = {"small_image": ANIKETOS_LOGO, "small_text": "Lumen"}
     if presence is OFF:
         return None
     if presence is None:
@@ -836,7 +836,7 @@ def build_activity(presence, idle_text="", unlocked=None):
             return None
         return {"details": idle_text[:128], "state": "PS5",
                 "assets": dict(large_image="ps5", large_text="PlayStation 5", **small)}
-    about = " \u00b7 ".join(x for x in (" ".join(x for x in ("AniketosHEN", presence.get("hen_version"))
+    about = " \u00b7 ".join(x for x in (" ".join(x for x in ("Lumen", presence.get("hen_version"))
                                                  if x), presence.get("model")) if x)
     small["small_text"] = about[:128]
     if presence.get("privacy") == "minimal":
@@ -862,7 +862,7 @@ def build_activity(presence, idle_text="", unlocked=None):
     # Discord shows at most two buttons, and only to others
     act["buttons"] = ([{"label": "View on PlayStation Store", "url": presence["store_url"]}]
                       if presence.get("store_url") else []) + \
-        [{"label": "Get AniketosHEN", "url": ANIKETOS_PAGE}]
+        [{"label": "Get Lumen", "url": ANIKETOS_PAGE}]
     return act
 
 
@@ -902,7 +902,7 @@ def pick_console(opts, stop):
             log.debug("No console answered mDNS; trying the last one, %s", remembered)
             host, port = split_host(remembered)
             return Console(host, port, opts.pin), False
-        log.warning("No AniketosHEN console found (is Toolbox -> Connect from PC & Phone on?); "
+        log.warning("No Lumen console found (is Toolbox -> Connect from PC & Phone on?); "
                     "retrying in %d s, or pass --host", delay)
         stop.wait(delay)
         delay = min(delay * 2, 60)
@@ -965,7 +965,7 @@ def run(opts, stop):
 
 
 SETUP_TEXT = """
-AniketosHEN Discord presence needs a Discord Application ID (one time).
+Lumen Discord presence needs a Discord Application ID (one time).
 
   1. Open https://discord.com/developers/applications and click New Application
      (name it "PlayStation 5": Discord shows "Playing PlayStation 5").
@@ -978,7 +978,7 @@ No Discord login or token is needed: only the Discord desktop app running.
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Discord Rich Presence for AniketosHEN on PS5.")
+    ap = argparse.ArgumentParser(description="Discord Rich Presence for Lumen on PS5.")
     ap.add_argument("--host", help="console address IP[:PORT] (skips discovery)")
     ap.add_argument("--pin", help="the console's Connect PIN, if set")
     ap.add_argument("--app-id", help="Discord Application ID")

@@ -1,4 +1,4 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* hfp.h - HFP Audio Gateway, battery only (Hands-Free Profile 1.8).

@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* The Home theme module (themes contract, sections 4.5 and 4.6): Zhi's Home
  * look from theme.js (rowConstants, styles, hookAnimations, springs,
  * topConstants, edgeFade, strandTune, tabsAlignLayer, tabPill, hookAtom,
@@ -9,7 +9,7 @@
  * by the theme's values in T.V and registered on the theme runtime
  * (theme_runtime_js.inc).
  *
- * Changed for AniketosHEN:
+ * Changed for Lumen:
  * - round 2: this module finds the Home's root view for the runtime's front
  *   layer (folders, moved icons), reports the measured boxes of its
  *   elements (T.measure, contract r2 6.2) and leaves an icon that the bar

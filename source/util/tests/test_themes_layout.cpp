@@ -484,7 +484,7 @@ int test_api_rules() {
 int test_import_layout() {
   const std::string base = temp_dir();
   TEST_ASSERT_TRUE(!base.empty());
-  const std::string data = base + "/AniketosHEN";
+  const std::string data = base + "/lumen";
   const std::string root = data + "/themes";
   const std::string zhi = tests_dir() + "/data/layout/zhi_tree";
   AkThemes::Store::ImportReport report = AkThemes::Store::ImportZhiThemes(root, data, zhi);

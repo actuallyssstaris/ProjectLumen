@@ -16,7 +16,7 @@ position, plus links to **Browse Catalog** and **Autostart**:
 - **Installed** — selecting a payload opens its per-payload page. The header
   shows the FTP drop path and the USB drop path; **Refresh list** rescans both.
 - **Autostart** — the master switch, **Add payload** and an ordered list of the
-  payloads that start with AniketosHEN. The top row loads first.
+  payloads that start with Lumen. The top row loads first.
 - **Browse Catalog** — the online catalog with icons, category/version/status
   subtitles and search. **Catalog settings** at the bottom controls sources,
   cache and the last refresh date.
@@ -29,7 +29,7 @@ entry only.
 Selecting an installed payload opens `payload_<id>.xml`. That page has:
 
 - **Current session** — starts or stops the payload now.
-- **Remove** only for payloads under `/data/AniketosHEN/payloads`.
+- **Remove** only for payloads under `/data/lumen/payloads`.
 - Metadata: version, source, updated date, category, filename, installed date,
   size and SHA-256.
 - **Update** only when the catalog has a newer version.
@@ -59,14 +59,14 @@ payload up; **Up**/**Down** move it one place (every move rewrites the enabled
 payloads' `priority` at once) and **X** or **O** puts it down. While a payload
 is held the page keeps the controller, so the focus cannot leave the row.
 **OPTIONS** on a row opens a native menu with **Delay** (0-10 s or 15 s) and
-**Remove**: payloads under `/data/AniketosHEN/payloads` are deleted, others
+**Remove**: payloads under `/data/lumen/payloads` are deleted, others
 only leave autostart. The list is published through the Settings reconciler,
 so it redraws in place without reopening the page.
 
 ## Files
 
 ```
-/data/AniketosHEN/
+/data/lumen/
 ├── config.ini
 ├── payload_center/
 │   ├── sources.json
@@ -83,7 +83,7 @@ so it redraws in place without reopening the page.
     └── <slug>.elf.auto_start
 ```
 
-`/user/data/AniketosHEN` is the SceShellUI sandbox view of the same storage.
+`/user/data/lumen` is the SceShellUI sandbox view of the same storage.
 The util daemon writes through `/data`; ShellUI reads both views.
 
 ### `sources.json`
@@ -92,7 +92,7 @@ The util daemon writes through `/data`; ShellUI reads both views.
 {
   "version": 1,
   "sources": [
-    {"name": "AniketosHEN Payloads", "url": "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/payloads.json", "builtin": true},
+    {"name": "Lumen Payloads", "url": "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/payloads.json", "builtin": true},
     {"name": "My catalog", "url": "https://example.com/payloads.json", "builtin": false}
   ]
 }
@@ -137,7 +137,7 @@ page is used only for installs and updates.
   "id": "ftpsrv",
   "match_key": "https://github.com/ps5-payload-dev/ftpsrv/releases",
   "source_url": "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/payloads.json",
-  "source_name": "AniketosHEN Payloads",
+  "source_name": "Lumen Payloads",
   "name": "ftpsrv",
   "item_version": "v0.21.1",
   "filename": "ftpsrv-ps5.elf",
@@ -168,7 +168,7 @@ Both shapes are accepted:
 
 ```json
 {
-  "name": "AniketosHEN Payloads",
+  "name": "Lumen Payloads",
   "icons_url": "icons.json",
   "payloads": [
     {
@@ -233,7 +233,7 @@ and category color; no third-party logos are bundled.
 3. Download into `payload_center/cache/tmp/` while streaming SHA-256.
 4. Verify the catalog checksum when present.
 5. Verify the ELF header (`0x7f ELF`, 64-bit, little endian).
-6. `chmod 0644`, `fsync`, atomic rename into `/data/AniketosHEN/payloads/`,
+6. `chmod 0644`, `fsync`, atomic rename into `/data/lumen/payloads/`,
    and `fsync` the directory.
 7. Write `<slug>.elf.meta.json` atomically.
 
@@ -244,7 +244,7 @@ Refresh jobs never open the progress page.
 
 The directory tree is created with recursive `mkdir_tree` before every task,
 including on a fresh console where
-`/data/AniketosHEN/payload_center/cache` does not exist yet. Filesystem
+`/data/lumen/payload_center/cache` does not exist yet. Filesystem
 failures log the failing operation with `errno`/`strerror`.
 
 Errors are reported as `network`, `protocol`, `tls`, `clock`, `hash`, `elf`,
@@ -260,7 +260,7 @@ Content Manager. Installed payloads are reached from **Payload Manager**.
 
 `elfldr` payloads never autostart: the bootstrapper already skips filenames
 containing `elfldr`. `kstuff`, `etaHEN`, `pldmgr`, `lapy-jb`, `backpork`,
-`ps5-linux-loader`, `onionHEN`, `AniketosHEN` and other system/conflicting
+`ps5-linux-loader`, `onionHEN`, `Lumen` and other system/conflicting
 payloads are not blocked, but the detail page warns and asks for confirmation.
 
 ## Security
@@ -274,13 +274,13 @@ payloads are not blocked, but the detail page warns and asks for confirmation.
 - Downloads go to `payload_center/cache/tmp/`, never inside `payloads/`.
 - Writes are atomic and `0644`; directories are `fsync`ed after rename.
 - `BREW_UTIL_PAYLOAD_REMOVE` accepts a path identity, then util rescans
-  `/data/AniketosHEN/payloads`; it never accepts an arbitrary path.
+  `/data/lumen/payloads`; it never accepts an arbitrary path.
 - Removing a payload deletes its `.elf`, `.json`, `.meta.json` and
   `.auto_start` files only.
 
 ## FTP drop
 
-The optional FTP plugin exposes `/data/AniketosHEN/payloads`, so a payload can
+The optional FTP plugin exposes `/data/lumen/payloads`, so a payload can
 be dropped manually without the online catalog. The Installed page shows the
 FTP drop path and the USB drop path, but no IP address.
 

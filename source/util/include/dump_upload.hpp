@@ -35,13 +35,13 @@ bool IsSha1(const std::string &text);
 std::string HeaderValue(const std::string &value);
 
 /* "https://host/aniketoshen/report" -> "https://host": the part before
-   "/aniketoshen/", else scheme and host. "" without a usable URL. */
+   "/lumen/", else scheme and host. "" without a usable URL. */
 std::string RelayBase(const std::string &report_url);
 
 /* sent.txt: one SHA-1 per line, anything else ignored. */
 std::set<std::string> ParseSentList(const std::string &text);
 
-/* GET /aniketoshen/dumps/have */
+/* GET /lumen/dumps/have */
 struct Have {
   bool ok = false;
   bool complete = false;
@@ -50,7 +50,7 @@ struct Have {
 };
 Have ParseHave(const std::string &json);
 
-/* POST /aniketoshen/dump reply: "new", "duplicate", "complete" or "". */
+/* POST /lumen/dump reply: "new", "duplicate", "complete" or "". */
 std::string ParseStored(const std::string &json);
 
 /* Indexes into @entries to upload, in index order: each SHA-1 once, none

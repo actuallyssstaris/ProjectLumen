@@ -1,4 +1,4 @@
-/* The commands AniketosHEN adds to OnionHEN's IPC client. */
+/* The commands Lumen adds to OnionHEN's IPC client. */
 
 #include <onion/ipc_client.hpp>
 

@@ -10,7 +10,7 @@ namespace web::api {
 void register_health() {
   route(Method::Get, "/api/v1/health", Public, [](Request &, Response &res) {
     cJSON *data = cJSON_CreateObject();
-    cJSON_AddStringToObject(data, "name", "AniketosHEN");
+    cJSON_AddStringToObject(data, "name", "Lumen");
     cJSON_AddStringToObject(data, "version", ONIONHEN_VERSION);
     cJSON_AddNumberToObject(data, "api", 1);
     cJSON_AddBoolToObject(data, "pin", pin_set());

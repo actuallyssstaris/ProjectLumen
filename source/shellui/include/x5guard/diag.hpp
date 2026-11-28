@@ -7,7 +7,7 @@
    native symbol, a byte pattern, a shape a page script looks for, a file) is
    noted here. A miss is logged at once with its component, what was looked
    for and the evidence of how far the lookup got; hits are counted. A
-   report (/data/AniketosHEN/x5guard_diag.json) lists every component with
+   report (/data/lumen/x5guard_diag.json) lists every component with
    its hits and misses, the firmware and the console model, so a log or a
    sent report tells which lookup broke on which firmware. Nothing here may
    ever crash or block the caller: notes are cheap, bounded and thread-safe.

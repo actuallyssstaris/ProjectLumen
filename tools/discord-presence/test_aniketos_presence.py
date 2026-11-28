@@ -37,7 +37,7 @@ HIDDEN = {"enabled": True, "state": "playing", "privacy": "minimal", "title_id":
           "platform": None, "version": None, "content_id": None, "store_url": None, "since": 1762690000,
           "elapsed": 60, "icon_url": None, "icon": None, "trophies": None, "hen_version": "0.04t",
           "model": "PS5 Slim"}
-GET = {"label": "Get AniketosHEN", "url": ap.ANIKETOS_PAGE}
+GET = {"label": "Get Lumen", "url": ap.ANIKETOS_PAGE}
 IDLE = {"enabled": True, "state": "idle", "title_id": None, "name": None, "platform": None,
         "since": None, "icon_url": None, "icon": None}
 
@@ -359,7 +359,7 @@ class ActivityTest(unittest.TestCase):
             "name": "Astro's Playroom", "type": 0, "status_display_type": 0,
             "details": "PlayStation\u00ae5", "timestamps": {"start": 1762690000},
             "assets": {"large_image": "https://example.com/astro.png", "large_text": "Astro's Playroom",
-                       "small_image": ap.ANIKETOS_LOGO, "small_text": "AniketosHEN"},
+                       "small_image": ap.ANIKETOS_LOGO, "small_text": "Lumen"},
             "buttons": [GET]})  # an older console: no trophies, version or store link
 
     def test_kinds_icons_buttons(self):
@@ -382,7 +382,7 @@ class ActivityTest(unittest.TestCase):
         act = ap.build_activity(ap.normalize_presence(ASTRO))
         self.assertEqual(act["state"], "\U0001f3c6 34/78 \u00b7 45%")
         self.assertEqual(act["assets"]["large_text"], "Astro's Playroom \u00b7 v01.000.002")
-        self.assertEqual(act["assets"]["small_text"], "AniketosHEN 0.04t \u00b7 PS5 Slim")
+        self.assertEqual(act["assets"]["small_text"], "Lumen 0.04t \u00b7 PS5 Slim")
         self.assertEqual(act["buttons"], [{"label": "View on PlayStation Store",
                                            "url": ASTRO["store_url"]}, GET])
         plat = dict(ASTRO, trophies=dict(ASTRO["trophies"], earned=78, percent=100, platinum=True))

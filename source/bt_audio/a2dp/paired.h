@@ -1,8 +1,8 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* Developed by X-F1REBALL-X.
- * The list of paired headsets (/data/AniketosHEN/bt_audio/paired.ini), newest first.
+ * The list of paired headsets (/data/lumen/bt_audio/paired.ini), newest first.
  * headset.ini keeps holding the one in use, so older files keep working. */
 #ifndef BTA_PAIRED_H
 #define BTA_PAIRED_H

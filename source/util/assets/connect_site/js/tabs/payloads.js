@@ -131,7 +131,7 @@ function installedView() {
       ic: p.location && p.location !== 'internal' ? 'usb' : 'file', t: p.name, s: sub(p), tap: () => menu(p),
       attrs: { 'data-id': p.id },
       end: [p.running && !p.pending ? h('span', { class: 'dot on', title: t('common.running') }) : null, runButton(p)],
-    }))) : h('div', { class: 'list' }, empty('box', t('payloads.empty'), t('payloads.empty.text', { folder: '/data/AniketosHEN/payloads' }))),
+    }))) : h('div', { class: 'list' }, empty('box', t('payloads.empty'), t('payloads.empty.text', { folder: '/data/lumen/payloads' }))),
   ];
 }
 

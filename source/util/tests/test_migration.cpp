@@ -1,7 +1,7 @@
-/* Host tests for the OnionHEN -> AniketosHEN data migration and the settings
+/* Host tests for the OnionHEN -> Lumen data migration and the settings
  * lookup that backs it up. Every scenario runs in its own temp directory with
  * a "legacy" root standing in for /data/OnionHEN and a "target" root standing
- * in for /data/AniketosHEN. */
+ * in for /data/lumen. */
 #include "test_harness.h"
 
 #include <onion/distribution.h>
@@ -166,8 +166,8 @@ int test_fresh_install_has_nothing_to_migrate(void) {
   TEST_ASSERT_TRUE(onion::settings_save_file(config.c_str(), onion::Settings{}));
   std::string text;
   TEST_ASSERT_TRUE(read_text(config, &text));
-  TEST_ASSERT_TRUE(text.find("# AniketosHEN configuration\n") == 0);
-  TEST_ASSERT_TRUE(text.find("show_aniketoshen_options=true\n") !=
+  TEST_ASSERT_TRUE(text.find("# Lumen configuration\n") == 0);
+  TEST_ASSERT_TRUE(text.find("show_lumen_options=true\n") !=
                    std::string::npos);
   TEST_ASSERT_TRUE(text.find("onionhen") == std::string::npos);
   TEST_ASSERT_TRUE(text.find("OnionHEN") == std::string::npos);
@@ -222,7 +222,7 @@ int test_existing_onionhen_install_is_imported(void) {
   /* The config was converted, keeps unknown content byte for byte, and loads
    * with the user's values. */
   TEST_ASSERT_TRUE(read_text(box.target + "/config.ini", &text));
-  TEST_ASSERT_TRUE(text.find("show_aniketoshen_options=false\n") !=
+  TEST_ASSERT_TRUE(text.find("show_lumen_options=false\n") !=
                    std::string::npos);
   TEST_ASSERT_TRUE(text.find("show_onionhen_options") == std::string::npos);
   TEST_ASSERT_TRUE(text.find("[future_section]\n# a key from a newer or "
@@ -264,7 +264,7 @@ int test_repeat_launches_do_not_migrate_again(void) {
   OnionMigrateReport report{};
   TEST_ASSERT_EQ_INT(ONION_MIGRATE_COMPLETED, migrate(box, &report));
 
-  /* The user now changes a setting in AniketosHEN and removes a payload... */
+  /* The user now changes a setting in Lumen and removes a payload... */
   const std::string config = box.target + "/config.ini";
   onion::Settings changed{};
   TEST_ASSERT_TRUE(onion::settings_load_file(config.c_str(), &changed));
@@ -300,12 +300,12 @@ int test_repeat_launches_do_not_migrate_again(void) {
   return 0;
 }
 
-int test_existing_aniketoshen_data_is_never_overwritten(void) {
+int test_existing_lumen_data_is_never_overwritten(void) {
   Sandbox box;
   TEST_ASSERT_TRUE(box.ok());
   TEST_ASSERT_TRUE(populate_legacy(box));
 
-  /* AniketosHEN was already in use (no marker: e.g. OnionHEN was installed
+  /* Lumen was already in use (no marker: e.g. OnionHEN was installed
    * afterwards, or the first migration attempt was interrupted). */
   onion::Settings current{};
   current.ui_lang = onion::kUiLanguageFr;
@@ -332,10 +332,10 @@ int test_existing_aniketoshen_data_is_never_overwritten(void) {
   TEST_ASSERT_STREQ(config_before.c_str(), text.c_str());
   TEST_ASSERT_TRUE(read_text(box.target + "/payloads/tool.elf", &text));
   TEST_ASSERT_STREQ("ELF-newer", text.c_str());
-  /* Files AniketosHEN did not have yet were still brought across. */
+  /* Files Lumen did not have yet were still brought across. */
   TEST_ASSERT_TRUE(exists(box.target + "/plugins/FTPS00001.elf"));
 
-  /* And the loader keeps preferring AniketosHEN's own file. */
+  /* And the loader keeps preferring Lumen's own file. */
   const std::string config = box.target + "/config.ini";
   const std::string legacy = box.legacy + "/config.ini";
   onion::SettingsPaths paths{config.c_str(), nullptr, legacy.c_str(), nullptr};
@@ -375,7 +375,7 @@ int test_malformed_legacy_config_is_not_installed(void) {
     TEST_ASSERT_TRUE(read_text(box.legacy + "/config.ini", &text));
     TEST_ASSERT_STREQ(broken, text.c_str());
 
-    /* AniketosHEN starts on defaults instead of failing. */
+    /* Lumen starts on defaults instead of failing. */
     const std::string config = box.target + "/config.ini";
     const std::string legacy = box.legacy + "/config.ini";
     onion::SettingsPaths paths{config.c_str(), nullptr, legacy.c_str(),
@@ -444,7 +444,7 @@ int test_write_failure_keeps_original_and_is_retried(void) {
   TEST_ASSERT_STREQ(kLegacyConfig, text.c_str());
   TEST_ASSERT_TRUE(exists(box.legacy + "/payloads/tool.elf"));
 
-  /* ... and the installation is still usable: with no AniketosHEN config on
+  /* ... and the installation is still usable: with no Lumen config on
    * disk, the loader reads OnionHEN's in place, legacy key included. */
   const std::string config = box.target + "/config.ini";
   const std::string legacy = box.legacy + "/config.ini";
@@ -727,11 +727,11 @@ int test_config_text_conversion(void) {
   const std::string old_comment =
       "# show_onionhen_options adds OnionHEN entries to the game options menu.";
   expected.replace(expected.find(old_comment), old_comment.size(),
-                   "# show_aniketoshen_options adds AniketosHEN entries to "
+                   "# show_lumen_options adds Lumen entries to "
                    "the game options menu.");
   const std::string old_key = "show_onionhen_options=false";
   expected.replace(expected.find(old_key), old_key.size(),
-                   "show_aniketoshen_options=false");
+                   "show_lumen_options=false");
   TEST_ASSERT_STREQ(expected.c_str(), converted.c_str());
   /* The header comment naming OnionHEN is the user's file history; kept. */
   TEST_ASSERT_TRUE(converted.find("# OnionHEN configuration\n") == 0);
@@ -747,14 +747,14 @@ int test_config_text_conversion(void) {
   converted.assign(out, length);
   std::free(out);
   TEST_ASSERT_STREQ("[other]\r\nshow_onionhen_options=1\r\n"
-                    "[game_menu]\r\n\tshow_aniketoshen_options = true\r\n"
+                    "[game_menu]\r\n\tshow_lumen_options = true\r\n"
                     "show_onionhen_options_extra=1\r\n"
                     "[tail]\r\nshow_onionhen_options=0",
                     converted.c_str());
 
   /* A file that already has the current key is passed through untouched, and
    * converting twice changes nothing. */
-  const std::string both = "[game_menu]\nshow_aniketoshen_options=true\n"
+  const std::string both = "[game_menu]\nshow_lumen_options=true\n"
                            "show_onionhen_options=false\n";
   TEST_ASSERT_TRUE(
       onion_migrate_config_text(both.data(), both.size(), &out, &length));
@@ -797,12 +797,12 @@ int test_settings_key_alias_and_lookup_order(void) {
   TEST_ASSERT_TRUE(!loaded.onionhen_game_opts);
   TEST_ASSERT_TRUE(write_text(
       primary, "[meta]\nschema_version=1\n[game_menu]\n"
-               "show_aniketoshen_options=false\nshow_onionhen_options=true\n"));
+               "show_lumen_options=false\nshow_onionhen_options=true\n"));
   TEST_ASSERT_TRUE(onion::settings_load_file(primary.c_str(), &loaded));
   TEST_ASSERT_TRUE(!loaded.onionhen_game_opts);
   TEST_ASSERT_TRUE(write_text(
       primary, "[meta]\nschema_version=1\n[game_menu]\n"
-               "show_onionhen_options=false\nshow_aniketoshen_options=true\n"));
+               "show_onionhen_options=false\nshow_lumen_options=true\n"));
   TEST_ASSERT_TRUE(onion::settings_load_file(primary.c_str(), &loaded));
   TEST_ASSERT_TRUE(loaded.onionhen_game_opts);
   TEST_ASSERT_EQ_INT(0, unlink(primary.c_str()));
@@ -826,7 +826,7 @@ int test_settings_key_alias_and_lookup_order(void) {
   TEST_ASSERT_TRUE(onion::settings_load_from(paths, &loaded));
   TEST_ASSERT_EQ_INT(64, loaded.fan_threshold);
 
-  /* An AniketosHEN config that exists but is unusable yields defaults; it is
+  /* An Lumen config that exists but is unusable yields defaults; it is
    * never silently replaced by OnionHEN's older file. */
   TEST_ASSERT_EQ_INT(0, unlink(shellui.c_str()));
   TEST_ASSERT_TRUE(write_text(primary, "[meta]\nschema_version=99\n"));
@@ -836,8 +836,8 @@ int test_settings_key_alias_and_lookup_order(void) {
   TEST_ASSERT_STREQ("", onion::settings_last_loaded_path());
 
   /* The canonical paths are this distribution's; OnionHEN's are fallbacks. */
-  TEST_ASSERT_STREQ("/data/AniketosHEN/config.ini", onion::kConfigPathPrimary);
-  TEST_ASSERT_STREQ("/user/data/AniketosHEN/config.ini",
+  TEST_ASSERT_STREQ("/data/lumen/config.ini", onion::kConfigPathPrimary);
+  TEST_ASSERT_STREQ("/user/data/lumen/config.ini",
                     onion::kConfigPathShellui);
   TEST_ASSERT_STREQ("/data/OnionHEN/config.ini",
                     onion::kLegacyConfigPathPrimary);
@@ -850,14 +850,14 @@ int test_settings_key_alias_and_lookup_order(void) {
 }
 
 int test_distribution_identity(void) {
-  TEST_ASSERT_STREQ("AniketosHEN", ONION_DIST_NAME);
+  TEST_ASSERT_STREQ("Lumen", ONION_DIST_NAME);
   TEST_ASSERT_STREQ("OnionHEN", ONION_DIST_LEGACY_NAME);
-  TEST_ASSERT_STREQ("/data/AniketosHEN", ONION_DIST_DATA_ROOT);
-  TEST_ASSERT_STREQ("/user/data/AniketosHEN", ONION_DIST_USER_DATA_ROOT);
+  TEST_ASSERT_STREQ("/data/lumen", ONION_DIST_DATA_ROOT);
+  TEST_ASSERT_STREQ("/user/data/lumen", ONION_DIST_USER_DATA_ROOT);
   TEST_ASSERT_STREQ("/data/OnionHEN", ONION_DIST_LEGACY_DATA_ROOT);
   TEST_ASSERT_STREQ("/user/data/OnionHEN", ONION_DIST_LEGACY_USER_DATA_ROOT);
-  TEST_ASSERT_STREQ("/data/AniketosHEN/AniketosHEN.log", ONION_DIST_LOG_PATH);
-  TEST_ASSERT_STREQ("/data/AniketosHEN/AniketosHEN_crash.log",
+  TEST_ASSERT_STREQ("/data/lumen/lumen.log", ONION_DIST_LOG_PATH);
+  TEST_ASSERT_STREQ("/data/lumen/Lumen_crash.log",
                     ONION_DIST_CRASH_LOG_PATH);
   TEST_ASSERT_STREQ(".migrated_from_OnionHEN", ONION_DIST_MIGRATION_MARKER);
   /* Upstream is credited by its real location, not rebranded. */
@@ -907,8 +907,8 @@ extern "C" int test_migration_suite(void) {
                              test_existing_onionhen_install_is_imported);
   failures += onion_test_run("migration_repeat_launches",
                              test_repeat_launches_do_not_migrate_again);
-  failures += onion_test_run("migration_existing_aniketoshen_data",
-                             test_existing_aniketoshen_data_is_never_overwritten);
+  failures += onion_test_run("migration_existing_lumen_data",
+                             test_existing_lumen_data_is_never_overwritten);
   failures += onion_test_run("migration_malformed_legacy_config",
                              test_malformed_legacy_config_is_not_installed);
   failures += onion_test_run("migration_write_failure",

@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 OnionHEN / LightningMods
  *
- * Shared /system_tmp namespace for AniketosHEN runtime state.
+ * Shared /system_tmp namespace for Lumen runtime state.
  */
 #pragma once
 

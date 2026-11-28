@@ -35,7 +35,7 @@ int scePadGetHandle(int user_id, int type, int index);
 int scePadGetControllerInformation(int handle, void *info);
 }
 
-namespace AniketosHEN::Controller {
+namespace Lumen::Controller {
 namespace {
 
 const char *class_name(ControllerClass value) {
@@ -330,4 +330,4 @@ ControllerInfo GetSnapshot() {
   return s_snapshot;
 }
 
-} // namespace AniketosHEN::Controller
+} // namespace Lumen::Controller

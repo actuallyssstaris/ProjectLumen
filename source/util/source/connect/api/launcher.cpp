@@ -1,4 +1,4 @@
-/* /api/v1/launcher: installs the Aniketos HEN + Y2JB Launcher setup payload
+/* /api/v1/launcher: installs the Lumen + Y2JB Launcher setup payload
    and runs it once. The download and the launch run on the service worker. */
 #include "api_common.hpp"
 #include "connect/api.hpp"

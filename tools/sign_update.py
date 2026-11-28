@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Signs an AniketosHEN.elf build for the automatic update (docs/update.md).
+"""Signs an lumen.elf build for the automatic update (docs/update.md).
 
-usage: tools/sign_update.py [--expect-pubkey HEX] [--ready DIR] <AniketosHEN.elf> <version> <private key .pem>
+usage: tools/sign_update.py [--expect-pubkey HEX] [--ready DIR] <lumen.elf> <version> <private key .pem>
 
 Checks the ELF (magic, at most 64 MiB, built as <version>: it must contain
-"AniketosHEN version=<version>;"), signs "AniketosHEN|<version>|<size>|<sha256>"
+"Lumen version=<version>;"), signs "Lumen|<version>|<size>|<sha256>"
 with Ed25519 and prints {"version", "size", "sha256", "sig"} as JSON.
 
 --expect-pubkey  refuse unless the key's public half is HEX (64 hex characters)
---ready DIR      also write DIR/AniketosHEN.elf and DIR/ready.json, the files
-                 util stages in /data/AniketosHEN/update/ (for test consoles)
+--ready DIR      also write DIR/lumen.elf and DIR/ready.json, the files
+                 util stages in /data/lumen/update/ (for test consoles)
 
 Uses the cryptography package when installed, else the openssl command
 (OPENSSL overrides which one). The key never goes into the repository."""
@@ -79,21 +79,21 @@ def main():
     if len(elf) > MAX_SIZE:
         sys.exit(f"{args.elf} is larger than 64 MiB")
     # The unpacker starts a staged build only when it carries this tag.
-    if f"AniketosHEN version={version};".encode() not in elf:
-        sys.exit(f"{args.elf} was not built as {version} (ANIKETOSHEN_VERSION)")
+    if f"Lumen version={version};".encode() not in elf:
+        sys.exit(f"{args.elf} was not built as {version} (LUMEN_VERSION)")
     sha = hashlib.sha256(elf).hexdigest()
-    sig = sign(args.key, f"AniketosHEN|{version}|{len(elf)}|{sha}".encode())
+    sig = sign(args.key, f"Lumen|{version}|{len(elf)}|{sha}".encode())
     if len(sig) != 64:
         sys.exit("signing failed")
     signed = {"version": version, "size": len(elf), "sha256": sha,
               "sig": base64.b64encode(sig).decode()}
     if args.ready:
         args.ready.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(args.elf, args.ready / "AniketosHEN.elf")
-        ready = {"format": 1, **signed, "summary": f"AniketosHEN {version}",
+        shutil.copyfile(args.elf, args.ready / "lumen.elf")
+        ready = {"format": 1, **signed, "summary": f"Lumen {version}",
                  "downloaded_at": int(time.time())}
         (args.ready / "ready.json").write_text(json.dumps(ready, indent=2) + "\n")
-        print(f"{args.ready}: AniketosHEN.elf + ready.json for /data/AniketosHEN/update/",
+        print(f"{args.ready}: lumen.elf + ready.json for /data/lumen/update/",
               file=sys.stderr)
     print(json.dumps(signed))
 

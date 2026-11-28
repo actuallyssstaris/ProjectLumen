@@ -99,14 +99,14 @@ set, is still needed first. `GET /health` and `GET /session` say
 | `other_running` | 409 | Another game or app runs; close it first (`POST /apps/running/close`) |
 | `kstuff_running` | 409 | kstuff already runs; a second one panics the console |
 | `already_running` | 409 | ShadowMountPlus already runs |
-| `hen_copy` | 409/422 | The file is AniketosHEN itself (409 on run, 422 on upload) |
+| `hen_copy` | 409/422 | The file is Lumen itself (409 on run, 422 on upload) |
 | `not_removable` | 409 | Payloads on USB drives are not deleted |
 | `console_only` | 409 | Do this on the PS5 itself |
 | `approval_busy` | 409 | Another approval dialog is open |
 | `length_required` | 411 | Upload without `Content-Length`, or an empty one (only `files/upload` takes `Content-Length: 0`: an empty file) |
 | `payload_too_large` / `too_large` | 413 | Body over 64 KiB (JSON) or 64 MiB (upload; 16 MiB for `.sprx`/`.prx` in the plugin folders) |
 | `not_elf64` / `not_x86_64` | 415 | The upload is not an x86-64 little-endian ELF64 |
-| `not_plugin` | 415 | The ELF has no valid AniketosHEN plugin descriptor (the message says why) |
+| `not_plugin` | 415 | The ELF has no valid Lumen plugin descriptor (the message says why) |
 | `failed` | 422 | The console refused for another reason |
 | `pin_locked` | 423 | The Toolbox PIN lock is on; unlock it on the PS5 |
 | `too_many_requests`, `rate_limited`, `locked` | 429 | Slow down; `Retry-After` and `error.retry_in` say how long |
@@ -133,7 +133,7 @@ set, is still needed first. `GET /health` and `GET /session` say
 
 ### `GET /api/v1/health` (Public)
 ```json
-{"data":{"name":"AniketosHEN","version":"0.04t","api":1,"pin":true,"trust_all":false,"shellui":true,"lang":"pl-PL"}}
+{"data":{"name":"Lumen","version":"0.04t","api":1,"pin":true,"trust_all":false,"shellui":true,"lang":"pl-PL"}}
 ```
 `shellui` = the ShellUI end of the bridge is connected (Toolbox, Shell Menu,
 live console data and approvals need it). `lang` = the HEN's language as one
@@ -262,7 +262,7 @@ keeps `GET /console/identity`, `GET /console/account` and the avatar reads
 working after a refresh or a util/HEN restart, until the device's absolute
 expiry (0 = never). A pairing never opens anything else: every dangerous
 action and `PUT /console/account/avatar` still need a fresh TV approval.
-Devices are kept in `/data/AniketosHEN/connect/devices.json` (mode 0600, at
+Devices are kept in `/data/lumen/connect/devices.json` (mode 0600, at
 most 16; expired ones are dropped on load, before a new pairing and on every
 write, and the oldest is evicted when full). Only the salted SHA-256 of each
 token is stored. Changing the PIN forgets every paired device.
@@ -315,7 +315,7 @@ picture, the signed-in user's avatar and name on it. ShellUI names the files
 (`shellui/src/remote/look_remote.cpp`, ops `look.get`, `account.get`,
 `account.avatars`, `account.set_avatar`); util serves only files inside the
 HEN's own folders (`util/include/connect/look_rules.hpp`): the Home video and
-picture folders (and `/mnt/usb<n>/AniketosHEN/videos`), the particle
+picture folders (and `/mnt/usb<n>/lumen/videos`), the particle
 pictures, the avatars folder and the system's profile picture
 (`/system_data/priv/cache/profile/0x<user>/avatar.png`). Never a path from
 the request. `?v=` in the URLs changes when the file changes, so a page can
@@ -357,11 +357,11 @@ Also (Themes round 4, for the themes editor's Console look):
 `"clock":{"twelve_hour":false,"hen_clock":true,"hen":{...}}` and
 `"hen_icon":true`. `twelve_hour` is the console's own hour format as the
 system clock shows it (`false` until ShellUI has seen that clock);
-`hen_clock` says AniketosHEN's own clock is on (it is drawn in the stock
+`hen_clock` says Lumen's own clock is on (it is drawn in the stock
 clock's place, so its box is `clock` or `ownClock` of
 `GET /themes/preview`); `hen` is that clock's settings exactly as Home's
 script gets them (`ShellClock::ScriptConfig`: `on, seconds, hour, am, pm,
-date, order, ...`, colours and sizes). `hen_icon`: the Aniketos icon is in
+date, order, ...`, colours and sizes). `hen_icon`: the Lumen icon is in
 the top bar (its box is `henIcon` of `GET /themes/preview`).
 `clock.utc_offset` is the console's zone in minutes (from ShellUI's local
 time) and `"time":{"epoch","offset"}` the console's clock when it answered
@@ -400,7 +400,7 @@ The choices of Shell Menu → Home → Profile → avatar:
   {"id":"default","name":"PS5 default","url":"/api/v1/console/account/avatars/default?v=..."},
   {"id":"cat.gif","name":"cat.gif","url":"/api/v1/console/account/avatars/cat.gif?v=...","animated":true}]}}
 ```
-Ids are file names of the avatars folder (`/data/AniketosHEN/ShellUI/avatars`),
+Ids are file names of the avatars folder (`/data/lumen/ShellUI/avatars`),
 `default` is the PS5's own picture (its `url` is `null` when there is none).
 `GET /api/v1/console/account/avatars/{id}` serves each one. A new picture or
 GIF: upload it with `POST /shellmenu/media/avatar`, then choose it.
@@ -459,14 +459,14 @@ this one. `last_seen` = unix seconds of the last answer (this console: now).
 ## Payloads
 
 The list covers every folder the Toolbox and the autostart scan:
-`/data/AniketosHEN/payloads` (`internal`) and the `AniketosHEN`, `OnionHEN`
+`/data/lumen/payloads` (`internal`) and the `Lumen`, `OnionHEN`
 and `onionhen` folders of USB drives (`usb0`..`usb3`).
 
 Payload object:
 ```json
 {"id":"p3f2a9c0d1b2e4f56","name":"ftpsrv.elf","location":"internal","size":81234,
  "running":false,"starting":false,"autostart":true,"priority":999,"delay":0,
- "removable":true,"catalog":{"name":"ftpsrv","version":"1.2","source":"AniketosHEN Payloads"}}
+ "removable":true,"catalog":{"name":"ftpsrv","version":"1.2","source":"Lumen Payloads"}}
 ```
 `catalog` is `null` for payloads not installed from the catalog. `removable`
 = on internal storage.
@@ -485,8 +485,8 @@ Raw ELF body, headers `X-Filename: <percent-encoded name>.elf` and optionally
 `X-Replace: 1`. The name becomes a slug (`My Payload.elf` →
 `my-payload.elf`). Refused: names without `.elf`, elfldrs, `p<16 hex>.elf`.
 The file is streamed to `payload_center/cache/tmp`, checked (x86-64 ELF64,
-not an AniketosHEN copy, at most 64 MiB, 64 MiB free space left), then moved
-to `/data/AniketosHEN/payloads/<name>`, where the Toolbox, the Home HEN menu
+not an Lumen copy, at most 64 MiB, 64 MiB free space left), then moved
+to `/data/lumen/payloads/<name>`, where the Toolbox, the Home HEN menu
 and autostart see it. Replacing a catalog item makes it a plain payload.
 ```
 POST /api/v1/payloads
@@ -517,7 +517,7 @@ PID file is keyed by the name's stem: while a send-only payload of the same
 name still runs, a second send keeps the running one.
 
 ### `POST /api/v1/payloads/{id}/run` (Dangerous)
-Starts it through AniketosHEN's private loader (port 9020) in the background
+Starts it through Lumen's private loader (port 9020) in the background
 and records its PID, like the Toolbox; the TV shows the usual launched/failed
 toast. 202 `{<payload> with "starting":true}`; the end shows up as SSE
 `changed {"domain":"payloads"}`. Already running → 200. Refused: 409
@@ -556,7 +556,7 @@ Internal payloads only: stops it if it runs, then deletes the ELF and its
 Built from the cached catalogs (refresh to download them):
 ```json
 {"data":{
-  "sources":[{"id":"1a2b3c4d","name":"AniketosHEN Payloads","url":"https://...","builtin":true,"fetched_at":1762650000}],
+  "sources":[{"id":"1a2b3c4d","name":"Lumen Payloads","url":"https://...","builtin":true,"fetched_at":1762650000}],
   "items":[{"source":"1a2b3c4d","id":"ftpsrv","name":"ftpsrv","version":"1.2","category":"Tools",
             "description":"...","updated":"2026-10-01","insecure":false,"unsupported":false,
             "installed":true,"identity":"p3f2a9c0d1b2e4f56","installed_version":"1.1",
@@ -594,9 +594,9 @@ task exists: an older id answers 404.
 ### `DELETE /api/v1/catalog/tasks/{id}` (Authed, Mutating)
 Cancels it: `{<task>}`; 409 `not_running`.
 
-## AniketosHEN update
+## Lumen update
 
-The Toolbox's AniketosHEN update page, run by util's update service (the
+The Toolbox's Lumen update page, run by util's update service (the
 same calls as the Toolbox, release channel `stable`). The TV shows the usual
 "update available" / "downloaded" notifications.
 
@@ -642,7 +642,7 @@ Cancels it: the object; 404 for an older id, 409 `not_running`.
 
 ## Cheats
 
-The cheat files in `/data/AniketosHEN/cheats`
+The cheat files in `/data/lumen/cheats`
 (`<TITLE_ID>_<VERSION>[_<PROCESS>][_<SOURCE_ID>].json|shn|mc4|ShnExt`, from
 the download above or copied there by hand) and switching them in the running
 game. util's own cheat engine does the work, the one the TV's in-game cheats
@@ -674,7 +674,7 @@ One game's cheats, grouped by file:
          "version":"01.003.000","versions":["01.003.000"],"match":true,
          "running":true,"live":true,"session":"cheat-3-4123-77","reason":null,"count":9,
          "groups":[{"format":"JSON","authors":["TeeKay87"],
-                    "cheats":[{"key":"|/data/AniketosHEN/cheats/PPSA01341_01.003.000.json|0",
+                    "cheats":[{"key":"|/data/lumen/cheats/PPSA01341_01.003.000.json|0",
                                "name":"Infinite health","description":"","enabled":false}]}]}}
 ```
 `version` = the files shown: `?version=` when it has files, else the installed
@@ -707,9 +707,9 @@ shows on Home, which a running game hides.
 
 ### `POST /api/v1/plugins` (Dangerous, Streamed): ELF plugin upload
 Raw body, `X-Filename: <name>.elf`, optionally `X-Replace: 1`. The file must
-carry the AniketosHEN plugin descriptor (checked with the daemon's own
+carry the Lumen plugin descriptor (checked with the daemon's own
 `inspect_elf`, else 415 `not_plugin`) and is saved as
-`/data/AniketosHEN/plugins/<plugin id>.elf`, where the daemon's folder
+`/data/lumen/plugins/<plugin id>.elf`, where the daemon's folder
 watcher picks it up (a running copy restarts with the new file; a new one
 waits for `POST /plugins/{id}/start` or the next HEN start with autostart on). 201:
 ```json
@@ -730,7 +730,7 @@ refuses or is down.
 
 ### `GET /api/v1/sprx` (Authed)
 ```json
-{"data":[{"id":"...","path":"/data/AniketosHEN/sprx/x.sprx","enabled":true,"autostart":true,
+{"data":[{"id":"...","path":"/data/lumen/sprx/x.sprx","enabled":true,"autostart":true,
           "priority":0,"loaded":false,"titles":["PPSA01234"],"prefixes":[],"source":"","error":""}]}
 ```
 `source` = the GoldHEN `plugins.ini` it was imported from (read only there).
@@ -744,7 +744,7 @@ game stays there.
 
 ### Game plugin folders
 The daemon loads `.sprx`/`.prx` files from
-`/data/AniketosHEN/pluginloader/<TITLEID>/` (one game) and `.../all/`
+`/data/lumen/pluginloader/<TITLEID>/` (one game) and `.../all/`
 (every game) when a game starts, and starts `.elf` files there beside it
 (README, Game plugins). Turning single files off per game stays on the
 Toolbox's plugin pages.
@@ -836,8 +836,8 @@ gone: close it and the N-1 pages above it). 409 `console_only`, 423 `pin_locked`
   {"type":"toggle","id":"40","title":"...","value":false,"trusted":true},
   {"type":"action","id":"41","title":"...","identity":true},
   {"type":"position","id":"42","title":"...","x":960,"y":540,"width":1920,"height":1080,"menu":450},
-  {"type":"value","title":"Folder","value":"/data/AniketosHEN/ShellUI/videos","wide":false,
-   "upload":{"kind":"video","folder":"/data/AniketosHEN/ShellUI/videos","exts":["mp4","m4v"],"max":4294967296}}]}}
+  {"type":"value","title":"Folder","value":"/data/lumen/ShellUI/videos","wide":false,
+   "upload":{"kind":"video","folder":"/data/lumen/ShellUI/videos","exts":["mp4","m4v"],"max":4294967296}}]}}
 ```
 Page names: `root` (or `main`), then each submenu row's `target`
 (`home_tab_detail` takes `.games`, `.media` or a custom slot `.0`..).
@@ -878,12 +878,12 @@ there, renamed when complete), then ShellUI lists the folder again
 
 | `kind` | Folder | Types (first bytes checked) | Max |
 |---|---|---|---|
-| `video` | `/data/AniketosHEN/ShellUI/videos` | .mp4 .m4v (`ftyp`) | 4 GiB |
-| `picture` | `/data/AniketosHEN/ShellUI/background` | .png .jpg .jpeg | 32 MiB |
-| `avatar` | `/data/AniketosHEN/ShellUI/avatars` | .gif .webp .png .jpg .jpeg | 8 MiB |
-| `icon` | `/data/AniketosHEN/ShellUI/icons` | .gif .webp .png .jpg .jpeg, named `<TITLEID>.<ext>` | 2 MiB |
-| `particle` | `/data/AniketosHEN/ShellUI/particles` | .png | 2 MiB |
-| `font` | `/data/AniketosHEN/fonts` | .otf .ttf (TrueType or CFF) | 32 MiB |
+| `video` | `/data/lumen/ShellUI/videos` | .mp4 .m4v (`ftyp`) | 4 GiB |
+| `picture` | `/data/lumen/ShellUI/background` | .png .jpg .jpeg | 32 MiB |
+| `avatar` | `/data/lumen/ShellUI/avatars` | .gif .webp .png .jpg .jpeg | 8 MiB |
+| `icon` | `/data/lumen/ShellUI/icons` | .gif .webp .png .jpg .jpeg, named `<TITLEID>.<ext>` | 2 MiB |
+| `particle` | `/data/lumen/ShellUI/particles` | .png | 2 MiB |
+| `font` | `/data/lumen/fonts` | .otf .ttf (TrueType or CFF) | 32 MiB |
 
 Game icons: send `?title=PPSA01234` (any file name; the extension is kept) or
 name the file after the game. Another picture of the same game in another
@@ -895,7 +895,7 @@ upload at a time, shared with packages and images), 507 `no_space` (1 GiB
 stays free).
 
 ### `GET /api/v1/shellmenu/fonts/{name}` (Authed)
-A font file of `/data/AniketosHEN/fonts` (a plain `.otf`/`.ttf` name) for
+A font file of `/data/lumen/fonts` (a plain `.otf`/`.ttf` name) for
 the site's preview, `font/otf` or `font/ttf`, `Cache-Control: private,
 max-age=3600`. 400 `invalid_name`, 404 `not_found`, 413 `too_large` (over
 16 MiB: no preview).
@@ -913,11 +913,11 @@ dialog.
 
 Themes for Home and the system apps, a port of
 [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) (ZhiThemes by Zhi -
-modified for AniketosHEN; see [themes.md](themes.md)). Code:
+modified for Lumen; see [themes.md](themes.md)). Code:
 `source/util/source/connect/api/themes*.cpp` and the shared format in
-`source/themes/`. Every route works only inside `/data/AniketosHEN/themes`,
-the picture library `/data/AniketosHEN/covers` and the avatars folder
-`/data/AniketosHEN/ShellUI/avatars`, so writes, deletes included, are
+`source/themes/`. Every route works only inside `/data/lumen/themes`,
+the picture library `/data/lumen/covers` and the avatars folder
+`/data/lumen/ShellUI/avatars`, so writes, deletes included, are
 Authed + Mutating without a TV approval. After every write SSE
 `changed {"domain":"themes"}` follows. util's temporary files live in
 `themes/.tmp/util/` (cleaned when util starts; ShellUI uses `.tmp/shellui/`).
@@ -946,7 +946,7 @@ The field catalog the editor is built from:
 
 ### `POST /api/v1/themes/enabled` (Authed, Mutating) `{"on": true}`
 Turns Themes on or off (bridge `themes.set_enabled`); answers the state. The
-first time on builds the *Aniketos* theme and copies ZhiThemes' themes.
+first time on builds the *Lumen* theme and copies ZhiThemes' themes.
 
 ### `POST /api/v1/themes` (Authed, Mutating) `{"name", "from"?}`
 A new theme, stock or a copy of `from`. 201 with the body of
@@ -1005,7 +1005,7 @@ Copies `/data/ZhiThemes/Themes/*` again (bridge `themes.import_zhithemes`);
 existing themes are never overwritten and the source is never changed.
 
 ### `POST /api/v1/themes/rebuild-aniketos` (Authed, Mutating)
-Writes the *Aniketos* theme again from the user's settings (bridge
+Writes the *Lumen* theme again from the user's settings (bridge
 `themes.rebuild`; the old file goes to `.backup/`).
 
 ### `GET /api/v1/themes/{name}/assets` (Authed)
@@ -1013,7 +1013,7 @@ Writes the *Aniketos* theme again from the user's settings (bridge
 
 ### `GET /api/v1/themes/{name}/assets/{kind}/{file}` (Authed)
 The file, with `Range` support (416 `range_not_satisfiable`). `avatars` reads
-`/data/AniketosHEN/ShellUI/avatars`.
+`/data/lumen/ShellUI/avatars`.
 
 ### `PUT /api/v1/themes/{name}/assets/{kind}/{file}` (Authed, Mutating, Streamed, Large)
 Raw bytes; `X-Replace: 1` after 409 `exists`.
@@ -1075,7 +1075,7 @@ Proxied pictures (`/web/img`) and every picture route below are sent with
 `X-Content-Type-Options: nosniff`.
 
 ### Home layout (folders, game order, picture choices)
-The personal file `/data/AniketosHEN/themes/layout.json`, shared by all themes
+The personal file `/data/lumen/themes/layout.json`, shared by all themes
 (format in [themes.md](themes.md#your-home-layout-folders-game-order);
 the code is `source/themes/source/layout.cpp`):
 `{"format":1,"folders":[{"name","space":"game"|"media","pos","icon","color",
@@ -1097,7 +1097,7 @@ picture).
   409 `layout_format` for a file of another format. Written atomically with
   one backup; when Themes are on, Home reloads once.
 - `GET /api/v1/themes/layout/tabs` (Authed), `PUT` (Authed, Mutating, at most
-  16 KiB): AniketosHEN's custom Home tabs through ShellUI (ops
+  16 KiB): Lumen's custom Home tabs through ShellUI (ops
   `home_tabs.get` / `home_tabs.set`): `{"enabled","max","tabs":[{"slot",
   "name","icon","visible","titles":[...]}],"stock":[{"id":"games"|"media",
   "name","icon","visible"}],"bar":[{"id","name","icon","kind","slot"}]}`.
@@ -1124,7 +1124,7 @@ picture).
   powerBtn trophyBtn padInfo folderStrip folderTitle hubTitle hubButtons`,
   and since round 4 `bar` (union of `tabs` and `system`), `system` (the
   right-hand group: search, settings, profile, clock) and `henIcon` (the
-  Aniketos bar icon)); `{"measured":false}` while ShellUI does not answer.
+  Lumen bar icon)); `{"measured":false}` while ShellUI does not answer.
   A report is sent after every box answered or after 1 s with the boxes
   that did; `tiles` falls back to the row's strand when the row wrapper
   gives no box; `folderTitle` is measured again when focus lands on a
@@ -1164,7 +1164,7 @@ picture).
   path Home reported, only when its real path (links followed) is in
   `/user/appmeta`, `/system_data/priv/appmeta`, `/user/app`, `/system_ex`,
   `/system`, `/mnt/rnps` (the system apps' icons), `/user/catalog_downloader`
-  (the art of catalog titles) or AniketosHEN's
+  (the art of catalog titles) or Lumen's
   `covers`, `ShellUI/icons`, `web_tiles`; a zstd-packed texture
   (13.42's `*.dds.zst`) is unpacked and served when the result is a picture;
   type
@@ -1177,7 +1177,7 @@ picture).
   ShellUI while holding its lock).
 
 ### Picture library
-`/data/AniketosHEN/covers/<TITLEID>_<fmt>_<n>.<ext>` (`fmt` `1x1 2x3 92x43
+`/data/lumen/covers/<TITLEID>_<fmt>_<n>.<ext>` (`fmt` `1x1 2x3 92x43
 16x9 logo`, `n` 1 to 999, `ext` `png jpg jpeg mp4`; no `.mp4` for `logo` and
 `92x43`) and `covers/folders/<name>.png` (folder pictures).
 
@@ -1192,7 +1192,7 @@ picture).
 - `DELETE` the same paths (Authed, Mutating): 404 `not_found`.
 - `PUT /api/v1/themes/avatars/{file}` (Authed, Mutating, Streamed, Large):
   an avatar (`.png .jpg .jpeg .gif`, at most 8 MiB, signature checked) into
-  `/data/AniketosHEN/ShellUI/avatars/`; 409 `exists` without `X-Replace: 1`.
+  `/data/lumen/ShellUI/avatars/`; 409 `exists` without `X-Replace: 1`.
   `DELETE` removes a file of that folder (never its cache).
 
 Theme codes: `unknown_field`, `invalid_value` (400, with `field`, `min`,
@@ -1239,7 +1239,7 @@ App object:
   from a folder, `mount.lnk`).
 - `size`: the installed package's bytes, `null` when not known cheaply (dumps,
   extended storage).
-- `hidden`: hidden from Home by AniketosHEN's Hidden apps (Shell Menu).
+- `hidden`: hidden from Home by Lumen's Hidden apps (Shell Menu).
 - `title`: the name in the title's default language; `version`: PS5
   `contentVersion`, PS4 `APP_VER` (else `VERSION`).
 
@@ -1433,7 +1433,7 @@ the TV's Lock Trophy / Lock All Trophies.
 
 Every user's PS5 saves (`/user/home/<user>/savedata_prospero/<TITLE>/`) and
 PS4 saves (`.../savedata/<TITLE>/`), and backups of them as zip files in
-`/data/AniketosHEN/saves/<stamp>/<user>/<TITLE>.zip`. A save is a flat folder
+`/data/lumen/saves/<stamp>/<user>/<TITLE>.zip`. A save is a flat folder
 of sealed images: `sdimg_<slot>` (the system's own copies
 `sdimg_sce_bu_<slot>` included) and, on PS4, each image's key `<slot>.bin`.
 The images open only **on the console that made them and for the account
@@ -1461,7 +1461,7 @@ like ps5upload's) are accepted with `force` on restore.
  "items":[{"user":"1ea2f4da","title_id":"PPSA03420","name":"Grand Theft Auto V","platform":"ps5",
    "icon":"/api/v1/apps/PPSA03420/icon","size":62914560,"modified":1762590000,"files":10,"running":false,
    "slots":[{"name":"SAVEDATAPROFILE","subtitle":"Profile","detail":"","size":6291456,"modified":1762590000}]}],
- "running":"PPSA03420"|null,"free_bytes":123456789,"folder":"/data/AniketosHEN/saves"}}
+ "running":"PPSA03420"|null,"free_bytes":123456789,"folder":"/data/lumen/saves"}}
 ```
 `name` of a user is `null` unless the session may see the console's identity
 (TV approval or Access without approval, as `GET /console/identity`). Game
@@ -1475,7 +1475,7 @@ system's backup copies; `subtitle`/`detail` are the PS5 save's own texts
 {"data":{"items":[{"id":"2026-11-09_131500/1ea2f4da/PPSA03420","stamp":"2026-11-09_131500",
   "kind":"backup"|"auto"|"upload","user":"1ea2f4da","title_id":"PPSA03420",
   "name":"Grand Theft Auto V","size":62915000,"created":1762694100}],
- "free_bytes":123456789,"folder":"/data/AniketosHEN/saves"}}
+ "free_bytes":123456789,"folder":"/data/lumen/saves"}}
 ```
 Newest first.
 
@@ -1535,7 +1535,7 @@ encrypted entries or traversal, at most 512 entries and 8 GiB; the Finder's
 
 ## Packages
 
-The `.pkg` files the Aniketos button's **Install packages** lists: `/data`
+The `.pkg` files the Lumen button's **Install packages** lists: `/data`
 (its own files), `/data/pkg` and one folder below, and the root of each USB
 drive (`/mnt/usb0`..`7`) and extended storage (`/mnt/ext0`, `ext1`); hidden
 files are skipped, 200 at most. Installs go through ShellUI's op

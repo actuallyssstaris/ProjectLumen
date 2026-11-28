@@ -1,4 +1,4 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* host_bdaddr.h - one shared host BD_ADDR for every USB stick.
@@ -6,7 +6,7 @@
  * Link keys are bound to the host controller address. Each dongle ships with
  * its own BD_ADDR, so a headset paired on stick A will not reconnect on stick
  * B (or the console chip) until it is paired again. We keep one canonical
- * address in /data/AniketosHEN/bt_audio/host_bdaddr and write it onto every USB adapter
+ * address in /data/lumen/bt_audio/host_bdaddr and write it onto every USB adapter
  * at bring-up (CSR BCCMD PSKEY_BDADDR + warm reset; Realtek vendor config
  * offset 0x0030 via the firmware download). The console chip is never
  * rewritten: when it is selected its address becomes the saved one.

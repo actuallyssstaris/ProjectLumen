@@ -121,7 +121,7 @@ void OnEntry(const Entry &entry) {
     add_row(entry, "MENU_ID_ANIKETOS_HIDE",
             toolbox_i18n::tr("hideapp.game_menu"), HiddenApps::kMenuUri);
   s_block_added = true;
-  LOG_INFO("[GAMEMENU] Aniketos block at %s (title %s)", entry.id.c_str(),
+  LOG_INFO("[GAMEMENU] Lumen block at %s (title %s)", entry.id.c_str(),
            title.c_str());
 }
 

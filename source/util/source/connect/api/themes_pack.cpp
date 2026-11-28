@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 
 /* Theme packs (.zip): the layout of Zhi's editor (savePack, zipStore) and
    zt_install.cpp, read and written by util with miniz through our own file

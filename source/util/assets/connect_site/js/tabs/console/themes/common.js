@@ -1,9 +1,9 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes: the pieces every Themes page shares. The credit bar (GPL 7(b): "ZhiThemes by Zhi", marked modified), the ★ mark for
-// AniketosHEN's own additions (themes contract 6.3), field and group labels (themes.f.<key>, themes.g.<group>; English from Zhi's
+// Lumen's own additions (themes contract 6.3), field and group labels (themes.f.<key>, themes.g.<group>; English from Zhi's
 // editor FIELDS_EN / SECTION_EN), the field catalog (GET /themes/fields, cached), raw uploads with PUT/POST and progress,
 // and fetch-job polling.
 import { h, icon } from '../../../ui/dom.js';
@@ -15,7 +15,7 @@ import { go } from '../../../router.js';
 export const CREDIT = 'ZhiThemes by Zhi - modified for AniketosHEN'; // never translated
 export const ZHI_URL = 'https://github.com/itsRealZhi/ZhiThemes';
 
-// ★ after a label: an AniketosHEN addition that ZhiThemes does not have.
+// ★ after a label: an Lumen addition that ZhiThemes does not have.
 export const mark = () => h('span', { class: 'zt-ours', title: t('themes.mark.tip'), 'aria-label': t('themes.mark.tip'), role: 'img', text: '★' });
 // Label text with the mark when @ours.
 export const withMark = (text, ours) => (ours ? [text, ' ', mark()] : text);

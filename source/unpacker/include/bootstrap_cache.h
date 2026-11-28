@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 OnionHEN / LightningMods
  *
- * Persistent decompressed bootstrapper cache under /user/data/AniketosHEN.
+ * Persistent decompressed bootstrapper cache under /user/data/lumen.
  *
  * The cache is an optimization only: callers must still be able to boot
  * from the embedded LZMA blob when the directory is missing, the file is
@@ -19,9 +19,9 @@ extern "C" {
 #endif
 
 #define ONIONHEN_USER_DATA_DIR ONION_DIST_USER_DATA_ROOT
-#define ONIONHEN_CACHED_ELF ONION_DIST_USER_DATA_ROOT "/aniketoshen.elf"
+#define ONIONHEN_CACHED_ELF ONION_DIST_USER_DATA_ROOT "/lumen.elf"
 
-/** Create /user/data/AniketosHEN (and parents). False if it cannot exist. */
+/** Create /user/data/lumen (and parents). False if it cannot exist. */
 bool bootstrap_cache_prepare_dir(void);
 
 /**

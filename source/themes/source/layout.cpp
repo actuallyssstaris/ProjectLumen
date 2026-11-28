@@ -1,13 +1,13 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
-/* Themes r2: the personal Home layout in /data/AniketosHEN/themes/layout.json
+   ZhiThemes by Zhi - modified for Lumen. */
+/* Themes r2: the personal Home layout in /data/lumen/themes/layout.json
    (folders, game order, cover choices), shared by ShellUI, util and the host
    tests (themes contract r2, 3.1-3.3). The reading of Zhi's `folders`,
    `customTileChoice` and `customBgChoice` text follows his editor's
    foldParse / kChoices (theme/editor.html); the JSON file, its rules, the
-   atomic writes and the folder edit helpers are AniketosHEN's. */
+   atomic writes and the folder edit helpers are Lumen's. */
 #include "aniketos_themes/layout.hpp"
 #include "aniketos_themes/ztheme.hpp"
 

@@ -528,7 +528,7 @@ function uploadRow(u, ctx) {
 // container units so the menu fits any width. Look rows are found by their ShellUI OptionId (shell_menu/state.inc);
 // shortcut: the ids move when that enum changes, fine while the site ships in the same build as the ShellUI.
 const LOOK = ['menu_look', 'menu_colors', 'size_position', 'global_theme', 'settings'];
-const THEMES = { Akari: akari, Anomaly: anomaly, Apparition: apparition, Kabuki: sweety, 'Modern Aniketos': modern };
+const THEMES = { Akari: akari, Anomaly: anomaly, Apparition: apparition, Kabuki: sweety, 'Modern Lumen': modern };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const hex3 = (hex) => { const n = parseInt(String(hex).slice(1), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255); };
 const mixc = (a, b, k) => a.map((c, i) => c + (b[i] - c) * k);
@@ -610,7 +610,7 @@ function apparition(L, p) {
     box(u, '', 0, row, W, bodyH, { background: L.light ? `rgba(214,217,222,${op})` : `rgba(20,20,20,${op})` }),
     box(u, '', 0, footY, W, row, { background: banner }),
     box(u, 'grad', 0, row - 2, W, 2), box(u, 'grad', 0, footY - 2, W, 2),
-    box(u, 'hd', 0, off, W, row, { color: 'var(--c50)' }, h('span', { text: 'Aniketos' }), h('span', { class: 'pg', style: { width: u(Math.round(row * (L.light ? 1.5 : 1.22))), height: u(Math.round(row * (L.light ? 1.5 : 1.22))), marginLeft: u(Math.max(4, row * 0.24)) } }, ps5Tag())),
+    box(u, 'hd', 0, off, W, row, { color: 'var(--c50)' }, h('span', { text: 'Lumen' }), h('span', { class: 'pg', style: { width: u(Math.round(row * (L.light ? 1.5 : 1.22))), height: u(Math.round(row * (L.light ? 1.5 : 1.22))), marginLeft: u(Math.max(4, row * 0.24)) } }, ps5Tag())),
     txt(u, 'c', 0, footY + off, W, row, 'https://goodfeelings.cc', { color: 'var(--c50)' }),
   ];
   if (p.focus >= 0) kids.push(box(u, '', 0, row + p.focus * row, W, row, { background: L.light ? '#fff' : '#2a2a2a' }));
@@ -704,7 +704,7 @@ function akari(L, p) {
   }
   if (p.focus >= 0) kids.push(box(u, 'grad hl', b, bodyY + bpad + p.focus * row, width, row));
   const fi = row * 0.125;
-  kids.push(txt(u, 'c', 0, b, W, row, 'Aniketos'), txt(u, '', b + fi, footY, width * 0.7 - fi, row, p.title),
+  kids.push(txt(u, 'c', 0, b, W, row, 'Lumen'), txt(u, '', b + fi, footY, width * 0.7 - fi, row, p.title),
     txt(u, 'r', b + width * 0.7, footY, width * 0.3 - fi, row, `[${p.rows.length ? p.focus + 1 : 0}/${p.rows.length}]`),
     ...ps3Rows(u, L, p, { x0: b, W: width, rowsY: bodyY + bpad, row, trackW: width * 0.25, onColour: 'var(--c100)' }));
   return { W, H: footY + row + b, font, kids, rowsY: bodyY + bpad, row };
@@ -814,7 +814,7 @@ function sweety(L, p) {
   return { W, H, font: 23, kids, sweety: true, rowsY: top, row: rowH, tops };
 }
 
-// Modern Aniketos (shell_menu/modern_layout.hpp): a 640 x 1032 card, "ANIKETOS" and the PS5 tag, round area tabs, big rows
+// Modern Lumen (shell_menu/modern_layout.hpp): a 640 x 1032 card, "ANIKETOS" and the PS5 tag, round area tabs, big rows
 // of 88 with a glowing outline, the menu's colour rising from the bottom, five quick tiles and the site's address.
 // The TV's Now tab (running game, payload progress) has no data here: the open page is drawn under its area's tab.
 const MD_AREAS = ['console', 'controller', 'home', 'system_look', 'overlays', 'keyboard', 'debug', 'menu_look', 'settings'];

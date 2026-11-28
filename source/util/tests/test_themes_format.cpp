@@ -163,7 +163,7 @@ int test_parse_grammar() {
   EXPECT_STR("#2FD0E6", t.Str("tabsColor").c_str());
   EXPECT_STR("Zuletzt gespielt \xc3\xa4", t.Str("tabRecentName").c_str());
   EXPECT_STR("#112233", t.Str("fakeTrophiesColor").c_str()); /* renamed */
-  EXPECT_STR("/data/AniketosHEN/ShellUI/avatars/me.png", t.Str("avatar").c_str());
+  EXPECT_STR("/data/lumen/ShellUI/avatars/me.png", t.Str("avatar").c_str());
   EXPECT_STR("12", t.Raw("someFutureKey")->c_str());
   EXPECT_STR("'x'", t.Raw("anotherOne")->c_str());
   TEST_ASSERT_TRUE(t.Raw("1bad") == nullptr);
@@ -222,17 +222,17 @@ int test_typed_set() {
   TEST_ASSERT_TRUE(!t.Set("tabRecentName", "'a\tb'", &error));
   TEST_ASSERT_TRUE(t.Set("wallpaper", "'my-video.mp4'", &error));
   /* round 2 (F1, contract r2 3.4): media files of the kind, in its folders only */
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/ShellUI/video/a.mp4'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/config.ini'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/themes/active.txt'", &error));
-  TEST_ASSERT_TRUE(!t.Set("systemFont", "'/data/AniketosHEN/themes/steamgrid.key'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/ShellUI/avatars/x.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("systemFont", "'/data/AniketosHEN/fonts/x.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("avatar", "'/data/AniketosHEN/ShellUI/avatars/cache/x.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("particlesImage", "'/data/AniketosHEN/ShellUI/particles/builtin/x.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/themes/.x/wallpapers/a.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/themes/Uno/icons/a.png'", &error));
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/ShellUI/videos/.a.mp4'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/ShellUI/video/a.mp4'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/config.ini'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/themes/active.txt'", &error));
+  TEST_ASSERT_TRUE(!t.Set("systemFont", "'/data/lumen/themes/steamgrid.key'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/ShellUI/avatars/x.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("systemFont", "'/data/lumen/fonts/x.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("avatar", "'/data/lumen/ShellUI/avatars/cache/x.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("particlesImage", "'/data/lumen/ShellUI/particles/builtin/x.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/themes/.x/wallpapers/a.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/themes/Uno/icons/a.png'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/ShellUI/videos/.a.mp4'", &error));
   TEST_ASSERT_TRUE(!t.Set("wallpaper", "'config.ini'", &error));
   TEST_ASSERT_TRUE(!t.Set("systemFont", "'steamgrid.key'", &error));
   TEST_ASSERT_TRUE(!t.Set("tabsGameIcon", "'my.jpg'", &error));
@@ -240,25 +240,25 @@ int test_typed_set() {
   TEST_ASSERT_TRUE(t.Set("tabsGameIcon", "'my.png'", &error));
   TEST_ASSERT_TRUE(t.Set("avatar", "'me.gif'", &error));
   TEST_ASSERT_TRUE(!t.Set("avatar", "'me'", &error));
-  TEST_ASSERT_TRUE(t.Set("systemFont", "'/data/AniketosHEN/fonts/Inter.TTF'", &error));
-  TEST_ASSERT_TRUE(t.Set("systemFont", "'/data/AniketosHEN/themes/Uno/fonts/a.otf'", &error));
-  TEST_ASSERT_TRUE(t.Set("particlesImage", "'/data/AniketosHEN/covers/folders/m.png'", &error));
-  TEST_ASSERT_TRUE(t.Set("particlesImage", "'/data/AniketosHEN/ShellUI/particles/dot.png'", &error));
-  TEST_ASSERT_TRUE(t.Set("avatar", "'/data/AniketosHEN/ShellUI/avatars/me.jpeg'", &error));
-  TEST_ASSERT_TRUE(t.Set("aniketos_shellBgImage", "'/data/AniketosHEN/ShellUI/background/My pic.png'", &error));
-  TEST_ASSERT_TRUE(t.Set("wallpaper", "'/data/AniketosHEN/ShellUI/videos/a.m4v'", &error));
+  TEST_ASSERT_TRUE(t.Set("systemFont", "'/data/lumen/fonts/Inter.TTF'", &error));
+  TEST_ASSERT_TRUE(t.Set("systemFont", "'/data/lumen/themes/Uno/fonts/a.otf'", &error));
+  TEST_ASSERT_TRUE(t.Set("particlesImage", "'/data/lumen/covers/folders/m.png'", &error));
+  TEST_ASSERT_TRUE(t.Set("particlesImage", "'/data/lumen/ShellUI/particles/dot.png'", &error));
+  TEST_ASSERT_TRUE(t.Set("avatar", "'/data/lumen/ShellUI/avatars/me.jpeg'", &error));
+  TEST_ASSERT_TRUE(t.Set("aniketos_shellBgImage", "'/data/lumen/ShellUI/background/My pic.png'", &error));
+  TEST_ASSERT_TRUE(t.Set("wallpaper", "'/data/lumen/ShellUI/videos/a.m4v'", &error));
   /* a theme file naming a personal file: the value stays stock, the log says why */
   ParseReport refused;
   Theme crafted;
   TEST_ASSERT_TRUE(Parse("var THEME = {\n  wallpaperOn: true,\n"
-                         "  wallpaper: '/data/AniketosHEN/config.ini',\n"
-                         "  systemFont: '/data/AniketosHEN/themes/steamgrid.key',\n};\n",
+                         "  wallpaper: '/data/lumen/config.ini',\n"
+                         "  systemFont: '/data/lumen/themes/steamgrid.key',\n};\n",
                          &crafted, &refused, &error));
   TEST_ASSERT_EQ_INT(2, refused.unsafe);
   TEST_ASSERT_EQ_INT(2, int(refused.notes.size()));
   TEST_ASSERT_TRUE(refused.notes[0].starts_with("wallpaper: "));
   TEST_ASSERT_TRUE(crafted.Raw("wallpaper") == nullptr && crafted.Str("systemFont").empty());
-  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/AniketosHEN/../x'", &error));
+  TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/lumen/../x'", &error));
   TEST_ASSERT_TRUE(!t.Set("wallpaper", "'/data/ZhiThemes/x.mp4'", &error));
   TEST_ASSERT_TRUE(!t.Set("wallpaper", "'.hidden'", &error));
   TEST_ASSERT_TRUE(!t.Set("wallpaper", "'a/b.png'", &error));
@@ -267,7 +267,7 @@ int test_typed_set() {
   TEST_ASSERT_TRUE(t.Set("aniketos_bgHaze", "0.25", &error));
   TEST_ASSERT_TRUE(t.Num("aniketos_bgHaze") == 0.25);
   /* a failed Set leaves the value */
-  EXPECT_STR("'/data/AniketosHEN/ShellUI/videos/a.m4v'", t.Raw("wallpaper")->c_str());
+  EXPECT_STR("'/data/lumen/ShellUI/videos/a.m4v'", t.Raw("wallpaper")->c_str());
   t.Reset("wallpaper");
   TEST_ASSERT_TRUE(t.Raw("wallpaper") == nullptr);
   return 0;
@@ -280,7 +280,7 @@ int test_round_trip() {
   t.name = "Sample";
   const std::string written = Serialize(t, false);
   TEST_ASSERT_TRUE(written.starts_with("/* ZhiThemes theme (format: https://github.com/itsRealZhi/ZhiThemes).\n"));
-  TEST_ASSERT_TRUE(written.find("ZhiThemes by Zhi - modified for AniketosHEN") != std::string::npos);
+  TEST_ASSERT_TRUE(written.find("ZhiThemes by Zhi - modified for Lumen") != std::string::npos);
   TEST_ASSERT_TRUE(written.find("var THEME = {\n  themeName: 'Sample',\n  /* --- row --- */\n  tileSize: 150,\n") != std::string::npos);
   TEST_ASSERT_TRUE(written.find("  /* --- aniketos --- */\n  aniketos_bgHaze: 0,\n") != std::string::npos);
   TEST_ASSERT_TRUE(written.find("  /* --- kept --- */\n  someFutureKey: 12,\n  anotherOne: 'x',\n};\n") != std::string::npos);
@@ -384,7 +384,7 @@ int test_names() {
                            "preview", "avatars"})
     TEST_ASSERT_TRUE(ReservedThemeName(name));
   TEST_ASSERT_TRUE(!ReservedThemeName("Layout"));
-  TEST_ASSERT_TRUE(!ReservedThemeName("Aniketos"));
+  TEST_ASSERT_TRUE(!ReservedThemeName("Lumen"));
   TEST_ASSERT_TRUE(ValidTitleId("PPSA01234"));
   TEST_ASSERT_TRUE(ValidTitleId("CUSA00001"));
   TEST_ASSERT_TRUE(!ValidTitleId("ppsa01234"));
@@ -397,7 +397,7 @@ int test_names() {
 int test_store() {
   const std::string base = temp_dir();
   TEST_ASSERT_TRUE(!base.empty());
-  const std::string data = base + "/AniketosHEN";
+  const std::string data = base + "/lumen";
   const std::string root = data + "/themes";
   std::string error;
   TEST_ASSERT_TRUE(Store::List(root).empty());
@@ -472,7 +472,7 @@ int test_store() {
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers, "'../Uno.ztheme'").empty());
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers, "'/etc/passwd'").empty());
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/../../etc/passwd'").empty());
+                                      "'/data/lumen/../../etc/passwd'").empty());
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "../x", Asset::Wallpapers, "'bg.jpg'").empty());
   mkdir_tree((data + "/ShellUI/avatars").c_str());
   spit(data + "/ShellUI/avatars/me.png", "PNG");
@@ -480,22 +480,22 @@ int test_store() {
                     Store::ResolveFile(root, data, "Uno", Asset::Avatars, "'me.png'").c_str());
   /* round 2 (F1, contract r2 3.4): only the kind's media folders and types */
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/ShellUI/avatars/me.png'").empty());
+                                      "'/data/lumen/ShellUI/avatars/me.png'").empty());
   spit(data + "/config.ini", "connect_server_pin=1234");
   spit(root + "/steamgrid.key", "0123456789abcdef0123456789abcdef");
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/config.ini'").empty());
+                                      "'/data/lumen/config.ini'").empty());
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Fonts,
-                                      "'/data/AniketosHEN/themes/steamgrid.key'").empty());
+                                      "'/data/lumen/themes/steamgrid.key'").empty());
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/themes/active.txt'").empty());
+                                      "'/data/lumen/themes/active.txt'").empty());
   mkdir_tree((data + "/fonts").c_str());
   spit(data + "/fonts/x.png", "PNG");
   spit(data + "/fonts/Inter.ttf", "FONT");
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Fonts,
-                                      "'/data/AniketosHEN/fonts/x.png'").empty());
+                                      "'/data/lumen/fonts/x.png'").empty());
   EXPECT_STR(data + "/fonts/Inter.ttf",
-             Store::ResolveFile(root, data, "Uno", Asset::Fonts, "'/data/AniketosHEN/fonts/Inter.ttf'"));
+             Store::ResolveFile(root, data, "Uno", Asset::Fonts, "'/data/lumen/fonts/Inter.ttf'"));
   spit(root + "/Uno/icons/game", "X");
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Icons, "'game'").empty()); /* a system icon */
   spit(root + "/Uno/wallpapers/notes.txt", "X");
@@ -504,11 +504,11 @@ int test_store() {
   spit(data + "/ShellUI/videos/My clip.mp4", "MP4");
   EXPECT_STR(data + "/ShellUI/videos/My clip.mp4",
              Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                "'/data/AniketosHEN/ShellUI/videos/My clip.mp4'"));
+                                "'/data/lumen/ShellUI/videos/My clip.mp4'"));
   /* a link in an allowed folder that leads out of it */
   TEST_ASSERT_TRUE(symlink((data + "/config.ini").c_str(), (data + "/ShellUI/videos/pin.mp4").c_str()) == 0);
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/ShellUI/videos/pin.mp4'").empty());
+                                      "'/data/lumen/ShellUI/videos/pin.mp4'").empty());
   TEST_ASSERT_TRUE(symlink((data + "/config.ini").c_str(), (root + "/Uno/fonts/pin.ttf").c_str()) == 0);
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Fonts, "'pin.ttf'").empty());
   /* round 2 (F6): util's writes go through .tmp/util, never .tmp itself */
@@ -522,7 +522,7 @@ int test_store() {
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers, "'link.jpg'").empty());
   TEST_ASSERT_TRUE(symlink(base.c_str(), (data + "/out").c_str()) == 0);
   TEST_ASSERT_TRUE(Store::ResolveFile(root, data, "Uno", Asset::Wallpapers,
-                                      "'/data/AniketosHEN/out/secret.txt'").empty());
+                                      "'/data/lumen/out/secret.txt'").empty());
   rmtree(base.c_str());
   return 0;
 }
@@ -530,7 +530,7 @@ int test_store() {
 int test_import_zhithemes() {
   const std::string base = temp_dir();
   TEST_ASSERT_TRUE(!base.empty());
-  const std::string data = base + "/AniketosHEN";
+  const std::string data = base + "/lumen";
   const std::string root = data + "/themes";
   const std::string zhi = tests_dir() + "/data/themes/zhi_tree";
   std::map<std::string, long long> before, after;

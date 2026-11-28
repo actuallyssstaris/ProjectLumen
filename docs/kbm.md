@@ -1,6 +1,6 @@
 # Keyboard and mouse for games
 
-AniketosHEN lets a USB keyboard and mouse play any PS5 game. The game still
+Lumen lets a USB keyboard and mouse play any PS5 game. The game still
 thinks it is reading a DualSense: every key, button, wheel notch and mouse
 movement is turned into controller input, the way a XIM or Cronus adapter
 does it, but inside the console and with no extra hardware. Macros and turbo
@@ -485,15 +485,15 @@ same build works on every firmware the HEN runs on.
 - Profiles are checked when they are compiled: out-of-range numbers are
   clamped, bad bindings are dropped, and the rest still loads.
 - Nothing is written to system or game files. Profiles live under
-  `/data/AniketosHEN/kbm`.
+  `/data/lumen/kbm`.
 
 # Part 3: Files and settings
 
 | Path | Content |
 |---|---|
-| `/data/AniketosHEN/kbm/settings.json` | global switch and suspend key |
-| `/data/AniketosHEN/kbm/default.json` | the default template; created from the built-in one when missing |
-| `/data/AniketosHEN/kbm/titles/<TITLEID>.json` | one game's profile, e.g. `titles/PPSA04264.json` |
+| `/data/lumen/kbm/settings.json` | global switch and suspend key |
+| `/data/lumen/kbm/default.json` | the default template; created from the built-in one when missing |
+| `/data/lumen/kbm/titles/<TITLEID>.json` | one game's profile, e.g. `titles/PPSA04264.json` |
 
 A game uses `titles/<its title ID>.json` if it exists, otherwise
 `default.json`, otherwise the built-in template. Title IDs that become file

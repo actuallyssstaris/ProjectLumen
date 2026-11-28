@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes editor, Screen page (themes contract r2 section 6): the Home drawn in HTML at 1920x1080 and scaled to its box,
 // driven by the theme values (Zhi's showVisual/draw/content/panel/startDrag/groupMove/nudge, in our components). Click or
 // tap selects an element, dragging moves it (Pointer Events: mouse and touch), the grip resizes it, arrows nudge 1 px
@@ -166,7 +166,7 @@ function ddsPicture(src) {
 }
 const wallLayer = (name, cls) => mediaEl(assetUrl(ed.name, 'wallpapers', name), isVideo(name), cls);
 
-// --- Console look (★ AniketosHEN): Home from the console's live data --------------------------------------------------
+// --- Console look (★ Lumen): Home from the console's live data --------------------------------------------------
 
 // Home's row as the console drew it (r4: every tile, its real focus), null until a themed Home reported one.
 const live = () => liveRow(V.measure);
@@ -238,7 +238,7 @@ function themeFont(c) {
 // The stock clock as the console writes it (its own 12/24-hour setting, GET /console/look).
 const timeNow = () => consoleNow(V.live, V.liveAt);
 const clockNow = () => clockText(timeNow(), { twelve: lookClock().twelve_hour === true });
-// AniketosHEN's own clock where Home draws its clock (the stock place, or the theme's own-clock box): its text, sizes and
+// Lumen's own clock where Home draws its clock (the stock place, or the theme's own-clock box): its text, sizes and
 // colours from the console's settings (GET /console/look clock.hen), the date under the time; align = the Text's alignment.
 const henClockOn = () => lookClock().hen_clock === true && !!lookClock().hen;
 function henClockContent(c, b, align = 'center') {
@@ -612,7 +612,7 @@ function drawScreen(screen) {
     if ((e.grow || e.growW) && V.sel === id) d.append(h('span', { class: 'ak-grip', 'data-grip': '1' }));
     kids.push(d);
   }
-  // the Aniketos icon of the top bar, where Home measured it (it is not a theme element: nothing to drag)
+  // the Lumen icon of the top bar, where Home measured it (it is not a theme element: nothing to drag)
   const hb = cl && V.live && V.live.hen_icon === true && ((m && m.henIcon) || (stockBox && stockBox.henIcon));
   if (hb) kids.push(h('img', { class: 'ak-henicon', src: '/icons/icon-192.png', alt: '', draggable: false,
     style: { left: px(hb[0] + (hb[2] - Math.min(hb[2], hb[3])) / 2), top: px(hb[1] + (hb[3] - Math.min(hb[2], hb[3])) / 2), width: px(Math.min(hb[2], hb[3])), height: px(Math.min(hb[2], hb[3])) } }));

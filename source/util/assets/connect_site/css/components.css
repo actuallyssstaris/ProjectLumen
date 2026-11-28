@@ -198,7 +198,7 @@ input[type=range].grad::-moz-range-progress{background:transparent}
 .up .ic{display:grid;place-items:center;flex-shrink:0}
 .up .ic svg.i{width:1.5rem;height:1.5rem}
 .up .t{font-weight:700}
-/* AniketosHEN update: a Pixel "System update" hero. Monochrome; green only for new/ready, red for an error.
+/* Lumen update: a Pixel "System update" hero. Monochrome; green only for new/ready, red for an error.
    The status icon sits bare: it turns while checking and its arrow bobs while downloading. */
 .upd{position:relative;overflow:hidden;isolation:isolate;padding:1.375rem 1.375rem 1.25rem;border-radius:var(--radius-xl)}
 .upd::before{content:"";position:absolute;z-index:-1;top:-6.875rem;right:-5.625rem;width:18.75rem;height:18.75rem;border-radius:50%;pointer-events:none;
@@ -512,5 +512,5 @@ html[data-booted] #boot .word{visibility:hidden}
 .cheats .row.oldv .d{color:var(--warn)}
 .cheats .logbar+.cwrap:not(:empty){margin-top:1.25rem}
 
-/* Settings & About: the AniketosHEN logo in the hero card */
+/* Settings & About: the Lumen logo in the hero card */
 .herocard .art .logo{width:7.5rem;height:7.5rem;border-radius:50%;object-fit:cover;opacity:1;box-shadow:0 0.5rem 2rem rgba(0,0,0,.35)} /* not the game-art fade-in of .art img */

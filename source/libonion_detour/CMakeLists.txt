@@ -1,5 +1,5 @@
 ###################################################################################################
-# AniketosHEN shared Detour + hde64 (shellui injectees)
+# Lumen shared Detour + hde64 (shellui injectees)
 ###################################################################################################
 
 cmake_minimum_required(VERSION 3.20)

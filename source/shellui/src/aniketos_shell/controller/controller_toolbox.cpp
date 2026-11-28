@@ -15,7 +15,7 @@
 #include <optional>
 #include <string>
 
-namespace AniketosHEN::Controller {
+namespace Lumen::Controller {
 namespace {
 
 std::string row(const char *label_key, const std::string &value) {
@@ -120,4 +120,4 @@ void AppendInformationGroup(ps5ui::Group &g) {
       "id_controller_info_source");
 }
 
-} // namespace AniketosHEN::Controller
+} // namespace Lumen::Controller

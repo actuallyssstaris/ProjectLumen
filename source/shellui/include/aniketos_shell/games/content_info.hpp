@@ -3,7 +3,7 @@
 #include <string>
 
 /* More on a game's or app's Information screen (Options > Information):
-   rows of AniketosHEN's own, each label starting with a star, under the
+   rows of Lumen's own, each label starting with a star, under the
    system's rows: Title ID, Content ID, region, platform, master version,
    required system software, SDK, install and metadata paths, the folder a
    dumped game is mounted from, install time and last use.

@@ -1,12 +1,12 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
-/* Themes: the theme folder under /data/AniketosHEN/themes. The layout of a
+   ZhiThemes by Zhi - modified for Lumen. */
+/* Themes: the theme folder under /data/lumen/themes. The layout of a
    theme (<Name>.ztheme beside <Name>/{wallpapers,icons,fonts}), the name
    rules follow ZhiThemes (zt_storage.cpp,
    zt_install.cpp); the atomic writes, the backup, the path confinement and
-   the copy-only import are AniketosHEN's. */
+   the copy-only import are Lumen's. */
 #include "aniketos_themes/theme_store.hpp"
 #include "ztheme_internal.hpp"
 #include "aniketos_themes/layout.hpp" /* Themes r2: ImportZhiThemes -> Layout (r2-editor-api) */
@@ -315,7 +315,7 @@ bool Rename(const std::string &root, const std::string &from,
       rename((root + "/" + from).c_str(), (root + "/" + to).c_str()) != 0)
     return fail(error, "cannot rename the theme's folder");
   theme.name = to; /* themeName follows the file name */
-  const std::string old_prefix = "/data/AniketosHEN/themes/" + from + "/";
+  const std::string old_prefix = "/data/lumen/themes/" + from + "/";
   for (Entry &entry : theme.values) {
     const Field *field = FindField(entry.key);
     if (!field || field->type != Type::File)
@@ -323,7 +323,7 @@ bool Rename(const std::string &root, const std::string &from,
     const std::string text = Internal::Unquote(entry.raw);
     if (!text.starts_with(old_prefix))
       continue;
-    entry.raw = Quote("/data/AniketosHEN/themes/" + to + "/" +
+    entry.raw = Quote("/data/lumen/themes/" + to + "/" +
                       text.substr(old_prefix.size()));
   }
   if (!Write(root, theme, error)) {
@@ -405,7 +405,7 @@ std::string ResolveFile(const std::string &root, const std::string &data_root,
   }
   /* an absolute value is written in the /data view of the theme files, and
      only one of the kind's media folders is taken */
-  static constexpr std::string_view kDataView = "/data/AniketosHEN/";
+  static constexpr std::string_view kDataView = "/data/lumen/";
   const std::string folder = Internal::MediaFolder(kind, text);
   if (folder.empty())
     return {};

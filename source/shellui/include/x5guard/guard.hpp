@@ -2,11 +2,11 @@
 
 #include <string>
 
-/* x5Guard: AniketosHEN's guard. Each shield stops one kind of action that
+/* x5Guard: Lumen's guard. Each shield stops one kind of action that
    could cost the user the jailbreak (the PlayStation Network Blocker stops
    every PSN sign-in, connection and system update attempt). Whatever a
    shield stops is reported here: logged, counted and shown as the guard's
-   top banner. Runtime only: nothing is written outside /data/AniketosHEN. */
+   top banner. Runtime only: nothing is written outside /data/lumen. */
 namespace X5Guard {
 
 enum class Shield { PsnBlocker };

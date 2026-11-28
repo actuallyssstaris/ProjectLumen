@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 
 /* /api/v1/themes/web: SteamGridDB heroes and motionbgs live wallpapers for a
    theme's wallpapers, fetched by the console (the sites send no CORS
@@ -42,7 +42,7 @@ namespace {
 
 namespace th = web::themes;
 
-constexpr const char *kAgent = "Mozilla/5.0 (PlayStation 5) AniketosHEN";
+constexpr const char *kAgent = "Mozilla/5.0 (PlayStation 5) Lumen";
 constexpr int kMaxHops = 5;
 constexpr long kPageMs = 20000, kJobMs = 120000;
 constexpr size_t kMaxPage = 4 * th::kMiB, kMaxProxied = 16 * th::kMiB;

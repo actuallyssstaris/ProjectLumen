@@ -1,4 +1,4 @@
-/* /api/v1/packages: the .pkg files the Aniketos button's "Install packages"
+/* /api/v1/packages: the .pkg files the Lumen button's "Install packages"
    lists (/data, /data/pkg one folder down, the root of each USB/extended
    drive), uploads and downloads into /data/pkg, and installs through ShellUI
    (op packages.install = the menu's own install). Ids, never paths. */

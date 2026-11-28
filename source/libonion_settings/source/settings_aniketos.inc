@@ -1,4 +1,4 @@
-/* AniketosHEN's own part of config.ini, for settings.cpp's parser and
+/* Lumen's own part of config.ini, for settings.cpp's parser and
    serializer: their calls sit where these keys belong in the file. The keys
    are the persisted format. */
 

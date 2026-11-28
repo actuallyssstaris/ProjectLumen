@@ -1,12 +1,12 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 
 /* Themes: the theme's native fields onto our settings and back (pure; see
    look_map.hpp). Ported from ZhiThemes: the avatarCrop rule
    (zt_native_theme.cpp) and the font style siblings (homeui_js_inject.cpp
-   style_sibling). Modified for AniketosHEN: our settings are the target. */
+   style_sibling). Modified for Lumen: our settings are the target. */
 
 #include "aniketos_theme/themes/look_map.hpp"
 
@@ -794,7 +794,7 @@ void ApplyTheme(const AkThemes::Theme &theme, const Roots &roots,
 void BuildTheme(const onion::Settings &u, const BuildHints &h,
                 AkThemes::Theme *out, std::vector<std::string> *notes) {
   *out = AkThemes::Theme{};
-  out->name = "Aniketos";
+  out->name = "Lumen";
   const auto set = [&](const char *key, const std::string &raw) {
     std::string error;
     if (!out->Set(key, raw, &error) && notes)
@@ -829,7 +829,7 @@ void BuildTheme(const onion::Settings &u, const BuildHints &h,
     set(key, "'" + h.data_root + shellui_path.substr(h.user_root.size()) + "'");
     return true;
   };
-  set("themeName", "'Aniketos'");
+  set("themeName", "'Lumen'");
 
   const bool video = u.home_video_enabled && !h.video.empty();
   const bool image = u.home_image_enabled && !h.image.empty();
@@ -930,7 +930,7 @@ void BuildTheme(const onion::Settings &u, const BuildHints &h,
                     25, 400) / 100.0);
   flag("aniketos_focusSyncBackground", synced);
   /* Themes r2 (integrate): the user's outline is a plain colour, not Sony's
-     shimmer, so the Aniketos theme looks the same as Themes off */
+     shimmer, so the Lumen theme looks the same as Themes off */
   flag("focusAnimated", false);
 
   flag("ownClock", u.shell_clock_enabled);

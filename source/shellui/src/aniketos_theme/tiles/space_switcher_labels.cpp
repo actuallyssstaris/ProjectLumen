@@ -188,7 +188,7 @@ std::string space_switcher_ancestor(MonoObject *object) {
 }
 
 int localized_space_tab(const std::string &text) {
-  // The HomeUI space labels are localized by the system, not by Aniketos.
+  // The HomeUI space labels are localized by the system, not by Lumen.
   // Resolve exact visible labels; never infer a tab from its position,
   // dimensions, firmware version, or a guessed native address. These labels
   // are unique category names in the ShellUI header, unlike app titles.

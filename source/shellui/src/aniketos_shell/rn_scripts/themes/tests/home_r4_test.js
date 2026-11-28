@@ -68,7 +68,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const events = (name) => LOGS.filter((l) => l.indexOf('ANIKETOS:theme|' + name + '|') === 0)
   .map((l) => JSON.parse(l.slice(('ANIKETOS:theme|' + name + '|').length)));
 
-const LAYOUT = { dir: '/user/data/AniketosHEN/covers/', files: [], folderIcons: [], folders: [],
+const LAYOUT = { dir: '/user/data/lumen/covers/', files: [], folderIcons: [], folders: [],
                  defaultIcon: '', order: { game: [], media: [] }, covers: {}, backgrounds: {},
                  video: '', strings: {} };
 const exp = (id, name, icon, bg) => ({

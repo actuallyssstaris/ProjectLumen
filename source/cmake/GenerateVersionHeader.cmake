@@ -52,7 +52,7 @@ else()
   set(_version "dirty-${_git_sha}")
 endif()
 
-# A release version set in CMake (ANIKETOSHEN_VERSION) wins over git: it is
+# A release version set in CMake (LUMEN_VERSION) wins over git: it is
 # what testers and users are told, whatever state the tree was built from.
 if(DEFINED VERSION_OVERRIDE AND NOT VERSION_OVERRIDE STREQUAL "")
   set(_version "${VERSION_OVERRIDE}")
@@ -82,4 +82,4 @@ if(_write_header)
   file(WRITE "${OUTPUT_FILE}" "${_contents}")
 endif()
 
-message(STATUS "AniketosHEN version: ${_version}")
+message(STATUS "Lumen version: ${_version}")

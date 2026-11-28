@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* The Home theme's folders module (contract r2, 8.2), ported from Zhi's
  * theme.js game folders (folderRecord, folderRecords, hookAppItems,
  * folderRowProps, folderStrand, folderItem, folderTileKeys, FolderTileName,
@@ -17,10 +17,10 @@
  * through the strip (left / right), start the game (X, through the
  * bundle's own useLink, as the tiles do) or close it (O, up, down).
  *
- * Changed for AniketosHEN:
+ * Changed for Lumen:
  * - folders come from the personal layout (T.layout.folders, layout.json),
  *   not from the theme's folders field; the theme gives the look fields;
- * - folder icons are pictures in /data/AniketosHEN/covers/folders (made by
+ * - folder icons are pictures in /data/lumen/covers/folders (made by
  *   the Connect editor); no mosaic or folder background is made on the
  *   console;
  * - the folder edits are rows of ours in the native Options menu
@@ -37,7 +37,7 @@ R"JS((function () {
   /* round 5: no theme (Home measured for the editor only): nothing of this module */
   if (T.measureOnly) return;
   var V = T.V, L = T.layout || {};
-  var DIR = typeof L.dir === 'string' ? L.dir : '/user/data/AniketosHEN/covers/';
+  var DIR = typeof L.dir === 'string' ? L.dir : '/user/data/lumen/covers/';
   var STR = L.strings && typeof L.strings === 'object' ? L.strings : {};
   var FLD = 'AKFLD';
   var GAME = /^[A-Z]{4}\d{5}$/;

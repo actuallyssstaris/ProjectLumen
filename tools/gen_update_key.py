@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Makes an Ed25519 key pair for signing AniketosHEN updates (docs/update.md).
+"""Makes an Ed25519 key pair for signing Lumen updates (docs/update.md).
 
 usage: tools/gen_update_key.py <private key .pem>
 
 Writes the private key (mode 600; it refuses to overwrite a file) and prints
 the raw public key as 64 hex characters: ONION_UPDATE_PRODUCTION_PUBKEY_HEX in
 source/include/onion/update_key.h for the release key, or
-ANIKETOSHEN_UPDATE_PUBKEY for a test build. Keep private keys out of the
+LUMEN_UPDATE_PUBKEY for a test build. Keep private keys out of the
 repository. Uses the cryptography package when installed, else the openssl
 command (OPENSSL overrides which one)."""
 import os

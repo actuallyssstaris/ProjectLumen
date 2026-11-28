@@ -3,7 +3,7 @@
 // kinds.js fi() or ui/icons.js. A place under a writable drive is hidden while its folder is not on the console;
 // places on the read-only system drive are always listed, with a lock. A place with ext opens as a gallery: every file
 // with one of those extensions under it, newest first, instead of the folders the console sorts them into.
-const hen = (name) => '/data/AniketosHEN/' + name;
+const hen = (name) => '/data/lumen/' + name;
 
 export const PLACES = [
   { title: 'files.places.quick', items: [
@@ -13,8 +13,8 @@ export const PLACES = [
     { label: 'files.place.screenshots', path: '/user/av_contents/photo', icon: 'image', ext: 'png,jpg,jpeg,jxr' },
     { label: 'files.place.clips', path: '/user/av_contents/video', icon: 'film', ext: 'mp4,webm' },
   ] },
-  { title: 'AniketosHEN', items: [
-    { label: 'AniketosHEN', path: '/data/AniketosHEN', icon: 'house' },
+  { title: 'Lumen', items: [
+    { label: 'Lumen', path: '/data/lumen', icon: 'house' },
     { label: 'files.place.payloads', path: hen('payloads'), icon: 'play' },
     { label: 'files.place.plugins', path: hen('plugins'), icon: 'plug' },
     { label: 'files.place.pluginloader', path: hen('pluginloader'), icon: 'layers' },

@@ -1,5 +1,5 @@
 /*
- * The AniketosHEN Shell Menu (L1+R3 on Home).
+ * The Lumen Shell Menu (L1+R3 on Home).
  *
  * One page model and input, drawn in one of four looks: Akari, Anomaly,
  * Apparition (shell_menu/view.inc and the *_theme.inc files there) or
@@ -48,7 +48,7 @@
 #include "aniketos_ui/pui_primitives.hpp"
 #include "aniketos_ui/kit/pui_backend.hpp"
 #include "sweety_layout.hpp"
-/* Modern Aniketos (modern_panel.inc) */
+/* Modern Lumen (modern_panel.inc) */
 #include "modern_layout.hpp"
 #include "aniketos_shell/core/boot_uri.hpp"
 #include "payload_center.hpp"
@@ -111,7 +111,7 @@ namespace {
 void release_bound_host(bool remove_managed_nodes) {
   using AniketosUI::Reflect::Release;
   SweetyPanel::Release(remove_managed_nodes);
-  ModernPanel::Release(remove_managed_nodes); /* Modern Aniketos */
+  ModernPanel::Release(remove_managed_nodes); /* Modern Lumen */
   // Calling RemoveNamed/RemoveFromParent on Scene.Game after BigApp teardown
   // is unsafe: ShellUI may still expose the old native pointer while its
   // managed tree is already being destroyed.  In that transition the scene
@@ -187,7 +187,7 @@ void follow_renderer_choice() {
   const bool sweety_shown = SweetyNative::s_active || SweetyPanel::s_open;
   const bool others_shown = s_animation == AnimationState::Opening ||
                             s_animation == AnimationState::Visible;
-  /* Modern Aniketos: away from it, or over to it */
+  /* Modern Lumen: away from it, or over to it */
   const bool modern = active_menu_theme() == kThemeModern;
   if (ModernPanel::s_open && !modern) {
     ModernPanel::Hide();
@@ -488,7 +488,7 @@ void UpdateDiagnostics(const Diagnostics &diagnostics) {
 void Show() {
   if (!s_host)
     return;
-  if (ModernPanel::Show()) /* Modern Aniketos, else Akari */
+  if (ModernPanel::Show()) /* Modern Lumen, else Akari */
     return;
   /* Sweety: the Kabuki-style panel, else PUI's own pop-up, else Akari */
   if (SweetyPanel::Show())
@@ -521,7 +521,7 @@ void Show() {
 void Hide() {
   SweetyNative::Hide();
   SweetyPanel::Hide();
-  ModernPanel::Hide(); /* Modern Aniketos */
+  ModernPanel::Hide(); /* Modern Lumen */
   if (s_animation == AnimationState::Hidden)
     return;
   s_animation = AnimationState::Closing;
@@ -548,7 +548,7 @@ void Tick() {
     return;
   SweetyNative::Tick();
   SweetyPanel::Tick();
-  ModernPanel::Tick(); /* Modern Aniketos */
+  ModernPanel::Tick(); /* Modern Lumen */
   follow_renderer_choice();
   poll_confirmation();
   come_back_after_dialog(MonotonicMs());
@@ -648,7 +648,7 @@ void HandleInput(uint32_t buttons_down, uint32_t repeated) {
     SweetyPanel::HandleInput(buttons_down);
     return;
   }
-  if (ModernPanel::s_open) { /* Modern Aniketos */
+  if (ModernPanel::s_open) { /* Modern Lumen */
     ModernPanel::HandleInput(buttons_down);
     return;
   }

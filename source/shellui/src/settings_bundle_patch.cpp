@@ -79,7 +79,7 @@ static constexpr LegacySettingsProfile kLegacySettingsProfiles[] = {
 static constexpr unsigned char kLegacyOldLabel[] = {
     0xe2, 0x98, 0x85, 'D', 'e', 'b', 'u', 'g', ' ', 'S', 'e', 't', 't', 'i',
     'n', 'g', 's'};
-/* "Aniketos Tools": the replacement has to be exactly as long as
+/* "Lumen Tools": the replacement has to be exactly as long as
    "Debug Settings", which the distribution's full name is not. */
 static constexpr unsigned char kLegacyNewLabel[] = {
     0xe2, 0x98, 0x85, 'A', 'n', 'i', 'k', 'e', 't', 'o', 's', ' ', 'T', 'o',

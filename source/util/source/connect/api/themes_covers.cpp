@@ -1,10 +1,10 @@
 /* Themes r2: /api/v1/themes/covers (the personal picture library
-   /data/AniketosHEN/covers with ZhiThemes' file names, and its folders/
+   /data/lumen/covers with ZhiThemes' file names, and its folders/
    folder icons) and /api/v1/themes/avatars (pictures the editor's avatar
    maker makes, into ShellUI/avatars). Listed, served with Range, uploaded
    through receive_large_file with the name rule, a size cap and a check of
    the first bytes, deleted. Themes contract r2, 3.1 and 5. ZhiThemes by Zhi -
-   modified for AniketosHEN: the file names are his (Assets/customtile,
+   modified for Lumen: the file names are his (Assets/customtile,
    custombg), the routes ours. */
 #include "api_common.hpp"
 #include "connect/media_rules.hpp"

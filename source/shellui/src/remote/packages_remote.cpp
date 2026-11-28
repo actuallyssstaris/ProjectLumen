@@ -1,5 +1,5 @@
 /* Remote op "packages.install" {path}: installs a .pkg exactly as the
- * Aniketos button's "Install packages" does (PackageFiles::Start: the system
+ * Lumen button's "Install packages" does (PackageFiles::Start: the system
  * installer, progress in Downloads, the same TV notice). UI thread, like the
  * menu. @path is as ShellUI sees the file (util maps /data and /mnt/usbN). */
 #include "remote_internal.hpp"

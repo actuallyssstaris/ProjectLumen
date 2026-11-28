@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 AniketosHEN contributors
  *
- * Service boundary for the Aniketos ShellUI core.
+ * Service boundary for the Lumen ShellUI core.
  * Visual features are local. Actions owned by the crit/util daemons probe
  * IPC first so a daemon restart cannot turn a menu action into a bad call.
  */
@@ -16,7 +16,7 @@ inline bool service_available(bool util, const char *feature) {
   if (client.IsAvailable()) {
     return true;
   }
-  LOG_DEBUG("Aniketos: %s service unavailable for %s",
+  LOG_DEBUG("Lumen: %s service unavailable for %s",
             util ? "util" : "crit", feature ? feature : "feature");
   return false;
 }

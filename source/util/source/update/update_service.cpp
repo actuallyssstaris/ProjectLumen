@@ -153,6 +153,11 @@ bool fetch_manifest(const std::string &channel, std::string *body,
       *error = "rejected";
     return false;
   }
+  if (!kUpdatesConfigured) {
+    if (error)
+      *error = "not configured";
+    return false;
+  }
   std::string release;
   if (!fetch_text(latest_release_url(channel), kMaxReleaseBytes, &release,
                   error))
@@ -439,7 +444,7 @@ void Service::worker_download(std::string channel, std::uint32_t task_id) {
   }
 
   std::string pattern =
-      std::string(kUpdateTmpDir) + "/AniketosHEN.elf.part.XXXXXX";
+      std::string(kUpdateTmpDir) + "/lumen.elf.part.XXXXXX";
   std::vector<char> buffer(pattern.begin(), pattern.end());
   buffer.push_back('\0');
   const int fd = mkstemp(buffer.data());

@@ -1,10 +1,10 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* Themes: the field catalog. Every key of ZhiThemes' THEME block (theme.js
    lines 11-627, upstream d62582d), in its order, with its PS5 stock value
-   (the "(...)" at the end of its comment), then AniketosHEN's own fields
+   (the "(...)" at the end of its comment), then Lumen's own fields
    (aniketos_*). Most of ours come after Zhi's block; a few sit in the group
    they belong to (the custom tab icons in "tabs"). Nothing depends on the
    order: exports and packs count fields by flag. Generated once by a

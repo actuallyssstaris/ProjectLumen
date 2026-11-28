@@ -144,7 +144,7 @@ void download_file(Service *service, std::uint32_t task_id, bool *ok,
   using onion::cheats::sync::SyncStatus;
   (void)task_id;
   *ok = false;
-  std::string pattern = std::string(kLauncherTmpDir) + "/AniketosSetup.elf.part.XXXXXX";
+  std::string pattern = std::string(kLauncherTmpDir) + "/LumenSetup.elf.part.XXXXXX";
   std::vector<char> buffer(pattern.begin(), pattern.end());
   buffer.push_back('\0');
   const int fd = mkstemp(buffer.data());
@@ -477,7 +477,7 @@ void Service::worker_install(std::uint32_t task_id, bool force_download) {
   }
   note_progress("run", kLauncherSize, kLauncherSize);
   /* The caller still has to receive its reply (ShellUI's IPC waits for it, the
-     web sheet for the HTTP response) before the setup restarts AniketosHEN
+     web sheet for the HTTP response) before the setup restarts Lumen
      underneath this process. */
   usleep(400 * 1000);
   if (cancellation_requested()) {

@@ -1,5 +1,5 @@
 // Save games (#/console/saves, #/console/saves/<user>/<title>): every user's PS5 and PS4 saves per game, and backups
-// as zips in /data/AniketosHEN/saves: back up, download, upload, restore, delete, with live SSE `saves` progress.
+// as zips in /data/lumen/saves: back up, download, upload, restore, delete, with live SSE `saves` progress.
 // Saves are sealed for this PS5 and the user that made them; the texts say so wherever it matters.
 import { h, icon, clear, row, empty, errorState, skeletonRows } from '../../ui/dom.js';
 import { t, tn, fmtBytes, fmtDate, fmtPct } from '../../i18n.js';
@@ -70,7 +70,7 @@ function jobCard(mine = () => true) {
     const sub = run ? [t('common.of', { done: fmtBytes(job.done), total: fmtBytes(job.total) }), job.titles_total > 1 ? name : ''].filter(Boolean).join(' · ')
       : bad ? job.error || t('common.something_wrong')
         : restore ? t('saves.job.restored.sub', { name })
-          : [t('saves.job.saved_to', { n: (job.made || []).length, folder: '/data/AniketosHEN/saves' }), skipped ? t('saves.job.skipped', { n: skipped }) : ''].filter(Boolean).join(' · ');
+          : [t('saves.job.saved_to', { n: (job.made || []).length, folder: '/data/lumen/saves' }), skipped ? t('saves.job.skipped', { n: skipped }) : ''].filter(Boolean).join(' · ');
     const one = !run && !bad && !restore && (job.made || []).length === 1 ? { id: job.made[0] } : null;
     clear(box, h('div', { class: 'up', role: 'status' },
       h('div', { class: 'top' }, h('span', { class: 'ic' }, icon(run ? (restore ? 'restart' : 'save') : bad ? 'alert' : 'check')),
@@ -235,7 +235,7 @@ function listPage() {
     h('div', { class: 'logbar' }, search, allBtn), jc,
     h('div', { class: 'section' }, sectionLabel(t('saves.on_ps5')), saves),
     h('div', { class: 'section' }, sectionLabel(t('saves.backups.title')), bks),
-    helpNote(...tn('saves.help', { folder: h('b', { text: '/data/AniketosHEN/saves' }) }))];
+    helpNote(...tn('saves.help', { folder: h('b', { text: '/data/lumen/saves' }) }))];
 }
 
 // --- one game ------------------------------------------------------------------------------
@@ -284,7 +284,7 @@ function gamePage(user, title) {
   load().then(paint).catch((e) => clear(slots, h('div', { class: 'list' }, errorState(e, () => load().then(paint).catch(() => {})))));
   if (data) paint();
   return [crumb(t('saves.title'), () => go('console', 'saves')), head, sum,
-    h('div', { class: 'tacts' }, now, h('p', { class: 'muted', text: t('saves.saves_to', { folder: '/data/AniketosHEN/saves' }) })), jc,
+    h('div', { class: 'tacts' }, now, h('p', { class: 'muted', text: t('saves.saves_to', { folder: '/data/lumen/saves' }) })), jc,
     h('div', { class: 'section' }, sectionLabel(t('saves.slots.title')), slots),
     h('div', { class: 'section' }, sectionLabel(t('saves.backups.title')), bks),
     h('div', { class: 'section' }, sectionLabel(t('saves.upload')), up)];

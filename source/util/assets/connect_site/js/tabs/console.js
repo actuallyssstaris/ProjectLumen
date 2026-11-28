@@ -1,7 +1,7 @@
 // Console: the hero (power and update sheets), Now playing / Games, then Console, Customize, Overlay and Misc: the Shell Menu's
 // own pages (console, home + system_look, overlays, controller/keyboard/debug) with the site's detail pages among them.
 // Route: #/console, #/console/about (Settings & About: theme, this device, open-access state), #/console/apps (Games & apps),
-// #/console/hardware (only when the Shell Menu is away), #/console/live, #/console/details (identifiers), #/console/hen (AniketosHEN parts),
+// #/console/hardware (only when the Shell Menu is away), #/console/live, #/console/details (identifiers), #/console/hen (Lumen parts),
 // #/console/sm/<page>/<page>... (a Shell Menu page, drawn by shellmenu.js like in its own tab),
 // #/console/trophies[/<set id>] (Trophies), #/console/cheats[/<title id>] (Cheats),
 // #/console/saves[/<user>/<title id>] (Save games).
@@ -230,7 +230,7 @@ function consoleRows() {
   const withInfo = hasPage('console', 'information');
   return smRows(['console'], { after: withInfo ? { information: extra } : {}, tail: [
     ...(withInfo ? [] : [pageRow('hardware', 'chip', t('console.hw.title'), t('console.hw.row.sub')), ...extra]),
-    pageRow('hen', 'activity', 'AniketosHEN', t('console.hen.row.sub')),
+    pageRow('hen', 'activity', 'Lumen', t('console.hen.row.sub')),
     pageRow('about', 'settings', t('console.about.title'), t('console.about.row.sub'))] });
 }
 
@@ -262,7 +262,7 @@ const INFO = {
   hardware: [t('console.hw.title'), hardware],
   live: [t('live.title'), (c) => (c.live || store.get('live') ? liveBox() : pausedNote())],
   details: [t('console.id.title'), identityBox],
-  hen: ['AniketosHEN', henBox],
+  hen: ['Lumen', henBox],
 };
 
 const crumb = () => h('div', { class: 'crumb' }, h('button', { class: 'btn ghost sm', type: 'button', onclick: () => go('console'), 'aria-label': t('common.back') }, icon('back'), t('tab.console')));
@@ -359,13 +359,13 @@ function aboutPage(c) {
   return [
     crumb(),
     pageHead({ title: t('console.about.title') }),
-    heroCard({ art: h('img', { class: 'logo', src: 'icons/icon-512.png', alt: '', decoding: 'async' }), title: 'AniketosHEN ' + (c.hen_version || hl.version || ''), text: t('console.about.text') }),
+    heroCard({ art: h('img', { class: 'logo', src: 'icons/icon-512.png', alt: '', decoding: 'async' }), title: 'Lumen ' + (c.hen_version || hl.version || ''), text: t('console.about.text') }),
     open ? h('p', { style: { margin: '.75rem .25rem 0' } }, h('span', { class: 'badge warn' }, icon('unlock'), t('console.about.open'))) : null,
     section(t('console.about.consoles'), h('div', { class: 'list' }, consolesRow())),
     section(t('console.about.device'), devicePart(hl, s)),
     section(t('console.devices.title'), deviceList()),
     section(t('console.about.access'), accessPart(hl, s)),
-    section(t('console.about.about'), kv([[t('console.hw.model'), c.model], [t('console.about.firmware'), c.firmware], ['AniketosHEN', c.hen_version || hl.version],
+    section(t('console.about.about'), kv([[t('console.hw.model'), c.model], [t('console.about.firmware'), c.firmware], ['Lumen', c.hen_version || hl.version],
       [t('console.about.address'), (c.ip || location.hostname) + (location.port ? ':' + location.port : '')], ['API', hl.api != null ? 'v' + hl.api : null]])),
   ];
 }

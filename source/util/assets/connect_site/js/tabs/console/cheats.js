@@ -169,7 +169,7 @@ function listPage() {
   return [crumb(t('tab.console'), () => go('console')), head,
     h('div', { class: 'logbar' }, search, h('button', { class: 'btn outline icon', type: 'button', 'aria-label': t('common.refresh'), title: t('common.refresh'), onclick: () => load(true) }, icon('refresh'))),
     now, others,
-    section(t('jobs.cheats.title'), jobCard('cheats'), helpNote(...tn('cheats.help', { folder: h('b', { text: '/data/AniketosHEN/cheats' }) })))];
+    section(t('jobs.cheats.title'), jobCard('cheats'), helpNote(...tn('cheats.help', { folder: h('b', { text: '/data/lumen/cheats' }) })))];
 }
 
 // --- game page ----------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 ###################################################################################################
-# AniketosHEN shared ptrace + ELF inject primitives (single authid policy).
+# Lumen shared ptrace + ELF inject primitives (single authid policy).
 ###################################################################################################
 
 cmake_minimum_required(VERSION 3.20)

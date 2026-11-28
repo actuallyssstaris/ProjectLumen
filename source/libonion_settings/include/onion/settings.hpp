@@ -20,8 +20,8 @@ along with this program; see the file COPYING. If not, see
 // Single product config schema for daemon / util / shellui.
 //
 // Paths:
-//   primary  /data/AniketosHEN/config.ini          (elevated daemons)
-//   shellui  /user/data/AniketosHEN/config.ini     (SceShellUI sandbox view)
+//   primary  /data/lumen/config.ini          (elevated daemons)
+//   shellui  /user/data/lumen/config.ini     (SceShellUI sandbox view)
 // Load tries both; save writes all writable targets so the files stay twins.
 // If neither exists, load falls back (read-only) to the config.ini OnionHEN
 // left under /data/OnionHEN; see settings_load_from().
@@ -53,7 +53,7 @@ inline constexpr const char *kConfigPathShellui = ONION_DIST_USER_CONFIG_PATH;
 
 // config.ini written by OnionHEN, the distribution this tree derives from.
 // Read-only fallback: consulted by settings_load() only while no
-// AniketosHEN config exists yet (i.e. before or instead of a successful
+// Lumen config exists yet (i.e. before or instead of a successful
 // onion_migrate_legacy_data()). Nothing ever writes to these paths.
 inline constexpr const char *kLegacyConfigPathPrimary =
     ONION_DIST_LEGACY_CONFIG_PATH;
@@ -63,7 +63,7 @@ inline constexpr const char *kLegacyConfigPathShellui =
 // [game_menu] key for the game-options toggle, and the name OnionHEN used
 // for it. The loader accepts both (the current key wins); the serializer
 // only ever writes the current one.
-inline constexpr const char *kGameMenuOptionsKey = "show_aniketoshen_options";
+inline constexpr const char *kGameMenuOptionsKey = "show_lumen_options";
 inline constexpr const char *kLegacyGameMenuOptionsKey =
     "show_onionhen_options";
 
@@ -244,7 +244,7 @@ struct AppJailbreakAllowlist {
 
 struct Settings {
   // [startup]
-  // Page to open after AniketosHEN finishes loading.
+  // Page to open after Lumen finishes loading.
   int startup_open_after_load = kStartupOpenNone;
 
   // [rest_mode]
@@ -253,7 +253,7 @@ struct Settings {
 
   // [cheats], [app_jailbreak]
   int cheats_mirror = kCheatsMirrorAuto;
-  // In-game cheats menu on L1+L3+R3, drawn by AniketosHEN (0, PUI2) or as
+  // In-game cheats menu on L1+L3+R3, drawn by Lumen (0, PUI2) or as
   // PUI's own card (1, PUI3).
   bool cheats_visual_menu = false;
   int cheats_visual_render = 0;
@@ -298,15 +298,15 @@ struct Settings {
   int toolbox_shortcut_opt = 0;
 
   // [kstuff]
-  // Load the embedded/override kstuff payload when AniketosHEN starts.
+  // Load the embedded/override kstuff payload when Lumen starts.
   bool kstuff_autoload = false;
 
   // [shadowmount]
-  // Load ShadowMountPlus before kstuff when AniketosHEN starts.
+  // Load ShadowMountPlus before kstuff when Lumen starts.
   bool shadowmount_autoload = false;
 
   // [payload_center]
-  // Start payloads whose .auto_start marker exists when AniketosHEN starts.
+  // Start payloads whose .auto_start marker exists when Lumen starts.
   bool payload_autostart_enabled = true;
 
   // [update]

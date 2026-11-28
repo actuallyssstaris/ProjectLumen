@@ -140,7 +140,7 @@ public:
   // apply_auto_start launches plugins that have a .auto_start marker.
   // Only daemon startup should pass true. Watcher / mid-session calls
   // must pass false so toggling auto-start does not start the plugin
-  // until the next AniketosHEN boot.
+  // until the next Lumen boot.
   ReconcileReport reconcile(bool apply_auto_start = false);
   OperationResult start(std::string_view plugin_id);
   OperationResult stop(std::string_view plugin_id);

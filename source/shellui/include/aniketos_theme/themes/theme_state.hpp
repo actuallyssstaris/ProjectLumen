@@ -26,10 +26,10 @@ bool HomeThemed();                               /* the theme went into the Home
 void SetEnabled(bool on);                        /* UI thread */
 void Use(const std::string &name);               /* UI thread */
 void RequestReload();                            /* any thread */
-void RequestRebuild();                           /* any thread: rebuild Aniketos, backup first */
+void RequestRebuild();                           /* any thread: rebuild Lumen, backup first */
 void RequestImport();                            /* any thread: ZhiThemes import again */
 cJSON *StatusJson();                             /* UI thread, for the bridge */
-std::string ThemesRoot();                        /* "/user/data/AniketosHEN/themes" */
+std::string ThemesRoot();                        /* "/user/data/lumen/themes" */
 
 /* Themes r2 (contract r2 4.3, 4.4): what the theme scripts measured. Any
    thread (the console log hook). `detail` as the event sends it; a new app

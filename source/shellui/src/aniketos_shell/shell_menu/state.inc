@@ -1,5 +1,5 @@
 constexpr const char *kMenuName = "id_anivsh_shell_menu";
-constexpr const char *kMenuBrandName = "Aniketos";
+constexpr const char *kMenuBrandName = "Lumen";
 constexpr const char *kOverlayName = "id_anivsh_shell_overlay";
 constexpr const char *kControlsName = "id_anivsh_shell_controls";
 constexpr const char *kAnomalyControlsName = "id_anivsh_anomaly_controls";
@@ -10,7 +10,7 @@ constexpr size_t kMaxVisibleOptions = 10;
 /* Sweety (vsh_menu_theme 6): the menu's pages shown as the console's own
    pop-up menus, see shell_menu/sweety_native.inc. */
 constexpr int kThemeSweety = 6; /* shown as "Kabuki" */
-/* Modern Aniketos (vsh_menu_theme 7): shell_menu/modern_panel.inc */
+/* Modern Lumen (vsh_menu_theme 7): shell_menu/modern_panel.inc */
 constexpr int kThemeModern = 7;
 constexpr int kThemeApparition = 5;
 constexpr int kGradientSlices = 32;
@@ -91,7 +91,7 @@ enum class Page {
   Keyboard,
   /* what a DevKit/TestKit shows on Home */
   Debug,
-  /* AniketosHEN itself */
+  /* Lumen itself */
   Settings,
 };
 enum class HomeTabDetailKind { Games, Media, Custom };

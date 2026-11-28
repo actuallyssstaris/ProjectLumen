@@ -5,7 +5,7 @@
  * composition (CF4x99): no source or assets are copied.  The reference uses
  * only a white HUD primitive and the game's default font, so this renderer
  * recreates its measured geometry, layered greys, blue accent and selection
- * behavior with AniketosHEN's existing primitives.
+ * behavior with Lumen's existing primitives.
  */
 
 // The header, the footer and the selected row share one neutral surface.
@@ -276,7 +276,7 @@ void update_apparition_menu_widgets() {
   const float row = std::max(base_row, font_size + 4.0f * scale);
   s_apparition_row = row;
   const bool default_width = std::fabs(style.width - 450.0f) < 0.01f;
-  // 325 is Apparition's AniketosHEN default. Once the Width setting is changed from
+  // 325 is Apparition's Lumen default. Once the Width setting is changed from
   // the global default, use it directly so the personalisation page has an
   // immediate, visible effect.
   const float width = std::round(default_width

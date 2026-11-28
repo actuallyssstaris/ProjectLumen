@@ -1,11 +1,11 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* Themes: reading, checking and writing .ztheme files. The line grammar and
    the "plain values only" rule are Zhi's (homeui_js_inject.cpp find_block,
    line_value, safe_value, safe_tokens); the typed checks by the field
-   catalog and the writer are AniketosHEN's. Nothing of a theme file is ever
+   catalog and the writer are Lumen's. Nothing of a theme file is ever
    run: only its values are taken. */
 #include "aniketos_themes/ztheme.hpp"
 #include "ztheme_internal.hpp"
@@ -30,7 +30,7 @@ constexpr int kMaxTokens = 512;
 constexpr size_t kMaxNotes = 16;
 constexpr size_t kDefaultTextBytes = 80;
 constexpr size_t kMaxQuoted = 4096; /* the longest Text field (fields.def) */
-constexpr char kAniketosPrefix[] = "/data/AniketosHEN/";
+constexpr char kAniketosPrefix[] = "/data/lumen/";
 
 bool is_ident(char c) {
   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
@@ -641,7 +641,7 @@ std::string Serialize(const Theme &theme, bool pack) {
   std::string out;
   out.reserve(32768);
   out += "/* ZhiThemes theme (format: https://github.com/itsRealZhi/ZhiThemes).\n"
-         "   Written by AniketosHEN. ";
+         "   Written by Lumen. ";
   out += kCredit;
   out += ". */\nvar THEME = {\n";
   const char *group = nullptr;

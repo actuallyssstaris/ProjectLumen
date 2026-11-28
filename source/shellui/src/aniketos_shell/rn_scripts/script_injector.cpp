@@ -505,7 +505,7 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     inject(executor, app, TrophyTools::ScriptConfig,
            "aniketos-trophy-config.js", TrophyTools::InjectedScript(),
            "aniketos-trophy.js");
-  /* The Information screen of a game or app: AniketosHEN's rows under the
+  /* The Information screen of a game or app: Lumen's rows under the
      system's. Guarded like the Trophies app. */
   if (scripts_allowed() && g_settings.onionhen_game_opts &&
       is_app("rnps-content-information"))

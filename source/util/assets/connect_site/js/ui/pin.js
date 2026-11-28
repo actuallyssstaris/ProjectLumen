@@ -37,7 +37,7 @@ export function showLock(onUnlocked) {
   } }, field, btn);
   const lock = h('div', { id: 'lock', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'locktitle' },
     h('div', { class: 'lockbox' },
-      h('h1', { id: 'locktitle', text: 'Aniketos' }),
+      h('h1', { id: 'locktitle', text: 'Lumen' }),
       h('p', { class: 'muted', text: t('pin.text') }),
       form, msg));
   document.body.append(lock);

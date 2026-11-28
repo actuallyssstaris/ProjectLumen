@@ -106,7 +106,7 @@ int test_relay_base() {
   ASSERT_STR("https://relay.example", RelayBase("https://relay.example/report"));
   ASSERT_STR("http://h", RelayBase("http://h"));
   ASSERT_STR("", RelayBase(""));
-  ASSERT_STR("", RelayBase("ftp://h/aniketoshen/report"));
+  ASSERT_STR("", RelayBase("ftp://h/lumen/report"));
   return 0;
 }
 

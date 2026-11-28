@@ -134,7 +134,7 @@ std::string RelayBase(const std::string &report_url) {
   const size_t path = report_url.find('/', scheme + 3);
   if (path == std::string::npos)
     return report_url;
-  const size_t ours = report_url.find("/aniketoshen/", path);
+  const size_t ours = report_url.find("/lumen/", path);
   return report_url.substr(0, ours == std::string::npos ? path : ours);
 }
 

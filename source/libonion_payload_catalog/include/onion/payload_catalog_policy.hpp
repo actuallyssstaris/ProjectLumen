@@ -1,5 +1,7 @@
 #pragma once
 
+#include <onion/distribution.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -7,9 +9,8 @@
 
 namespace onion::payload_catalog {
 
-inline constexpr std::string_view kBuiltinSourceName = "AniketosHEN Payloads";
-inline constexpr std::string_view kBuiltinSourceUrl =
-    "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/payloads.json";
+inline constexpr std::string_view kBuiltinSourceName = "Lumen Payloads";
+inline constexpr std::string_view kBuiltinSourceUrl = ONION_DIST_CATALOG_URL;
 inline constexpr std::size_t kMaxSources = 8;
 inline constexpr std::size_t kMaxUrlLength = 2048;
 inline constexpr std::size_t kMaxNameLength = 256;

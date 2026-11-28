@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes editor: one row per field with our controls by type (themes contract R1 6.1, r2 7.3): switch, slider + number
 // (clamped to the catalog range), colour (ui/colour.js; Zhi's focus R/G/B fields as one colour), choice, text, file from the
 // theme's assets, and Zhi's icon window for the *Icon fields. Reset to stock per field; a value the console refused (400

@@ -1,4 +1,4 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* btchip.h - name the console's Bluetooth controller from its USB VID.
@@ -40,7 +40,7 @@ void btchip_describe(int vid, int pid, char *out, int cap);
  * behaviour 1.1.0 had. */
 enum { BTCHIP_PROFILE_DEFAULT = 0, BTCHIP_PROFILE_MEDIATEK = 1 };
 
-/* Override from /data/AniketosHEN/bt_audio/chip: "mediatek"/"mtk" -> MEDIATEK,
+/* Override from /data/lumen/bt_audio/chip: "mediatek"/"mtk" -> MEDIATEK,
  * "marvell"/"nxp"/"default" -> DEFAULT, anything else (or NULL) -> -1
  * (none). Leading/trailing blanks and case are ignored. */
 int btchip_parse_override(const char *text);

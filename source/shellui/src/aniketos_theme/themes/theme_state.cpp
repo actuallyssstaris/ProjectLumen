@@ -46,7 +46,7 @@ constexpr const char kDataRoot[] = ONION_DIST_USER_DATA_ROOT;
 constexpr const char kZhiRoot[] = "/user/data/ZhiThemes";
 constexpr const char kRescue[] = ONION_DIST_USER_DATA_ROOT "/no_themes";
 constexpr const char kImportedMarker[] = ONION_DIST_USER_DATA_ROOT "/themes/imported_zhithemes";
-constexpr const char kAniketos[] = "Aniketos";
+constexpr const char kAniketos[] = "Lumen";
 constexpr uint16_t kZhiThemesPort = 4444;
 
 enum class Zhi : int { Unknown = -1, Absent = 0, Running = 1 };
@@ -306,7 +306,7 @@ void reload() {
   }
 }
 
-/* The user's settings as a theme, written as Aniketos.ztheme (a backup of the
+/* The user's settings as a theme, written as Lumen.ztheme (a backup of the
    one before is kept by the store). */
 bool build_aniketos() {
   AkThemes::Theme theme;
@@ -314,10 +314,10 @@ bool build_aniketos() {
   theme.name = kAniketos;
   std::string error;
   if (!Store::Write(kRoot, theme, &error)) {
-    LOG_WARN("[THEMES] the Aniketos theme could not be written: %s", error.c_str());
+    LOG_WARN("[THEMES] the Lumen theme could not be written: %s", error.c_str());
     return false;
   }
-  LOG_INFO("[THEMES] the Aniketos theme was written from the settings");
+  LOG_INFO("[THEMES] the Lumen theme was written from the settings");
   return true;
 }
 

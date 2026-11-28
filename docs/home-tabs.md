@@ -20,7 +20,7 @@ The feature is split between:
 
 ## Data file
 
-`/data/AniketosHEN/home_tabs.json`, version 2:
+`/data/lumen/home_tabs.json`, version 2:
 
 ```json
 {
@@ -58,7 +58,7 @@ file is left in place. Missing title IDs, duplicate tab IDs and bad icons are
 skipped or replaced with the default icon. The file is written atomically with
 `write_file_atomic` and then `chmod 0644`.
 
-`/data/AniketosHEN/home_bookmark.json` is not migrated. If it exists at
+`/data/lumen/home_bookmark.json` is not migrated. If it exists at
 startup it is deleted and a fresh `home_tabs.json` is created.
 
 ## Limits
@@ -76,14 +76,14 @@ startup it is deleted and a fresh `home_tabs.json` is created.
 <!-- Themes r3 (r3-tabs): a theme never adds tabs. -->
 ## Themes and the tab bar
 
-A theme ([themes.md](themes.md); ZhiThemes by Zhi - modified for AniketosHEN)
+A theme ([themes.md](themes.md); ZhiThemes by Zhi - modified for Lumen)
 never adds a tab: the bar always shows exactly the console's tabs, Games and
 Media and the custom tabs above, in the user's order. A theme only styles them
 (names' font, colour and spacing, the pill, the tab group, tab icons).
 
 - ZhiThemes' extra tabs (`tabRecentOn`, `tabFavOn`, `tabNeverOn`, their names,
   icons, `tabFavFirst`, `tabRecentMax` and `favMenu`) are read and kept in the
-  theme file, so ZhiThemes still reads it the same, but AniketosHEN does not
+  theme file, so ZhiThemes still reads it the same, but Lumen does not
   apply them. A theme that has them on shows no extra tab.
 - Tab icons: Games and Media take `tabsGameIcon` and `tabsMediaIcon`, the
   custom tabs take `aniketos_tabsCustom1Icon` and `aniketos_tabsCustom2Icon`
@@ -112,7 +112,7 @@ Connect reads and writes the tabs through ShellUI (ops `home_tabs.get` and
 [remote-api.md](remote-api.md#themes)), so the rules and limits of this page
 apply, the file is written by `HomeTabsStore` as from the Shell Menu, and Home
 reloads once after a save. This part works with Themes on or off; the ★ marks
-it as an AniketosHEN addition in the Themes section.
+it as an Lumen addition in the Themes section.
 
 ## Game order ★
 
@@ -120,7 +120,7 @@ While a theme is in use, *Layout > Games order* pins games to the front of the
 Games or Media row in the order you set; the other games follow in Home's own
 order, and folders of the theme ([themes.md](themes.md)) are placed after
 that at their own position. The order is kept in
-`/data/AniketosHEN/themes/layout.json` (`order.game`, `order.media`), not in
+`/data/lumen/themes/layout.json` (`order.game`, `order.media`), not in
 `home_tabs.json`; it changes only how the stock rows are shown, never what a
 custom tab holds, and it does nothing with Themes off. Titles added to a stock
 row by Copy or Move are ordered like the others.
@@ -163,7 +163,7 @@ not accepted. Games and Media icons are stored in the `home_tab_games_icon` and
 | --- | --- | --- |
 | Games | `U+EFCE` | controller |
 | Media | `U+F871` | TV |
-| Custom | `U+EFAA` | Aniketos star |
+| Custom | `U+EFAA` | Lumen star |
 
 The Shell Menu's Tabs page has an *Icon* action for every tab. It opens a
 system prompt; the user picks a glyph with the system keyboard's glyph key
@@ -204,7 +204,7 @@ instant without reloading Home.
   with, so the script is not injected for Home.
 - If the registry hook cannot be installed, the Options menu entry is not
   offered.
-- With `no_home_js` in `/data/AniketosHEN` Home stays as the system has it:
+- With `no_home_js` in `/data/lumen` Home stays as the system has it:
   no custom tabs, and the Games and Media rows keep their stock contents.
 
 ## Console test caveats

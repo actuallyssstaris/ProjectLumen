@@ -1,4 +1,4 @@
-// Themes editor, Screen page: the pure parts of the "Console look" mode (AniketosHEN's own addition, not from ZhiThemes).
+// Themes editor, Screen page: the pure parts of the "Console look" mode (Lumen's own addition, not from ZhiThemes).
 // The preview draws Home from the console's live data: what Home really shows behind everything, the tabs that really
 // exist, the theme's fonts. Nothing per firmware: every answer comes from the theme values and the console's API.
 // Pure (no DOM): the Node tests load it as it is.
@@ -62,7 +62,7 @@ export function artOf(row) {
 // The layers behind Home, back to front ([{kind: 'picture'|'video', url, from, dds?}]), as ShellUI maps a theme (look_map.cpp
 // ApplyTheme): the focused tile's art always at the bottom (a theme wallpaper the console cannot load leaves it showing);
 // with wallpaperOn the theme's video plays over its picture, or its picture stands alone; a wallpaper that is the user's own
-// file (a path, the Aniketos theme) is what Home's look shows now (GET /console/look).
+// file (a path, the Lumen theme) is what Home's look shows now (GET /console/look).
 // ctx = {name: the theme, look: GET /console/look or null, art: artOf(live row) or null, focusId: the focused title or ''}.
 export function backgroundOf(c, ctx) {
   const under = ctx.art ? [ctx.art] : ctx.focusId ? [{ kind: 'picture', url: `/api/v1/apps/${encodeURIComponent(ctx.focusId)}/background`, from: 'game' }] : [];
@@ -125,7 +125,7 @@ export function styleOf(c, key) {
   return { fontWeight: /bold/.test(v) ? '700' : null, fontStyle: /italic/.test(v) ? 'italic' : null };
 }
 
-// AniketosHEN's own clock as Home writes it (home_inject_js.inc clockTime / clockDate) from its settings hen (GET /console/look
+// Lumen's own clock as Home writes it (home_inject_js.inc clockTime / clockDate) from its settings hen (GET /console/look
 // clock.hen): {time, date}; date '' when off. hour 1 = 24 h with two digits, 2 = 12 h with hen.am/pm, 0 = the system's form.
 export function henClockText(d, hen, twelve = false) {
   const p2 = (n) => String(n).padStart(2, '0'), hr = d.getHours(), ss = hen.seconds ? ':' + p2(d.getSeconds()) : '';

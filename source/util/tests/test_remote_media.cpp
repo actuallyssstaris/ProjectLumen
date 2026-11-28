@@ -22,13 +22,13 @@ int test_kinds() {
   TEST_ASSERT_TRUE(rules::find_kind("video") != nullptr);
   TEST_ASSERT_TRUE(rules::find_kind("../video") == nullptr);
   TEST_ASSERT_TRUE(rules::find_kind("") == nullptr);
-  TEST_ASSERT_STREQ("/data/AniketosHEN/ShellUI/videos", kind("video").folder);
-  TEST_ASSERT_STREQ("/data/AniketosHEN/fonts", kind("font").folder);
+  TEST_ASSERT_STREQ("/data/lumen/ShellUI/videos", kind("video").folder);
+  TEST_ASSERT_STREQ("/data/lumen/fonts", kind("font").folder);
   /* the Shell Menu's folder rows name these exactly */
-  TEST_ASSERT_TRUE(rules::kind_for_folder("/data/AniketosHEN/ShellUI/avatars") ==
+  TEST_ASSERT_TRUE(rules::kind_for_folder("/data/lumen/ShellUI/avatars") ==
                    rules::find_kind("avatar"));
-  TEST_ASSERT_TRUE(rules::kind_for_folder("/data/AniketosHEN/ShellUI") == nullptr);
-  TEST_ASSERT_TRUE(rules::kind_for_folder("USB: /AniketosHEN/videos") == nullptr);
+  TEST_ASSERT_TRUE(rules::kind_for_folder("/data/lumen/ShellUI") == nullptr);
+  TEST_ASSERT_TRUE(rules::kind_for_folder("USB: /lumen/videos") == nullptr);
   return 0;
 }
 

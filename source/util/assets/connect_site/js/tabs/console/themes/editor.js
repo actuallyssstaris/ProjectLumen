@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes editor (#/console/themes/edit/<name>/<page>), themes contract r2 section 7: Zhi's editor pages in our look. Desktop:
 // a page list on the left (icon, name, one line), the page in the middle; phones: one sticky row of page chips. Screen = the
 // live Home preview, Layout = folders, game order, tabs and favourites, Pictures = covers and backgrounds per game, Tools =

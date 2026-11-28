@@ -1,13 +1,13 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* Themes: the looks of the other system apps, evaluated as
  * aniketos-theme-apps.js after the theme runtime (theme_runtime_js.inc,
  * globalThis.__aniketosThemeRT) in every themed app (themes contract 4.4).
  * Ported from ZhiThemes' theme.js (game hub title and buttons, hub and Media
  * hiding, Settings and Trophies rows, Options menu filters) and modified for
- * AniketosHEN:
+ * Lumen:
  * - three modules registered with the runtime, each only for its apps and
  *   only when the theme sets one of its fields (stock values register
  *   nothing, so a stock theme costs no element hook);
@@ -16,7 +16,7 @@
  *   firmware) leaves the stock look;
  * - element hooks never mutate the props they are given and never create
  *   elements: they return a copy, T.HIDE or nothing (contract 4.5);
- * - the Options menu filter never removes one of AniketosHEN's own rows
+ * - the Options menu filter never removes one of Lumen's own rows
  *   (MENU_ID_ANIKETOS*, MENU_ID_CHEATS*, MENU_ID_TROPHY_UNLOCK_ALL).
  * Not here (see the ws-apps report): the system colour and shape tokens
  * (sysIconColor, sysSwitch*, sysListCorners...) are native PUI style tokens,
@@ -402,7 +402,7 @@ R"JS((function () {
   }
 
   /* ---- Options menu of the tiles (Home, game hub, Game Library) ---- */
-  /* AniketosHEN's own rows are never removed, whatever the theme asks */
+  /* Lumen's own rows are never removed, whatever the theme asks */
   function ours(id) {
     return typeof id === 'string' &&
            (/^MENU_ID_(ANIKETOS|CHEATS)/.test(id) || id === 'MENU_ID_TROPHY_UNLOCK_ALL');

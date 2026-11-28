@@ -2,7 +2,7 @@
 
    Ported from nanoDNS 0.4 (https://github.com/drakmor/nanoDNS),
    (c) Drakmor, GPL-3.0: one thread that answers or passes on one request at
-   a time. Changed for AniketosHEN: it lives in the util daemon and follows
+   a time. Changed for Lumen: it lives in the util daemon and follows
    a Toolbox switch, a taken port is reported and retried instead of ending
    the server, the upstream socket exists only while a request is passed on,
    the time budget is shared between the upstream servers, and the server

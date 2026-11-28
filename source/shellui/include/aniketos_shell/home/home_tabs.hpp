@@ -12,7 +12,7 @@
  * hook dresses is given the user's caption once it turns out to be in the tab
  * bar. The custom tabs are added by the script script_injector.cpp puts into
  * Home's runtime; their captions come from the same settings and from
- * /data/AniketosHEN/home_tabs.json. Everything is found by name at run time. */
+ * /data/lumen/home_tabs.json. Everything is found by name at run time. */
 namespace HomeTabs {
 /* Home's own tabs, the ones that can be renamed. */
 enum class StockTab { Games, Media };

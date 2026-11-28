@@ -1,5 +1,5 @@
 ###################################################################################################
-# AniketosHEN keyboard & mouse for games
+# Lumen keyboard & mouse for games
 #   onion_kbm_profile  editable profile, names, JSON store, compiler (shellui, daemon)
 # The engine (kbm_engine, kbm_analog) runs inside the game, no heap, no JSON: kbm_agent
 # compiles those two sources itself.

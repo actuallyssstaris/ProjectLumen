@@ -188,8 +188,8 @@ void BuildFromSettings(const onion::Settings &user, AkThemes::Theme *out) {
   std::vector<std::string> notes;
   Map::BuildTheme(u, hints, out, &notes);
   for (const std::string &note : notes)
-    LOG_WARN("[THEMES] Aniketos theme: %s", note.c_str());
-  LOG_INFO("[THEMES] Aniketos theme built from the settings (%zu notes)",
+    LOG_WARN("[THEMES] Lumen theme: %s", note.c_str());
+  LOG_INFO("[THEMES] Lumen theme built from the settings (%zu notes)",
            notes.size());
 }
 

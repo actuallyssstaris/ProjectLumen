@@ -105,7 +105,7 @@ int test_text_box_and_motion() {
 /* Sweety: a long path keeps its file name; anything that fits stays. */
 int test_sweety_middle_ellipsis() {
   using AniketosShell::ShellMenu::Sweety::MiddleEllipsis;
-  const std::string path = "/user/data/AniketosHEN/ShellUI/avatars/IMG_3615.webp";
+  const std::string path = "/user/data/lumen/ShellUI/avatars/IMG_3615.webp";
   TEST_ASSERT_TRUE(MiddleEllipsis(path, 2000, 23, kLight) == path);
   TEST_ASSERT_TRUE(MiddleEllipsis("no slashes at all, just long words", 40, 23, kLight) ==
                    "no slashes at all, just long words");
@@ -130,13 +130,13 @@ int test_sweety_wrap_lines() {
   TEST_ASSERT_TRUE(lines.size() == 3);
   TEST_ASSERT_TRUE(TextWidth(lines[0], 23, kNormal) <= 300 && TextWidth(lines[1], 23, kNormal) <= 300);
   TEST_ASSERT_TRUE(lines[0] + " " + lines[1] + " " + lines[2] == note);
-  const std::string path = "/user/data/AniketosHEN/ShellUI/videos/backgrounds";
+  const std::string path = "/user/data/lumen/ShellUI/videos/backgrounds";
   const auto parts = WrapLines(path, 250, 23, kLight, 2);
   TEST_ASSERT_TRUE(parts.size() == 2 && parts[1][0] == '/' && parts[0] + parts[1] == path);
   return 0;
 }
 
-/* Modern Aniketos (kit v1.3): the colour rises from the bottom; the halo is
+/* Modern Lumen (kit v1.3): the colour rises from the bottom; the halo is
    a ring on the target's edge with a glow that is gone at the pad's edge. */
 int test_modern_fade_and_halo() {
   const std::vector<unsigned char> fade = SkinPixels(Skin::Fade, 64, 100, 8, 64, 100);

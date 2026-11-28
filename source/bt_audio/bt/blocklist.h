@@ -1,10 +1,10 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* Manual Bluetooth address blocklist (#34). A blocked address is always left
  * to the system: never paged, accepted, paired or listed by Bluetooth audio, and
  * its Connection Request makes us stop reading the shared pipes for a while
- * (hci_usb_yield). Saved in /data/AniketosHEN/bt_audio/blocked.txt, one
+ * (hci_usb_yield). Saved in /data/lumen/bt_audio/blocked.txt, one
  * "XX:XX:XX:XX:XX:XX manual|auto|allow" per line. Thread safe (page thread + stream loop).
  * Developed by X-F1REBALL-X. */
 #ifndef BT_AUDIO_BLOCKLIST_H

@@ -15,7 +15,7 @@
 namespace ContentInfo {
 namespace {
 
-/* The star in front of every label: the rows are AniketosHEN's, not the
+/* The star in front of every label: the rows are Lumen's, not the
    system's. Added here so no translation can lose it. */
 constexpr const char kStar[] = "\xE2\x98\x85 ";
 

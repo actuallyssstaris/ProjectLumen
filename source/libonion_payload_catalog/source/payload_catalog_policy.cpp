@@ -241,7 +241,7 @@ bool is_system_or_conflicting_name(std::string_view name) {
   const std::string value = ascii_lower(name);
   static constexpr std::array<std::string_view, 9> kNames = {
       "elfldr", "kstuff", "etahen", "pldmgr", "lapy-jb", "backpork",
-      "ps5-linux-loader", "onionhen", "aniketoshen"};
+      "ps5-linux-loader", "onionhen", "lumen"};
   for (const auto known : kNames) {
     if (known == "kstuff") {
       if (value.starts_with("kstuff"))

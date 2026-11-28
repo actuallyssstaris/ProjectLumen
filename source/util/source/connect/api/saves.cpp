@@ -1,5 +1,5 @@
 /* /api/v1/saves: every user's PS4 and PS5 save games, backups of them as
-   zips under /data/AniketosHEN/saves/<stamp>/<user>/<TITLE>.zip, download
+   zips under /data/lumen/saves/<stamp>/<user>/<TITLE>.zip, download
    and upload of those zips, and restoring one (docs/remote-api.md, notes
    R-saves.md). Saves are sealed images (sdimg_*, PS4 also <slot>.bin) that
    open only on this console for the account that made them, so a backup
@@ -262,7 +262,7 @@ std::string manifest_for(const std::string &user, const std::string &title, bool
   cJSON_AddNumberToObject(m, "created", static_cast<double>(time(nullptr)));
   cJSON_AddNumberToObject(m, "files", static_cast<double>(files));
   cJSON_AddNumberToObject(m, "bytes", static_cast<double>(bytes));
-  cJSON_AddStringToObject(m, "made_by", "AniketosHEN " ONIONHEN_VERSION);
+  cJSON_AddStringToObject(m, "made_by", "Lumen " ONIONHEN_VERSION);
   return onion_cjson::print_owned(m);
 }
 
@@ -808,7 +808,7 @@ void register_saves() {
   route(Method::Get, "/api/v1/saves", Authed, list_saves);
   route(Method::Get, "/api/v1/saves/backups", Authed, list_backups);
   route(Method::Get, "/api/v1/saves/job", Authed, get_job);
-  /* a backup only reads the saves and writes under /data/AniketosHEN/saves */
+  /* a backup only reads the saves and writes under /data/lumen/saves */
   route(Method::Post, "/api/v1/saves/backup", Authed | Mutating, start_backup);
   route(Method::Get, "/api/v1/saves/backups/{stamp}/{user}/{title}/zip", Authed, download);
   route(Method::Delete, "/api/v1/saves/backups/{stamp}/{user}/{title}", kDanger, delete_backup);

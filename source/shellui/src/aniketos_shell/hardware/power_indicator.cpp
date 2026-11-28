@@ -29,12 +29,12 @@ bool enter_orange_context() {
   if (s_orange_context_ready)
     return true;
   if (!s_notify_boot_status) {
-    LOG_WARN("[ANIKETOSHEN:INDICATOR] orange sweep unavailable: "
+    LOG_WARN("[LUMEN:INDICATOR] orange sweep unavailable: "
              "sceKernelIccNotifyBootStatus unresolved");
     return false;
   }
 
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] orange sweep start steps=%d",
+  LOG_INFO("[LUMEN:INDICATOR] orange sweep start steps=%d",
            kRestContextSteps);
   const timespec delay{0, kRestContextStepNs};
   for (int status = 0; status < kRestContextSteps; ++status) {
@@ -42,7 +42,7 @@ bool enter_orange_context() {
     (void)nanosleep(&delay, nullptr);
   }
   s_orange_context_ready = true;
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] orange sweep complete");
+  LOG_INFO("[LUMEN:INDICATOR] orange sweep complete");
   return true;
 }
 
@@ -55,16 +55,16 @@ void leave_orange_context() {
   constexpr int kNormalContextResets = 3;
   constexpr long kNormalContextStepNs = 60 * 1000 * 1000;
   const timespec delay{0, kNormalContextStepNs};
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] orange exit start resets=%d",
+  LOG_INFO("[LUMEN:INDICATOR] orange exit start resets=%d",
            kNormalContextResets);
   for (int i = 0; i < kNormalContextResets; ++i) {
     const int result = s_notify_boot_status(0);
-    LOG_INFO("[ANIKETOSHEN:INDICATOR] orange exit reset=%d result=%d", i,
+    LOG_INFO("[LUMEN:INDICATOR] orange exit reset=%d result=%d", i,
              result);
     (void)nanosleep(&delay, nullptr);
   }
   s_orange_context_ready = false;
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] orange exit complete");
+  LOG_INFO("[LUMEN:INDICATOR] orange exit complete");
 }
 
 IndicatorFn preset_of(Color color) {
@@ -101,7 +101,7 @@ void Configure(void *boot_done, void *standby, void *standby_boot,
   if (!s_boot_done && !s_standby && !s_standby_boot)
     Diag::FeatureOff("PowerIndicator",
                      "no sceKernelIccIndicator* preset exported by libkernel");
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] boot=%d standby=%d standby_boot=%d brightness=%d notify=%d",
+  LOG_INFO("[LUMEN:INDICATOR] boot=%d standby=%d standby_boot=%d brightness=%d notify=%d",
            s_boot_done ? 1 : 0, s_standby ? 1 : 0, s_standby_boot ? 1 : 0,
            s_set_brightness ? 1 : 0, s_notify_boot_status ? 1 : 0);
 }
@@ -118,13 +118,13 @@ bool SetColor(Color color) {
 
   const IndicatorFn preset = preset_of(color);
   if (!preset) {
-    LOG_WARN("[ANIKETOSHEN:INDICATOR] color=%d unavailable",
+    LOG_WARN("[LUMEN:INDICATOR] color=%d unavailable",
              static_cast<int>(color));
     return false;
   }
   const auto result = preset();
   s_last_color = color;
-  LOG_INFO("[ANIKETOSHEN:INDICATOR] color=%d result=%llu",
+  LOG_INFO("[LUMEN:INDICATOR] color=%d result=%llu",
            static_cast<int>(color), result);
   return true;
 }

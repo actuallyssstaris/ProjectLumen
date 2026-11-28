@@ -4,8 +4,8 @@
 #include <vector>
 
 /* Every function takes the themes root as the caller sees it:
-   util "/data/AniketosHEN/themes", ShellUI "/user/data/AniketosHEN/themes".
-   `data_root` is the matching "/data/AniketosHEN" or "/user/data/AniketosHEN". */
+   util "/data/lumen/themes", ShellUI "/user/data/lumen/themes".
+   `data_root` is the matching "/data/lumen" or "/user/data/lumen". */
 namespace AkThemes::Store {
 
 struct Summary {
@@ -31,7 +31,7 @@ bool SetActiveName(const std::string &root, const std::string &name, std::string
 std::string AssetDir(const std::string &root, const std::string &name, Asset kind);
 /* the full path a File value names, "" when empty, invalid or not a media
    file of `kind`: a bare name in <root>/<name>/<kind>/ (Avatars:
-   <data_root>/ShellUI/avatars/), or an absolute /data/AniketosHEN/ value in
+   <data_root>/ShellUI/avatars/), or an absolute /data/lumen/ value in
    one of the kind's media folders (contract r2 3.4); links leading out of
    that folder are refused */
 std::string ResolveFile(const std::string &root, const std::string &data_root,

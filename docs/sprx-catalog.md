@@ -6,19 +6,19 @@ without introducing another parser or a nested JSON schema.
 
 ```ini
 [plugin.base-runtime]
-path=/data/AniketosHEN/sprx/base-runtime.sprx
+path=/data/lumen/sprx/base-runtime.sprx
 exact_title_ids=CUSA12345,CUSA67890
 priority=10
 
 [plugin.overlay]
-path=/data/AniketosHEN/sprx/overlay.sprx
+path=/data/lumen/sprx/overlay.sprx
 exact_title_ids=CUSA12345
 auto_start=true
 priority=100
 dependencies=base-runtime
 
 [plugin.native]
-path=/data/AniketosHEN/sprx/native.prx
+path=/data/lumen/sprx/native.prx
 title_id_prefixes=PPSA
 auto_start=true
 ```
@@ -42,10 +42,10 @@ cannot unload a module already injected into a game process.
 
 ## Catalog and the plugin folders
 
-The per-game plugin folders in `/data/AniketosHEN/pluginloader/`
+The per-game plugin folders in `/data/lumen/pluginloader/`
 ([sprx-loader.md](sprx-loader.md)) are the main way to add plugins; the Toolbox
 writes their `config.ini`, never this catalog. `catalog.ini` is read as before
-(the daemon creates `/data/AniketosHEN/sprx/` and an empty catalog on start),
+(the daemon creates `/data/lumen/sprx/` and an empty catalog on start),
 and its entries for a game are shown read-only on that game's page. Edit the
 file by hand to change them.
 

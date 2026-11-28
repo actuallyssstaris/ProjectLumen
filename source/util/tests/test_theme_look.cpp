@@ -135,11 +135,11 @@ int test_crop_and_numbers() {
 int test_owned_fields_never_saved() {
   onion::Settings user;
   user.home_bg_dim = 10;
-  user.custom_font_path = "/user/data/AniketosHEN/fonts/a.ttf";
+  user.custom_font_path = "/user/data/lumen/fonts/a.ttf";
   user.home_presence_dot = 2;
   onion::Settings applied = user;
   applied.home_bg_dim = 70;     /* the theme's */
-  applied.custom_font_path = "/user/data/AniketosHEN/themes/T/fonts/b.ttf";
+  applied.custom_font_path = "/user/data/lumen/themes/T/fonts/b.ttf";
   applied.shell_clock_time_r = 1;
   onion::Settings current = applied;
   current.shell_ui_panels_r = 9;  /* the user, while the theme is on */
@@ -150,7 +150,7 @@ int test_owned_fields_never_saved() {
   onion::Settings saved = current;
   CopyOwned(kept, &saved);
   TEST_ASSERT_EQ_INT(10, saved.home_bg_dim);
-  TEST_ASSERT_STREQ("/user/data/AniketosHEN/fonts/a.ttf",
+  TEST_ASSERT_STREQ("/user/data/lumen/fonts/a.ttf",
                     saved.custom_font_path.c_str());
   TEST_ASSERT_EQ_INT(user.shell_clock_time_r, saved.shell_clock_time_r);
   TEST_ASSERT_EQ_INT(9, saved.shell_ui_panels_r);
@@ -162,7 +162,7 @@ int test_owned_fields_never_saved() {
   return 0;
 }
 
-/* Our settings -> the Aniketos theme -> our settings: the look is the same. */
+/* Our settings -> the Lumen theme -> our settings: the look is the same. */
 int test_build_then_apply_keeps_the_look() {
   onion::Settings u;
   u.home_bg_dim = 30;
@@ -205,8 +205,8 @@ int test_build_then_apply_keeps_the_look() {
   u.shell_clock_date_spacing = 4;
 
   BuildHints hints;
-  hints.user_root = "/user/data/AniketosHEN";
-  hints.data_root = "/data/AniketosHEN";
+  hints.user_root = "/user/data/lumen";
+  hints.data_root = "/data/lumen";
   AkThemes::Theme theme;
   std::vector<std::string> notes;
   BuildTheme(u, hints, &theme, &notes);
@@ -219,12 +219,12 @@ int test_build_then_apply_keeps_the_look() {
     TEST_ASSERT_TRUE(!folder_known &&
                      note.rfind("aniketos_particlesFolder", 0) == 0);
   }
-  TEST_ASSERT_STREQ("Aniketos", theme.name.c_str());
+  TEST_ASSERT_STREQ("Lumen", theme.name.c_str());
 
   onion::Settings back; /* defaults: everything must come from the theme */
   ThemeLook::Extras extras;
-  Roots roots{"/user/data/AniketosHEN/themes", "/user/data/AniketosHEN",
-              "Aniketos"};
+  Roots roots{"/user/data/lumen/themes", "/user/data/lumen",
+              "Lumen"};
   notes.clear();
   ApplyTheme(theme, roots, &back, &extras, &notes);
   TEST_ASSERT_TRUE(notes.empty());

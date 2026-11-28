@@ -817,7 +817,7 @@ void layout_native_clock(MonoObject *label, const std::string &time_text) {
                       std::max(s_native.base_height, font_size * 1.75f));
   // Keep the ShellUI clock's proven native font. The custom font path was the
   // source of firmware-dependent glyph wrapping; color and text formatting
-  // remain fully controlled by Aniketos.
+  // remain fully controlled by Lumen.
   apply_custom_time_color(label);
   s_native.customized = true;
   /* The native label is right-aligned and deliberately wider than its painted

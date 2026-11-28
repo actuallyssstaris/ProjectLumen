@@ -21,7 +21,7 @@ std::string manifest_json(const std::string &version = "0.05a",
                           const std::string &channel = "stable",
                           const std::string &url =
                               "https://git.etawen.dev/Alex0/AniketosHEN/"
-                              "releases/download/v0.05a/AniketosHEN.elf",
+                              "releases/download/v0.05a/lumen.elf",
                           const std::string &hash = kHash,
                           int size = 1024,
                           const std::string &summary = "A new build",
@@ -50,7 +50,7 @@ int test_accepts_valid_manifest(void) {
 int test_manifest_signature(void) {
   const std::string url =
       "https://git.etawen.dev/Alex0/AniketosHEN/releases/download/v0.05a/"
-      "AniketosHEN.elf";
+      "lumen.elf";
   auto parsed = onion::update::parse_manifest(manifest_json(
       "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", ""));
   TEST_ASSERT_TRUE(!parsed.ok);
@@ -74,7 +74,7 @@ int test_manifest_signature(void) {
   TEST_ASSERT_TRUE(signer.key != nullptr);
   const std::string message =
       onion::update::signed_message("0.05a", 1024, kHash);
-  const std::string expected = "AniketosHEN|0.05a|1024|" + std::string(kHash);
+  const std::string expected = "Lumen|0.05a|1024|" + std::string(kHash);
   TEST_ASSERT_STREQ(expected.c_str(), message.c_str());
   const std::string sig = TestSigner::base64(signer.sign(message));
   parsed = onion::update::parse_manifest(manifest_json(
@@ -249,7 +249,7 @@ int test_channel_and_paths(void) {
   TEST_ASSERT_TRUE(!onion::update::valid_channel("beta"));
   TEST_ASSERT_TRUE(!onion::update::valid_channel("nightly"));
   TEST_ASSERT_TRUE(onion::update::latest_release_url("stable") ==
-                   "https://git.etawen.dev/api/v1/repos/Alex0/AniketosHEN/"
+                   "https://git.etawen.dev/api/v1/repos/test/lumen/"
                    "releases/latest");
   TEST_ASSERT_TRUE(onion::update::update_host_url(
       onion::update::latest_release_url("stable")));

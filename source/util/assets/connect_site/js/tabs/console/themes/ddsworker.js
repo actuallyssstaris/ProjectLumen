@@ -1,4 +1,4 @@
-// Themes editor (★ AniketosHEN, not from ZhiThemes): decodes a DDS texture Home draws (its stock texture, a tile's art) off
+// Themes editor (★ Lumen, not from ZhiThemes): decodes a DDS texture Home draws (its stock texture, a tile's art) off
 // the page's thread, so a 4K BC7 file does not freeze the editor (r4 review 10). In: {id, url}. Out: {id, width, height, data}
 // (RGBA, transferred) or {id, error}.
 import { decodeDds } from './dds.js';

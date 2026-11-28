@@ -1,7 +1,7 @@
 /* x5Guard built-in DNS: rules file, masks and packets (x5guard_dns.hpp).
 
    Ported from nanoDNS 0.4 (https://github.com/drakmor/nanoDNS),
-   (c) Drakmor, GPL-3.0. Changed for AniketosHEN: packets are checked more
+   (c) Drakmor, GPL-3.0. Changed for Lumen: packets are checked more
    strictly (only standard one-question queries, no compression pointers in
    the question, name length), the mask matcher does not recurse, and an
    upstream reply must repeat the question.

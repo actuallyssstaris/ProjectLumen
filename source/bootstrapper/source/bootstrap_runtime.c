@@ -105,7 +105,7 @@ static int redirect_standard_streams(void) {
 
 void bootstrap_runtime_enable_remote_logging(void) {
   /* Opt-in marker file. OnionHEN's name for it keeps working. */
-  if (!if_exists("/data/I_want_logging_for_aniketoshen") &&
+  if (!if_exists("/data/I_want_logging_for_lumen") &&
       !if_exists("/data/I_want_logging_for_onionhen"))
     return;
 

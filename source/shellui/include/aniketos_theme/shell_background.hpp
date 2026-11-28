@@ -30,7 +30,7 @@ enum class ImageTransition : int {
 };
 
 // Resolves Sony's global BGLayerPlugin and captures the live LightMat and
-// nullable BackgroundBasemat state before AniketosHEN changes either value.
+// nullable BackgroundBasemat state before Lumen changes either value.
 bool Resolve();
 bool IsResolved();
 uintptr_t LayerIdentity();
@@ -39,7 +39,7 @@ uintptr_t LayerIdentity();
 bool ColorsSupported();
 
 // These call the real managed setters, which forward into the native AGC VSH
-// renderer. No AniketosHEN PUI background widget is created.
+// renderer. No Lumen PUI background widget is created.
 bool Apply(const RGB &base, const RGB &glow, float glow_intensity,
            bool log_change = true);
 bool SetParticles(ParticleMode mode);

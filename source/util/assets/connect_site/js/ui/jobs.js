@@ -1,4 +1,4 @@
-// AniketosHEN update, launcher setup and cheat download: jobs util runs; progress comes as SSE `update` / `launcher` / `cheats`.
+// Lumen update, launcher setup and cheat download: jobs util runs; progress comes as SSE `update` / `launcher` / `cheats`.
 // One card per job (Toolbox, the Console hero's update button) and a sheet for the Toolbox rows that start them on the TV.
 import { h, icon, clear } from './dom.js';
 import { t, has, fmtBytes, fmtPct, fmtSpan } from '../i18n.js';
@@ -190,7 +190,7 @@ function paintUpdate(el, b) {
   setProg(el, b);
 }
 
-// Launcher setup: download the AniketosSetup payload, check it, run it once. Needs YouTube and a
+// Launcher setup: download the LumenSetup payload, check it, run it once. Needs YouTube and a
 // firmware Y2JB supports; the server reports both, so the card says what is missing.
 const confirmLauncher = () => confirmSheet({ title: t('jobs.launcher.confirm.title'), ok: t('jobs.launcher.install'), danger: true, text: t('jobs.launcher.confirm.text') });
 

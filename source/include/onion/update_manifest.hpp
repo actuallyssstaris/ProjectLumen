@@ -1,5 +1,7 @@
 #pragma once
 
+#include <onion/distribution.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -17,9 +19,11 @@ inline constexpr std::string_view kStableChannel = "stable";
 
 // Releases live on Forgejo, which has no /releases/latest/download/<file>:
 // the API names the latest release and its update.json asset.
-inline constexpr std::string_view kUpdateHost = "git.etawen.dev";
-inline constexpr std::string_view kLatestReleaseUrl =
-    "https://git.etawen.dev/api/v1/repos/Alex0/AniketosHEN/releases/latest";
+// Both come from <onion/distribution.h>; an empty ONION_DIST_REPO turns the
+// update check off.
+inline constexpr std::string_view kUpdateHost = ONION_DIST_FORGE_HOST;
+inline constexpr std::string_view kLatestReleaseUrl = ONION_DIST_RELEASES_API;
+inline constexpr bool kUpdatesConfigured = sizeof(ONION_DIST_REPO) > 1;
 inline constexpr std::string_view kManifestAssetName = "update.json";
 inline constexpr std::size_t kMaxReleaseBytes = 256 * 1024;
 
@@ -31,7 +35,7 @@ struct Manifest {
   std::string url;
   std::string sha256;
   std::string summary;
-  // Base64 Ed25519 signature of "AniketosHEN|version|size|sha256"; util
+  // Base64 Ed25519 signature of "Lumen|version|size|sha256"; util
   // checks it (update_signature.hpp), parse_manifest() only its form.
   std::string sig;
   std::uint64_t size = 0;

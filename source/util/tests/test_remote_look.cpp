@@ -53,44 +53,44 @@ int test_ranges() {
 }
 
 int test_paths() {
-  TEST_ASSERT_TRUE(rules::util_path("/user/data/AniketosHEN/ShellUI/videos/a.mp4") ==
-                   "/data/AniketosHEN/ShellUI/videos/a.mp4");
-  TEST_ASSERT_TRUE(rules::util_path("/mnt/usb0/AniketosHEN/videos/a.mp4") ==
-                   "/mnt/usb0/AniketosHEN/videos/a.mp4");
+  TEST_ASSERT_TRUE(rules::util_path("/user/data/lumen/ShellUI/videos/a.mp4") ==
+                   "/data/lumen/ShellUI/videos/a.mp4");
+  TEST_ASSERT_TRUE(rules::util_path("/mnt/usb0/lumen/videos/a.mp4") ==
+                   "/mnt/usb0/lumen/videos/a.mp4");
   TEST_ASSERT_TRUE(rules::util_path("/username/x") == "/username/x");
 
-  TEST_ASSERT_TRUE(rules::allowed("/data/AniketosHEN/ShellUI/videos/Beach loop.MP4", Use::Background));
-  TEST_ASSERT_TRUE(rules::allowed("/data/AniketosHEN/ShellUI/background/sky.jpg", Use::Background));
-  TEST_ASSERT_TRUE(rules::allowed("/mnt/usb3/AniketosHEN/videos/a.m4v", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb8/AniketosHEN/videos/a.mp4", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb0/AniketosHEN/videosX/a.mp4", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb0/AniketosHEN/videos/a.png", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/videos/../../../etc/passwd.mp4",
+  TEST_ASSERT_TRUE(rules::allowed("/data/lumen/ShellUI/videos/Beach loop.MP4", Use::Background));
+  TEST_ASSERT_TRUE(rules::allowed("/data/lumen/ShellUI/background/sky.jpg", Use::Background));
+  TEST_ASSERT_TRUE(rules::allowed("/mnt/usb3/lumen/videos/a.m4v", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb8/lumen/videos/a.mp4", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb0/lumen/videosX/a.mp4", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/mnt/usb0/lumen/videos/a.png", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/videos/../../../etc/passwd.mp4",
                                    Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/videos/.hidden.mp4", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/videos/", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/videos.mp4", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/videos/a.elf", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/user/data/AniketosHEN/ShellUI/videos/a.mp4", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/avatars/me.gif", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/videos/.hidden.mp4", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/videos/", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/videos.mp4", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/videos/a.elf", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/user/data/lumen/ShellUI/videos/a.mp4", Use::Background));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/avatars/me.gif", Use::Background));
   TEST_ASSERT_TRUE(!rules::allowed("/system/common/lib/libkernel.sprx", Use::Background));
   TEST_ASSERT_TRUE(!rules::allowed("", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed(std::string("/data/AniketosHEN/ShellUI/videos/a\nb.mp4"),
+  TEST_ASSERT_TRUE(!rules::allowed(std::string("/data/lumen/ShellUI/videos/a\nb.mp4"),
                                    Use::Background));
 
-  TEST_ASSERT_TRUE(rules::allowed("/data/AniketosHEN/ShellUI/particles/star.png", Use::Particle));
-  TEST_ASSERT_TRUE(rules::allowed("/data/AniketosHEN/ShellUI/particles/builtin/snow_a.png", Use::Particle));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/particles/builtin/x.mp4", Use::Particle));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/particles/builtin/a/b.png", Use::Particle));
+  TEST_ASSERT_TRUE(rules::allowed("/data/lumen/ShellUI/particles/star.png", Use::Particle));
+  TEST_ASSERT_TRUE(rules::allowed("/data/lumen/ShellUI/particles/builtin/snow_a.png", Use::Particle));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/particles/builtin/x.mp4", Use::Particle));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/particles/builtin/a/b.png", Use::Particle));
 
-  TEST_ASSERT_TRUE(rules::allowed("/data/AniketosHEN/ShellUI/avatars/me.gif", Use::Avatar));
+  TEST_ASSERT_TRUE(rules::allowed("/data/lumen/ShellUI/avatars/me.gif", Use::Avatar));
   TEST_ASSERT_TRUE(rules::allowed("/system_data/priv/cache/profile/0x1EA2F4DA/avatar.png", Use::Avatar));
   TEST_ASSERT_TRUE(!rules::allowed("/system_data/priv/cache/profile/0x1EA2F4DA/online.json", Use::Avatar));
   TEST_ASSERT_TRUE(!rules::allowed("/system_data/priv/cache/profile/0x1EA2F4/avatar.png", Use::Avatar));
   TEST_ASSERT_TRUE(!rules::allowed("/system_data/priv/cache/profile/0x1EA2F4DZ/avatar.png", Use::Avatar));
   TEST_ASSERT_TRUE(!rules::allowed("/system_data/priv/cache/profile/0x../../avatar.png", Use::Avatar));
   TEST_ASSERT_TRUE(!rules::allowed("/system_data/priv/cache/profile/0x1EA2F4DA/avatar.png", Use::Background));
-  TEST_ASSERT_TRUE(!rules::allowed("/data/AniketosHEN/ShellUI/avatars/cache/me_fit.gif", Use::Avatar));
+  TEST_ASSERT_TRUE(!rules::allowed("/data/lumen/ShellUI/avatars/cache/me_fit.gif", Use::Avatar));
   return 0;
 }
 

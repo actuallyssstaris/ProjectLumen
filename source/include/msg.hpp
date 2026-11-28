@@ -27,7 +27,7 @@ enum DaemonCommands : unsigned int {
   BREW_RETURN_VALUE = 0x9000002u,
   BREW_REMOUNT_FOLDER,
   // Original 0x9000004. Keep the slot so released Itemzflow clients retain
-  // the numeric ABI even though AniketosHEN does not bundle the legacy dumper.
+  // the numeric ABI even though Lumen does not bundle the legacy dumper.
   BREW_UNUSED_ACTIVATE_DUMPER,
   BREW_STAT_CMD,
   BREW_CALC_DIR_SIZE,
@@ -101,7 +101,7 @@ enum DaemonCommands : unsigned int {
   // Toolbox > x5Guard > System UI Dumper > Send app dumps: util uploads the
   // saved bundles the team's relay does not have yet, on its own thread.
   BREW_UTIL_SEND_DUMPS = 0x800002Au,
-  // Toolbox > HEN Update Manager > Install Aniketos Hen & Y2JB Launcher:
+  // Toolbox > HEN Update Manager > Install Lumen & Y2JB Launcher:
   // util downloads the setup payload and runs it once.
   BREW_UTIL_LAUNCHER_INSTALL = 0x800002Bu,
   BREW_UTIL_LAUNCHER_STATUS = 0x800002Cu,

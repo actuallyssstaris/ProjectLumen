@@ -1,4 +1,4 @@
-/* AniketosHEN distribution identity.
+﻿/* Lumen distribution identity.
  *
  * AniketosHEN is a derivative distribution of OnionHEN
  * (https://github.com/aydencharles/onionHEN, Copyright (C) OnionHEN /
@@ -15,9 +15,9 @@
 #pragma once
 
 /* Name shown to users, in logs, notifications and artifact names. */
-#define ONION_DIST_NAME "AniketosHEN"
+#define ONION_DIST_NAME "Lumen"
 /* Directory component under /data, /user/data and on USB drives. */
-#define ONION_DIST_DIR_NAME "AniketosHEN"
+#define ONION_DIST_DIR_NAME "lumen"
 
 /* The upstream distribution this tree derives from and migrates from. */
 #define ONION_DIST_LEGACY_NAME "OnionHEN"
@@ -26,11 +26,28 @@
 
 /* Where crash notifications send bug reports. This must be the tracker of
  * whoever publishes the build - never upstream's, whose maintainers did not
- * ship it. Set it with -DANIKETOSHEN_ISSUES_URL=<url> (CMake) or the
- * ANIKETOSHEN_ISSUES_URL environment variable (scripts/build.sh). */
+ * ship it. Set it with -DLUMEN_ISSUES_URL=<url> (CMake) or the
+ * LUMEN_ISSUES_URL environment variable (scripts/build.sh). */
 #ifndef ONION_DIST_ISSUES_URL
 #define ONION_DIST_ISSUES_URL "the " ONION_DIST_NAME " issue tracker"
 #endif
+
+/* Lumen's own repository: the update check and the built-in payload catalog
+ * read from it. Set it with -DLUMEN_REPO=<owner/name> (CMake) or the
+ * LUMEN_REPO environment variable (scripts/build.sh). Left empty, the build
+ * checks for no updates and ships no built-in catalog. */
+#ifndef ONION_DIST_FORGE_HOST
+#define ONION_DIST_FORGE_HOST "git.etawen.dev"
+#endif
+#ifndef ONION_DIST_REPO
+#define ONION_DIST_REPO ""
+#endif
+#define ONION_DIST_RELEASES_API                                                \
+  "https://" ONION_DIST_FORGE_HOST "/api/v1/repos/" ONION_DIST_REPO            \
+  "/releases/latest"
+#define ONION_DIST_CATALOG_URL                                                 \
+  "https://" ONION_DIST_FORGE_HOST "/" ONION_DIST_REPO                         \
+  "/raw/branch/main/payloads.json"
 
 /* Persistent data roots. /data is the elevated view; /user/data is the
  * SceShellUI sandbox view of the same storage. */
@@ -69,6 +86,6 @@
 #define ONION_DIST_JS_UNCONFIRMED_PATH                                         \
   ONION_DIST_USER_DATA_ROOT "/js_inject_unconfirmed"
 
-/* One-time OnionHEN -> AniketosHEN data migration (see <onion/migrate.h>). */
+/* One-time OnionHEN -> Lumen data migration (see <onion/migrate.h>). */
 #define ONION_DIST_MIGRATION_MARKER ".migrated_from_" ONION_DIST_LEGACY_NAME
 #define ONION_DIST_MIGRATION_LOG "migration.log"

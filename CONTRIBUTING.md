@@ -9,7 +9,7 @@ file when you change modules, IPC, runtime paths, or dependencies.
 ## Runtime
 
 ```
-AniketosHEN.elf (unpacker)
+lumen.elf (unpacker)
   → bootstrapper.elf
     → onion_elfldr.elf :9020
       → util.elf → kstuff.elf → shadowmountplus.elf → daemon.elf

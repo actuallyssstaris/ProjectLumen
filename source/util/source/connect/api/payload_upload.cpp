@@ -150,7 +150,7 @@ bool receive(Request &req, Response &res, int fd, std::string *sha256) {
     }
     if (hen.feed(buf.data(), got)) {
       fail(res, 422, "hen_copy",
-           "This file is AniketosHEN itself; it updates through Update instead.");
+           "This file is Lumen itself; it updates through Update instead.");
       return false;
     }
     sha256_update(&sha, buf.data(), got);
@@ -356,7 +356,7 @@ void upload_plugin(Request &req, Response &res) {
     munmap(map, up.size);
   }
   if (!inspection) {
-    fail(res, 415, "not_plugin", ("Not an AniketosHEN plugin: " + inspection.error).c_str());
+    fail(res, 415, "not_plugin", ("Not an Lumen plugin: " + inspection.error).c_str());
     return;
   }
   const onion::plugin::Descriptor &d = inspection.descriptor;

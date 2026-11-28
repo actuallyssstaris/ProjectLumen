@@ -1,4 +1,4 @@
-/* /api/v1/update: the AniketosHEN update check and download, the same
+/* /api/v1/update: the Lumen update check and download, the same
    update::Service calls as the Toolbox's HEN update page. The download only
    stages the new build; it runs after a restart (POST /system/power). */
 #include "api_common.hpp"

@@ -3,9 +3,9 @@
 
 namespace ps5ui { class Group; }
 
-namespace AniketosHEN::Controller {
+namespace Lumen::Controller {
 
 /* Appends the "Controller Information" sub-page to the Controller group. */
 void AppendInformationGroup(ps5ui::Group &g);
 
-} // namespace AniketosHEN::Controller
+} // namespace Lumen::Controller

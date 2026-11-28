@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync / build external dependencies for AniketosHEN.
+# Sync / build external dependencies for Lumen.
 #
 # Embedded payload input: kstuff.elf
 # Also embedded: shadowmountplus.elf (ShadowMountPlus 1.7beta11, GPL-3.0)
@@ -43,17 +43,17 @@ die()  { printf '\033[1;31m[error]\033[0m %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<EOF
-Sync AniketosHEN external dependencies from open-source upstreams.
+Sync Lumen external dependencies from open-source upstreams.
 
 Submodules (under third_party/):
   kstuff-lite      https://github.com/EchoStretch/kstuff-lite
   shadowmountplus  https://github.com/drakmor/ShadowMountPlus   GPL-3.0
 Runtime-only external dependency:
   elfldr @ 9021    https://github.com/ps5-payload-dev/elfldr
-                  Required only for initial bootstrap; AniketosHEN starts
+                  Required only for initial bootstrap; Lumen starts
                   onion_elfldr.elf @ 9020 for runtime launches.
 
-Removed from AniketosHEN (not synced):
+Removed from Lumen (not synced):
   external elfldr.elf (9021 service), ps5debug, ps5-app-dumper, Byepervisor/hen.bin
 
 Options:
@@ -121,7 +121,7 @@ download_verified() {
 stub() {
   local dest="$1" name="$2"
   mkdir -p "$(dirname "${dest}")"
-  printf 'AniketosHEN-STUB:%s\0' "${name}" > "${dest}"
+  printf 'Lumen-STUB:%s\0' "${name}" > "${dest}"
   warn "STUB ${dest} (not for real hardware)"
 }
 
@@ -143,12 +143,12 @@ kstuff_looks_cached() {
   [[ -f "${path}" ]] || return 1
   local sz
   sz="$(wc -c < "${path}" | tr -d ' ')"
-  # Reject empty / AniketosHEN-STUB placeholders from --stub-missing (and the
+  # Reject empty / Lumen-STUB placeholders from --stub-missing (and the
   # OnionHEN-STUB ones an older checkout may have left in the cache).
   if [[ "${sz}" -lt "${KSTUFF_MIN_BYTES}" ]]; then
     return 1
   fi
-  if head -c 32 "${path}" 2>/dev/null | grep -Eq '(AniketosHEN|OnionHEN)-STUB'; then
+  if head -c 32 "${path}" 2>/dev/null | grep -Eq '(Lumen|OnionHEN)-STUB'; then
     return 1
   fi
   # An older or unreviewed blob in the cache is replaced, not reused.
@@ -207,7 +207,7 @@ shadowmount_looks_cached() {
   if [[ "${sz}" -lt "${SHADOWMOUNT_MIN_BYTES}" ]]; then
     return 1
   fi
-  if head -c 32 "${path}" 2>/dev/null | grep -Eq '(AniketosHEN|OnionHEN)-STUB'; then
+  if head -c 32 "${path}" 2>/dev/null | grep -Eq '(Lumen|OnionHEN)-STUB'; then
     return 1
   fi
   [[ "$(file_sha256 "${path}")" == "${SHADOWMOUNT_SHA256}" ]]
@@ -236,7 +236,7 @@ sync_shadowmount() {
 }
 
 main() {
-  log "AniketosHEN dependency sync"
+  log "Lumen dependency sync"
   echo "  third_party = ${TP}"
   echo "  cache       = ${CACHE}"
 

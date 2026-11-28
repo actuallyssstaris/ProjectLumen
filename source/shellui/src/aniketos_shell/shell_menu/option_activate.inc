@@ -138,7 +138,7 @@ void after_look_toggle(OptionId id, bool on) {
     reapply_customization();
     LOG_INFO("[ANIVSH:CUSTOMIZATION] enabled=%d", on ? 1 : 0);
     break;
-  case OptionId::ThemesEnabled: /* Themes: first enable builds the Aniketos theme */
+  case OptionId::ThemesEnabled: /* Themes: first enable builds the Lumen theme */
     ThemeState::SetEnabled(on);
     break;
   case OptionId::ThemesSystemApps: /* Themes: taken when those apps next open */

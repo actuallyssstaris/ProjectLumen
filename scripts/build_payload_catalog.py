@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build AniketosHEN's curated Payload Center catalog and icon sheet.
+"""Build Lumen's curated Payload Center catalog and icon sheet.
 
 Only the Python standard library is used (urllib, json, hashlib, zlib,
 struct, base64). For GitHub projects the latest release is queried and the
@@ -25,7 +25,7 @@ import urllib.request
 import zlib
 from pathlib import Path
 
-USER_AGENT = "AniketosHEN-payload-catalog/1.0"
+USER_AGENT = "Lumen-payload-catalog/1.0"
 GITHUB_API = "https://api.github.com"
 TIMEOUT_SECONDS = 120
 
@@ -319,7 +319,7 @@ def main() -> int:
         )
 
     catalog = {
-        "name": "AniketosHEN Payloads",
+        "name": "Lumen Payloads",
         "icons_url": "icons.json",
         "payloads": entries,
     }

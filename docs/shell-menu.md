@@ -1,7 +1,7 @@
 # Shell Menu
 
 The Shell Menu is an overlay menu inside SceShellUI, opened with **L1 + R3**
-on the home screen — the PS5 counterpart of a PS3 VSH menu. It is AniketosHEN's
+on the home screen — the PS5 counterpart of a PS3 VSH menu. It is Lumen's
 own addition to the OnionHEN tree it is forked from.
 
 ## What it provides
@@ -17,10 +17,10 @@ own addition to the OnionHEN tree it is forked from.
 - Five menu styles (Akari, Anomaly, Apparition, Kabuki, a Kabuki-style card
   with the menu's areas as an icon rail, the console's glass focus and sounds,
   the console's own PUI pop-up menu where the card cannot be drawn; and Modern
-  Aniketos, a tall card with round area tabs, big rows, a "Now" tab with the
+  Lumen, a tall card with round area tabs, big rows, a "Now" tab with the
   running game and payload updates, quick tiles and a glowing outline of its
   own, Akari where it cannot be drawn; Kabuki is saved as theme 6, Modern
-  Aniketos as 7),
+  Lumen as 7),
   colours, gradients, animations, scale and position.
 - Shell appearance: native background colour/animation/image, tile focus
   outline, panel tint, system icon colour, home-screen clock and date.
@@ -80,7 +80,7 @@ Its directories and namespaces are named `aniketos_*`, `AniketosShell` and
   applied only when exactly one site matches.
 - **Defaults.** The menu starts with the Apparition skin and the red global
   theme.
-- **Logging.** SceShellUI now writes `/data/AniketosHEN/AniketosHEN_shellui.log`.
+- **Logging.** SceShellUI now writes `/data/lumen/Lumen_shellui.log`.
 
 ## HEN button menu
 
@@ -101,7 +101,7 @@ page.
 
 ## Start-up notifications
 
-The two notifications every start shows (*AniketosHEN is starting* and the
+The two notifications every start shows (*Lumen is starting* and the
 welcome) are toasts only: they are not kept in the notification list. Error
 and warning notifications are kept, so they can be read later.
 
@@ -116,8 +116,8 @@ and warning notifications are kept, so they can be read later.
 behind the Home screen.
 
 - **Adding videos:** copy `.mp4` / `.m4v` files (H.264 video) to
-  `/data/AniketosHEN/ShellUI/videos` (over FTP, for example), or to
-  `AniketosHEN/videos` on a USB drive, then use *Refresh video list*. The
+  `/data/lumen/ShellUI/videos` (over FTP, for example), or to
+  `Lumen/videos` on a USB drive, then use *Refresh video list*. The
   folder is created on first start.
 - **Settings:** on/off, which video, and whether its sound is played (off by
   default; with sound on, the console ducks its own music as for any video).
@@ -143,7 +143,7 @@ behind the Home screen.
 - **Safety:** playback pauses while Home is hidden. If two starts in a row
   never reach playback (ShellUI went down), the video is left off until it is
   switched on again in the menu. A file named `no_home_video` in
-  `/data/AniketosHEN` disables the feature regardless of settings.
+  `/data/lumen` disables the feature regardless of settings.
 
 ## Home clock
 
@@ -230,8 +230,8 @@ credit line `ZhiThemes by Zhi - modified for AniketosHEN` (never translated),
 then **Themes** (`themes_enabled`, off by default; needs *PS5 customization*),
 **Theme** (Left/Right picks the theme in use), **Theme the game hub, Library,
 Settings, Trophies and Media ★** (`themes_system_apps`, on by default), **Rebuild the
-Aniketos theme from my settings ★** (press twice) and a status line. The ★
-marks AniketosHEN additions that are not in ZhiThemes.
+Lumen theme from my settings ★** (press twice) and a status line. The ★
+marks Lumen additions that are not in ZhiThemes.
 
 - **Settings:** only the two switches are saved in `[shell_menu]`. The
   theme's values are laid over the user's settings in memory and filtered out
@@ -242,7 +242,7 @@ marks AniketosHEN additions that are not in ZhiThemes.
   panels*, *System icon colour*, the avatar rows of *Profile* and the custom
   font rows show one line "Set by the theme ..." instead of their controls.
   Tabs, the presence dot, the global theme and the logo colour stay.
-- **Safety:** `/data/AniketosHEN/no_themes` keeps Themes off for the session;
+- **Safety:** `/data/lumen/no_themes` keeps Themes off for the session;
   the theme's page scripts have their own crash marker (`aniketos-theme.js`)
   and restart counter, so a crash leaves the theme out and keeps the rest.
 - **Folder entries** (Themes r2): while a theme with folders and `folderMenu`
@@ -252,7 +252,7 @@ marks AniketosHEN additions that are not in ZhiThemes.
   folder tile **★ Rename folder** and **★ Delete folder** (asks first; the
   games go back to the row). They are native
   rows of the Options menu with the HEN popup, no native sub-menu. Each edit
-  re-reads `/data/AniketosHEN/themes/layout.json`, writes it atomically and
+  re-reads `/data/lumen/themes/layout.json`, writes it atomically and
   reloads Home once. Folder tiles carry fake title ids `AKFLD####` that never
   match a real game, so launch and the other Options entries leave them alone.
 - Everything else (files, format, editor, differences from ZhiThemes) is in
@@ -274,7 +274,7 @@ tab* or *Hide tab*, *Move left*, *Move right* and *Delete tab*. Rename and icon
 open a system prompt for one system glyph; an empty field restores `U+EFCE`
 (controller) and `U+F871` (TV). Create and Rename use the system keyboard;
 Delete asks for confirmation and returns the menu to the list of tabs.
-Custom tabs default to `U+EFAA` (the Aniketos star). The four-tab limit is
+Custom tabs default to `U+EFAA` (the Lumen star). The four-tab limit is
 enforced with a notification. Hide, show, delete and reorder keep the no-lost
 apps invariant: a title moved to a tab returns to its stock row when no visible
 custom tab holds it.
@@ -287,7 +287,7 @@ the title in it, copied or moved as chosen.
 - **Settings:** `home_tab_games_name` and `home_tab_media_name` (empty: the
   system's name), `home_tab_games_icon`, `home_tab_media_icon` and
   `home_tab_icons` in `[shell_menu]`. The custom tabs, their icons and their
-  titles are kept in `/data/AniketosHEN/home_tabs.json`; see
+  titles are kept in `/data/lumen/home_tabs.json`; see
   [home-tabs.md](home-tabs.md).
 - **How it works:** Home's script (`rn_scripts/home_inject_js.inc`) adds one
   React space for each visible custom tab after Games and Media, with a content
@@ -302,7 +302,7 @@ the title in it, copied or moved as chosen.
   reloads Home. A change of a tab's titles only bumps a revision that the
   script reads through Home's registry module (`aniketos.home_tabs`) every two
   seconds and turns into a refetch of the rows.
-- **Safety:** with `no_home_js` in `/data/AniketosHEN` Home stays as the system
+- **Safety:** with `no_home_js` in `/data/lumen` Home stays as the system
   has it, without custom tabs. A corrupt `home_tabs.json` behaves as empty and
   is logged, never fatal. A leftover `home_bookmark.json` is deleted at
   startup and is not migrated.
@@ -310,7 +310,7 @@ the title in it, copied or moved as chosen.
 ## Hidden apps
 
 A game's or app's Options menu has *Hide App*, with the same star as the
-other AniketosHEN entries, after *Copy / Move* and before Sony's *Delete*. It
+other Lumen entries, after *Copy / Move* and before Sony's *Delete*. It
 takes the tile out of Home's Games and Media rows and every custom tab
 without uninstalling anything and without writing to the system's
 app database: the query hook of `home_rows.cpp` adds
@@ -326,7 +326,7 @@ launchable from Search and the library, which is the safety net.
 - *No hidden apps*: the list is empty.
 
 - **Settings:** `home_hide_apps` in `[shell_menu]`; the list is
-  `/data/AniketosHEN/hidden_apps.json` (`{"version":1,"hidden":[...]}`).
+  `/data/lumen/hidden_apps.json` (`{"version":1,"hidden":[...]}`).
 - **How it works:** `game_options_menu.cpp` adds the entry at the first of
   `MENU_ID_APPLICATION_DELETE` and `MENU_ID_CHECK_PATCH` it meets, one block
   per menu (a 500 ms gap between bursts of entries tells a new menu apart); the
@@ -334,20 +334,20 @@ launchable from Search and the library, which is the safety net.
   Title ID, writes the file atomically, reloads Home, and shows a toast. The
   name shown in the list is read from `/user/app/<TID>/sce_sys/param.json`
   and cached, so rebuilding the page every frame does not read the disk.
-- **Safety:** delete `/data/AniketosHEN/hidden_apps.json` over FTP, or turn
+- **Safety:** delete `/data/lumen/hidden_apps.json` over FTP, or turn
   `home_hide_apps` off, to bring every app back.
 
 ## More on the Information screen
 
 A game's or app's *Options → Information* lists, under the system's rows,
-rows of AniketosHEN's own, each label starting with a star: Title ID,
+rows of Lumen's own, each label starting with a star: Title ID,
 Content ID, region (from the Content ID), platform, master version (PS4),
 required system software, SDK version (PS5), installation path, the folder a
 dumped game is mounted from (its `mount.lnk`), metadata path, install time
 and last use. A row whose value the system does not have is left out. Times
 are the console's local time.
 
-- **Settings:** it follows *AniketosHEN game options* (`onionhen_game_opts`),
+- **Settings:** it follows *Lumen game options* (`onionhen_game_opts`),
   like the entries in the Options menu.
 - **How it works:** the screen is its own React Native app
   (`rnps-content-information`, NPXS40017), started anew for every title with
@@ -359,7 +359,7 @@ are the console's local time.
   uses (`AppInfoOperation.getAppInfo`, keys of `appinfo.db`), and appends
   its rows to the list the screen draws (`infoList`), made from the
   screen's own first row. Nothing is written.
-- **Safety:** `no_home_js` in `/data/AniketosHEN` leaves the screen as the
+- **Safety:** `no_home_js` in `/data/lumen` leaves the screen as the
   system has it.
 
 ## Glyph key and emoji on the system keyboard
@@ -396,7 +396,7 @@ for a few fields such as messages. Password fields are left without it.
   language has just filled (`MainKeyAreaModel.UpdateKeycodeInfo`): each key
   becomes a copy of the letter there with the glyph as its label and text and
   no key code. The glyph list is `osk_glyph_table.inc`.
-- **Safety:** a file `no_osk_glyphs` in `/data/AniketosHEN` leaves the keyboard
+- **Safety:** a file `no_osk_glyphs` in `/data/lumen` leaves the keyboard
   as the system has it, emoji included. If ShellUI stops within seconds of the key being laid
   out for the first time in a run, the key is left out for the next run.
 - **Confirming:** the system's IME engine keeps the glyphs only while the
@@ -442,7 +442,7 @@ What changed:
 
 ## Credits
 
-Menu and shell-appearance code: AniketosHEN, GPL-3.0-or-later. Visual and
+Menu and shell-appearance code: Lumen, GPL-3.0-or-later. Visual and
 interaction references:
 [Akari](https://github.com/kernaltrap8/Akari) (kernaltrap8; original author
 jordywastaken) and [Apparition](https://github.com/CF4x99/Apparition)
@@ -450,7 +450,7 @@ jordywastaken) and [Apparition](https://github.com/CF4x99/Apparition)
 none of the referenced projects' code or functionality is included.
 
 <!-- Themes: credit for the ZhiThemes port (ws-docs). -->
-Themes (*Home Screen → Themes*): ZhiThemes by Zhi - modified for AniketosHEN,
+Themes (*Home Screen → Themes*): ZhiThemes by Zhi - modified for Lumen,
 a port of [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) by Zhi
 (GPL-3.0-or-later with a section 7(b) attribution term); see
 [themes.md](themes.md).

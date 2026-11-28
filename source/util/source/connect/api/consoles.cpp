@@ -102,7 +102,7 @@ std::string console_id() {
     source = serial;
   else if (char mac[32] = {}; onion_net_get_mac_address(mac, sizeof(mac)))
     source = mac;
-  const std::string salted = "AniketosHEN console id:" + source;
+  const std::string salted = "Lumen console id:" + source;
   SHA256_CTX ctx;
   uint8_t digest[SHA256_BLOCK_SIZE];
   sha256_init(&ctx);

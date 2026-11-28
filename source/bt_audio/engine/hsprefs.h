@@ -1,8 +1,8 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* Per-headset settings (codec, latency target, equalizer), one small text
- * file per Bluetooth address under /data/AniketosHEN/bt_audio/prefs/.
+ * file per Bluetooth address under /data/lumen/bt_audio/prefs/.
  * Parsing and formatting are pure so the host tests cover them. */
 #ifndef BT_AUDIO_HSPREFS_H
 #define BT_AUDIO_HSPREFS_H

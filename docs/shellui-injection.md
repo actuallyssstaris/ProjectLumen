@@ -64,9 +64,9 @@ The module claims its ShellUI before anything else by creating
 (`onion_ready_claim`): of two copies starting together only one can create it.
 The daemon removes that file when SceSysCore reports a new ShellUI image for
 the pid (`NOTE_EXEC`). As a second line the module also sets
-`ANIKETOSHEN_SHELLUI_MODULE=1` in ShellUI's own environment (looked up in
+`LUMEN_SHELLUI_MODULE=1` in ShellUI's own environment (looked up in
 `libSceLibcInternal.sprx`), which also stops a copy from an older build. A copy
-that loses either check logs `another AniketosHEN ShellUI module already runs
+that loses either check logs `another Lumen ShellUI module already runs
 in this ShellUI (pid N; <reason>): this copy does nothing` and returns before
 any hook; the winner logs `claimed ShellUI pid N for this module copy`. A
 failure before the module changes ShellUI clears the marks and the claim file
@@ -150,14 +150,14 @@ failed write is logged with its errno (28: `/system_tmp` is full). A new ShellUI
 the old module, so nothing stale is ever restored.
 
 When a start crashes ShellUI and the daemon's own retries run out, the daemon
-stays up with no Toolbox in the new ShellUI. Sending `AniketosHEN.elf` again
+stays up with no Toolbox in the new ShellUI. Sending `lumen.elf` again
 then recovers instead of refusing (`unload_stale_stack` in
 `source/bootstrapper/source/main.cpp`): if the daemon runs, ShellUI is found,
 the `toolbox` marker does not hold the current ShellUI pid, no module copy has
 claimed that pid (`toolbox_claim_<pid>`: a full `/system_tmp` can leave a
 running copy without its ready marker) and no game or app is open (a copy still starting there first gets 45 s to come up), the
 bootstrapper sends the old stack the shutdown command on :9048 (the same frame
-as `scripts/shutdown_aniketoshen.py`). That stops util and the daemon and
+as `scripts/shutdown_lumen.py`). That stops util and the daemon and
 restarts ShellUI, leaving kstuff. It waits up to 15 s for the daemon to exit
 (never killing it itself), then 65 s so the new injection lands about 75 s
 after the ShellUI restart, clears the restarted ShellUI pid's one-copy claim

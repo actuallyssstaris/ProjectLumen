@@ -1,5 +1,5 @@
 // Console hero: the user's Home look (video, picture, particles from the Shell Menu) behind the drawn PS5,
-// the signed-in account on the console's core, then AniketosHEN's version and the model line.
+// the signed-in account on the console's core, then Lumen's version and the model line.
 // Built once and moved between redraws of the page, so the video keeps playing and nothing flashes.
 // Account and console name are identity: shown only when the console said yes (GET /console/account 403s otherwise).
 import { h, icon, clear } from '../../ui/dom.js';
@@ -20,7 +20,7 @@ import { t } from '../../i18n.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PENCIL = 'M160-120q-17 0-28.5-11.5T120-160v-97q0-16 6-30.5t17-25.5l505-504q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L313-143q-11 11-25.5 17t-30.5 6h-97Zm544-528 56-56-56-56-56 56 56 56Z';
-const AVATAR = { exts: ['gif', 'webp', 'png', 'jpg', 'jpeg'], max: 8 * 1024 * 1024, folder: '/data/AniketosHEN/ShellUI/avatars' }; // util/include/connect/media_rules.hpp
+const AVATAR = { exts: ['gif', 'webp', 'png', 'jpg', 'jpeg'], max: 8 * 1024 * 1024, folder: '/data/lumen/ShellUI/avatars' }; // util/include/connect/media_rules.hpp
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = { el: null, parts: null, look: null, mediaKey: '', account: undefined, relock: 0, checking: false, checkTimer: 0, shown: false, kind: '' };
@@ -331,7 +331,7 @@ export function hero(c, acts) {
   if (c) {
     setArt(ps5Kind(c.model));
     verT.className = '';
-    verT.textContent = 'AniketosHEN ' + (c.hen_version || '');
+    verT.textContent = 'Lumen ' + (c.hen_version || '');
     meta.textContent = [c.model, c.firmware && t('hero.firmware', { fw: c.firmware }).replace(' ', '\u00a0'), c.ip || location.hostname].filter(Boolean).join(' · ');
     paintParts(c.services);
   }

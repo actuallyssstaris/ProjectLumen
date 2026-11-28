@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // The avatar maker's GIF encoder (Zhi's avatarPalette, avatarIndexer, avatarLzw, avatarGif): one 255-colour palette by
 // popularity of 5-bit boxes, LZW, frames after the first keep only the changed box (the rest transparent, disposal "leave").
 // Input = RGBA pixel arrays (ImageData.data), so it runs without a DOM (the Node tests use it as it is).

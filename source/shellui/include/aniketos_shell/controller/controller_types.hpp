@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <string>
 
-namespace AniketosHEN::Controller {
+namespace Lumen::Controller {
 
 /* Whether a field was read from a getter that returned success and whose value
  * was confirmed against the console, or no interface reachable from here
@@ -66,4 +66,4 @@ struct ControllerInfo {
   uint8_t connection_type_raw = 0;
 };
 
-} // namespace AniketosHEN::Controller
+} // namespace Lumen::Controller

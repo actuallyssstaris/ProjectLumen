@@ -57,7 +57,7 @@ void wait_toolbox_ready() {
 /* The stack of an earlier start still runs, but its Toolbox is not in the
    ShellUI that runs now: that start crashed the system interface, which came
    back without our module, and the old daemon gave up on it. Its own
-   shutdown (:9048, as scripts/shutdown_aniketoshen.py) stops util and the
+   shutdown (:9048, as scripts/shutdown_lumen.py) stops util and the
    daemon and restarts ShellUI, so no copy of the module is left; kstuff
    stays. False, and this start refuses as before, when the Toolbox is up, a
    game is open, :9048 does not answer or the old daemon does not exit. */

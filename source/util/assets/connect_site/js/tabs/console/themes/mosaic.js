@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Folder mosaics made in the browser (themes contract r2 D25; Zhi's foldMosaic, foldArc, foldGlyph, foldDrawText,
 // foldDarker): a 512x512 PNG, a 2x2 grid of the first three games and the folder symbol (or "+N"), on the folder's colour.
 // Uploaded to the covers library as covers/folders/mosaic_<hash>.png; the Home shows the first game's icon until then.

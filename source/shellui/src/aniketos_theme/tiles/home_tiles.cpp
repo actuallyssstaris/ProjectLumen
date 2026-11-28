@@ -2,7 +2,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN.
+   ZhiThemes by Zhi - modified for Lumen.
    Ported (Themes r2): the frame shape (SyncRenderParam/SyncTransform hooks),
    the shimmer colour table and the shimmer speed hooks, all found by name
    here instead of FW 9.60 field offsets. */

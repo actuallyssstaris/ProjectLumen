@@ -1,5 +1,5 @@
 // Plugins = only ELF/PRX/SPRX things: ELF plugins (crit daemon), game plugins (SPRX manager list) and the
-// per-game plugin folders. Upload: AniketosHEN .elf -> POST /plugins, a game's .prx/.sprx/.elf -> POST /sprx
+// per-game plugin folders. Upload: Lumen .elf -> POST /plugins, a game's .prx/.sprx/.elf -> POST /sprx
 // (X-Title-Id = a title id from GET /apps or "all");
 // both answer the item, the lists follow via SSE changed{plugins|sprx} (docs/remote-api.md, S2).
 import { h, icon, clear, row, switchEl, setSwitch, skeletonRows, errorState, empty, debounce } from '../../ui/dom.js';
@@ -78,10 +78,10 @@ async function sprxMenu(s) {
 }
 
 // --- upload card ---------------------------------------------------------------
-// "Add a plugin": the game sheet first (title from GET /apps, or all games, or an AniketosHEN ELF plugin), then
+// "Add a plugin": the game sheet first (title from GET /apps, or all games, or an Lumen ELF plugin), then
 // the file. The server makes the title's folder; we only send the title id as X-Title-Id, never a path.
 
-const HEN = '#hen'; // pseudo target: an AniketosHEN ELF plugin (POST /plugins), not tied to a game
+const HEN = '#hen'; // pseudo target: an Lumen ELF plugin (POST /plugins), not tied to a game
 const MB16 = 16 * 1024 * 1024;
 let apps = null, target = null; // GET /apps items (once per page load); chosen target for the file input
 
@@ -200,7 +200,7 @@ function paint() {
     sectionLabel(t('plugins.elf') + ' · ' + pl.length),
     pl.length ? h('div', { class: 'list' }, pl.map((p) => row({ ic: 'plug', t: p.name || p.id, s: status(p), tap: () => pluginMenu(p),
       end: switchEl(p.running, (next, sw) => runSwitch(p, next, sw), t('payloads.run.aria', { name: p.name })) })))
-      : h('div', { class: 'list' }, empty('plug', t('plugins.elf.empty'), t('plugins.elf.empty.text', { folder: '/data/AniketosHEN/plugins' }))),
+      : h('div', { class: 'list' }, empty('plug', t('plugins.elf.empty'), t('plugins.elf.empty.text', { folder: '/data/lumen/plugins' }))),
     sectionLabel(t('plugins.game') + ' · ' + sp.length),
     sp.length ? h('div', { class: 'list' }, sp.map((s) => row({ ic: 'pad', t: base(s.path), tap: () => sprxMenu(s),
       s: (s.titles && s.titles.length ? s.titles.join(', ') : t('plugins.all_games')) + (s.loaded ? ' · ' + t('plugins.loaded') : '') + (s.source ? ' · ' + s.source : ''),

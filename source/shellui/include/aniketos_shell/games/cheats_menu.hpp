@@ -16,7 +16,7 @@ namespace AniketosShell::CheatsMenu {
 bool Tick(bool toggle_requested, uint32_t buttons_down,
           uint32_t buttons_repeated);
 
-/* The Control Center's AniketosHEN menu asked for the cheats: the running
+/* The Control Center's Lumen menu asked for the cheats: the running
  * game's cheats open as PUI's own card (switches) on `scene`. */
 void OpenFromControlCenter(MonoObject *scene);
 

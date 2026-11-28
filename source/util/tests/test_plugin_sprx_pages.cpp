@@ -102,9 +102,9 @@ static int test_sprx_game_page(void) {
   config.load_on_startup = false;
   config.disabled = {"all/fps.elf"};
   std::vector<pl::Plugin> plugins = {
-      {"menu.sprx", "/data/AniketosHEN/pluginloader/CUSA00001/menu.sprx",
+      {"menu.sprx", "/data/lumen/pluginloader/CUSA00001/menu.sprx",
        pl::Kind::Sprx, true},
-      {"all/fps.elf", "/data/AniketosHEN/pluginloader/all/fps.elf",
+      {"all/fps.elf", "/data/lumen/pluginloader/all/fps.elf",
        pl::Kind::Elf, false},
   };
   const pl::Status status = {{"menu.sprx", "loaded"},
@@ -145,7 +145,7 @@ static int test_sprx_game_page(void) {
   ps5ui::Page empty("id_sprx_config", "Empty");
   fill_sprx_game(empty, "PPSA01234", {}, {}, {}, {});
   TEST_ASSERT_TRUE(empty.build().find(
-                       "/data/AniketosHEN/pluginloader/PPSA01234") !=
+                       "/data/lumen/pluginloader/PPSA01234") !=
                    std::string::npos);
   return 0;
 }

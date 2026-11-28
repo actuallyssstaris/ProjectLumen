@@ -1,4 +1,4 @@
-/* The Ed25519 key AniketosHEN updates are signed with (docs/update.md). */
+/* The Ed25519 key Lumen updates are signed with (docs/update.md). */
 #pragma once
 
 #include <stdbool.h>
@@ -7,12 +7,12 @@
 /* Public half of the release key (HEN_SIGNING_KEY), as the 64 hex characters
  * tools/gen_update_key.py prints. All zeros is the unset placeholder: it
  * rejects every update, and a Release build stops on it unless
- * ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES is set. cmake/AniketosOptions.cmake
+ * LUMEN_ALLOW_UNSIGNED_UPDATES is set. cmake/AniketosOptions.cmake
  * reads this line. */
 #define ONION_UPDATE_PRODUCTION_PUBKEY_HEX                                     \
-  "eccc400046ad40d56c666860a0dd07d0f9692cd190ef1f4cde200e2653f27f9f"
+  "0000000000000000000000000000000000000000000000000000000000000000"
 
-/* Test builds pass their own key with -DANIKETOSHEN_UPDATE_PUBKEY=<hex>. */
+/* Test builds pass their own key with -DLUMEN_UPDATE_PUBKEY=<hex>. */
 #ifndef ONION_UPDATE_PUBKEY_HEX
 #define ONION_UPDATE_PUBKEY_HEX ONION_UPDATE_PRODUCTION_PUBKEY_HEX
 #endif

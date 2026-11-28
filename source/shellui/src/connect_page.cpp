@@ -163,7 +163,7 @@ bool s_devices_refreshed = false;
 /* The QR picture for `url` under kQrDir, written once per address and ink;
    older ones are deleted first (the system caches pictures by path, hence a
    new name). The ink shades the modules diagonally into a darker tone of
-   itself and tints the Aniketos logo in the middle. */
+   itself and tints the Lumen logo in the middle. */
 std::string ensure_qr_file(const std::string &address, int port, uint32_t ink,
                            int *side) {
   char suffix[16];

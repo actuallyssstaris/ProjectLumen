@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-/* 1024..65535 and none of the ports AniketosHEN itself listens on. */
+/* 1024..65535 and none of the ports Lumen itself listens on. */
 bool connect_port_allowed(long port);
 /* "http://<address>:<port>/" */
 std::string connect_url(const std::string &address, int port);

@@ -2,7 +2,7 @@
    SteamGridDB grids routes (themes contract r2, section 5), kept apart from
    the server so the host tests can check them (test_themes_layout.cpp).
    The SteamGridDB sizes per picture format follow ZhiThemes' editor (CT_FMT,
-   theme/editor.html) - ZhiThemes by Zhi - modified for AniketosHEN. */
+   theme/editor.html) - ZhiThemes by Zhi - modified for Lumen. */
 #pragma once
 
 #include "aniketos_themes/layout.hpp"

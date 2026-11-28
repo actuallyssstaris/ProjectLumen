@@ -3,12 +3,12 @@
  * Two cards, drawn from our own UI3 widgets in the language of Connect from
  * PC & Phone: the HEN update card (installed/latest version, status, last
  * check, live download progress, release summary) and, under it, the
- * Aniketos HEN & Y2JB Launcher card (eligibility, installed version, last
+ * Lumen & Y2JB Launcher card (eligibility, installed version, last
  * check and install progress). The native rows under each card start the
  * jobs: Download / Latest release / Update options under the first, Install
  * (or Run again) under the second.
  *
- * The tiles use pictures, not UI3 glyphs: the classic round Aniketos icon for
+ * The tiles use pictures, not UI3 glyphs: the classic round Lumen icon for
  * HEN and the Y2JB launcher emblem for the launcher, so they look the same on
  * every firmware. A small dot on each plate follows the card's state.
  *

@@ -110,8 +110,8 @@ bool NoteRowEvent(std::string_view event, std::string_view detail, long long now
 
 /* Where the theme's files are, as ShellUI sees them. */
 struct Roots {
-  std::string themes; /* ".../AniketosHEN/themes" */
-  std::string data;   /* ".../AniketosHEN" */
+  std::string themes; /* ".../lumen/themes" */
+  std::string data;   /* ".../lumen" */
   std::string name;   /* the theme */
 };
 /* The theme's kNative fields onto `settings` (owned fields only) and
@@ -124,14 +124,14 @@ void ApplyTheme(const AkThemes::Theme &theme, const Roots &roots,
 /* What BuildTheme cannot read from the settings alone. Paths are ShellUI's
    view; "" means none. */
 struct BuildHints {
-  std::string user_root; /* "/user/data/AniketosHEN" */
-  std::string data_root; /* "/data/AniketosHEN" */
+  std::string user_root; /* "/user/data/lumen" */
+  std::string data_root; /* "/data/lumen" */
   bool twelve_hour = false;  /* the system's hour format, resolved */
   int date_order = 1;        /* the system's date order, resolved */
   int date_separator = 4;    /* the system's separator, resolved */
   std::string video, image, avatar, font; /* the files shown now */
 };
-/* The Aniketos theme from the user's settings: every native field set so the
+/* The Lumen theme from the user's settings: every native field set so the
    theme looks as the settings do. */
 void BuildTheme(const onion::Settings &user, const BuildHints &hints,
                 AkThemes::Theme *out, std::vector<std::string> *notes);

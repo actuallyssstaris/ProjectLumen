@@ -1,15 +1,15 @@
 # Themes
 
-**ZhiThemes by Zhi - modified for AniketosHEN.**
+**ZhiThemes by Zhi - modified for Lumen.**
 Themes for the PS5 Home screen and the system apps come from
 [ZhiThemes](https://github.com/itsRealZhi/ZhiThemes) by **Zhi** (GPL-3.0-or-later).
-AniketosHEN does not run ZhiThemes itself: Zhi's theme features were ported
-into AniketosHEN's own code (its page scripts, its native Home features, its
+Lumen does not run ZhiThemes itself: Zhi's theme features were ported
+into Lumen's own code (its page scripts, its native Home features, its
 Shell Menu and Connect from PC & Phone) and changed to fit them. All credit for
 the theme engine, the theme format, the editor and the ideas behind them goes
-to Zhi; what AniketosHEN changed is listed in [NOTICE.md](../NOTICE.md), under
+to Zhi; what Lumen changed is listed in [NOTICE.md](../NOTICE.md), under
 *Changes made to ZhiThemes*.
-Parts that are AniketosHEN's own and not in ZhiThemes are marked with **★**
+Parts that are Lumen's own and not in ZhiThemes are marked with **★**
 (see [The ★ mark](#the--mark)).
 
 ZhiThemes' licence adds a GPL section 7(b) term: "ZhiThemes by Zhi" must stay
@@ -17,7 +17,7 @@ in the start notification, the editor, the logs and the documentation of any
 copy or modified version, and a modified version must say so. Its notice is
 kept word for word in
 [docs/licenses/ZhiThemes-NOTICE.txt](licenses/ZhiThemes-NOTICE.txt).
-AniketosHEN shows the full line `ZhiThemes by Zhi - modified for AniketosHEN`
+Lumen shows the full line `ZhiThemes by Zhi - modified for Lumen`
 in all of those places and never presents itself as ZhiThemes.
 
 The two projects credit each other: ZhiThemes in turn follows AniketosHEN's
@@ -31,15 +31,15 @@ styles) and extra Home tabs, as its own `CREDITS.md` says.
 | Row | What it does |
 |---|---|
 | `ZhiThemes by Zhi - modified for AniketosHEN` | The credit line (never translated). |
-| **Themes** | The master switch, **off by default**. Needs *PS5 customization* on (Shell Menu > AniketosHEN). |
+| **Themes** | The master switch, **off by default**. Needs *PS5 customization* on (Shell Menu > Lumen). |
 | **Theme** | Left/Right picks the theme in use from the themes on the console. |
 | **Theme the game hub, Library, Settings, Trophies and Media ★** | On by default. Off: only Home is themed; the game hub, Game Library, Settings, Trophies and Media keep the stock look. |
-| **Rebuild the Aniketos theme from my settings ★** | Writes the *Aniketos* theme again from your current Shell Menu settings (press twice; the previous file is kept as a backup). |
+| **Rebuild the Lumen theme from my settings ★** | Writes the *Lumen* theme again from your current Shell Menu settings (press twice; the previous file is kept as a backup). |
 | Status | Off, rescue file found, ZhiThemes running on its own, importing, a theme that could not be read, or where to edit themes. |
 
-The first time Themes is turned on, AniketosHEN:
+The first time Themes is turned on, Lumen:
 
-1. builds a theme called **Aniketos** from your current Shell Menu look
+1. builds a theme called **Lumen** from your current Shell Menu look
    (background, particles, avatar, font, panels, focus colour, clock) and uses
    it, so Home looks exactly as before;
 2. copies (never moves) every theme of a ZhiThemes installation from
@@ -50,8 +50,8 @@ The first time Themes is turned on, AniketosHEN:
    `/data/ZhiThemes` itself is only read, never changed.
 
 When a theme starts, a notification shows `Themes: <name>` with the credit
-line under it, and the AniketosHEN ShellUI log gets the line
-`[THEMES] ZhiThemes by Zhi - modified for AniketosHEN (...)`.
+line under it, and the Lumen ShellUI log gets the line
+`[THEMES] ZhiThemes by Zhi - modified for Lumen (...)`.
 
 **Turning Themes off** gives back exactly the look you had before: a theme
 never writes its values into `config.ini`. While a theme is in use, the Shell
@@ -63,9 +63,9 @@ their controls. Your own values are still there and come back when Themes is
 turned off. Your custom tabs, the presence dot, the global theme and the logo
 colour stay yours and are never part of a theme. Folders, the game order and
 your own tile pictures are shown only while a theme is in use; with Themes off
-Home is exactly the stock Home with your AniketosHEN settings.
+Home is exactly the stock Home with your Lumen settings.
 
-**Rescue.** An empty file `/data/AniketosHEN/no_themes` (put it there over
+**Rescue.** An empty file `/data/lumen/no_themes` (put it there over
 FTP or with Files in Connect) keeps Themes off without changing the switch and
 without deleting anything. Remove it to have Themes back. The theme's page
 scripts also have their own crash guard: if Home or another app restarts twice
@@ -75,9 +75,9 @@ part a theme adds (folders, the top-bar buttons, tile pictures) is switched
 off on its own after it fails a few times, and the rest of the theme stays.
 
 If the stand-alone ZhiThemes payload is already running inside the console
-interface, AniketosHEN's Themes stay off for that session (two theme engines in
+interface, Lumen's Themes stay off for that session (two theme engines in
 one interface crash it) and the status row and a notification say so.
-AniketosHEN never stops ZhiThemes.
+Lumen never stops ZhiThemes.
 
 ## What a theme changes on Home
 
@@ -128,7 +128,7 @@ game's **Options** menu while a theme with `folderMenu` is in use:
 | A folder | **★ Rename folder** | A new name from the system keyboard. |
 | A folder | **★ Delete folder** | Asks first; its games go back to the row. Nothing is uninstalled. |
 
-The ★ in front of these Options entries is AniketosHEN's usual mark for its
+The ★ in front of these Options entries is Lumen's usual mark for its
 own entries in that menu (see [The ★ mark](#the--mark)); folders themselves
 are a ZhiThemes feature.
 
@@ -136,7 +136,7 @@ are a ZhiThemes feature.
 
 Pinned games come first in the Games (or Media) row, in the order you set in
 Connect; the other games follow as Home orders them. Folders are then placed at
-their own position. AniketosHEN's own tiles (web tiles, the presence dot, GIF
+their own position. Lumen's own tiles (web tiles, the presence dot, GIF
 game icons) are never moved into folders or reordered away.
 
 ### Your own tile pictures and backgrounds
@@ -150,7 +150,7 @@ the square tiles and the backgrounds this round.
 
 ### The focus frame
 
-The frame around the selected tile is drawn by AniketosHEN's own focus frame,
+The frame around the selected tile is drawn by Lumen's own focus frame,
 found by name on every firmware. A theme sets its line and glow colours (or
 hides them), the shimmer speed and rainbow, and now also its shape:
 **thickness** (`focusThickness`, growing outwards), **gap** to the tile
@@ -160,7 +160,7 @@ shimmer). Each shape value that the firmware does not offer does nothing, and
 the ShellUI log says once which one. When Themes are turned off or the theme
 no longer changes the frame, the stock frame comes back.
 
-### Drawn by AniketosHEN's native features
+### Drawn by Lumen's native features
 
 The same features the Shell Menu uses, found at run time on every firmware:
 wallpaper picture or video with its sound and volume, dim, vignette and edges,
@@ -175,14 +175,14 @@ screens.
 With *Theme the game hub, Library, Settings, Trophies and Media ★* on: the game
 hub's title and buttons and which hub and Media sections are hidden; the
 Settings and Trophies looks (rows, colours, corners, switches); the tiles'
-Options menu place, dimming and hidden items (AniketosHEN's own ★ entries and
+Options menu place, dimming and hidden items (Lumen's own ★ entries and
 the cheats entries are never hidden). Text shadow and font style apply
 everywhere.
 
 ### Kept for ZhiThemes, not used yet
 
 Every ZhiThemes field is read, checked and written back unchanged, so a theme
-loses nothing when it goes through AniketosHEN. These are not applied yet:
+loses nothing when it goes through Lumen. These are not applied yet:
 
 - extra elements that ZhiThemes adds to Home: user name, footer, boxes and
   decorations, top bar background, play info, game logo, the fake title,
@@ -194,10 +194,10 @@ loses nothing when it goes through AniketosHEN. These are not applied yet:
   shown yet), folders in the Game Library;
 - Options-menu colours and corners, button and download colours, and the
   `TOKENS` block (ZhiThemes' stock values for these were taken on one
-  firmware; AniketosHEN finds everything at run time and has not done this
+  firmware; Lumen finds everything at run time and has not done this
   part yet);
 - the side panel of Settings, a separate background per system app, the clock
-  language (AniketosHEN's clock speaks the console's language), hiding by
+  language (Lumen's clock speaks the console's language), hiding by
   title, the in-Home ZhiThemes menu, the USB inbox and the sounds page.
 
 ## Editing themes: Connect from PC & Phone
@@ -207,12 +207,12 @@ on the console's web page) is the theme editor, a port of ZhiThemes' editor in
 Connect's own look, for phones and computers, light and dark. A short notice is
 shown when you enter the section (it can be hidden on that device), and every
 Themes page carries the credit line with a link to ZhiThemes and the legend
-"★ AniketosHEN addition, not in ZhiThemes".
+"★ Lumen addition, not in ZhiThemes".
 
 The **list** has the on/off switch, the status, every theme with its size and
 files, and *Apply*, *Edit*, *Duplicate*, *Rename*, *Export file*,
 *Export pack*, *Delete*; *New*, *Import* (a `.ztheme` file or a pack),
-*Import from ZhiThemes ★*, *Rebuild Aniketos theme from my settings ★*,
+*Import from ZhiThemes ★*, *Rebuild Lumen theme from my settings ★*,
 *Layout*, *Pictures* and *Log*.
 
 ### The editor pages
@@ -229,7 +229,7 @@ files, and *Apply*, *Edit*, *Duplicate*, *Rename*, *Export file*,
 | **Text & fonts** | System font with its bold and italic files, text style, shadows. |
 | **Settings & Trophies** | System screens, system panels, the Options menu. |
 | **Extras** | Experimental fields and the card *Kept for ZhiThemes, not used yet*. |
-| **AniketosHEN ★** | The `aniketos_*` fields. |
+| **Lumen ★** | The `aniketos_*` fields. |
 | **Tools** | The theme log, the theme file as text, About (credit line, ZhiThemes link, licence note, the ★ legend). |
 
 Every field has a short hint, a control of its type (switch, slider with
@@ -297,7 +297,7 @@ The Files and Pictures pages can search [SteamGridDB](https://www.steamgriddb.co
 for game grids, heroes and logos and [motionbgs.com](https://motionbgs.com/)
 for live wallpapers, as ZhiThemes' editor does. Both are third-party sites:
 
-- nothing from them is shipped with AniketosHEN; the console contacts them
+- nothing from them is shipped with Lumen; the console contacts them
   only when you search or download, over HTTPS, and only those two sites;
 - SteamGridDB needs your own API key (from your SteamGridDB account
   settings); it is kept on the console in the themes folder, is sent only to
@@ -309,7 +309,7 @@ for live wallpapers, as ZhiThemes' editor does. Both are third-party sites:
 ## Where the files are
 
 ```text
-/data/AniketosHEN/themes/
+/data/lumen/themes/
   active.txt            name of the theme in use
   favorites.txt         favourites copied from ZhiThemes (kept, not shown)
   layout.json           your Home layout: folders, game order, picture choices
@@ -319,11 +319,11 @@ for live wallpapers, as ZhiThemes' editor does. Both are third-party sites:
   <Name>/fonts/         its fonts (.ttf .otf)
   .backup/              the previous version of each theme and of layout.json
   .tmp/                 temporary files while saving or downloading
-/data/AniketosHEN/covers/            your picture library, shared by all themes
+/data/lumen/covers/            your picture library, shared by all themes
   <TITLEID>_<kind>_<n>.png|jpg|mp4   kind: 1x1, 2x3, 92x43, 16x9, logo
   folders/<name>.png                 folder pictures (uploads and mosaics)
-/data/AniketosHEN/ShellUI/avatars/   avatars, shared by all themes (personal)
-/data/AniketosHEN/no_themes          rescue file (see above)
+/data/lumen/ShellUI/avatars/   avatars, shared by all themes (personal)
+/data/lumen/no_themes          rescue file (see above)
 ```
 
 Theme names use letters, digits, `.`, `-` and `_`, up to 40 characters, and do
@@ -332,26 +332,26 @@ not start with `.` or `-`; the names `layout`, `covers`, `games`, `preview`,
 theme with such a name is imported as `<name>_zt`). File names inside a theme
 follow the same rule, up to 80 characters. Picture library names follow
 ZhiThemes' own (`PPSA01234_1x1_1.png`). Everything is in memory while
-AniketosHEN runs: no system file is ever changed, and unloading AniketosHEN
+Lumen runs: no system file is ever changed, and unloading Lumen
 leaves the stock look.
 
-## How AniketosHEN differs from ZhiThemes
+## How Lumen differs from ZhiThemes
 
-| | ZhiThemes | AniketosHEN |
+| | ZhiThemes | Lumen |
 |---|---|---|
-| How it runs | its own payload with its own theme engine and web servers (ports 4444 and 4445) | inside AniketosHEN; no extra payload, no extra server |
+| How it runs | its own payload with its own theme engine and web servers (ports 4444 and 4445) | inside Lumen; no extra payload, no extra server |
 | Editor | `http://<PS5>:4444` | Connect from PC & Phone > Console > Customize > Themes, in Connect's look |
 | Applying changes | can apply live while you edit | *Save & apply* reloads Home once; nothing is sent before |
-| Background, particles, avatar, font, panels, focus frame, clock text | drawn by its theme script and native code | drawn by AniketosHEN's own native features |
+| Background, particles, avatar, font, panels, focus frame, clock text | drawn by its theme script and native code | drawn by Lumen's own native features |
 | Extra tabs (Recently played, Favourites, Never played) | its own tabs | not added: the bar keeps only your console's tabs; the fields stay in the file |
 | Folders and picture choices | fields of each theme | `layout.json`, shared by all themes; read once from ZhiThemes on import |
-| Tile and background pictures | `/data/ZhiThemes/Assets/customtile`, `custombg` | `/data/AniketosHEN/covers` (same file names; ZhiThemes' are copied) |
+| Tile and background pictures | `/data/ZhiThemes/Assets/customtile`, `custombg` | `/data/lumen/covers` (same file names; ZhiThemes' are copied) |
 | Game order | — | ★ pinned games first |
 | Clock language | `ownClockLang` | the console's language |
 | Choosing a theme on the console | Options > ZhiThemes on any tile | Shell Menu > Home Screen > Themes |
 | Folder edits on the console | its own Options entries | ★ entries in the game's Options menu |
 | Install inbox | `/data/ZhiThemes/Install/` and USB | Import in Connect; ZhiThemes' own themes are copied once |
-| Safe mode | `ZhiThemes/no_theme` on a USB drive | `/data/AniketosHEN/no_themes`, plus the per-app and per-part crash guards |
+| Safe mode | `ZhiThemes/no_theme` on a USB drive | `/data/lumen/no_themes`, plus the per-app and per-part crash guards |
 | Firmware | some values were measured on 9.60 | everything is looked up at run time; 5.50, 11.40 and 13.42 are the firmwares it is built for; what is not found keeps the stock look |
 
 On firmware 5.50 the system apps are older; every part of a theme that does
@@ -361,30 +361,30 @@ the log says what was missing.
 ## The ★ mark
 
 **★** after a label in the Themes pages of Connect and on the Shell Menu's
-Themes page means: *AniketosHEN addition, not in ZhiThemes*. It marks:
+Themes page means: *Lumen addition, not in ZhiThemes*. It marks:
 
 - the theme fields of the **aniketos** group (below) and the group itself;
-- *Import from ZhiThemes*, *Rebuild Aniketos theme from my settings*, the
+- *Import from ZhiThemes*, *Rebuild Lumen theme from my settings*, the
   *Theme the game hub, Library, Settings, Trophies and Media* switch;
 - in the Layout page, the **Tabs** section (your custom tabs) and the **Games
   order** section.
 
-Zhi's features are not marked, even where AniketosHEN draws them with its own
+Zhi's features are not marked, even where Lumen draws them with its own
 code (wallpaper video, particles, clock text, the focus frame, folders). The ★
 at the start of entries in a game's Options menu (*★ Cheats*,
-*★ Add to folder*...) is AniketosHEN's older
-convention for "an AniketosHEN entry" there, not the Themes mark.
+*★ Add to folder*...) is Lumen's older
+convention for "an Lumen entry" there, not the Themes mark.
 
 ## For theme makers: the `.ztheme` format
 
-AniketosHEN reads and writes ZhiThemes' format.
+Lumen reads and writes ZhiThemes' format.
 
 A `.ztheme` is text (at most 2 MB) with a `THEME` block and an optional
 `TOKENS` block:
 
 ```js
 /* ZhiThemes theme (format: https://github.com/itsRealZhi/ZhiThemes).
-   Written by AniketosHEN. ZhiThemes by Zhi - modified for AniketosHEN. */
+   Written by Lumen. ZhiThemes by Zhi - modified for Lumen. */
 var THEME = {
   themeName: 'My theme',
   /* --- row --- */
@@ -412,10 +412,10 @@ var TOKENS = {
   instead of clamping it.
 - Colours are `'#rrggbb'` or `'#rrggbbaa'`; `''` means "none / stock".
 - File fields name a file of the theme's own folder (`'city.mp4'` is looked
-  up in `<Name>/wallpapers/`), or an absolute path under `/data/AniketosHEN/`
+  up in `<Name>/wallpapers/`), or an absolute path under `/data/lumen/`
   inside the media folders of that kind, with a matching extension:
 
-  | Kind | Folders under `/data/AniketosHEN/` | Extensions |
+  | Kind | Folders under `/data/lumen/` | Extensions |
   |---|---|---|
   | Wallpapers | `themes/<Name>/wallpapers/`, `ShellUI/videos/`, `ShellUI/background/` | `.mp4 .m4v .png .jpg .jpeg` |
   | Icons | `themes/<Name>/icons/`, `ShellUI/particles/`, `ShellUI/icons/`, `covers/folders/` | `.png` |
@@ -430,12 +430,12 @@ var TOKENS = {
   icons.
 - Old ZhiThemes keys are renamed as ZhiThemes does (`homeTrophies*` become
   `fakeTrophies*`).
-- Keys AniketosHEN does not know are kept and written back unchanged (up to
+- Keys Lumen does not know are kept and written back unchanged (up to
   1024), but never used.
 - Personal fields (`favorites`, `folders`, `foldersIcon`, `customTileChoice`,
-  `customBgChoice`) are kept in a theme file but AniketosHEN uses your Layout
+  `customBgChoice`) are kept in a theme file but Lumen uses your Layout
   instead; ZhiThemes' values are read once when its themes are imported.
-- When AniketosHEN saves a theme it writes every ZhiThemes field (stock where
+- When Lumen saves a theme it writes every ZhiThemes field (stock where
   you did not change it), one per line with a `/* --- group --- */` line per
   group. In ZhiThemes a written stock value behaves like a missing one, so the
   file loads there too, but the 16 `aniketos_*` fields below do nothing in
@@ -443,8 +443,8 @@ var TOKENS = {
 
 ### Our fields (`aniketos_*`) ★
 
-These drive AniketosHEN features that ZhiThemes does not have. ZhiThemes
-ignores them; edit themes that use them in AniketosHEN.
+These drive Lumen features that ZhiThemes does not have. ZhiThemes
+ignores them; edit themes that use them in Lumen.
 
 | Key | Value, stock | What it does |
 |---|---|---|
@@ -476,7 +476,7 @@ name, and a plain `.ztheme` text file):
 
 ```text
 theme.ztheme               the settings
-zhitheme.json              name and file list ({"aniketos": {...}} added by AniketosHEN)
+zhitheme.json              name and file list ({"aniketos": {...}} added by Lumen)
 assets/wallpapers/...      pictures and videos of switched-on fields
 assets/icons/...           icons and particle pictures
 assets/fonts/...           fonts
@@ -515,8 +515,8 @@ assets/fonts/...           fonts
   `source/util/assets/connect_site/js/tabs/console/themes*`; routes in
   [remote-api.md](remote-api.md#themes).
 - The Power button's actions are log-only (`[THEMES] power <what> (log only)`)
-  unless the file `/data/AniketosHEN/themes_power_on` exists; this switch is
+  unless the file `/data/lumen/themes_power_on` exists; this switch is
   for testing and is not shown anywhere.
 - Every file with code ported from ZhiThemes starts with Zhi's copyright
-  notice and "ZhiThemes by Zhi - modified for AniketosHEN"; NOTICE.md lists
+  notice and "ZhiThemes by Zhi - modified for Lumen"; NOTICE.md lists
   them.

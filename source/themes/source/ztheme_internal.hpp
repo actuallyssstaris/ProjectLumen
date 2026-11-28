@@ -24,7 +24,7 @@ std::string_view BaseName(std::string_view value);
    avatars .png .jpg .jpeg .gif), case-insensitive. */
 bool MediaExtension(Asset kind, std::string_view name);
 
-/* Themes r2: for an absolute "/data/AniketosHEN/<folder>/<file>" value, the
+/* Themes r2: for an absolute "/data/lumen/<folder>/<file>" value, the
    <folder> when it is one of the kind's media folders and <file> has a
    fitting extension; "" otherwise. Pure text: the caller still confines the
    resolved path (links) to that folder. */

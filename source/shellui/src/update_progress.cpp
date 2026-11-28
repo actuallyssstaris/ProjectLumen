@@ -40,7 +40,7 @@ struct ProgressState {
   std::string version;
   std::uint32_t task_id = 0;
   bool task_may_be_running = false;
-  bool launcher = false; /* the Aniketos HEN & Y2JB launcher setup, not the HEN update */
+  bool launcher = false; /* the Lumen & Y2JB launcher setup, not the HEN update */
   progress_ui3::Panel panel;
   progress_ui3::BoundWidget page;
   std::string applied_title;

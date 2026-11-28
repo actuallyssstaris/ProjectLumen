@@ -1,7 +1,7 @@
 /* Themes (js/tabs/console/themes.js, themes/*.js): ZhiThemes by Zhi - modified for AniketosHEN. The credit bar, the mark of
    our own additions, theme cards, the editor (group chips on phones, a side list on desktop), the Home preview, assets. */
 
-/* ★ = an AniketosHEN addition (themes contract 6.3); the site fonts have no star glyph, so a symbol fallback stack */
+/* ★ = an Lumen addition (themes contract 6.3); the site fonts have no star glyph, so a symbol fallback stack */
 .zt-ours{font-family:var(--sans),"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",system-ui,sans-serif;font-weight:400}
 
 .zt-credit{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin:0 0 1rem;padding:.625rem 1rem;border-radius:var(--radius);

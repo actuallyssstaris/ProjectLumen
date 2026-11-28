@@ -62,7 +62,7 @@ std::string json_string(const cJSON *root, const char *key) {
 }
 
 bool ensure_layout() {
-  const char *directories[] = {"/data/AniketosHEN", kRoot, kIconDir, kCacheDir,
+  const char *directories[] = {"/data/lumen", kRoot, kIconDir, kCacheDir,
                                kTmpDir, kPayloadDir};
   for (const char *directory : directories) {
     if (mkdir_tree(directory))

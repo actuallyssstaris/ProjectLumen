@@ -89,7 +89,7 @@ bool shellui_payload_set_autostart(PayloadEntry &entry, bool enabled);
 /**
  * Shared built-in plugin handlers (root page + plugins page).
  * Run toggles change the current session only. Autoload toggles persist for
- * the next AniketosHEN start and do not start or stop the service now.
+ * the next Lumen start and do not start or stop the service now.
  */
 OnPressResult onpress_kstuff_autoload(OnPressContext &ctx);
 OnPressResult onpress_delete_kstuff(OnPressContext &ctx);

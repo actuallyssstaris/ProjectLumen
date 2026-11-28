@@ -23,7 +23,7 @@ int test_ids() {
   /* The identity every HEN part computes is accepted. */
   char id[ONION_PAYLOAD_IDENTITY_SIZE];
   TEST_ASSERT_TRUE(onion_payload_identity_from_path(
-      "/data/AniketosHEN/payloads/ftpsrv.elf", id, sizeof(id)));
+      "/data/lumen/payloads/ftpsrv.elf", id, sizeof(id)));
   TEST_ASSERT_TRUE(rules::valid_id(id));
   return 0;
 }
@@ -107,7 +107,7 @@ int test_elf_header() {
 }
 
 int test_tag_scanner() {
-  const std::string tag = "AniketosHEN version=";
+  const std::string tag = "Lumen version=";
   rules::TagScanner whole(tag);
   const std::string blob = std::string(1000, 'x') + tag + "0.04t;";
   TEST_ASSERT_TRUE(whole.feed(blob.data(), blob.size()));
@@ -123,7 +123,7 @@ int test_tag_scanner() {
     bytes.feed(&c, 1);
   TEST_ASSERT_TRUE(bytes.found());
   rules::TagScanner none(tag);
-  const std::string near = "AniketosHEN versio=AniketosHEN version";
+  const std::string near = "Lumen versio=Lumen version";
   TEST_ASSERT_TRUE(!none.feed(near.data(), near.size()));
   return 0;
 }

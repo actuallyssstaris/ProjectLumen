@@ -1,7 +1,7 @@
 /* x5Guard System UI Dumper (see x5guard/dumper.hpp). The system decrypts each React
    Native app bundle through one ioctl when it loads the app; with the dumper
    on, that output is written as it is, once per app and size, into
-   /data/AniketosHEN/dumps/rnps/<firmware>/, named after the app's manifest
+   /data/lumen/dumps/rnps/<firmware>/, named after the app's manifest
    (name, title id, version) when it can be read. Each file also gets a line
    in index.txt (time, app, version, container and payload layout, format,
    SHA-1), the same line in the ShellUI log and a debug toast. Off, it costs

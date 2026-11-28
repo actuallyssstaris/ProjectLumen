@@ -626,7 +626,7 @@ bool apply_parser(IniParser *parser, Settings *out) {
       parse_bool(ini_get(parser, "game_menu.show_onionhen_options"),
                  out->onionhen_game_opts);
   out->onionhen_game_opts =
-      parse_bool(ini_get(parser, "game_menu.show_aniketoshen_options"),
+      parse_bool(ini_get(parser, "game_menu.show_lumen_options"),
                  out->onionhen_game_opts);
   out->rest_mode_delay_seconds = static_cast<uint64_t>(parse_int_range(
       ini_get(parser, "rest_mode.resume_reinject_delay_seconds"),
@@ -798,7 +798,7 @@ std::string settings_serialize(const Settings &in) {
   b += "show_title_ids=" + bool_text(in.display_tids) + "\n";
   b += "\n";
   b += "[game_menu]\n";
-  b += "# show_aniketoshen_options adds " ONION_DIST_NAME " entries to the game options menu.\n";
+  b += "# show_lumen_options adds " ONION_DIST_NAME " entries to the game options menu.\n";
   b += "# Available values: true, false\n";
   b += std::string(kGameMenuOptionsKey) + "=" +
        bool_text(in.onionhen_game_opts) + "\n";
@@ -956,13 +956,13 @@ bool settings_load_from(const SettingsPaths &paths, Settings *out) {
   if (try_load_path(paths.shellui, out)) {
     return true;
   }
-  // An AniketosHEN config that exists but cannot be used (unreadable, wrong
+  // An Lumen config that exists but cannot be used (unreadable, wrong
   // schema) must not be papered over with OnionHEN's: the user would see
   // settings silently revert to an older file. Defaults apply, as before.
   if (path_exists(paths.primary) || path_exists(paths.shellui)) {
     return false;
   }
-  // No AniketosHEN config yet: read OnionHEN's in place. This keeps the
+  // No Lumen config yet: read OnionHEN's in place. This keeps the
   // user's settings on the very first boot (before migration has run) and
   // when migration could not complete. Saves still go to our own paths.
   if (try_load_path(paths.legacy_primary, out)) {

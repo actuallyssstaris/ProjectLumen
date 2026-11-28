@@ -1,10 +1,10 @@
 /* Copyright (C) 2025 OnionHEN / LightningMods
  *
- * Unpacker composition root. AniketosHEN.elf embeds a LZMA-compressed
+ * Unpacker composition root. lumen.elf embeds a LZMA-compressed
  * bootstrapper and hands it to the external elfldr on port 9021.
  *
  *   bootstrap_payload — embedded blob, size, SHA-1, LZMA
- *   bootstrap_cache   — /user/data/AniketosHEN/aniketoshen.elf
+ *   bootstrap_cache   — /user/data/lumen/lumen.elf
  *   elfldr_remote     — 9021 memory send
  *   update_chain      — a newer staged build starts instead (docs/update.md)
  *

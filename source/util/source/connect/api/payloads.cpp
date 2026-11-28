@@ -279,7 +279,7 @@ void run_payload(Request &req, Response &res) {
   if (!may_start(p.name, res))
     return;
   if (hen_copy(p.path)) {
-    fail(res, 409, "hen_copy", "This file is a copy of AniketosHEN.");
+    fail(res, 409, "hen_copy", "This file is a copy of Lumen.");
     return;
   }
   {

@@ -352,7 +352,7 @@ void cmd_restart_shellui(void) {
 }
 
 /**
- * Tear down userland AniketosHEN only.
+ * Tear down userland Lumen only.
  *
  * Never SIGKILL kstuff: unloading HV/kernel patches from userland leaves
  * half-torn fd/budget state (fdescfree BUDGET_FD_FILE) and panics. kstuff

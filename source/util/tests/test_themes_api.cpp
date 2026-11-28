@@ -388,10 +388,10 @@ int test_pack_security() {
   TEST_ASSERT_TRUE(AkThemes::Store::Write(root, theme, &error));
   /* pushed in directly: what the parser would refuse */
   theme.values.push_back({"wallpaperOn", "true"});
-  theme.values.push_back({"wallpaper", "'/data/AniketosHEN/config.ini'"});
-  theme.values.push_back({"systemFont", "'/data/AniketosHEN/themes/steamgrid.key'"});
+  theme.values.push_back({"wallpaper", "'/data/lumen/config.ini'"});
+  theme.values.push_back({"systemFont", "'/data/lumen/themes/steamgrid.key'"});
   theme.values.push_back({"particlesOn", "true"});
-  theme.values.push_back({"particlesImage", "'/data/AniketosHEN/ShellUI/avatars/me.png'"});
+  theme.values.push_back({"particlesImage", "'/data/lumen/ShellUI/avatars/me.png'"});
   theme.values.push_back({"tabsIconsOn", "true"});
   theme.values.push_back({"tabsGameIcon", "'game'"}); /* a system icon: no file, not missing */
   th::Packed packed;

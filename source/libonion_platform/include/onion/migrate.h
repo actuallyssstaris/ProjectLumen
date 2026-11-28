@@ -1,6 +1,6 @@
 /* One-time import of an OnionHEN data directory into this distribution's.
  *
- * AniketosHEN keeps its persistent data under its own root
+ * Lumen keeps its persistent data under its own root
  * (<onion/distribution.h>). A console that ran OnionHEN has the user's
  * config.ini, payloads, plugins, cheats and SPRX files under /data/OnionHEN.
  * This module copies them across, once.
@@ -90,7 +90,7 @@ typedef bool (*onion_migrate_validate_fn)(const char *path, void *user);
 
 typedef struct OnionMigrateOptions {
   const char *legacy_root; /* e.g. /data/OnionHEN */
-  const char *target_root; /* e.g. /data/AniketosHEN */
+  const char *target_root; /* e.g. /data/lumen */
   /* Optional. Without it the converted config only has to be free of NUL
    * bytes, which is all this C module can judge by itself. */
   onion_migrate_validate_fn validate_config;

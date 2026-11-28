@@ -97,7 +97,7 @@ const char *theme_display_name(int theme) {
   case 2: return "Anomaly";
   case 5: return "Apparition";
   case kThemeSweety: return "Kabuki"; /* the setting's id stays Sweety's */
-  case kThemeModern: return "Modern Aniketos";
+  case kThemeModern: return "Modern Lumen";
   default: return "Akari";
   }
 }

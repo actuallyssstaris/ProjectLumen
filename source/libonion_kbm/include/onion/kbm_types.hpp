@@ -1,6 +1,6 @@
 /* Keyboard & mouse for games: the shared contract.
  *
- * A profile (JSON, edited in the Toolbox, kept in /data/AniketosHEN/kbm) is
+ * A profile (JSON, edited in the Toolbox, kept in /data/lumen/kbm) is
  * compiled into one flat, pointer-free ProfileBlob. The daemon writes the
  * blob into the agent's control page inside the game; the agent's engine
  * turns keyboard and mouse input into a controller state every time the game

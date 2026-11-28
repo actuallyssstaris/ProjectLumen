@@ -75,7 +75,7 @@ field and status, is `source/memdbg/server/API.md` (written without the `/memdbg
 - Modules: `GET /api/v1/memdbg/modules?session=` -> `[{name, kind, base, end, size, protection, regions}]`; addresses inside a
   module carry `module: "libc.prx+0x2a000"`; a table pointer may start at `{module, base}` and then survives a game restart
 - Pointer paths: `POST /api/v1/memdbg/search/paths {session, target, maxOffset, depth}` -> chains from a module to the target
-- Dump: `POST /api/v1/memdbg/dump {session, module | start + end|size}` -> a file under `/data/AniketosHEN/memdbg/dumps`
+- Dump: `POST /api/v1/memdbg/dump {session, module | start + end|size}` -> a file under `/data/lumen/memdbg/dumps`
   (`GET /api/v1/memdbg/dump/status`, `POST /api/v1/memdbg/dump/cancel`)
 - View: `GET /api/v1/memdbg/view/inspect?session=&address=` -> the bytes there read as every type;
   `GET /api/v1/memdbg/view/changes?session=&address=&size=` -> which bytes changed since the last call
@@ -83,10 +83,10 @@ field and status, is `source/memdbg/server/API.md` (written without the `/memdbg
 ## Limits
 
 - Scan results keep at most 32 MiB in RAM per result set (util shares the console with the game); the
-  value bytes of a scan go to work files under `/data/AniketosHEN/memdbg`, removed on reset, detach and
+  value bytes of a scan go to work files under `/data/lumen/memdbg`, removed on reset, detach and
   at the next start.
 - At most 4 sessions at a time; one job (a scan, a search or a dump) per session at a time.
-- Dumps go to `/data/AniketosHEN/memdbg/dumps` and are fetched with the file manager.
+- Dumps go to `/data/lumen/memdbg/dumps` and are fetched with the file manager.
 - A read fails as a whole when one page in it is not present; the DMAP path (firmware 8.40 and later)
   ignores page protection, as the cheats do. Firmware below 8.40 uses the mdbg syscall and has not been
   tried on a console. Details in `source/memdbg/access/NOTES.md`.

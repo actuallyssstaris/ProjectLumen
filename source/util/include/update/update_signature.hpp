@@ -8,7 +8,7 @@
 
 namespace onion::update {
 
-// "AniketosHEN|<version>|<size>|<sha256>": what a release signs
+// "Lumen|<version>|<size>|<sha256>": what a release signs
 // (scripts/release_hen.sh, tools/sign_update.py).
 std::string signed_message(std::string_view version, std::uint64_t size,
                            std::string_view sha256);

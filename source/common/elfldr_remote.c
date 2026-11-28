@@ -1,4 +1,4 @@
-/* AniketosHEN: elfldr socket launch helpers */
+/* Lumen: elfldr socket launch helpers */
 
 #include "elfldr_remote.h"
 

@@ -1,6 +1,6 @@
 /*
  * theme.js - a ZhiThemes-shaped test file: engine code around the blocks,
- * written for the AniketosHEN host tests (not a real theme).
+ * written for the Lumen host tests (not a real theme).
  */
 (function () {
   var THEME = {
@@ -21,7 +21,7 @@
     homeTrophiesColor: '#112233',
     wallpaper: 'bg.jpg',
     systemFont: '../../etc/passwd',
-    avatar: '/data/AniketosHEN/ShellUI/avatars/me.png',
+    avatar: '/data/lumen/ShellUI/avatars/me.png',
     favorites: 'PPSA01234,CUSA00001',
     someFutureKey: 12,       /* unknown: kept */
     anotherOne: 'x',

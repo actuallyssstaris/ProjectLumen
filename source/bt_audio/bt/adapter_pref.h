@@ -1,7 +1,7 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
-/* adapter_pref.h - /data/AniketosHEN/bt_audio/adapter: which Bluetooth controller to use.
+/* adapter_pref.h - /data/lumen/bt_audio/adapter: which Bluetooth controller to use.
  *
  * Words: auto (default), internal, usb, or an explicit ugenX.Y node.
  * The Toolbox setting writes this; hci_usb_open() reads it on open/reopen. */

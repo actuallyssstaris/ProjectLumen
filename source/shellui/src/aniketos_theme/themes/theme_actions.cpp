@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* Themes r2: what the theme page scripts ask ShellUI to do (contract r2,
  * 4.3). The console log hook hands us its events on the JS thread; they
  * are only stored here, and acted on from ThemeLayout::Tick on the UI
@@ -9,9 +9,9 @@
  *
  * Power is Zhi's zt_power.cpp (Rest mode / Restart / Turn off through
  * ShellUI's own PowerManager, so its normal steps run), changed for
- * AniketosHEN: the methods are found by name and parameter count only
+ * Lumen: the methods are found by name and parameter count only
  * (no libSceSystemStateMgr), every Mono call is checked, and it only logs
- * until /data/AniketosHEN/themes_power_on exists (contract r2, 8.5). */
+ * until /data/lumen/themes_power_on exists (contract r2, 8.5). */
 #include "aniketos_theme/themes/theme_actions.hpp"
 #include "aniketos_theme/themes/theme_state.hpp"
 

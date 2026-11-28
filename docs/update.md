@@ -1,17 +1,17 @@
 # HEN Update Manager
 
-The HEN Update Manager checks the AniketosHEN releases on git.etawen.dev
+The HEN Update Manager checks the Lumen releases on git.etawen.dev
 (Forgejo) for a newer build and downloads it after an explicit confirmation.
-The downloaded build starts the next time the player loads AniketosHEN, with
-whatever loader they use: the AniketosHEN.elf they load (the unpacker) checks
+The downloaded build starts the next time the player loads Lumen, with
+whatever loader they use: the lumen.elf they load (the unpacker) checks
 the staged build and hands it to the elfldr instead of its own bootstrapper
-([Chain-load on start](#chain-load-on-start)). AniketosHEN never restarts
+([Chain-load on start](#chain-load-on-start)). Lumen never restarts
 itself.
 
 ## Manifest
 
 There is one channel, the latest release of
-[Alex0/AniketosHEN](https://git.etawen.dev/Alex0/AniketosHEN/releases). Forgejo
+the `LUMEN_REPO` repository. Forgejo
 has no `/releases/latest/download/<file>` link, so the check takes two requests:
 
 1. `GET https://git.etawen.dev/api/v1/repos/Alex0/AniketosHEN/releases/latest`
@@ -57,8 +57,8 @@ Validation rules:
 - `size` is an integer from 1 byte to 64 MiB;
 - `summary` is non-empty, printable and at most 300 characters;
 - `sig` is 88 base64 characters: the Ed25519 signature of
-  `AniketosHEN|<version>|<size>|<sha256>` (for example
-  `AniketosHEN|0.05a|1048576|0123...cdef`) under the release key built into
+  `Lumen|<version>|<size>|<sha256>` (for example
+  `Lumen|0.05a|1048576|0123...cdef`) under the release key built into
   util ([Signing](#signing)). A manifest without `sig` (0.04t and older) or
   with a signature that does not verify is refused as **The release signature
   is not valid**; util checks it on every fetch and again when it reads its
@@ -107,11 +107,11 @@ The download:
 2. streams the asset over HTTPS, enforcing the manifest size and the 64 MiB
    cap;
 3. hashes the bytes with SHA-256 while writing into
-   `/data/AniketosHEN/update/tmp/AniketosHEN.elf.part.XXXXXX`;
+   `/data/lumen/update/tmp/lumen.elf.part.XXXXXX`;
 4. verifies the SHA-256 and the ELF header (`0x7f ELF`, ELFCLASS64, x86-64);
 5. `fsync`s, sets mode `0644` and atomically renames the file to
-   `/data/AniketosHEN/update/AniketosHEN.elf`;
-6. writes `/data/AniketosHEN/update/ready.json` atomically, with the
+   `/data/lumen/update/lumen.elf`;
+6. writes `/data/lumen/update/ready.json` atomically, with the
    manifest's signature;
 7. deletes `rejected.json` and `attempt`: a new download starts counting
    failed starts from zero.
@@ -134,7 +134,7 @@ temporary file and leaves any previous update untouched.
 ```
 
 The update page then shows **Update ready: version**, the saved path, **The new
-version starts the next time you load AniketosHEN.** and **Reboot to apply**,
+version starts the next time you load Lumen.** and **Reboot to apply**,
 which asks for confirmation and calls `sceSystemServiceRequestReboot()` for a
 clean start. **Delete downloaded update** removes the ELF and `ready.json`.
 
@@ -145,7 +145,7 @@ the unpacker is starting.
 
 ## Chain-load on start
 
-Players load AniketosHEN through itsPLK's autoloaders (Y2JB, Lua, WebKit,
+Players load Lumen through itsPLK's autoloaders (Y2JB, Lua, WebKit,
 BD-JB), the Payload Manager or a PC/phone sender; each ends with the ELF they
 keep sent to the elfldr on port 9021. That ELF is the unpacker
 (`source/unpacker`). After its conflict check and the start lock, before it
@@ -155,13 +155,13 @@ sends its own bootstrapper, `update_chain_run()` does this:
    newer than its own (`onion_version_compare`, the order the Update Manager
    uses) ends here: the common case reads one small file. A development build
    (`dirty`, `unknown`) never chains.
-2. A file named `skip_update` in `/data/AniketosHEN/` or
-   `/mnt/usb0`-`usb7/AniketosHEN/` turns chaining off: our own build starts.
+2. A file named `skip_update` in `/data/lumen/` or
+   `/mnt/usb0`-`usb7/lumen/` turns chaining off: our own build starts.
 3. Read the staged ELF into memory and verify it: the size, the SHA-256, the
    Ed25519 signature over the same string the release signed (TweetNaCl,
    vendored in `third_party/tweetnacl`, against the key built in), the ELF
-   magic, and the plain-text tag `AniketosHEN version=<version>;` naming the
-   version in `ready.json`. Every AniketosHEN.elf carries its own tag.
+   magic, and the plain-text tag `Lumen version=<version>;` naming the
+   version in `ready.json`. Every lumen.elf carries its own tag.
 4. Apply the [rollback](#rollback) rules from `attempt`.
 5. Write and `fsync` `attempt`, then send the same buffer to 127.0.0.1:9021
    and exit. The new build's unpacker sees `ready.json` naming itself and
@@ -229,24 +229,24 @@ same file renamed.
 ### Payload autostart
 
 The bootstrapper's payload autostart, which also starts the Payload Manager's
-autostart entries, skips any ELF that carries the `AniketosHEN version=` tag
-(a copy of AniketosHEN would start a second bootstrapper) and logs it. The
+autostart entries, skips any ELF that carries the `Lumen version=` tag
+(a copy of Lumen would start a second bootstrapper) and logs it. The
 `update/` folder is never a payload folder.
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
-| `/data/AniketosHEN/update/latest-stable.json` | Last stable manifest response |
-| `/data/AniketosHEN/update/notified.txt` | Version the boot check last announced |
-| `/data/AniketosHEN/update/check.json` | Last check time (`fetched_at`) and error |
-| `/data/AniketosHEN/update/AniketosHEN.elf` | Downloaded update |
-| `/data/AniketosHEN/update/ready.json` | Staged update: read by the unpacker and the Toolbox |
-| `/data/AniketosHEN/update/attempt` | Handovers and failed starts of the staged version |
-| `/data/AniketosHEN/update/rejected.json` | A version set aside after it did not start or verify |
-| `/data/AniketosHEN/update/applied.txt` | Version whose first start util announced |
-| `/data/AniketosHEN/skip_update`, `/mnt/usbN/AniketosHEN/skip_update` | Turns chaining off (any content) |
-| `/data/AniketosHEN/update/tmp/` | `.part` download files |
+| `/data/lumen/update/latest-stable.json` | Last stable manifest response |
+| `/data/lumen/update/notified.txt` | Version the boot check last announced |
+| `/data/lumen/update/check.json` | Last check time (`fetched_at`) and error |
+| `/data/lumen/update/lumen.elf` | Downloaded update |
+| `/data/lumen/update/ready.json` | Staged update: read by the unpacker and the Toolbox |
+| `/data/lumen/update/attempt` | Handovers and failed starts of the staged version |
+| `/data/lumen/update/rejected.json` | A version set aside after it did not start or verify |
+| `/data/lumen/update/applied.txt` | Version whose first start util announced |
+| `/data/lumen/skip_update`, `/mnt/usbN/lumen/skip_update` | Turns chaining off (any content) |
+| `/data/lumen/update/tmp/` | `.part` download files |
 
 ## Security
 
@@ -267,7 +267,7 @@ autostart entries, skips any ELF that carries the `AniketosHEN version=` tag
 
 ```ini
 [update]
-# auto_check checks git.etawen.dev for a newer AniketosHEN build at boot.
+# auto_check checks git.etawen.dev for a newer Lumen build at boot.
 # Available values: true, false
 auto_check=true
 ```
@@ -280,20 +280,20 @@ public half is `ONION_UPDATE_PRODUCTION_PUBKEY_HEX` in
 rejected and a Release build stops at configure time.
 
 ```shell
-tools/gen_update_key.py ~/keys/aniketoshen_update.pem   # prints the public key (64 hex)
+tools/gen_update_key.py ~/keys/lumen_update.pem   # prints the public key (64 hex)
 ```
 
-`tools/sign_update.py <AniketosHEN.elf> <version> <key.pem>` checks the ELF
-(magic, at most 64 MiB, the `AniketosHEN version=<version>;` tag) and prints
+`tools/sign_update.py <lumen.elf> <version> <key.pem>` checks the ELF
+(magic, at most 64 MiB, the `Lumen version=<version>;` tag) and prints
 `{"version","size","sha256","sig"}`; `--expect-pubkey HEX` refuses another
-key, `--ready DIR` also writes `DIR/AniketosHEN.elf` and `DIR/ready.json` as
+key, `--ready DIR` also writes `DIR/lumen.elf` and `DIR/ready.json` as
 util would stage them. Both tools use the `cryptography` package when
 installed, else the `openssl` command (OpenSSL 3; macOS's LibreSSL lacks
 Ed25519).
 
-Test builds can trust their own key: `ANIKETOSHEN_UPDATE_PUBKEY=<hex>`
+Test builds can trust their own key: `LUMEN_UPDATE_PUBKEY=<hex>`
 (environment of `scripts/build.sh`, or the CMake option). A Release build
-without a real key needs `ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES=ON` and then
+without a real key needs `LUMEN_ALLOW_UNSIGNED_UPDATES=ON` and then
 rejects every update. `release_hen.sh` refuses both.
 
 ## Releasing
@@ -301,7 +301,7 @@ rejects every update. `release_hen.sh` refuses both.
 `scripts/release_hen.sh` builds and publishes a release:
 
 ```shell
-FORGEJO_TOKEN=... ANIKETOSHEN_REPORT_URL=... HEN_SIGNING_KEY=~/keys/aniketoshen_update.pem \
+FORGEJO_TOKEN=... LUMEN_REPORT_URL=... HEN_SIGNING_KEY=~/keys/lumen_update.pem \
   ./scripts/release_hen.sh 0.05a "Short summary"
 ```
 
@@ -310,25 +310,25 @@ Update Manager), or an existing file whose contents are used. The release notes 
 [`release-notes/next.md`](../release-notes/next.md), where every player-facing
 change is added as it is made (see [AGENTS.md](../AGENTS.md)); `NOTES_FILE` names
 another file. Its `## Fixed` section becomes Fixes on the Discord card and the
-other sections Added. After the release, empty it for the next one. The script builds Release with `ANIKETOSHEN_VERSION=<version>` and the
-crash-report relay from `ANIKETOSHEN_REPORT_URL` (required; the address is not
-kept in the repository), copies `build/bin/AniketosHEN.elf`, writes
-`AniketosHEN.elf.sha256`, signs it with `HEN_SIGNING_KEY` (required; its
+other sections Added. After the release, empty it for the next one. The script builds Release with `LUMEN_VERSION=<version>` and the
+crash-report relay from `LUMEN_REPORT_URL` (required; the address is not
+kept in the repository), copies `build/bin/lumen.elf`, writes
+`lumen.elf.sha256`, signs it with `HEN_SIGNING_KEY` (required; its
 public half must match the key in `update_key.h`), generates `update.json`
 with the signature and publishes through the
-Forgejo API with `curl`: `POST /api/v1/repos/Alex0/AniketosHEN/releases`
+Forgejo API with `curl`: `POST /api/v1/repos/$LUMEN_REPO/releases`
 (tagged at the current `HEAD`, which must be pushed), one
 `POST .../releases/{id}/assets?name=<file>` per file, then a check that
 `releases/latest` names the new tag and its `update.json`. `FORGEJO_TOKEN`
 (write access to the repository) is sent only through a pipe to `curl`, never
 printed or stored. `FORGEJO_URL` and `FORGEJO_REPOSITORY` override
-`https://git.etawen.dev` and `Alex0/AniketosHEN`; consoles only accept
+`https://git.etawen.dev` and `LUMEN_REPO`; consoles only accept
 `git.etawen.dev`. On macOS it runs inside the Linux build image (it
 uses GNU `stat`/`date`/`sha256sum`); mount the key there read-only and point
 `HEN_SIGNING_KEY` at the mounted path.
 
 Releases use tag `v<version>` and become the latest release; the asset URL
-is `https://git.etawen.dev/Alex0/AniketosHEN/releases/download/v<version>/AniketosHEN.elf`.
+is `https://git.etawen.dev/Alex0/AniketosHEN/releases/download/v<version>/lumen.elf`.
 
 `published_at` uses `SOURCE_DATE_EPOCH` when set (useful for reproducible test
 builds); otherwise it is the current UTC time. The JSON object is written with a

@@ -9,7 +9,7 @@ file(GLOB_RECURSE AniketosSrc CONFIGURE_DEPENDS
 	${D_SRC}/x5guard/*.c ${D_SRC}/x5guard/*.cpp
 	${D_SRC}/remote/*.cpp)
 
-set(ANIKETOS_ICON_PNG "${D_CWD}/../bootstrapper/assets/aniketoshen_sicon.png")
+set(ANIKETOS_ICON_PNG "${D_CWD}/../bootstrapper/assets/lumen_sicon.png")
 set(LAUNCHER_ICON_PNG "${D_CWD}/../bootstrapper/assets/icon_xml_launcher.png")
 set(HOME_MENU_ASSETS "${D_CWD}/assets/home_menu")
 set(PARTICLE_ASSETS "${D_CWD}/assets/particles")

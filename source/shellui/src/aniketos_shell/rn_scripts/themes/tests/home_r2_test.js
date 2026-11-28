@@ -49,7 +49,7 @@ const STOCK = {
   foldersStripBgPadding: 16, foldersStripBgCorners: 24, foldersStripX: 0, foldersStripY: 0,
   foldersStripSize: 120, foldersStripGap: 16, customTilesOn: false, customBgOn: false
 };
-const EMPTY = { dir: '/user/data/AniketosHEN/covers/', files: [], folderIcons: [], folders: [],
+const EMPTY = { dir: '/user/data/lumen/covers/', files: [], folderIcons: [], folders: [],
                 defaultIcon: '', order: { game: [], media: [] }, covers: {}, backgrounds: {},
                 video: '', strings: { power: 'Power', rest: 'Rest', restart: 'Restart', off: 'Off',
                                       trophies: 'Trophies', folder: 'Folder',
@@ -280,9 +280,9 @@ const pending = [];
   pending.push(mod.AppBrowseItemAccessor.getItems(7).then((res) => {
     assert.strictEqual(ids(res.items), 'PPSA00004,PPSA00003,PPSA00001,PPSA00002,NPXS40071', 'order: listed first');
     const a = res.items.find((r) => r.titleId === 'PPSA00001');
-    assert.strictEqual(a.icon0PathWithTs, '/user/data/AniketosHEN/covers/PPSA00001_1x1_2.png', 'cover 2 chosen');
+    assert.strictEqual(a.icon0PathWithTs, '/user/data/lumen/covers/PPSA00001_1x1_2.png', 'cover 2 chosen');
     assert.strictEqual(a.conceptInfo.iconPathWithTs, a.icon0PathWithTs);
-    assert.strictEqual(a.pic0PathWithTs, '/user/data/AniketosHEN/covers/PPSA00001_16x9_1.jpg', 'background');
+    assert.strictEqual(a.pic0PathWithTs, '/user/data/lumen/covers/PPSA00001_16x9_1.jpg', 'background');
     const c = res.items.find((r) => r.titleId === 'PPSA00003');
     assert.strictEqual(c.icon0PathWithTs, '/user/appmeta/PPSA00003/icon0.png', '0 = own icon');
     assert.strictEqual(ROW[0].icon0PathWithTs, '/user/appmeta/PPSA00001/icon0.png', 'records copied, not changed');

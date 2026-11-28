@@ -12,13 +12,13 @@ inline constexpr const char *kLauncherDir = ONION_DIST_DATA_ROOT "/launcher";
 inline constexpr const char *kLauncherTmpDir =
     ONION_DIST_DATA_ROOT "/launcher/tmp";
 inline constexpr const char *kLauncherElfPath =
-    ONION_DIST_DATA_ROOT "/launcher/AniketosSetup.elf";
+    ONION_DIST_DATA_ROOT "/launcher/LumenSetup.elf";
 inline constexpr const char *kLauncherInstalledPath =
     ONION_DIST_DATA_ROOT "/launcher/installed.txt";
 inline constexpr const char *kLauncherVersion = "1.0.7";
 inline constexpr const char *kLauncherUrl =
     "https://git.etawen.dev/andriushka.exe/aniketos-setup/releases/download/"
-    "v1.0.7/AniketosSetup.elf";
+    "v1.0.7/LumenSetup.elf";
 inline constexpr const char *kLauncherSha256 =
     "352cf53d0367ff516727510b277bac6db7c94c76b96fc84490cc6ec6fdbf77dd";
 inline constexpr std::uint64_t kLauncherSize = 7612904;

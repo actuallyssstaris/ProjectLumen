@@ -17,7 +17,7 @@ namespace {
 
 constexpr const char *kOwn = "0.04t";
 
-// A stand-in AniketosHEN.elf built as @version, signed for @ready_version.
+// A stand-in lumen.elf built as @version, signed for @ready_version.
 struct Staged {
   std::string elf;
   UpdateReady ready{};
@@ -26,7 +26,7 @@ struct Staged {
 std::string elf_for(const std::string &version) {
   std::string elf("\x7f" "ELF\x02\x01\x01", 7);
   elf.append(300, '\0');
-  elf += "AniketosHEN version=" + version + ";";
+  elf += "Lumen version=" + version + ";";
   elf.append(100, 'x');
   return elf;
 }
@@ -40,7 +40,7 @@ Staged staged(const TestSigner &signer, const std::string &version = "0.05a",
   s.ready.size = s.elf.size();
   const std::string sha = TestSigner::sha256_hex(s.elf);
   std::snprintf(s.ready.sha256, sizeof(s.ready.sha256), "%s", sha.c_str());
-  const std::string sig = signer.sign("AniketosHEN|" + version + "|" +
+  const std::string sig = signer.sign("Lumen|" + version + "|" +
                                       std::to_string(s.elf.size()) + "|" + sha);
   std::memcpy(s.ready.sig, sig.data(), 64);
   return s;
@@ -172,7 +172,7 @@ int test_chain_verification(void) {
     const std::string sha = TestSigner::sha256_hex(text.elf);
     std::snprintf(resigned.ready.sha256, sizeof(resigned.ready.sha256), "%s",
                   sha.c_str());
-    const std::string sig = signer.sign("AniketosHEN|0.05a|" +
+    const std::string sig = signer.sign("Lumen|0.05a|" +
                                         std::to_string(text.elf.size()) + "|" +
                                         sha);
     std::memcpy(resigned.ready.sig, sig.data(), 64);

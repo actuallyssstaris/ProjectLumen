@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* The theme runtime (themes contract, section 4.5): evaluated in a themed app
  * after `aniketos-theme-config.js` (globalThis.__aniketosTheme = {app, name,
  * values, debug}) and before the theme modules and the app's bundle. It makes
@@ -256,7 +256,7 @@ R"JS((function () {
         return fallback;
       }
     };
-    C.displayName = 'Aniketos' + name;
+    C.displayName = 'Lumen' + name;
     return C;
   };
   /* the original element followed by ours (each with a stable key) */

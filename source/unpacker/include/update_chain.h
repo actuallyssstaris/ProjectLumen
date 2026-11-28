@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 OnionHEN / LightningMods
  *
  * Chain-load on start (docs/update.md): when util has staged a newer, signed
- * AniketosHEN.elf, the unpacker hands that build to the elfldr instead of its
+ * lumen.elf, the unpacker hands that build to the elfldr instead of its
  * own bootstrapper. This half is pure (no files, no sockets) so the host tests
  * run the same decisions; update_chain_run.c does the I/O.
  */

@@ -78,8 +78,8 @@ int test_groups() {
 }
 
 int test_keys() {
-  TEST_ASSERT_TRUE(rc::valid_key("|/data/AniketosHEN/cheats/CUSA05786_01.04.json|3"));
-  TEST_ASSERT_TRUE(rc::valid_key("e4bf73bd|/data/AniketosHEN/cheats/a.shn|0"));
+  TEST_ASSERT_TRUE(rc::valid_key("|/data/lumen/cheats/CUSA05786_01.04.json|3"));
+  TEST_ASSERT_TRUE(rc::valid_key("e4bf73bd|/data/lumen/cheats/a.shn|0"));
   TEST_ASSERT_TRUE(!rc::valid_key(""));
   TEST_ASSERT_TRUE(!rc::valid_key("no-separators"));
   TEST_ASSERT_TRUE(!rc::valid_key("a|b\n|1"));

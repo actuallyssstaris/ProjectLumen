@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* The Home theme's tiles module (contract r2, 8.2): pictures per game
  * (covers on the tiles, backgrounds behind them), the game order (ours),
  * and every installed title read once from the app database, which the
@@ -9,8 +9,8 @@
  * (customPics, customChoice, customPick, ownBgRecords, fetchAllTitles,
  * hookAppItems).
  *
- * Changed for AniketosHEN:
- * - the pictures are the personal library /data/AniketosHEN/covers (the
+ * Changed for Lumen:
+ * - the pictures are the personal library /data/lumen/covers (the
  *   file list and the choices come with the theme config as T.layout);
  * - the picture goes into the app list's record (icon0PathWithTs,
  *   pic0PathWithTs), so the Home loads it itself everywhere it shows the
@@ -29,7 +29,7 @@ R"JS((function () {
   /* round 5: no theme (Home measured for the editor only): nothing of this module */
   if (T.measureOnly) return;
   var V = T.V, L = T.layout || {};
-  var DIR = typeof L.dir === 'string' ? L.dir : '/user/data/AniketosHEN/covers/';
+  var DIR = typeof L.dir === 'string' ? L.dir : '/user/data/lumen/covers/';
   var GAME = /^[A-Z]{4}\d{5}$/;
   var X = { pics: null, items: false, logs: 0 };
 

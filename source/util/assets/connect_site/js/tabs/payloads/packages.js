@@ -1,4 +1,4 @@
-// Packages (PKG) under Payloads > Installed: the .pkg files the Aniketos button's "Install packages" lists,
+// Packages (PKG) under Payloads > Installed: the .pkg files the Lumen button's "Install packages" lists,
 // upload (streamed, no cap), install, install from a link (SSE `install` task) and delete (docs/remote-api.md "Packages").
 import { h, icon, clear, row, skeletonRows, errorState, empty, debounce } from '../../ui/dom.js';
 import { t, has, fmtBytes, fmtPct } from '../../i18n.js';

@@ -30,8 +30,8 @@ extern "C" {
 #endif
 
 /* Notification service reads this user-visible path. Config/payload stay
- * under /data/AniketosHEN. */
-#define ONION_NOTIFY_ICON_PATH ONION_DIST_USER_DATA_ROOT "/aniketoshen.png"
+ * under /data/lumen. */
+#define ONION_NOTIFY_ICON_PATH ONION_DIST_USER_DATA_ROOT "/lumen.png"
 /* Holds the logo in the user's colour while there is one; the file above is
  * then that picture too, and a new start leaves it. */
 #define ONION_LOGO_DIR ONION_DIST_USER_DATA_ROOT "/logo"
@@ -81,7 +81,7 @@ void onion_notify_try_rich_toast(const char *payload, const char *plain_key);
 
 /**
  * Format a notification body: onion_notify_tr(key) then vsnprintf.
- * show_watermark non-zero prefixes "[AniketosHEN] ".
+ * show_watermark non-zero prefixes "[Lumen] ".
  */
 void onion_notify_format(char *out, size_t out_sz, int show_watermark,
                          const char *fmt, va_list ap);

@@ -15,11 +15,11 @@
 enum { kConfigMaxBytes = 256 * 1024 };
 
 static const char kLegacyOptionsKey[] = "show_onionhen_options";
-static const char kOptionsKey[] = "show_aniketoshen_options";
+static const char kOptionsKey[] = "show_lumen_options";
 static const char kLegacyOptionsComment[] =
     "# show_onionhen_options adds OnionHEN entries to the game options menu.";
 static const char kOptionsComment[] =
-    "# show_aniketoshen_options adds " ONION_DIST_NAME
+    "# show_lumen_options adds " ONION_DIST_NAME
     " entries to the game options menu.";
 
 static bool line_is(const char *line, size_t length, const char *text) {

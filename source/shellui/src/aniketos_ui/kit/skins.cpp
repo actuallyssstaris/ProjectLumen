@@ -145,11 +145,11 @@ std::vector<unsigned char> SkinPixels(Skin kind, float w, float h, float radius,
         a = std::clamp(std::min(-d, d + radius) * sx + 0.5f, 0.0f, 1.0f);
         break;
       }
-      case Skin::Fade: /* Modern Aniketos: the menu's colour rising from the bottom */
+      case Skin::Fade: /* Modern Lumen: the menu's colour rising from the bottom */
         a = std::clamp(-rounded_distance(ux, uy, w, h, radius) * sx + 0.5f, 0.0f, 1.0f) *
             FadeProfile(uy / h);
         break;
-      case Skin::Halo: { /* Modern Aniketos: the focus outline and its glow */
+      case Skin::Halo: { /* Modern Lumen: the focus outline and its glow */
         const float d = rounded_distance(ux - kHaloPad, uy - kHaloPad, w - 2 * kHaloPad,
                                          h - 2 * kHaloPad, radius) - 1.5f;
         const float core = std::clamp((2.5f + 0.5f / sx - std::fabs(d)) * sx, 0.0f, 1.0f);

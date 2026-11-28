@@ -1,7 +1,7 @@
 #pragma once
 
 /* What a .pkg file says about itself, read from the few small entries at its
- * start: shared by ShellUI (the Aniketos button's "Install packages",
+ * start: shared by ShellUI (the Lumen button's "Install packages",
  * home/package_files.cpp) and util (the web's /api/v1/packages), pure and
  * host-tested (util/tests/test_remote_packages.cpp).
  *

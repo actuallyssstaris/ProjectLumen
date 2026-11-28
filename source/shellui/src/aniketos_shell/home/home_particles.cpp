@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. (Zhi's dots: the theme particles' size and opacity rule.) */
+   ZhiThemes by Zhi - modified for Lumen. (Zhi's dots: the theme particles' size and opacity rule.) */
 #include "aniketos_shell/home/home_particles.hpp"
 
 #include "aniketos_shell/core/host_scene.hpp"

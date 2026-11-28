@@ -241,7 +241,7 @@ void *run_thread(void *) {
     }
     std::string reply;
     const long status = relay.call(
-        relay.base + "/aniketoshen/dumps/have?firmware=" + firmware, "GET", "",
+        relay.base + "/lumen/dumps/have?firmware=" + firmware, "GET", "",
         {}, &reply);
     const Have have = ParseHave(reply);
     if (status == 429 || status == 503) {
@@ -279,7 +279,7 @@ void *run_thread(void *) {
         continue;
       }
       const std::vector<std::string> headers = {
-          "X-Aniketos-Dump: 1",
+          "X-Lumen-Dump: 1",
           "X-Firmware: " + HeaderValue(firmware),
           "X-Model: " + relay.model,
           "X-Hen-Version: " + HeaderValue(ONIONHEN_VERSION),
@@ -288,7 +288,7 @@ void *run_thread(void *) {
           "X-App-Version: " + HeaderValue(entry.version),
           "X-Sha1: " + sha1};
       ++tried;
-      const long code = relay.call(relay.base + "/aniketoshen/dump", "POST",
+      const long code = relay.call(relay.base + "/lumen/dump", "POST",
                                    gz, headers, &reply);
       const std::string stored = code == 200 ? ParseStored(reply) : "";
       LOG_INFO("[DUMPS] %s/%s: %ld %s", firmware.c_str(), entry.file.c_str(),

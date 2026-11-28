@@ -1,6 +1,6 @@
 cmake_minimum_required (VERSION 3.20)
 
-project("AniketosHEN")
+project("Lumen")
 
 set(PROJECT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -23,16 +23,16 @@ add_custom_target(onion_version
 	COMMAND "${CMAKE_COMMAND}"
 		"-DREPO_ROOT=${ONIONHEN_ROOT}"
 		"-DOUTPUT_FILE=${ONIONHEN_VERSION_HEADER}"
-		"-DVERSION_OVERRIDE=${ANIKETOSHEN_VERSION}"
+		"-DVERSION_OVERRIDE=${LUMEN_VERSION}"
 		-P "${PROJECT_ROOT}/cmake/GenerateVersionHeader.cmake"
 	BYPRODUCTS "${ONIONHEN_VERSION_HEADER}"
-	COMMENT "Generating AniketosHEN build version"
+	COMMENT "Generating Lumen build version"
 	VERBATIM
 )
 
 # ---------------------------------------------------------------------------
 # Artifact layout
-#   ${CMAKE_BINARY_DIR}/bin  — ELFs (daemon, util, bootstrapper, AniketosHEN, …)
+#   ${CMAKE_BINARY_DIR}/bin  — ELFs (daemon, util, bootstrapper, Lumen, …)
 #   ${CMAKE_BINARY_DIR}/lib  — built static libs (libonion_*, …)
 # PS5 system-library stubs stay under source/platform/ps5/stubs.
 #
@@ -59,7 +59,7 @@ link_directories("${ONIONHEN_OUT_LIB}" "${ONIONHEN_PS5_STUB_DIR}")
 add_subdirectory(libhijacker)
 add_subdirectory(libNidResolver)
 # add_subdirectory(libRPI)
-# libSelfDecryptor removed from AniketosHEN.
+# libSelfDecryptor removed from Lumen.
 # Shared proc/ucred before NineS (inject path links these symbols).
 add_subdirectory(libonion_proc)
 add_subdirectory(libonion_fps)

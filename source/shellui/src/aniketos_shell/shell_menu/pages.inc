@@ -889,7 +889,7 @@ void overlay_pages(Page page, std::vector<Option> &options) {
 }
 
 bool sweety_panel_wanted(); /* sweety_panel.inc */
-bool modern_panel_wanted(); /* modern_panel.inc (Modern Aniketos) */
+bool modern_panel_wanted(); /* modern_panel.inc (Modern Lumen) */
 
 /* This menu only. */
 void menu_look_pages(Page page, std::vector<Option> &options) {
@@ -935,7 +935,7 @@ void menu_look_pages(Page page, std::vector<Option> &options) {
        shortcut: a Sweety whose pop-up failed is drawn as Akari yet hides
        these (SweetyNative::Wanted comes after this file), share it if that
        fallback matters. */
-    const bool panel = sweety_panel_wanted() || modern_panel_wanted(); /* Modern Aniketos: its own card too */
+    const bool panel = sweety_panel_wanted() || modern_panel_wanted(); /* Modern Lumen: its own card too */
     const bool drawn_here = active_menu_theme() != kThemeSweety || panel ||
                             !SystemDialogs::PopupMenuAvailable();
     std::erase_if(options, [drawn_here, panel](const Option &option) {

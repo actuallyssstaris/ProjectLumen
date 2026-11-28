@@ -1,11 +1,11 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* diag.h - plain-text diagnostics report ("key: value" lines).
  *
  * Collected while the engine starts (firmware, model, credentials, USB
  * devices, audio libraries) and kept in memory. diag_save() writes it to a
- * file (/data/AniketosHEN/bt_audio/diag.txt on the console) so it can be
+ * file (/data/lumen/bt_audio/diag.txt on the console) so it can be
  * fetched over FTP.
  * Thread-safe. Developed by X-F1REBALL-X. */
 #ifndef BT_AUDIO_DIAG_H

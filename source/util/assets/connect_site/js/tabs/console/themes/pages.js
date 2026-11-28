@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes editor: which catalog groups each editor page shows (Zhi's editor TABS, in his order; themes contract r2 7.2), the
 // split of the "hide" group between pages, Zhi's Advanced-only fields and the "basic" fields of each preview element.
 // Pure data and functions (no DOM): the Node tests in the scratchpad load this file as it is.
@@ -42,7 +42,7 @@ export const ICON_GROUPS = [
   { id: 'profile', hide: 'hideProfile', keys: ['hideProfile', 'profileScale', 'profileX', 'profileY', 'profileDetached', 'profileDetachedX', 'profileDetachedY'] },
 ];
 
-// Zhi's MODULE_FIELDS / BASIC, cut to what AniketosHEN applies: the side panel of a selected preview element shows its own
+// Zhi's MODULE_FIELDS / BASIC, cut to what Lumen applies: the side panel of a selected preview element shows its own
 // move/size/hide fields, then "basic", then the rest under More. Fields the catalog does not support are left out at run time.
 export const ELEMENT_FIELDS = {
   tabs: { basic: ['tabsSpacing', 'tabsFontSize', 'tabsColor', 'tabsIconsOn', 'tabsIconSize', 'tabsPillOn'],

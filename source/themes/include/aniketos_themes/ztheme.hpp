@@ -12,7 +12,7 @@ namespace AkThemes {
 enum class Type : uint8_t { Bool, Num, Color, Choice, Text, File };
 enum class Asset : uint8_t { None, Wallpapers, Icons, Fonts, Avatars };
 enum Flag : uint32_t {
-  kSupported = 1u << 0, /* applied by AniketosHEN this round */
+  kSupported = 1u << 0, /* applied by Lumen this round */
   kOurs = 1u << 1,      /* aniketos_*: not in ZhiThemes, shown with the mark */
   kPersonal = 1u << 2,  /* blanked in packs */
   kNative = 1u << 3,    /* applied by ThemeLook */

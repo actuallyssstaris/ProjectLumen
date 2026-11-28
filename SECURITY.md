@@ -1,12 +1,12 @@
 # Security
 
-AniketosHEN is unofficial PS5 homebrew. There is no warranty.
+Lumen is unofficial PS5 homebrew. There is no warranty.
 
-If AniketosHEN crashes, hangs, or a setting is wrong, open a bug report in
+If Lumen crashes, hangs, or a setting is wrong, open a bug report in
 this repository's issue tracker (the "Bug report" template). Include firmware,
-version, how it was loaded, and logs from `/data/AniketosHEN/`.
+version, how it was loaded, and logs from `/data/lumen/`.
 
-Please do not report AniketosHEN problems to the OnionHEN project unless you
+Please do not report Lumen problems to the OnionHEN project unless you
 have reproduced them with an OnionHEN build: its maintainers did not ship
 this distribution.
 

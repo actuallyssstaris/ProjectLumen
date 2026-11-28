@@ -103,7 +103,7 @@ struct Entry {
   unsigned misses = 0;
   std::string first_detail; /* of the first miss */
   std::string last_detail;
-  int64_t first_miss_ms = -1; /* since AniketosHEN loaded */
+  int64_t first_miss_ms = -1; /* since Lumen loaded */
 };
 
 enum class Outcome {

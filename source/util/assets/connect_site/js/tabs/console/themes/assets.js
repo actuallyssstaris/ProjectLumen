@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // A theme's files (#/console/themes/assets/<name>): wallpapers (.mp4 / .png / .jpg), icons (.png) and fonts (.ttf / .otf) in
 // the theme's own folders, uploaded with progress, previewed and deleted. Wallpapers also come from SteamGridDB heroes (the
 // user's own API key, kept on the console) and motionbgs.com live wallpapers, as in Zhi's editor: searched through the

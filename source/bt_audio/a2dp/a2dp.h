@@ -1,4 +1,4 @@
-/* Bluetooth audio for AniketosHEN.
+/* Bluetooth audio for Lumen.
  * Ported from HearBridge-PS5 (https://github.com/X-F1REBALL-X/HearBridge-PS5),
  * Copyright (C) 2026 X-F1REBALL-X, licensed under GPL-3.0-or-later. */
 /* High-level A2DP Source session for Bluetooth audio.
@@ -83,7 +83,7 @@ int a2dp_pick_sink(const a2dp_inq_dev *found, int n,
                    const unsigned char prefer_addr[6]);
 
 /* Create ACL + SSP auth/encrypt (Secure Simple Pairing, Core Vol 3 Part C). Stores link
- * key under /data/AniketosHEN/bt_audio/headset.ini on success. Disconnects after.
+ * key under /data/lumen/bt_audio/headset.ini on success. Disconnects after.
  * SDP / AVDTP / SBC are NOT done here. Returns 1 on encrypt+key OK. */
 int a2dp_pair(a2dp_session *s, const a2dp_inq_dev *target, a2dp_pair_result *out);
 /* Set: a successful pair leaves the encrypted ACL up (out->handle) for

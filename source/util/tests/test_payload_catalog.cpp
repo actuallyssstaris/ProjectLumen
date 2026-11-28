@@ -30,7 +30,7 @@ static std::string fixture() {
 static int test_wrapper_catalog(void) {
   const ParseResult result = parse_catalog(fixture());
   TEST_ASSERT_TRUE(result.ok);
-  TEST_ASSERT_STREQ("AniketosHEN Payloads", result.catalog.name.c_str());
+  TEST_ASSERT_STREQ("Lumen Payloads", result.catalog.name.c_str());
   TEST_ASSERT_TRUE(result.catalog.icons_url.empty());
   TEST_ASSERT_TRUE(result.catalog.items.size() >= 3);
   const Item &first = result.catalog.items.front();
@@ -83,12 +83,12 @@ static int test_builtin_forgejo(void) {
   const std::string icons =
       resolve_url(kBuiltinSourceUrl, result.catalog.icons_url);
   TEST_ASSERT_STREQ(
-      "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/icons.json",
+      "https://git.etawen.dev/test/lumen/raw/branch/main/icons.json",
       icons.c_str());
   // A sources file saved with the old GitHub built-in moves to Forgejo.
   SourcesFile loaded;
   TEST_ASSERT_TRUE(parse_sources(
-      "{\"sources\":[{\"name\":\"AniketosHEN Payloads\",\"url\":"
+      "{\"sources\":[{\"name\":\"Lumen Payloads\",\"url\":"
       "\"https://raw.githubusercontent.com/xS3Cx/AniketosHEN/main/"
       "payloads.json\",\"builtin\":true}]}",
       &loaded));
@@ -104,10 +104,10 @@ static int test_sources_roundtrip(void) {
   close(fd);
   SourcesFile sources = default_sources();
   TEST_ASSERT_EQ_INT(1, static_cast<int>(sources.sources.size()));
-  TEST_ASSERT_STREQ("AniketosHEN Payloads",
+  TEST_ASSERT_STREQ("Lumen Payloads",
                     sources.sources.front().name.c_str());
   TEST_ASSERT_STREQ(
-      "https://git.etawen.dev/Alex0/AniketosHEN/raw/branch/main/payloads.json",
+      "https://git.etawen.dev/test/lumen/raw/branch/main/payloads.json",
       sources.sources.front().url.c_str());
   TEST_ASSERT_TRUE(sources.sources.front().builtin);
   TEST_ASSERT_TRUE(add_source(&sources, "Mine", "https://example.com/c.json"));

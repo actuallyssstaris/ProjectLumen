@@ -25,7 +25,7 @@ namespace {
 constexpr const char *kButtonTestId = "fc-button-gaming-lounge-icon-button";
 constexpr const char *kLabelHolderTestId =
     "fc-button-gaming-lounge-label-layout";
-constexpr const char *kLabel = "Aniketos";
+constexpr const char *kLabel = "Lumen";
 
 using DispatchEvent = void (*)(MonoObject *, MonoObject *);
 DispatchEvent s_dispatch_press_original = nullptr;

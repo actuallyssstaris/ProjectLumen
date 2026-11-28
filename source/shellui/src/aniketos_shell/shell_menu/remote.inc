@@ -157,7 +157,7 @@ RemoteRowFlag remote_flag(const Option &option) {
   case OptionId::UnloadStack:
     return RemoteRowFlag::Disconnects;
   case OptionId::ResetConfig:
-  case OptionId::ThemesRebuild: /* Themes: rewrites Aniketos.ztheme */
+  case OptionId::ThemesRebuild: /* Themes: rewrites Lumen.ztheme */
     return RemoteRowFlag::Danger;
   /* Home (or its presence badge) reloads behind them */
   case OptionId::ShellTilesCircular:

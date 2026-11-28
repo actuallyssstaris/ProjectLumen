@@ -79,7 +79,7 @@ void StartWorkers() {
     LOG_WARN("Shell Menu: telemetry worker did not start");
   if (!AniketosShell::Input::Start())
     LOG_WARN("Shell Menu: controller shortcut reader did not start");
-  (void)AniketosHEN::Controller::Start();
+  (void)Lumen::Controller::Start();
 }
 
 void BeforeNativeFrame() {

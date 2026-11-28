@@ -1,8 +1,8 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
-// Pictures (themes contract r2 7.5): the personal covers library, shared by every theme (/data/AniketosHEN/covers). Zhi's
+   ZhiThemes by Zhi - modified for Lumen. */
+// Pictures (themes contract r2 7.5): the personal covers library, shared by every theme (/data/lumen/covers). Zhi's
 // Pictures tab (showTiles, drawTiles, ctFormats, ctBlock, kChoose, kDelete, cropRect, stillPng, sgClean, sg*, mb*) in our
 // look: pick a game, then a format (tile 1:1, background 16:9; vertical 2:3, Steam 92:43 and logo are kept for later),
 // see its pictures, choose the one used (or the game's own art), upload one (cut to the format here), delete;

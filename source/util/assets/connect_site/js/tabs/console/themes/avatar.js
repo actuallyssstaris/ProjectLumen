@@ -1,10 +1,10 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // The avatar maker (themes contract r2 7.7; Zhi's openAvatarMaker, avatarLoadVideo, avatarSeek, avatarEncode): a round crop
 // of a picture, a GIF or a short video. A picture becomes a 256 px PNG; a GIF goes up whole with its crop in avatarCrop
-// ("x,y,side", as Zhi does); a video becomes a looping GIF (gif.js) under 2 MB. Uploaded to /data/AniketosHEN/ShellUI/avatars
+// ("x,y,side", as Zhi does); a video becomes a looping GIF (gif.js) under 2 MB. Uploaded to /data/lumen/ShellUI/avatars
 // (PUT /themes/avatars/<name>), then the theme's avatar is that file. Our sheet, Zhi's encoder.
 import { h, icon } from '../../../ui/dom.js';
 import { openSheet, confirmSheet } from '../../../ui/sheet.js';

@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // Themes: icons. Zhi's rough drawings of the top-bar and tab icons for the preview (BAR_ICONS, ICONS, TAB_ICON_SVG, PAD),
 // his list of the PS5's system icon names (SYSTEM_ICONS), and the icon window for the *Icon fields (themes contract r2 7.3):
 // the console's own pictures (GET /system/icons/{name}), the theme's uploaded .png icons, controller buttons.

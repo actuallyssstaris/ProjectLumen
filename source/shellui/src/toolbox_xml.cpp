@@ -66,7 +66,7 @@ constexpr const char* kIconPlugins =
 std::string toolbox_val(const char* id, const char* fallback);
 std::string read_file_to_string(const char* path);
 
-/** Payload .elf only (AniketosHEN no longer supports .plugin packages). */
+/** Payload .elf only (Lumen no longer supports .plugin packages). */
 bool payload_enabled(const PayloadEntry& entry) {
   return if_exists((entry.shellui_path + ".auto_start").c_str());
 }
@@ -1386,7 +1386,7 @@ void append_toolbox_about_group(ps5ui::Group& g) {
                        ps5ui::Style::Center)
                 /* Themes: ZhiThemes GPL 7(b) attribution (ws-docs). */
                 .label("id_project_zhithemes",
-                       "ZhiThemes by Zhi - modified for AniketosHEN - "
+                       "ZhiThemes by Zhi - modified for Lumen - "
                        "https://github.com/itsRealZhi/ZhiThemes",
                        ps5ui::Style::Center);
           },

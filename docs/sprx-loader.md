@@ -1,4 +1,4 @@
-# AniketosHEN SPRX Loader
+# Lumen SPRX Loader
 
 `libonion_sprx` provides a reusable, synchronous use-case for loading a
 `.sprx`/`.prx` module into an already-running PS5 process. It is intentionally
@@ -63,7 +63,7 @@ coupling.
 The daemon reads one folder per game or app, plus one for every game:
 
 ```
-/data/AniketosHEN/pluginloader/
+/data/lumen/pluginloader/
   all/                 plugins for every game
     fps.elf
   PPSA01234/           plugins for this game (title ID, 9 letters/digits)
@@ -88,7 +88,7 @@ When a game starts (the Big App start event), after the catalog plugins:
    (already running), or the reason it failed.
 
 File names with `=`, `,` or control characters are ignored. ShellUI reads the
-same files under `/user/data/AniketosHEN/pluginloader` for the Toolbox page and
+same files under `/user/data/lumen/pluginloader` for the Toolbox page and
 the ★ Plugins menu and writes only `config.ini`. Folder plugins are loaded only
 at a game's start, not when the HEN is reloaded while a game runs.
 
@@ -97,7 +97,7 @@ at a game's start, not when the HEN is reloaded while a game runs.
 Besides the strict `sprx/catalog.ini`, the loader reads GoldHEN-style plugin
 lists so existing GoldHEN plugins can be reused without rewriting them:
 
-- `/data/AniketosHEN/plugins.ini`
+- `/data/lumen/plugins.ini`
 - `/data/GoldHEN/plugins.ini` (imported if present; never modified)
 
 Format is GoldHEN's own:
@@ -115,7 +115,7 @@ Format is GoldHEN's own:
 File order is load order. A path listed under several sections becomes one
 plugin that matches all of them. `[default]` maps to the `CUSA` prefix (PS4
 titles). Imported entries are `auto_start`, their ids are `goldhen-<name>` (from `/data/GoldHEN/plugins.ini`) /
-`aniketoshen-<name>` (from `/data/AniketosHEN/plugins.ini`), and they are managed only by editing the file — the Toolbox
+`lumen-<name>` (from `/data/lumen/plugins.ini`), and they are managed only by editing the file — the Toolbox
 shows them read-only. A path already in `catalog.ini` is left to the catalog.
 Bad lines are skipped with a `LOG_WARN`; the rest of the file still loads.
 
@@ -140,18 +140,18 @@ calls return garbage or fail. In practice:
   `fopen`, `sceVideoOutSetFlipRate`, game functions) — e.g. `afr`, `force_30_fps`,
   `fliprate_remover`, `no_share_watermark` — are self-contained and work.
 - Plugins that need `sys_sdk_*` (the GoldHEN loader itself, anything using
-  `sys_sdk_proc_info` for the title ID, or kernel R/W) do not; AniketosHEN
+  `sys_sdk_proc_info` for the title ID, or kernel R/W) do not; Lumen
   already supplies the equivalents daemon-side (title ID, jailbreak, `mdbg`
   R/W), so the useful path is porting the plugin to call those instead.
 
 A **PS5-native (PPSA) game** has no FreeBSD/libkernel userland of that shape, so
 a PS4 PRX will not even link; PS5-native mod menus are instead delivered as ELF
 payloads injected over the network (etaHEN/elfldr ports 9020/9021) or as cheats,
-which AniketosHEN handles through its ELF plugin runtime and cheat engine, not
+which Lumen handles through its ELF plugin runtime and cheat engine, not
 this loader.
 
 A full GoldHEN compatibility layer would need a resident shim exporting the
 `sys_sdk_*` ABI (version/klog/jailbreak/proc_info/proc_rw/prx load+unload) backed
-by AniketosHEN's daemon, plus matching `GOLDHEN_PATH` data layout (`afr`,
+by Lumen's daemon, plus matching `GOLDHEN_PATH` data layout (`afr`,
 `gamepad.ini`, the patch repo). That is a separate, larger piece of work and is
 intentionally out of scope here.

@@ -24,8 +24,8 @@ static void local_path(const char *path, char *out, size_t size) {
 }
 
 static DIR *fixture_opendir(const char *path) {
-  if (strcmp(path, "/data/AniketosHEN/payloads") == 0 ||
-      strcmp(path, "/user/data/AniketosHEN/payloads") == 0)
+  if (strcmp(path, "/data/lumen/payloads") == 0 ||
+      strcmp(path, "/user/data/lumen/payloads") == 0)
     return opendir(fixture);
   return NULL;
 }
@@ -46,7 +46,7 @@ static bool fixture_available(void) { return loader_available; }
 
 static bool fixture_running(const char *key) {
   char running[ONION_PAYLOAD_IDENTITY_SIZE];
-  onion_payload_identity_from_path("/data/AniketosHEN/payloads/running.elf",
+  onion_payload_identity_from_path("/data/lumen/payloads/running.elf",
                                    running, sizeof(running));
   return strcmp(key, running) == 0;
 }
@@ -66,7 +66,7 @@ static unsigned int fixture_sleep(unsigned int seconds) {
 
 static bool fixture_launch(const char *path, const char *filename, const char *key) {
   char expected[512], identity[ONION_PAYLOAD_IDENTITY_SIZE];
-  snprintf(expected, sizeof(expected), "/data/AniketosHEN/payloads/%s", filename);
+  snprintf(expected, sizeof(expected), "/data/lumen/payloads/%s", filename);
   onion_payload_identity_from_path(expected, identity, sizeof(identity));
   if (strcmp(expected, path) != 0 || !key || strcmp(identity, key) != 0)
     ++invalid_launches;
@@ -139,7 +139,7 @@ static int test_autostart_schedule(void) {
   TEST_ASSERT_EQ_INT(0, add_payload("disabled.elf", 999, 300, false));
   TEST_ASSERT_EQ_INT(0, add_payload("elfldr.elf", 999, 300, true));
   TEST_ASSERT_EQ_INT(0, add_payload("running.elf", 999, 300, true));
-  /* A copy of AniketosHEN itself, its tag across the scanner's 64 KiB
+  /* A copy of Lumen itself, its tag across the scanner's 64 KiB
      pieces: never started (it would bring a second bootstrapper). */
   TEST_ASSERT_EQ_INT(0, add_payload("hen.elf", 999, 300, true));
   {
@@ -152,9 +152,9 @@ static int test_autostart_schedule(void) {
       fputc('x', file);
     fputs(ONION_HEN_VERSION_TAG_PREFIX "0.05a;", file);
     fclose(file);
-    TEST_ASSERT_TRUE(is_hen_copy("/data/AniketosHEN/payloads/hen.elf"));
-    TEST_ASSERT_TRUE(!is_hen_copy("/data/AniketosHEN/payloads/c.elf"));
-    TEST_ASSERT_TRUE(!is_hen_copy("/data/AniketosHEN/payloads/missing.elf"));
+    TEST_ASSERT_TRUE(is_hen_copy("/data/lumen/payloads/hen.elf"));
+    TEST_ASSERT_TRUE(!is_hen_copy("/data/lumen/payloads/c.elf"));
+    TEST_ASSERT_TRUE(!is_hen_copy("/data/lumen/payloads/missing.elf"));
   }
 
   loader_available = false;
@@ -213,17 +213,17 @@ static bool scans(const char *directory) {
 }
 
 static int test_autostart_directory_policy(void) {
-  TEST_ASSERT_TRUE(scans("/data/AniketosHEN/payloads"));
-  TEST_ASSERT_TRUE(scans("/user/data/AniketosHEN/payloads"));
+  TEST_ASSERT_TRUE(scans("/data/lumen/payloads"));
+  TEST_ASSERT_TRUE(scans("/user/data/lumen/payloads"));
   TEST_ASSERT_TRUE(!scans("/data/OnionHEN/payloads"));
   TEST_ASSERT_TRUE(!scans("/user/data/OnionHEN/payloads"));
   TEST_ASSERT_TRUE(!scans("/data/onionhen/payloads"));
   /* The staged update is started by the unpacker, never as a payload. */
-  TEST_ASSERT_TRUE(!scans("/data/AniketosHEN/update"));
-  TEST_ASSERT_TRUE(!scans("/user/data/AniketosHEN/update"));
+  TEST_ASSERT_TRUE(!scans("/data/lumen/update"));
+  TEST_ASSERT_TRUE(!scans("/user/data/lumen/update"));
   char path[64];
   for (int usb = 0; usb < 4; ++usb) {
-    snprintf(path, sizeof(path), "/mnt/usb%d/AniketosHEN/payloads", usb);
+    snprintf(path, sizeof(path), "/mnt/usb%d/lumen/payloads", usb);
     TEST_ASSERT_TRUE(scans(path));
     snprintf(path, sizeof(path), "/mnt/usb%d/OnionHEN/payloads", usb);
     TEST_ASSERT_TRUE(scans(path));

@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 // The personal Home layout (/themes/layout, themes contract r2 3.2) as the editor changes it: folders (Zhi's foldMove,
 // foldMerge, foldHash, foldMosaicName on our JSON instead of his field text), the merge after a 412 (the console changed the
 // file meanwhile), and the cover library rules (Zhi's kPics/kNext/kShown/kChoose on layout.covers/backgrounds).

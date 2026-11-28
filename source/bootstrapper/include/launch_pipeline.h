@@ -15,7 +15,7 @@ typedef struct BootstrapLaunchPlan {
   bool shadowmount_autoload;
   /* config.ini [kstuff] autoload; off from the minimal level on. */
   bool kstuff_autoload;
-  /* /data/AniketosHEN/kstuff.elf may replace the built-in kstuff. Off in any
+  /* /data/lumen/kstuff.elf may replace the built-in kstuff. Off in any
    * cautious level: a user-supplied (or imported) kstuff built for another
    * firmware panics the kernel. */
   bool kstuff_user_override;

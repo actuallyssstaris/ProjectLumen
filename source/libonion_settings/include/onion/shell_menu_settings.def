@@ -219,7 +219,7 @@ ONION_SHELL_SETTING_BOOL(mouse_control_enabled, true)
 /* The look of the system's on/off switches: 0 the system's own, 1 and up
  * the styles of shellui's aniketos_theme/toggle_styles. */
 ONION_SHELL_SETTING_INT(shell_toggle_style, 0)
-/* The picture on the HEN button in Home's top bar: 0 the AniketosHEN logo,
+/* The picture on the HEN button in Home's top bar: 0 the Lumen logo,
  * 1 the system's toolbox icon, drawn like Search and Settings beside it
  * (shellui: aniketos_shell/core/embedded_assets HenButtonGlyph). */
 ONION_SHELL_SETTING_INT(hen_button_icon, 0)
@@ -229,7 +229,7 @@ ONION_SHELL_SETTING_INT(hen_button_icon, 0)
  * tabs stay either way. */
 ONION_SHELL_SETTING_BOOL(shell_customization_enabled, true)
 /* Themes: Home themes in the ZhiThemes format (shellui: aniketos_theme/themes,
- * files in /data/AniketosHEN/themes); off by default. The theme's values are
+ * files in /data/lumen/themes); off by default. The theme's values are
  * never saved here. themes_system_apps also themes the game hub, Library,
  * Settings, Trophies and Media. */
 ONION_SHELL_SETTING_BOOL(themes_enabled, false)
@@ -238,14 +238,14 @@ ONION_SHELL_SETTING_BOOL(themes_system_apps, true)
  * the guard's top banner each time it stops something. */
 ONION_SHELL_SETTING_BOOL(x5guard_psn_blocker, true)
 ONION_SHELL_SETTING_BOOL(x5guard_alerts, true)
-/* x5Guard diagnostics reports sent to the AniketosHEN team (scrubbed, only
+/* x5Guard diagnostics reports sent to the Lumen team (scrubbed, only
  * when something new is missing); on by default, apart from [reports] send. */
 ONION_SHELL_SETTING_BOOL(x5guard_diag_send, true)
 /* x5Guard App Dumper: save each decrypted system app bundle (shellui:
  * x5guard/dumper.cpp); for developers, off by default. */
 ONION_SHELL_SETTING_BOOL(x5guard_dumper, false)
 /* x5Guard built-in DNS (util: x5guard_dns_service.cpp): answers the rules of
- * /data/AniketosHEN/x5guard_dns.ini itself, in place of nanodns.elf; off by
+ * /data/lumen/x5guard_dns.ini itself, in place of nanodns.elf; off by
  * default. */
 ONION_SHELL_SETTING_BOOL(x5guard_dns, false)
 /* Bluetooth headphones (Toolbox > System & Hardware; util: source/bt_audio):

@@ -1,7 +1,7 @@
 /* Contains code ported from ZhiThemes (https://github.com/itsRealZhi/ZhiThemes),
    Copyright (C) 2026 Zhi (ZhiThemes author), GNU GPL v3 or later, with the
    GPL 7(b) attribution term in docs/licenses/ZhiThemes-NOTICE.txt.
-   ZhiThemes by Zhi - modified for AniketosHEN. */
+   ZhiThemes by Zhi - modified for Lumen. */
 /* The Home theme's top-bar module (contract r2, 8.2), ported from Zhi's
  * theme.js: tab icons (tabIcons), the tabs group (tabsGroup), other symbols
  * for Search and Settings (topIcons), the extra bar buttons (BarExtras,
@@ -12,7 +12,7 @@
  * iconKeys, nearest, rowKey, rowLayer, topLayers, seeRow, tileLeftKeys,
  * keepRef).
  *
- * Changed for AniketosHEN:
+ * Changed for Lumen:
  * - the power menu's choice goes to ShellUI as ANIKETOS:theme|power|<what>
  *   (ThemeActions::Power, which only logs it until it is enabled);
  * - the labels come from the console language (T.layout.strings);
@@ -60,10 +60,10 @@ R"JS((function () {
      icons folder; /data/... is /user/data/... (ShellUI checked the folder) */
   function picturePath(v) {
     v = String(v).replace(/^\s+|\s+$/g, '');
-    if (/^\/data\/AniketosHEN\//.test(v)) return '/user' + v;
-    if (/^\/user\/data\/AniketosHEN\//.test(v)) return v;
+    if (/^\/data\/lumen\//.test(v)) return '/user' + v;
+    if (/^\/user\/data\/lumen\//.test(v)) return v;
     if (/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(v) && /^[A-Za-z0-9 _.-]+$/.test(T.name))
-      return '/user/data/AniketosHEN/themes/' + T.name + '/icons/' + v;
+      return '/user/data/lumen/themes/' + T.name + '/icons/' + v;
     return '';
   }
   /* an icon of size px: a picture, or the system icon (tinted copy of its

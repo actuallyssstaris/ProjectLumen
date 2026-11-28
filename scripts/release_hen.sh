@@ -3,16 +3,17 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FORGEJO_URL="${FORGEJO_URL:-https://git.etawen.dev}"
-REPO="${FORGEJO_REPOSITORY:-Alex0/AniketosHEN}"
+REPO="${LUMEN_REPO:-}"
 API="${FORGEJO_URL}/api/v1/repos/${REPO}"
 
 usage() {
   cat <<'EOF'
 Usage: scripts/release_hen.sh <version> [summary|summary-file]
 
-Builds AniketosHEN Release, generates update.json and publishes the release
-(tag v<version>) on git.etawen.dev/Alex0/AniketosHEN through the Forgejo API.
-FORGEJO_TOKEN (a token with write:repository), ANIKETOSHEN_REPORT_URL (the
+Builds Lumen Release, generates update.json and publishes the release
+(tag v<version>) on git.etawen.dev/$LUMEN_REPO through the Forgejo API.
+LUMEN_REPO (owner/name; the same value is baked into the build as the
+update source), FORGEJO_TOKEN (a token with write:repository), LUMEN_REPORT_URL (the
 crash-report relay baked into the build) and HEN_SIGNING_KEY (path to the
 Ed25519 release key, a PEM kept outside the repository) are required. The release is tagged
 at the current HEAD, which must already be pushed. NOTES_FILE (default
@@ -29,22 +30,24 @@ VERSION="$1"
 CHANNEL="stable"
 SUMMARY_ARG="${2:-}"
 # Release builds send crash reports to the relay; its address stays out of the repo.
-[[ -n "${ANIKETOSHEN_REPORT_URL:-}" ]] || die "ANIKETOSHEN_REPORT_URL is required (the crash-report relay URL)"
-export ANIKETOSHEN_REPORT_URL
+[[ -n "${LUMEN_REPORT_URL:-}" ]] || die "LUMEN_REPORT_URL is required (the crash-report relay URL)"
+export LUMEN_REPORT_URL
 
 [[ "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]] || die "invalid version: $VERSION"
 [[ "$VERSION" != [vV]* ]] || die "version without the leading v: ${VERSION#[vV]}"
 [[ ${#VERSION} -le 32 ]] || die "version is longer than 32 characters"
 [[ "$VERSION" =~ [0-9] ]] || die "version must contain a digit"
 [[ -n "${FORGEJO_TOKEN:-}" ]] || die "FORGEJO_TOKEN is required"
+[[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "LUMEN_REPO (owner/name) is required"
+export LUMEN_REPO="$REPO"
 command -v curl >/dev/null 2>&1 || die "curl is required"
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required"
 [[ -n "${PS5_PAYLOAD_SDK:-}" ]] || die "PS5_PAYLOAD_SDK is required"
 # Updates are signed; consoles trust only the key in update_key.h.
 [[ -n "${HEN_SIGNING_KEY:-}" && -f "$HEN_SIGNING_KEY" ]] || die "HEN_SIGNING_KEY must name the release key (.pem)"
-[[ -z "${ANIKETOSHEN_UPDATE_PUBKEY:-}" && -z "${ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES:-}" ]] ||
-  die "ANIKETOSHEN_UPDATE_PUBKEY / ANIKETOSHEN_ALLOW_UNSIGNED_UPDATES are for test builds only"
+[[ -z "${LUMEN_UPDATE_PUBKEY:-}" && -z "${LUMEN_ALLOW_UNSIGNED_UPDATES:-}" ]] ||
+  die "LUMEN_UPDATE_PUBKEY / LUMEN_ALLOW_UNSIGNED_UPDATES are for test builds only"
 RELEASE_PUBKEY="$(grep -oE '"[0-9a-fA-F]{64}"' "${ROOT}/source/include/onion/update_key.h" | head -n 1 | tr -d '"')"
 [[ -n "$RELEASE_PUBKEY" && ! "$RELEASE_PUBKEY" =~ ^0+$ ]] ||
   die "the release key in source/include/onion/update_key.h is still the placeholder"
@@ -54,7 +57,7 @@ if [[ -n "$SUMMARY_ARG" && -f "$SUMMARY_ARG" ]]; then
 else
   SUMMARY="$SUMMARY_ARG"
 fi
-[[ -n "$SUMMARY" ]] || SUMMARY="AniketosHEN ${VERSION}"
+[[ -n "$SUMMARY" ]] || SUMMARY="Lumen ${VERSION}"
 
 if [[ ${#SUMMARY} -gt 300 ]]; then
   SUMMARY="${SUMMARY:0:300}"
@@ -76,31 +79,31 @@ fi
 
 TARGET="$(git -C "$ROOT" rev-parse HEAD)"
 ASSET_BASE="${FORGEJO_URL}/${REPO}/releases/download/${RELEASE_TAG}"
-ASSET_URL="${ASSET_BASE}/AniketosHEN.elf"
+ASSET_URL="${ASSET_BASE}/lumen.elf"
 
 log "Building Release ${VERSION} (${CHANNEL})"
 (
   cd "$ROOT"
-  ANIKETOSHEN_VERSION="$VERSION" \
+  LUMEN_VERSION="$VERSION" \
     ./scripts/build.sh --release --jobs "${JOBS:-$(nproc)}"
 )
 
-ELF="${ROOT}/build/bin/AniketosHEN.elf"
+ELF="${ROOT}/build/bin/lumen.elf"
 [[ -f "$ELF" ]] || die "missing ${ELF}"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-cp "$ELF" "${STAGE}/AniketosHEN.elf"
+cp "$ELF" "${STAGE}/lumen.elf"
 (
   cd "$STAGE"
-  sha256sum AniketosHEN.elf > AniketosHEN.elf.sha256
+  sha256sum lumen.elf > lumen.elf.sha256
 )
 
-SIZE="$(stat -c '%s' "${STAGE}/AniketosHEN.elf")"
-SHA256="$(sha256sum "${STAGE}/AniketosHEN.elf" | awk '{print $1}')"
+SIZE="$(stat -c '%s' "${STAGE}/lumen.elf")"
+SHA256="$(sha256sum "${STAGE}/lumen.elf" | awk '{print $1}')"
 log "Signing ${VERSION}"
 SIG="$(python3 "${ROOT}/tools/sign_update.py" --expect-pubkey "$RELEASE_PUBKEY" \
-  "${STAGE}/AniketosHEN.elf" "$VERSION" "$HEN_SIGNING_KEY" |
+  "${STAGE}/lumen.elf" "$VERSION" "$HEN_SIGNING_KEY" |
   python3 -c 'import json,sys; print(json.load(sys.stdin)["sig"])')"
 [[ ${#SIG} -eq 88 ]] || die "signing failed"
 
@@ -138,7 +141,7 @@ tag, target, version, prerelease, notes = sys.argv[1:]
 data = {
     "tag_name": tag,
     "target_commitish": target,
-    "name": f"AniketosHEN {version}",
+    "name": f"Lumen {version}",
     "body": notes,
     "draft": False,
     "prerelease": prerelease == "true",
@@ -160,7 +163,7 @@ api -X POST -H 'Content-Type: application/json' \
   "${API}/releases" > "$RELEASE_JSON"
 RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$RELEASE_JSON")"
 
-for asset in AniketosHEN.elf AniketosHEN.elf.sha256 update.json; do
+for asset in lumen.elf lumen.elf.sha256 update.json; do
   log "Uploading ${asset}"
   api -X POST -F "attachment=@${STAGE}/${asset}" \
     "${API}/releases/${RELEASE_ID}/assets?name=${asset}" >/dev/null

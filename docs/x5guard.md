@@ -1,6 +1,6 @@
 # x5Guard™
 
-x5Guard™ is AniketosHEN's guard inside ShellUI. A guard is made of
+x5Guard™ is Lumen's guard inside ShellUI. A guard is made of
 **shields**; each shield stops one kind of action that would cost the user the
 jailbreak and reports it. The first shield is the **PlayStation Network
 Blocker** (`Shield::PsnBlocker`): no PSN sign-in, no PSN connection, no system
@@ -34,7 +34,7 @@ RN app (JS shield)  --console.log("ANIKETOS:x5guard|<event>|<detail>")-->  scrip
 managed detour (native shield) ------------------------------------------------------------------------------+--> X5Guard::Report
                                                                                                                   |  counter, last text
                                                                                                                   |  rate limit
-                                                                                                                  |  /data/AniketosHEN/x5guard.log (capped)
+                                                                                                                  |  /data/lumen/x5guard.log (capped)
                                                                                                                   +--> ShowBanner (if x5guard_alerts)
 ```
 
@@ -131,7 +131,7 @@ tables.
 - **No boot-path hooks.** Nothing is installed in code that runs during
   ShellUI start-up before Home is up; a fault there means a console that does
   not boot to Home.
-- **Runtime only.** Nothing is written outside `/data/AniketosHEN`; no system
+- **Runtime only.** Nothing is written outside `/data/lumen`; no system
   file or registry default is changed by the guard itself.
 - **No side effects before verified.** A new hook starts log-only; it blocks
   only once the log shows it fires for the right action and nothing else.
@@ -142,7 +142,7 @@ tables.
 
 ### Purpose
 
-AniketosHEN finds everything at runtime by name, NID or shape, so it runs on
+Lumen finds everything at runtime by name, NID or shape, so it runs on
 every firmware without per-firmware tables. The price is that a lookup can
 miss on a firmware nobody tested: a method gained an argument, a byte shape
 moved, an app renamed a module. Without diagnostics the feature just does
@@ -171,7 +171,7 @@ or slow the UI.
 | `Symbol` | a native symbol (dlsym, NID) | `libSceNotification: sceNotificationSendById` |
 | `Pattern` | a byte-shape scan in native code | `libSceAudioOut: capture` |
 | `Script` | a shape a page (RN) script looks for | `NativeModules.VshNMSystemUpdaterModule.startUpdate` |
-| `File` | a file or folder the feature needs | `/data/AniketosHEN/fonts/` |
+| `File` | a file or folder the feature needs | `/data/lumen/fonts/` |
 | `Other` | anything else | |
 
 A **hit** is only counted. A **miss** is logged once and kept in the report:
@@ -224,7 +224,7 @@ script route, which knows its component from the line).
 ### Log lines
 
 Misses and features turned off go to the ShellUI log
-(`/data/AniketosHEN/AniketosHEN_shellui.log`, also on klog) as they happen:
+(`/data/lumen/Lumen_shellui.log`, also on klog) as they happen:
 
 ```
 [X5GUARD:DIAG] MISS <component> <kind> <what> | <detail>
@@ -232,17 +232,17 @@ Misses and features turned off go to the ShellUI log
 ```
 
 Grep `X5GUARD:DIAG` for all of them. A copy is appended to
-`/data/AniketosHEN/x5guard_diag.log` (size-capped) so the lines of earlier
+`/data/lumen/x5guard_diag.log` (size-capped) so the lines of earlier
 starts survive a reboot. Hits are not logged.
 
 ### Report
 
-`/data/AniketosHEN/x5guard_diag.json`, schema 1:
+`/data/lumen/x5guard_diag.json`, schema 1:
 
 ```json
 {
   "schema": 1,
-  "hen": "<AniketosHEN version>",
+  "hen": "<Lumen version>",
   "firmware": "13.42",
   "model": "<console model>",
   "uptime_s": 312,
@@ -281,11 +281,11 @@ installed), then again when new misses arrive, at most every 30 s, and when
 ### Sending
 
 **Toolbox → x5Guard™ → Diagnostics → Send report** sends the report through
-the same relay as the error reports (`ANIKETOSHEN_REPORT_URL`), scrubbed the
+the same relay as the error reports (`LUMEN_REPORT_URL`), scrubbed the
 same way, with the local user names removed before it leaves the console. It
 is also sent on its own: after a report is written, its `MissingSignature()`
 (the sorted list of missing targets and feature-off reasons, without counts
-or times) is compared with `/data/AniketosHEN/x5guard_diag.sent`; when it
+or times) is compared with `/data/lumen/x5guard_diag.sent`; when it
 differs, `Diag::Tick` asks util (`BREW_UTIL_SEND_X5GUARD_DIAG`) to send it and
 records the signature, so the same problems are sent once, not at every
 start. Both follow `x5guard_diag_send` (Toolbox → x5Guard™ → Diagnostics →
@@ -389,7 +389,7 @@ changed by the HEN.
   `LoadSettings()` calls `x5guard_dns_apply()`, which starts or stops the
   server thread (idempotent; a stop joins within about half a second and
   closes every socket).
-- **Rules.** `/data/AniketosHEN/x5guard_dns.ini` in nanoDNS's format
+- **Rules.** `/data/lumen/x5guard_dns.ini` in nanoDNS's format
   (`[general] bind/bind6`, `[upstream] server/timeout_ms`,
   `[overrides] mask=IPv4`, `[exceptions] mask`; `log`, `debug` and `quiet`
   are accepted and unused). Missing file: `/data/nanodns/nanodns.ini` is
@@ -414,12 +414,12 @@ changed by the HEN.
   toast and one log line say so, the bind is tried again every 5 s and the
   server takes over when the port is free. Any other bind error is `failed`
   with its errno, retried the same way.
-- **State.** `/data/AniketosHEN/x5guard_dns.json` (`x5guard_dns_status_json()`),
+- **State.** `/data/lumen/x5guard_dns.json` (`x5guard_dns_status_json()`),
   rewritten on a change of state and at most every 30 s for the counters;
   the Toolbox page reads it when it is built (no IPC on the UI thread).
 - **Logs.** `[X5GUARD:DNS]` lines in the util log for start, stop, the rules
   and a taken port; one line per request in
-  `/data/AniketosHEN/x5guard_dns.log` (starts over past 256 KB).
+  `/data/lumen/x5guard_dns.log` (starts over past 256 KB).
 - **Tests.** `util/tests/test_x5guard_dns.cpp`.
 
 ## System UI Dumper
@@ -428,7 +428,7 @@ The system decrypts each React Native app bundle through one ioctl
 (`0xC0105203`, `ioctl_hook` in `hook_functions.cpp`) when it loads the app.
 With `x5guard_dumper` on, `X5Guard::Dumper::OnDecrypted` writes that output,
 before any of our own bundle patches, to
-`/data/AniketosHEN/dumps/rnps/<firmware>/<name><ext>` (files and `index.txt`
+`/data/lumen/dumps/rnps/<firmware>/<name><ext>` (files and `index.txt`
 mode 0644):
 
 - The buffer is an `RNPSHEDR` file (+0x1c payload offset, +0x24 plain size).
@@ -482,11 +482,11 @@ tool (the modules are `__haul_application.l(id, fn)` or `__d(fn, id)`).
 - Klog over TCP port 3232 (the `klogsrv` payload) shows the live kernel log,
   including the ShellUI module's lines.
 - `ANIKETOS:` lines from injected scripts land in
-  `/data/AniketosHEN/AniketosHEN_shellui.log`; grep `ANIKETOS:x5guard` to see
+  `/data/lumen/Lumen_shellui.log`; grep `ANIKETOS:x5guard` to see
   every report the JS shield sent.
-- `/data/AniketosHEN/x5guard.log` lists every block with its code and detail;
+- `/data/lumen/x5guard.log` lists every block with its code and detail;
   the Toolbox page shows the count and the last one.
 - `grep X5GUARD:DIAG` in the ShellUI log, or read
-  `/data/AniketosHEN/x5guard_diag.json`, to see every lookup that missed.
+  `/data/lumen/x5guard_diag.json`, to see every lookup that missed.
 - Test passively on one console first: open the screen, press the button,
   read the log. No load or busy-loop tests on a console.

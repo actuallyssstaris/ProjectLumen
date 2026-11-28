@@ -15,25 +15,25 @@ namespace {
 
 constexpr char kManifest[] =
     "[plugin.base-runtime]\n"
-    "path=/data/AniketosHEN/sprx/base-runtime.sprx\n"
+    "path=/data/lumen/sprx/base-runtime.sprx\n"
     "exact_title_ids=CUSA12345\n"
     "priority=10\n"
     "\n"
     "[plugin.overlay]\n"
-    "path=/data/AniketosHEN/sprx/overlay.sprx\n"
+    "path=/data/lumen/sprx/overlay.sprx\n"
     "exact_title_ids=CUSA12345\n"
     "auto_start=true\n"
     "priority=100\n"
     "dependencies=base-runtime\n"
     "\n"
     "[plugin.telemetry]\n"
-    "path=/data/AniketosHEN/sprx/telemetry.sprx\n"
+    "path=/data/lumen/sprx/telemetry.sprx\n"
     "exact_title_ids=CUSA12345\n"
     "auto_start=true\n"
     "priority=200\n"
     "\n"
     "[plugin.native]\n"
-    "path=/data/AniketosHEN/sprx/native.prx\n"
+    "path=/data/lumen/sprx/native.prx\n"
     "title_id_prefixes=PPSA\n"
     "auto_start=true\n";
 
@@ -108,7 +108,7 @@ int test_enabled_persists_and_excludes_startup() {
   char path[256] = {};
   const char manifest[] =
       "[plugin.overlay]\n"
-      "path=/data/AniketosHEN/sprx/overlay.sprx\n"
+      "path=/data/lumen/sprx/overlay.sprx\n"
       "exact_title_ids=CUSA12345\n"
       "auto_start=true\n";
   TEST_ASSERT_EQ_INT(0, onion_test_write_temp_text_file(
@@ -141,7 +141,7 @@ int test_remove_persists_catalog_entry_only() {
   char path[256] = {};
   const char manifest[] =
       "[plugin.overlay]\n"
-      "path=/data/AniketosHEN/sprx/overlay.sprx\n"
+      "path=/data/lumen/sprx/overlay.sprx\n"
       "exact_title_ids=CUSA12345\n";
   TEST_ASSERT_EQ_INT(0, onion_test_write_temp_text_file(
                             ".ini", manifest, path, sizeof(path)));
@@ -159,7 +159,7 @@ int test_import_plugins_ini_goldhen() {
   onion::sprx::SprxCatalog catalog;
   std::vector<onion::sprx::SprxCatalogIssue> issues;
   TEST_ASSERT_TRUE(catalog.parse(
-      "[plugin.keep]\npath=/data/AniketosHEN/sprx/keep.sprx\n"
+      "[plugin.keep]\npath=/data/lumen/sprx/keep.sprx\n"
       "exact_title_ids=CUSA99999\n",
       &issues));
   const char ini[] =
@@ -268,7 +268,7 @@ int test_put_adds_replaces_and_drops() {
 
   onion::sprx::SprxManifestEntry entry;
   entry.id = "mod_menu";
-  entry.path = "/data/AniketosHEN/sprx/mod menu.sprx";
+  entry.path = "/data/lumen/sprx/mod menu.sprx";
   entry.exact_title_ids = {"PPSA01234"};
   entry.auto_start = true;
   TEST_ASSERT_TRUE(store.put(entry));

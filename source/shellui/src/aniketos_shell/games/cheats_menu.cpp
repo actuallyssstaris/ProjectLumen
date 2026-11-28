@@ -76,7 +76,7 @@ constexpr Color kClear{0.0f, 0.0f, 0.0f, 0.0f};
 
 constexpr const char *kRootName = "id_aniketos_cheats_menu";
 constexpr const char *kTitleText = "Cheats Menu";
-constexpr const char *kSubtitleText = "powered by AniketosHEN";
+constexpr const char *kSubtitleText = "powered by Lumen";
 
 /* Keeping the controller from the game:
  * libScePad's scePadSetForceIntercepted (the call ShellUI's own

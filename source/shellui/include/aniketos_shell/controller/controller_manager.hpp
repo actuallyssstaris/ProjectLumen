@@ -7,7 +7,7 @@
 
 #include "aniketos_shell/controller/controller_types.hpp"
 
-namespace AniketosHEN::Controller {
+namespace Lumen::Controller {
 
 /* Starts the sampling worker. Idempotent; safe to call from injection. */
 bool Start();
@@ -15,4 +15,4 @@ bool Start();
 /* Cheap copy of the latest normalized state. Safe from the render path. */
 ControllerInfo GetSnapshot();
 
-} // namespace AniketosHEN::Controller
+} // namespace Lumen::Controller

@@ -326,7 +326,7 @@ std::string ScriptConfig() {
   return out + "}";
 }
 
-/* Themes: the system's choices, for the Aniketos theme built from the
+/* Themes: the system's choices, for the Lumen theme built from the
    settings (ThemeLook::BuildFromSettings). */
 int SystemDateOrder() { return system_date_order(); }
 bool SystemTwelveHour() { return system_twelve_hour(nullptr); }

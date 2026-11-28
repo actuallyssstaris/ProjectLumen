@@ -1,4 +1,4 @@
-/* Modern Aniketos: the Shell Menu as a tall card (modern_layout.hpp) drawn
+/* Modern Lumen: the Shell Menu as a tall card (modern_layout.hpp) drawn
  * with the Kabuki kit's PUI backend.
  *
  * The header's tabs are "Now" and the top page's areas; an area's pages,

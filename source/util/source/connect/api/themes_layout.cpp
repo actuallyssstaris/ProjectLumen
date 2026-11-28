@@ -3,7 +3,7 @@
    bridge ops home_tabs.*), /themes/games (installed titles for the editor's
    lists) and /themes/preview (the Home's measured boxes through the bridge
    op themes.layout). Themes contract r2, section 5. ZhiThemes by Zhi -
-   modified for AniketosHEN: the routes are ours, they serve the editor that
+   modified for Lumen: the routes are ours, they serve the editor that
    ports his. */
 #include "api_common.hpp"
 #include "connect/bridge.hpp"

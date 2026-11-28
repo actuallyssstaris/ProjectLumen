@@ -76,7 +76,7 @@ static int test_accounts_and_user_names_are_removed(void) {
 
 static int test_crash_frames_stay_readable(void) {
   const char *in =
-      "signal 11 received; main AniketosHEN has crashed\n"
+      "signal 11 received; main Lumen has crashed\n"
       "#0 0x00000008a1b2c3d4 in hook_launch+0x1c\n"
       "rip=0x0000000812345678 rsp=0x00000007ffffe000\n"
       "cannot create cheats/CUSA41097_01.05_5d40eed0.mc4 (File exists)\n";

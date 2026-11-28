@@ -425,10 +425,10 @@ void init_resource_names() {
 
 bool init_version_string(const OrbisKernelSwVersion& sw) {
   /* XOR with base64_decode(kXorKeyB64) == "SISTR0_I_SEE_YOU" (not the b64 text). */
-  /* XOR ONION_DIST_NAME " " ("AniketosHEN ") with SISTR0_I_SEE_YOU, byte i
+  /* XOR ONION_DIST_NAME " " ("Lumen ") with SISTR0_I_SEE_YOU, byte i
      against key byte i % 16. Regenerate when the distribution name changes;
      test_migration.cpp checks this table against ONION_DIST_NAME. */
-  const char enc_ver[] = "\x12\x27\x3a\x3f\x37\x44\x30\x3a\x17\x16\x0b\x65"; /* "AniketosHEN " */
+  const char enc_ver[] = "\x12\x27\x3a\x3f\x37\x44\x30\x3a\x17\x16\x0b\x65"; /* "Lumen " */
   const std::string key = base64_decode(kXorKeyB64);
   auto dev_ver_bytes =
       encrypt_decrypt(reinterpret_cast<const unsigned char*>(enc_ver),
@@ -833,7 +833,7 @@ void setup_proc_hooks() {
    second line is a variable in ShellUI's own environment (its libc, not
    this module's), which lives exactly as long as this process image and
    also stops a copy from a build without the claim file. */
-constexpr char kModuleActiveEnv[] = "ANIKETOSHEN_SHELLUI_MODULE";
+constexpr char kModuleActiveEnv[] = "LUMEN_SHELLUI_MODULE";
 using GetEnvFn = char* (*)(const char*);
 using SetEnvFn = int (*)(const char*, const char*, int);
 SetEnvFn s_shellui_setenv = nullptr;

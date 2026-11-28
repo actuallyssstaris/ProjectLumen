@@ -23,7 +23,7 @@ target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--gc-sections" "-Wl,--icf=safe"
 # A/B: disable HomeUI top-nav Hermes patch without editing sources.
 #   cmake -DONIONHEN_SHELLUI_HOMEUI_TOP_NAV_PATCH=OFF ...
 option(ONIONHEN_SHELLUI_HOMEUI_TOP_NAV_PATCH
-	"Patch HomeUI top-nav Fps slot into AniketosHEN entry" ON)
+	"Patch HomeUI top-nav Fps slot into Lumen entry" ON)
 if(NOT ONIONHEN_SHELLUI_HOMEUI_TOP_NAV_PATCH)
 	target_compile_definitions(${PROJECT_NAME} PRIVATE SHELLUI_HOMEUI_TOP_NAV_PATCH=0)
 	message(STATUS "shellui: HomeUI top-nav patch DISABLED")

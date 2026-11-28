@@ -1,4 +1,4 @@
-# Host unit tests for AniketosHEN shared libs + util cheats (no PS5 SDK).
+# Host unit tests for Lumen shared libs + util cheats (no PS5 SDK).
 # Usage (from this directory):
 #   make
 #   make test
@@ -22,7 +22,7 @@ OPENSSL_CFLAGS ?=
 OPENSSL_LIBS ?= -lcrypto
 
 DEPFLAGS := -MMD -MP
-COMMON_FLAGS := -Wall -Wextra -g -O0 $(DEPFLAGS) -DONION_HOST_TEST=1 -DCBC=1 \
+COMMON_FLAGS := -Wall -Wextra -g -O0 $(DEPFLAGS) -DONION_HOST_TEST=1 -DONION_DIST_REPO='"test/lumen"' -DCBC=1 \
 	-DONION_TEST_DIR=\"$(CURDIR)\" \
 	-DONION_DATA_ROOT=\"$(TEST_DATA_ROOT)\" \
 	-I$(UTIL_ROOT)/include \

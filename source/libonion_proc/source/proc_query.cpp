@@ -1,6 +1,6 @@
 /* Copyright (C) 2025 OnionHEN / LightningMods
  *
- * sysctl-based process lookup (single implementation for all AniketosHEN bins).
+ * sysctl-based process lookup (single implementation for all Lumen bins).
  */
 
 extern "C" {

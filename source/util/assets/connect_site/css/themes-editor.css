@@ -146,7 +146,7 @@ svg.i.r180{transform:rotate(180deg)}
 .ak-guide{background:#ff4fd8;z-index:21;pointer-events:none}
 .ak-guide.x{top:0;width:2px;height:1080px}
 .ak-guide.y{left:0;height:2px;width:1920px}
-/* Console look (AniketosHEN): Home as the console draws it; the editing marks only on the element in hand */
+/* Console look (Lumen): Home as the console draws it; the editing marks only on the element in hand */
 .ak-screen.console .ak-el.off:not(.sel):not(.multi){opacity:0}
 .ak-screen.console .ak-tile{background:rgba(255,255,255,.08)}
 .ak-screen.console .ak-tile.store{background:rgba(255,255,255,.08)}

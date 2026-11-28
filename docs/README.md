@@ -1,6 +1,6 @@
-# AniketosHEN documentation
+# Lumen documentation
 
-This directory documents AniketosHEN's runtime architecture, module contracts,
+This directory documents Lumen's runtime architecture, module contracts,
 and supported behavior. See the [root README](../README.md) for features,
 configuration, usage, and credits.
 
@@ -16,4 +16,4 @@ configuration, usage, and credits.
 | [payload-center.md](payload-center.md) | Payload Center: Installed, Autostart, Browse, catalog sources, install pipeline, security |
 | [update.md](update.md) | HEN Update Manager: manifest format, download/apply flow, settings, release process, security |
 | [kbm.md](kbm.md) | Keyboard and mouse for games |
-| [aniketoshen-migration.md](aniketoshen-migration.md) | Distribution identity, path audit, and the OnionHEN data migration |
+| [lumen-migration.md](lumen-migration.md) | Distribution identity, path audit, and the OnionHEN data migration |

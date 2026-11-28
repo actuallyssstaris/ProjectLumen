@@ -53,7 +53,7 @@ enum class Skin {
   /* v1.2: a white outline of a fully rounded box (corners min(w, h) / 2),
      its stroke `radius` units wide inside the box; colour it with Tint */
   Outline,
-  /* v1.3 (Modern Aniketos): Fade, a white rounded rect (corner `radius`)
+  /* v1.3 (Modern Lumen): Fade, a white rounded rect (corner `radius`)
      whose alpha follows FadeProfile down its height; Halo, a 5-unit rounded
      outline kHaloPad inside the box with a soft glow round it (`radius`: the
      target's corner) */

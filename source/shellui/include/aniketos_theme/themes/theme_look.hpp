@@ -20,7 +20,7 @@ bool Active();
 void FilterForSave(onion::Settings *out);
 /* After LoadSettings replaced g_settings: take it as the user's values, re-apply. */
 void OnSettingsLoaded();
-/* The Aniketos theme from the user's settings (themeName 'Aniketos'). */
+/* The Lumen theme from the user's settings (themeName 'Lumen'). */
 void BuildFromSettings(const onion::Settings &user, AkThemes::Theme *out);
 /* Values our settings cannot hold. */
 struct Extras {

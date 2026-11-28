@@ -1,6 +1,6 @@
 /* /api/v1/themes: Themes in Connect (ZhiThemes by Zhi - modified for
-   AniketosHEN; themes contract section 5). The .ztheme files under
-   /data/AniketosHEN/themes are read and written here through the shared
+   Lumen; themes contract section 5). The .ztheme files under
+   /data/lumen/themes are read and written here through the shared
    store (source/themes); ShellUI applies them (bridge ops themes.*). Writes
    are Authed|Mutating, confined to the themes folder. Assets:
    themes_assets.cpp; SteamGridDB / motionbgs: themes_web.cpp; packs:
@@ -109,7 +109,7 @@ namespace {
 
 constexpr const char *kRoot = th::kRoot;
 constexpr int kStateMs = 1500;
-constexpr int kOpMs = 8000; /* first enable builds the Aniketos theme */
+constexpr int kOpMs = 8000; /* first enable builds the Lumen theme */
 
 /* ---- JSON shapes ------------------------------------------------------------------ */
 

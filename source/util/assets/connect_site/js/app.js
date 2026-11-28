@@ -117,7 +117,7 @@ function show(r, dir) {
     el.style.setProperty('--view-x', (previous >= 0 && next < previous ? -14 : 14) + 'px');
     el.classList.add('on');
     active = tab;
-    document.title = t('tab.' + tab.id) + ' · AniketosHEN';
+    document.title = t('tab.' + tab.id) + ' · Lumen';
   }
   placeIndicators(tab.id);
   tab.route(r.rest, dir);
@@ -151,7 +151,7 @@ async function boot() {
     health = await get('/health');
   } catch {
     store.set('conn', 'offline');
-    clear($('#views'), h('div', { id: 'boot' }, h('span', { class: 'word', text: 'Aniketos' }), h('p', { class: 'eyebrow', text: t('app.boot.unreachable') })));
+    clear($('#views'), h('div', { id: 'boot' }, h('span', { class: 'word', text: 'Lumen' }), h('p', { class: 'eyebrow', text: t('app.boot.unreachable') })));
     setTimeout(boot, 3000);
     return;
   }

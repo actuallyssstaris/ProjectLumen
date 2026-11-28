@@ -7,7 +7,7 @@ namespace ThemeActions {
    false: not an event of ours (the caller logs it once as unknown). */
 bool Handle(const std::string &tag, const std::string &event, const std::string &detail);
 /* Any thread: rest | restart | off, run on the UI thread 0.4 s later.
-   Log-only unless /data/AniketosHEN/themes_power_on exists. */
+   Log-only unless /data/lumen/themes_power_on exists. */
 void Power(const std::string &what);
 /* UI thread: the waiting power action (ThemeLayout::Tick calls it). */
 void Tick();
