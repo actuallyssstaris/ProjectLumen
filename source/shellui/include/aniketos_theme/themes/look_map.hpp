@@ -77,7 +77,7 @@ void ParseBoxes(std::string_view detail, std::map<std::string, Box> *boxes);
 void ParseRow(std::string_view detail, std::vector<std::string> *game,
               std::vector<std::string> *media);
 
-/* Themes r4: the row as the Home script reported it (ANIKETOS:theme|tile,
+/* Themes r4: the row as the Home script reported it (LUMEN:theme|tile,
    |focus and |home, a JSON object each), for the editor's Console look. */
 struct RowTile {
   std::string id, name, kind, icon, bg; /* kind store|system|game|app|folder|web */

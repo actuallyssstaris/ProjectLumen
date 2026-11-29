@@ -1,4 +1,4 @@
-/* Modern Lumen: the Shell Menu as a tall rounded card. "ANIKETOS" and the
+/* Modern Lumen: the Shell Menu as a tall rounded card. "LUMEN" and the
  * console's PS5 tag on top, a strip of round icon tabs (the menu's areas),
  * big rows with icons, square tiles with two lines and a progress line, and
  * a row of square quick tiles at the bottom over the site's address. Grey at
@@ -226,9 +226,9 @@ public:
     /* the brand line: the name and the console's own PS5 tag after it,
        centred together (Apparition's header pairing); Brand() puts them
        where the console measured the name */
-    brand_ = b.Label(card_, text(0, kBrandBase, 200, kBrand), style(kBrand, K::kMedium, c_.ink), "ANIKETOS");
+    brand_ = b.Label(card_, text(0, kBrandBase, 200, kBrand), style(kBrand, K::kMedium, c_.ink), "LUMEN");
     tag_ = b.Image(card_, sc(0, 0, kTag * 64 / 24, kTag * 64 / 24), K::Icon("iconid_tag_ps5"));
-    Brand(b, K::TextWidth("ANIKETOS", kBrand, K::kMedium));
+    Brand(b, K::TextWidth("LUMEN", kBrand, K::kMedium));
     /* the tag is white with black letters: a multiply tint cannot invert it,
        so light mode greys it (black letters on a dark tag would vanish) */
     b.Tint(tag_, look.light ? K::Rgb{0.42f, 0.43f, 0.46f} : K::kWhite, 1);

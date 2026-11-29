@@ -31,7 +31,7 @@ R"JS((function () {
               'SYSTEM_VER_PPR', 'SDK_VERSION', '_org_path', '_metadata_path',
               '#_install_time', '#_last_access_time', '#_booted'];
   function log(message) {
-    try { console.log('ANIKETOS info ' + message); } catch (e) {}
+    try { console.log('LUMEN info ' + message); } catch (e) {}
   }
   /* x5Guard diagnostics (diag_prelude_js.inc): every shape looked for */
   var diag = (globalThis.__aniketosDiag || function () {

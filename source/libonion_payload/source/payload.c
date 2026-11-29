@@ -6,6 +6,7 @@
 #include <onion/payload.h>
 #include <onion/elf_name.h>
 #include <onion/etahen_plugin.h>
+#include <onion/payload_identity.h>
 
 #include <elfldr_remote.h>
 #include <onion/log.h>
@@ -252,6 +253,23 @@ static bool load_etahen_plugin(const char *path, const char *base) {
   return pid > 1;
 }
 
+/* Starts a payload that @path needs, from the same folder, and gives it a
+   moment to come up. */
+static void start_companion(const char *path, const char *name) {
+  char dir[256], other[320], key[ONION_PAYLOAD_IDENTITY_SIZE], pid_path[256];
+  snprintf(dir, sizeof(dir), "%s", path);
+  snprintf(other, sizeof(other), "%s/%s", dirname(dir), name);
+  if (access(other, F_OK) != 0 ||
+      !onion_payload_identity_from_path(other, key, sizeof(key)) ||
+      onion_payload_running(key))
+    return;
+  const pid_t pid = onion_payload_launch_elfldr(key, other);
+  onion_payload_pid_path(pid_path, sizeof(pid_path), key);
+  onion_payload_write_pid_file(pid_path, pid > 1 ? pid : -1);
+  if (pid > 1)
+    sleep(3);
+}
+
 bool onion_payload_load_with_key(const char *path, const char *filename,
                                  const char *requested_key) {
   {
@@ -313,6 +331,10 @@ bool onion_payload_load_with_key(const char *path, const char *filename,
              ONION_ELFLDR_PORT, key);
     return false;
   }
+
+  /* The Spotify player needs Kabuki running first. */
+  if (strcmp(base, "librespot-ps5.elf") == 0)
+    start_companion(path, "kabuki-ps5.elf");
 
   const pid_t pid = onion_payload_launch_elfldr(key, path);
   /* Only persist real pids; never write 0/1 (PID 1 would hit system init). */

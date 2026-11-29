@@ -1,6 +1,6 @@
 #pragma once
 /* Themes r2: what the theme page scripts ask ShellUI to do
-   (ANIKETOS:theme|<event>|<detail>, contract r2 4.3). */
+   (LUMEN:theme|<event>|<detail>, contract r2 4.3). */
 #include <string>
 namespace ThemeActions {
 /* Any thread (the console log hook): power and folder events are stored;

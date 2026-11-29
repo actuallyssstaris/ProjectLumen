@@ -390,6 +390,11 @@ std::vector<PayloadEntry> shellui_scan_payloads() {
       "/usb3/" ONION_DIST_LEGACY_DIR_NAME "/payloads",
       "/usb3/onionhen/payloads",
       "/user/data/etaHEN/payloads",
+      "/user/data/etaHEN/plugins",
+      "/usb0/etaHEN/plugins",
+      "/usb1/etaHEN/plugins",
+      "/usb2/etaHEN/plugins",
+      "/usb3/etaHEN/plugins",
   };
 
   std::vector<PayloadEntry> list;
@@ -418,7 +423,11 @@ static bool payloads_model(ps5ui::Node& model) {
   ps5ui::Page page("id_payload", toolbox_i18n::tr("payload_center.manage"));
 
   int position = 0;
+  int shown = 0;
   for (const auto& entry : g_ui.payloads_list) {
+    if (toolbox::is_plugin_file(entry.name))
+      continue;
+    ++shown;
     position = payload_enabled_position(g_ui.payloads_list, entry);
     const PayloadMetaView meta = payload_meta_view(entry.shellui_path);
     const std::string display =
@@ -427,7 +436,7 @@ static bool payloads_model(ps5ui::Node& model) {
               toolbox::payload_config_xml(entry.id),
               payload_list_status(entry, position), kIconPlugins);
   }
-  if (g_ui.payloads_list.empty())
+  if (shown == 0)
     page.label("id_payload_empty",
                toolbox_i18n::tr("payload_center.manage.empty"),
                ps5ui::Style::Center);
@@ -625,14 +634,16 @@ static bool plugins_model(ps5ui::Node &model) {
 
   ps5ui::Page page("id_plugins", toolbox_i18n::tr("plugins.title"));
 
-  /* The same tools as the Payload Manager: counts, bulk actions, the catalog
-     and where the files go. */
-  std::vector<PluginInventoryItem> listed;
-  IPC_Client::getInstance(false).ListPlugins(listed);
+  /* .plugin files run like payloads, so their rows open the payload page. */
+  g_ui.payloads_list = shellui_scan_payloads();
+  std::vector<const PayloadEntry *> listed;
   int running = 0, at_boot = 0;
-  for (const auto &p : listed) {
-    running += p.running ? 1 : 0;
-    at_boot += p.auto_start ? 1 : 0;
+  for (const auto &entry : g_ui.payloads_list) {
+    if (!toolbox::is_plugin_file(entry.name))
+      continue;
+    listed.push_back(&entry);
+    running += shellui_payload_is_running(entry.tid.c_str()) ? 1 : 0;
+    at_boot += access((entry.shellui_path + ".auto_start").c_str(), F_OK) == 0;
   }
   page.group(
       "id_plugins_tools", toolbox_i18n::tr("plugins.tools"),
@@ -646,33 +657,28 @@ static bool plugins_model(ps5ui::Node &model) {
             .button("id_plugins_stop_all", toolbox_i18n::tr("plugins.stop_all"))
             .button("id_plugins_boot_off", toolbox_i18n::tr("plugins.boot_off"),
                     toolbox_i18n::tr("plugins.boot_off.sub"))
-            .link("id_plugins_browse", toolbox_i18n::tr("payload_center.browse"),
-                  "pldc_browse.xml", toolbox_i18n::tr("plugins.browse.sub"))
+            .link("id_plugins_store", toolbox_i18n::tr("plugins.store"),
+                  "plugin_store.xml", toolbox_i18n::tr("plugins.store.sub"))
             .label("id_plugins_path", toolbox_i18n::tr("plugins.path"));
       },
       toolbox_i18n::tr("plugins.tools.sub"), std::nullopt, "id_plugins_refresh");
 
-  /* The same model supplies initial XML and updates to existing elements. */
-  for (const auto &d : kRegistry) {
-    const char *status = d.sub_key;
-    if (std::string_view(d.key) == "kstuff")
-      status = g_settings.kstuff_autoload ? "plugin.kstuff.status.autoload"
-                                          : "plugin.kstuff.status.manual";
-    else if (std::string_view(d.key) == "shadowmount")
-      status = g_settings.shadowmount_autoload
-                   ? "plugin.shadowmount.status.autoload"
-                   : "plugin.shadowmount.status.manual";
-    page.link(d.toggle_id, toolbox_i18n::tr(d.title_key), d.config_xml,
-              toolbox_i18n::tr(status));
+  for (const PayloadEntry *entry : listed) {
+    const bool on = shellui_payload_is_running(entry->tid.c_str());
+    const bool boot = access((entry->shellui_path + ".auto_start").c_str(), F_OK) == 0;
+    std::string status = toolbox_i18n::tr(on ? "plugins.running" : "plugins.stopped");
+    if (boot)
+      status += std::string(" · ") + toolbox_i18n::tr("plugins.at_boot");
+    page.link("id_plugin_file_" + entry->id, entry->name,
+              toolbox::payload_config_xml(entry->id), status, kIconPlugins);
   }
+  if (listed.empty())
+    page.label("id_plugins_none", toolbox_i18n::tr("plugins.none"),
+               ps5ui::Style::Center);
 
-  const auto settings = onion::shellui::dynamic_ui::plugin_settings_links();
-  const auto inventory = onion::shellui::external_plugins::append_inventory(
-      page, settings);
-  onion::shellui::dynamic_ui::append_plugin_links(page, settings, inventory.matched_settings);
-
+  const bool available = onion::shellui::external_sprx::append_inventory(page);
   model = page.root();
-  return inventory.available;
+  return available;
 }
 
 static bool sprx_model(ps5ui::Node &model) {
@@ -909,8 +915,6 @@ void append_toolbox_game_group(ps5ui::Group& g) {
          toolbox_i18n::tr("cheats.link.sub"), kIconCheats)
       .link("id_kbm", toolbox_i18n::tr("kbm.link"), "kbm.xml",
             toolbox_i18n::tr("kbm.link.sub"), kIconGame)
-      .link("id_sprx", toolbox_i18n::tr("sprx.link"), "sprx.xml",
-            toolbox_i18n::tr("sprx.link.sub"), kIconPlugins)
       .group("id_cheats_visual_opts", toolbox_i18n::tr("cheats.visual_menu"),
              append_cheats_visual_options,
              toolbox_i18n::tr("cheats.visual_menu.sub"), kIconCheats)

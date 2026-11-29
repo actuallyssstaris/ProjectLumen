@@ -25,7 +25,7 @@
  *   console;
  * - the folder edits are rows of ours in the native Options menu
  *   (game_options_menu.cpp, theme_layout.cpp): this script tells ShellUI
- *   which folder or game a menu is for (ANIKETOS:theme|folder|...) and
+ *   which folder or game a menu is for (LUMEN:theme|folder|...) and
  *   gives a folder tile its two rows (Rename, Delete), whose press goes to
  *   ShellUI like every row of ours;
  * - our custom and smart tabs never show folders; our web tiles stay out.
@@ -202,7 +202,7 @@ R"JS((function () {
     setTimeout(changed, 0);
     return res;
   }
-  /* the row the Home shows, for the editor (ANIKETOS:theme|row|...) */
+  /* the row the Home shows, for the editor (LUMEN:theme|row|...) */
   function noteRow(items, space) {
     F.rows[space] = items.map(function (x) {
       if (!x || typeof x.titleId !== 'string') return '';

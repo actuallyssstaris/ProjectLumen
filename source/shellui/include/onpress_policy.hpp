@@ -95,6 +95,7 @@ constexpr OnPressDomain onpress_domain_for_page(Page page) {
   case Page::Setup:
   case Page::Music:
   case Page::Tailscale:
+  case Page::PluginStore:
     return OnPressDomain::Root;
   case Page::None:
   case Page::SuperuserPass:

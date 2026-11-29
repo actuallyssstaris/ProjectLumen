@@ -28,6 +28,7 @@
 #include "aniketos_shell/toolbox/apps_page.hpp"
 #include "aniketos_shell/toolbox/mods_page.hpp"
 #include "aniketos_shell/toolbox/music_page.hpp"
+#include "aniketos_shell/toolbox/plugin_store_page.hpp"
 #include "aniketos_shell/toolbox/tailscale_page.hpp"
 #include "aniketos_shell/toolbox/welcome_page.hpp"
 #include "aniketos_shell/system_ui/pin_lock.hpp"
@@ -201,6 +202,9 @@ bool toolbox_render_page(const toolbox::RouteResult &route,
     break;
   case toolbox::Page::Tailscale:
     TailscalePage::GenerateXml(xml);
+    break;
+  case toolbox::Page::PluginStore:
+    PluginStorePage::GenerateXml(xml);
     break;
   case toolbox::Page::Music:
     MusicPage::GenerateXml(xml);

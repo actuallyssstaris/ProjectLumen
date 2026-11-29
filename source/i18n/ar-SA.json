@@ -300,8 +300,8 @@
     "cheats.on_off": "تشغيل/إيقاف",
     "cheats.enable_fmt": "تفعيل/تعطيل %s لـ %s",
     "cheats.group.unnamed": "المصدر",
-    "plugins.link": "إضافات النظام",
-    "plugins.link.sub": "تعمل في الخلفية، مثل kstuff وShadowMountPlus",
+    "plugins.link": "الإضافات",
+    "plugins.link.sub": "ملفات ‎.plugin وإضافات الألعاب ‎(.sprx و‎.prx)",
     "sprx.link": "إضافات الألعاب",
     "sprx.link.sub": "تُحمّل في اللعبة عند تشغيلها (.sprx, .prx)",
     "sprx.title": "★ إضافات الألعاب",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "كل الألعاب",
     "sprx.menu.empty_fmt": "لا توجد إضافات: ضع ملفات .sprx أو .prx أو .elf في %s",
     "sprx.menu.next_start": "تسري تغييرات الإضافات عند بدء اللعبة في المرة القادمة.",
-    "plugins.title": "★ إضافات النظام",
+    "plugins.title": "★ الإضافات",
     "plugins.external.group": "إضافات ELF المثبتة",
     "plugins.external.group.sub": "تم اكتشافها في /data/lumen/plugins",
     "plugins.external.unavailable": "قائمة الإضافات غير متاحة",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "عدم تشغيل أي منها عند الإقلاع",
     "plugins.boot_off.sub": "مفيد إذا منعت إضافةٌ الجهازَ من التشغيل",
     "plugins.browse.sub": "ابحث عن الإضافات والحمولات في الفهرس",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP:‏ ‎/data/lumen/payloads أو ‎/data/etaHEN/plugins",
     "music.title": "الموسيقى أثناء اللعب",
     "music.sub": "Spotify على PS5 حتى أثناء اللعب",
     "music.state.getting": "جارٍ التنزيل…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "المنفذ 9021. يمكن لأي جهاز في tailnet تشغيل برامج على الجهاز.",
     "tailscale.logout": "تسجيل الخروج",
     "tailscale.logout.sub": "يحذف مفاتيح Tailscale لهذا الجهاز",
-    "tailscale.credit": "عقدة Tailscale من ps5upload بواسطة phantomptr (GPL-3.0)"
+    "tailscale.credit": "عقدة Tailscale من ps5upload بواسطة phantomptr (GPL-3.0)",
+    "plugins.running": "يعمل",
+    "plugins.stopped": "متوقف",
+    "plugins.at_boot": "يبدأ مع تشغيل الجهاز",
+    "plugins.none": "لا توجد ملفات ‎.plugin بعد. إضافات الألعاب في الأسفل.",
+    "plugins.store": "احصل على إضافات",
+    "plugins.store.sub": "إضافات وتعديلات ألعاب مجانية ومفتوحة المصدر",
+    "plugins.store.intro": "يُنزَّل كل منها من إصدار مؤلفه مباشرة. فقط ما لا يفعله Lumen بالفعل.",
+    "plugins.store.by_fmt": "من %s · %s",
+    "plugins.store.getting": "جارٍ التنزيل…",
+    "plugins.store.failed": "فشل التنزيل، حاول مرة أخرى",
+    "plugins.store.installed_fmt": "مثبّت %s",
+    "plugins.store.get": "تنزيل",
+    "plugins.store.update": "تحديث"
   },
   "notifications": {
     "payload_center.error.catalog_io": "تعذّرت كتابة ذاكرة التخزين المؤقت لكتالوج الحمولات",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "لا يوجد ما يُستورد من هناك على هذا الجهاز.",
     "notify.music.ready": "مشغّل Spotify جاهز. افتح الموسيقى أثناء اللعب لتشغيله.",
     "notify.music.failed": "تعذّر تنزيل مشغّل Spotify.",
-    "notify.tailscale.failed": "تعذّر تسجيل الدخول إلى Tailscale. شغّله أولًا."
+    "notify.tailscale.failed": "تعذّر تسجيل الدخول إلى Tailscale. شغّله أولًا.",
+    "notify.store.plugin_ready": "تم تثبيت %s.",
+    "notify.store.plugin_failed": "تعذّر تنزيل %s. تحقق من الاتصال وحاول مرة أخرى.",
+    "notify.store.busy": "ما زال تنزيل آخر قيد التشغيل."
   }
 }

@@ -27,7 +27,7 @@
  * - no focus shapes, vertical tiles, folders, row window or layers;
  * - row filters spare our web tiles (__aniketos.isHostTile);
  * - round 4: the element hook is always on in a themed Home: it reports the
- *   row as Home draws it (ANIKETOS:theme|tile and |focus, from the strand's
+ *   row as Home draws it (LUMEN:theme|tile and |focus, from the strand's
  *   own data), the measured boxes (also the bar's right group, our bar icon
  *   and the strand) and which custom tabs Home's own script went in with
  *   (|home); the looks still act only when a field needs them;
@@ -981,7 +981,7 @@ R"JS((function () {
 
   /* ---- round 4: the row as Home draws it, for the editor's Console look:
      the strand's own data (each experience's id, name, iconPath,
-     bgImagePath) and its selected item, one ANIKETOS:theme|tile line per
+     bgImagePath) and its selected item, one LUMEN:theme|tile line per
      tile when a row changed and one |focus line when the focus settled ---- */
   var RW = { data: {}, sel: {}, sent: {}, space: '', rowSpace: '', timer: null, last: 0,
              focusSent: '', assets: null, stock: null, bgCache: null, cached: false,

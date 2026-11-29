@@ -49,7 +49,7 @@ namespace Diag = X5Guard::Diag;
    ShellUI dies inside it the file stays, and the next start counts that as a
    failed start and leaves that script out, unless it is Home's. */
 constexpr const char *kPending = ONION_DIST_JS_PENDING_PATH;
-constexpr const char *kHomeScriptUrl = "aniketos-home.js";
+constexpr const char *kHomeScriptUrl = "lumen-home.js";
 /* Present from an injection until the script reports, eight seconds on,
    that Home is running with it. Still there at the next start: Home did not
    get that far. It holds how many starts in a row that has happened, since
@@ -182,7 +182,7 @@ const char *script_component(const std::string &name) {
   return "Script";
 }
 
-/* "ANIKETOS:diag|<component>|<what>|<0|1>|<detail>": a shape a page script
+/* "LUMEN:diag|<component>|<what>|<0|1>|<detail>": a shape a page script
    looked for. Diag logs the misses itself. */
 void note_script_shape(const std::string &line) {
   const size_t c = line.find('|', 14);
@@ -200,29 +200,29 @@ void note_script_shape(const std::string &line) {
 void console_log_hook(MonoString *message, int level, void *a, void *b) {
   const std::string text = Mono_to_String(message);
   /* the pages the user keeps stay out of the log */
-  if (text.starts_with("ANIKETOS")) {
+  if (text.starts_with("LUMEN")) {
     std::lock_guard<std::mutex> lock(s_state_mutex);
-    s_last_js = text.substr(text.starts_with("ANIKETOS:diag|") ? 14 : 9, 60);
+    s_last_js = text.substr(text.starts_with("LUMEN:diag|") ? 14 : 9, 60);
   }
-  /* Themes: "ANIKETOS:theme|<event>|<detail>", the theme scripts' own line.
+  /* Themes: "LUMEN:theme|<event>|<detail>", the theme scripts' own line.
      Never passed on to the system's console log: tile, focus, home and row
      lines carry title ids, game names and paths, and that log can reach
      klog (readable on the LAN); HandleConsole logs what is meant for the log. */
   if (ThemeInjection::HandleConsole(text))
     return;
-  const bool web_tile = text.starts_with("ANIKETOS:web|");
+  const bool web_tile = text.starts_with("LUMEN:web|");
   if (web_tile)
     WebTiles::HandleScriptMessage(text.substr(13));
-  const bool diag = text.starts_with("ANIKETOS:diag|");
+  const bool diag = text.starts_with("LUMEN:diag|");
   if (diag)
     note_script_shape(text);
-  if (text.starts_with("ANIKETOS") && !web_tile && !diag) {
+  if (text.starts_with("LUMEN") && !web_tile && !diag) {
     LOG_INFO("[HOMEJS] js: %s", text.substr(0, 400).c_str());
-    if (text.starts_with("ANIKETOS web alive")) {
+    if (text.starts_with("LUMEN web alive")) {
       std::lock_guard<std::mutex> lock(s_state_mutex);
       s_browser_starts = {};
     }
-    if (text.starts_with("ANIKETOS alive")) {
+    if (text.starts_with("LUMEN alive")) {
       std::lock_guard<std::mutex> lock(s_state_mutex);
       unlink(kUnconfirmed); /* Home survived with the script in it */
       s_unconfirmed = {};
@@ -232,11 +232,11 @@ void console_log_hook(MonoString *message, int level, void *a, void *b) {
       starts = {};
     }
     /* the top-bar icon the script added was pressed */
-    if (text.starts_with("ANIKETOS:menu"))
+    if (text.starts_with("LUMEN:menu"))
       HenMenu::Request();
     /* x5Guard: a sign-in or an update the PSN script stopped,
-       "ANIKETOS:x5guard|<event>|<detail>" */
-    if (text.starts_with("ANIKETOS:x5guard|")) {
+       "LUMEN:x5guard|<event>|<detail>" */
+    if (text.starts_with("LUMEN:x5guard|")) {
       const std::string rest = text.substr(17);
       const size_t bar = rest.find('|');
       if (bar != std::string::npos && bar > 0)
@@ -245,7 +245,7 @@ void console_log_hook(MonoString *message, int level, void *a, void *b) {
                         rest.substr(bar + 1, 120));
     }
     /* a choice in the Trophies app's options menu */
-    if (text.starts_with("ANIKETOS:trophy|"))
+    if (text.starts_with("LUMEN:trophy|"))
       TrophyTools::HandleScriptMessage(text.substr(16));
   }
   if (s_console_log_original)
@@ -373,7 +373,7 @@ bool inject(MonoObject *executor, const std::string &app,
             bool with_diag = true) {
   /* not over the bundle's run: other modules' notes from it are theirs */
   Diag::Scope scope("ScriptInjector");
-  /* one report entry per script and app: "aniketos-trophy.js in rnps-trophy" */
+  /* one report entry per script and app: "lumen-trophy.js in rnps-trophy" */
   const std::string what = std::string(script_url) + " in " + app.substr(0, 48);
   if (std::strcmp(script_url, s_left_out_script) == 0) {
     LOG_WARN("[HOMEJS] %s is left out: ShellUI died injecting it last time",
@@ -393,8 +393,8 @@ bool inject(MonoObject *executor, const std::string &app,
   /* without it the scripts run as before, only unreported; the Information
      screen gets its own capture and no prelude, whose traps upset it. */
   if (with_diag &&
-      !eval(executor, kDiagPrelude, "aniketos-diag.js", &error))
-    Diag::Note(Diag::Kind::Script, "aniketos-diag.js", false, error,
+      !eval(executor, kDiagPrelude, "lumen-diag.js", &error))
+    Diag::Note(Diag::Kind::Script, "lumen-diag.js", false, error,
                "ScriptInjector");
   error.clear();
   const bool ok = eval(executor, config.c_str(), config_url, &error) &&
@@ -456,7 +456,7 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     }
     injected = inject(
         executor, app, [=] { return home_script_config(home); },
-        "aniketos-config.js", kInjectedScript, kHomeScriptUrl);
+        "lumen-config.js", kInjectedScript, kHomeScriptUrl);
     std::lock_guard<std::mutex> lock(s_state_mutex);
     if (injected)
       (home ? s_home_starts : s_control_center_starts).unconfirmed = true;
@@ -466,7 +466,7 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     /* Themes: our Home script after the theme (the prelude is in already) */
     injected = inject(
         executor, app, [=] { return home_script_config(home, true); },
-        "aniketos-config.js", kInjectedScript, kHomeScriptUrl,
+        "lumen-config.js", kInjectedScript, kHomeScriptUrl,
         /*with_diag=*/false);
   }
   /* Before the bundle runs and asks for its rows: the titles moved to a
@@ -479,8 +479,8 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
     note_app_start(s_browser_starts, "The action cards", s_browser_disabled);
   if (browser && !s_browser_disabled && scripts_allowed()) {
     const bool browser_injected =
-        inject(executor, app, WebTiles::ScriptConfig, "aniketos-web-config.js",
-               WebTiles::InjectedScript(), "aniketos-web.js");
+        inject(executor, app, WebTiles::ScriptConfig, "lumen-web-config.js",
+               WebTiles::InjectedScript(), "lumen-web.js");
     std::lock_guard<std::mutex> lock(s_state_mutex);
     s_browser_starts.unconfirmed = browser_injected;
   }
@@ -492,8 +492,8 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
       X5Guard::PsnShield::WantsApp(app))
     inject(executor, app,
            [&app] { return X5Guard::PsnShield::ScriptConfig(app); },
-           "aniketos-x5guard-psn-config.js",
-           X5Guard::PsnShield::InjectedScript(), "aniketos-x5guard-psn.js");
+           "lumen-guard-psn-config.js",
+           X5Guard::PsnShield::InjectedScript(), "lumen-guard-psn.js");
   /* Themes: the game hub, Library, Settings, Trophies and Media, after
      x5Guard and before our Trophies script */
   if (!home && scripts_allowed())
@@ -503,14 +503,14 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
   if (scripts_allowed() && g_settings.onionhen_game_opts &&
       is_app("rnps-trophy"))
     inject(executor, app, TrophyTools::ScriptConfig,
-           "aniketos-trophy-config.js", TrophyTools::InjectedScript(),
-           "aniketos-trophy.js");
+           "lumen-trophy-config.js", TrophyTools::InjectedScript(),
+           "lumen-trophy.js");
   /* The Information screen of a game or app: Lumen's rows under the
      system's. Guarded like the Trophies app. */
   if (scripts_allowed() && g_settings.onionhen_game_opts &&
       is_app("rnps-content-information"))
-    inject(executor, app, ContentInfo::ScriptConfig, "aniketos-info-config.js",
-           ContentInfo::InjectedScript(), "aniketos-info.js",
+    inject(executor, app, ContentInfo::ScriptConfig, "lumen-info-config.js",
+           ContentInfo::InjectedScript(), "lumen-info.js",
            /*with_diag=*/false);
   /* the bundle is decrypted while the original reads it: its dump gets the
      app's name */
@@ -522,7 +522,7 @@ void run_script_hook(MonoObject *executor, MonoObject *bundle) {
      known whether the byte patch put the icon in the bar itself. */
   if (injected && homeui_top_nav_patched()) {
     const bool cleared = eval(executor, "globalThis.__aniketosConfig.icon = '';",
-                              "aniketos-icon.js");
+                              "lumen-icon.js");
     LOG_INFO("[HOMEJS] top-bar icon left to the byte patch ok=%d",
              cleared ? 1 : 0);
   }

@@ -31,6 +31,11 @@ inline std::string display_path_for_ui(const std::string &path) {
  * True for payload basenames: must end with ".elf" and have a non-empty stem.
  * Rejects .auto_start markers and bare ".elf".
  */
+/* An etaHEN .plugin file: listed under Plugins, not under payloads. */
+inline bool is_plugin_file(const std::string &name) {
+  return onion_etahen_plugin_name(name.c_str());
+}
+
 inline bool is_payload_elf_name(const char *name) {
   if (!name || !name[0])
     return false;

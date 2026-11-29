@@ -266,15 +266,15 @@ bool Inject(MonoObject *executor, const std::string &app_name, Eval eval,
       ", layout: " + layout + ", measure: " + (measure_only ? "true" : "false") +
       ", debug: false};";
   std::string error;
-  if (prelude && !eval(executor, prelude, "aniketos-diag.js", &error))
-    Diag::Note(Diag::Kind::Script, "aniketos-diag.js", false, error, kComponent);
+  if (prelude && !eval(executor, prelude, "lumen-diag.js", &error))
+    Diag::Note(Diag::Kind::Script, "lumen-diag.js", false, error, kComponent);
   error.clear();
-  bool ok = eval(executor, config.c_str(), "aniketos-theme-config.js", &error) &&
-            eval(executor, ThemeScripts::Runtime(), "aniketos-theme-runtime.js", &error);
+  bool ok = eval(executor, config.c_str(), "lumen-theme-config.js", &error) &&
+            eval(executor, ThemeScripts::Runtime(), "lumen-theme-runtime.js", &error);
   if (ok && home)
-    ok = eval(executor, ThemeScripts::Home(), "aniketos-theme-home.js", &error);
+    ok = eval(executor, ThemeScripts::Home(), "lumen-theme-home.js", &error);
   if (ok && !measure_only)
-    ok = eval(executor, ThemeScripts::Apps(), "aniketos-theme-apps.js", &error);
+    ok = eval(executor, ThemeScripts::Apps(), "lumen-theme-apps.js", &error);
   unlink(kPending);
   const std::string what = std::string(kScriptUrl) + " in " + app_name.substr(0, 48);
   Diag::Note(Diag::Kind::Script, what.c_str(), ok, error, kComponent);
@@ -294,7 +294,7 @@ bool Inject(MonoObject *executor, const std::string &app_name, Eval eval,
 }
 
 bool HandleConsole(const std::string &text) {
-  static constexpr const char kPrefix[] = "ANIKETOS:theme|";
+  static constexpr const char kPrefix[] = "LUMEN:theme|";
   if (!text.starts_with(kPrefix))
     return false;
   const std::string rest = text.substr(sizeof(kPrefix) - 1);

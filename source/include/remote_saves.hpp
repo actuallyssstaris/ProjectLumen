@@ -16,7 +16,8 @@
 namespace remote_saves {
 
 /* The manifest file at the top of our zips, beside the <TITLE>/ folder. */
-constexpr const char *kManifest = "aniketos-save.json";
+constexpr const char *kManifest = "lumen-save.json";
+constexpr const char *kLegacyManifest = "aniketos-save.json"; /* zips from older builds */
 constexpr size_t kMaxManifest = 64 * 1024;
 constexpr size_t kMaxEntries = 512;
 constexpr uint64_t kMaxFile = 4ull << 30;  /* one image */
@@ -148,9 +149,9 @@ inline Plan plan_zip(const std::vector<Entry> &entries, const std::string &title
       }
       continue;
     }
-    if (e.name == kManifest) {
+    if (e.name == kManifest || e.name == kLegacyManifest) {
       if (p.manifest >= 0 || e.size > kMaxManifest || e.link || e.encrypted || !e.supported) {
-        p.error = "The zip's aniketos-save.json is not a valid one.";
+        p.error = "The zip's lumen-save.json is not a valid one.";
         return p;
       }
       p.manifest = static_cast<long>(i);

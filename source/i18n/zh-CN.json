@@ -300,8 +300,8 @@
     "cheats.on_off": "开/关",
     "cheats.enable_fmt": "为 %s 启用/禁用 %s",
     "cheats.group.unnamed": "来源",
-    "plugins.link": "系统插件",
-    "plugins.link.sub": "在后台运行，例如 kstuff 和 ShadowMountPlus",
+    "plugins.link": "插件",
+    "plugins.link.sub": ".plugin 文件和游戏插件（.sprx、.prx）",
     "sprx.link": "游戏插件",
     "sprx.link.sub": "在游戏启动时载入 (.sprx, .prx)",
     "sprx.title": "★ 游戏插件",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "所有游戏",
     "sprx.menu.empty_fmt": "没有插件：请将 .sprx、.prx 或 .elf 文件放入 %s",
     "sprx.menu.next_start": "插件更改将在下次启动游戏时生效。",
-    "plugins.title": "★ 系统插件",
+    "plugins.title": "★ 插件",
     "plugins.external.group": "已安装的 ELF 插件",
     "plugins.external.group.sub": "从 /data/lumen/plugins 发现的插件",
     "plugins.external.unavailable": "暂时无法读取插件清单",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "开机时不启动任何插件",
     "plugins.boot_off.sub": "插件导致主机无法启动时很有用",
     "plugins.browse.sub": "在目录中查找插件和载荷",
-    "plugins.path": "FTP：/data/etaHEN/plugins",
+    "plugins.path": "FTP：/data/lumen/payloads 或 /data/etaHEN/plugins",
     "music.title": "游戏中听音乐",
     "music.sub": "在 PS5 上听 Spotify，玩游戏时也行",
     "music.state.getting": "下载中…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "端口 9021，你的 tailnet 中的任何设备都能在主机上运行代码。",
     "tailscale.logout": "退出登录",
     "tailscale.logout.sub": "删除这台主机的 Tailscale 密钥",
-    "tailscale.credit": "Tailscale 节点来自 phantomptr 的 ps5upload（GPL-3.0）"
+    "tailscale.credit": "Tailscale 节点来自 phantomptr 的 ps5upload（GPL-3.0）",
+    "plugins.running": "运行中",
+    "plugins.stopped": "已停止",
+    "plugins.at_boot": "开机时启动",
+    "plugins.none": "还没有 .plugin 文件。游戏插件在下方。",
+    "plugins.store": "获取插件",
+    "plugins.store.sub": "免费开源的插件和游戏模组",
+    "plugins.store.intro": "每一项都直接来自作者发布的版本，只收录 Lumen 本身还没有的功能。",
+    "plugins.store.by_fmt": "作者：%s · %s",
+    "plugins.store.getting": "正在下载…",
+    "plugins.store.failed": "下载失败，请重试",
+    "plugins.store.installed_fmt": "已安装 %s",
+    "plugins.store.get": "获取",
+    "plugins.store.update": "更新"
   },
   "notifications": {
     "payload_center.error.catalog_io": "无法写入 Payload 目录缓存",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "这台主机上没有可导入的内容。",
     "notify.music.ready": "Spotify 播放器已就绪，在“游戏中听音乐”中启动。",
     "notify.music.failed": "无法下载 Spotify 播放器。",
-    "notify.tailscale.failed": "Tailscale 登录失败，请先开启。"
+    "notify.tailscale.failed": "Tailscale 登录失败，请先开启。",
+    "notify.store.plugin_ready": "%s 已安装。",
+    "notify.store.plugin_failed": "无法下载 %s。请检查网络后重试。",
+    "notify.store.busy": "另一个下载仍在进行。"
   }
 }

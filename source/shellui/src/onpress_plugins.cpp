@@ -7,6 +7,8 @@
 #include "plugin_sprx_pages.hpp"
 #include "toolbox_i18n.hpp"
 #include "settings_page_refresh.hpp"
+#include "shellui_payloads.hpp"
+#include "toolbox_helpers.hpp"
 
 #include <onion/ipc_client.hpp>
 
@@ -60,17 +62,13 @@ OnPressResult external_plugin_control(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
-/* Runs an action on every plugin. */
+/* Runs an action on every .plugin file. */
 template <typename Fn> OnPressResult for_each_plugin(OnPressContext &ctx, Fn fn) {
   ctx.dirty = false;
-  IPC_Client &client = IPC_Client::getInstance(false);
-  std::vector<PluginInventoryItem> plugins;
-  if (!client.ListPlugins(plugins)) {
-    notify("%s", toolbox_i18n::tr("plugins.external.unavailable"));
-    return OnPressResult::Consumed;
-  }
-  for (const PluginInventoryItem &p : plugins)
-    fn(client, p);
+  g_ui.payloads_list = shellui_scan_payloads();
+  for (PayloadEntry &entry : g_ui.payloads_list)
+    if (toolbox::is_plugin_file(entry.name))
+      fn(entry, shellui_payload_is_running(entry.tid.c_str()));
   onion::shellui::settings::refresh(ctx.instance);
   return OnPressResult::Consumed;
 }
@@ -82,23 +80,22 @@ OnPressResult plugins_refresh(OnPressContext &ctx) {
 }
 
 OnPressResult plugins_start_all(OnPressContext &ctx) {
-  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
-    if (!p.running)
-      c.StartPlugin(p.plugin_id);
+  return for_each_plugin(ctx, [](PayloadEntry &e, bool running) {
+    if (!running)
+      shellui_payload_start(e);
   });
 }
 
 OnPressResult plugins_stop_all(OnPressContext &ctx) {
-  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
-    if (p.running)
-      c.StopPlugin(p.plugin_id);
+  return for_each_plugin(ctx, [](PayloadEntry &e, bool running) {
+    if (running)
+      shellui_payload_stop(e);
   });
 }
 
 OnPressResult plugins_boot_off(OnPressContext &ctx) {
-  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
-    if (p.auto_start)
-      c.SetPluginAutoStart(p.plugin_id, false);
+  return for_each_plugin(ctx, [](PayloadEntry &e, bool) {
+    shellui_payload_set_autostart(e, false);
   });
 }
 

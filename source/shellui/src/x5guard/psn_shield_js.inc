@@ -19,7 +19,7 @@
  *   or a system update, by use case id (game patch, controller firmware and
  *   server status toasts stay).
  * - Each blocked action is reported to x5Guard (banner, count, log) as
- *   "ANIKETOS:x5guard|<event>|<detail>" (guard.cpp has the event catalog).
+ *   "LUMEN:x5guard|<event>|<detail>" (guard.cpp has the event catalog).
  *
  * Modules are recognised by what they export, never by number. They come
  * through the prelude's __aniketosModules: every module system the app has
@@ -33,7 +33,7 @@ R"JS((function () {
   var cfg = globalThis.__x5guardPsn;
   var A = { rn: null, patched: false };
   function log(message) {
-    try { console.log('ANIKETOS x5guard psn ' + message); } catch (e) {}
+    try { console.log('LUMEN x5guard psn ' + message); } catch (e) {}
   }
   /* x5Guard diagnostics (diag_prelude_js.inc): every shape looked for in
      this app, named "<app>: <shape>" */
@@ -45,7 +45,7 @@ R"JS((function () {
   })('PsnShield');
   function diag(what, ok, detail) { diagApp(APP + ': ' + what, ok, detail); }
   function report(event, detail) {
-    try { console.log('ANIKETOS:x5guard|' + event + '|' + detail); } catch (e) {}
+    try { console.log('LUMEN:x5guard|' + event + '|' + detail); } catch (e) {}
   }
   function own(o, name) {
     try {

@@ -300,8 +300,8 @@
     "cheats.on_off": "Вкл./выкл.",
     "cheats.enable_fmt": "Для %s: вкл./выкл. %s",
     "cheats.group.unnamed": "Источник",
-    "plugins.link": "Системные плагины",
-    "plugins.link.sub": "Работают в фоне, как kstuff и ShadowMountPlus",
+    "plugins.link": "Плагины",
+    "plugins.link.sub": "Файлы .plugin и игровые плагины (.sprx, .prx)",
     "sprx.link": "Плагины для игр",
     "sprx.link.sub": "Загружаются в игру при её запуске (.sprx, .prx)",
     "sprx.title": "★ Плагины для игр",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "все игры",
     "sprx.menu.empty_fmt": "Нет плагинов: положите файлы .sprx, .prx или .elf в %s",
     "sprx.menu.next_start": "Изменения плагинов вступят в силу при следующем запуске игры.",
-    "plugins.title": "★ Системные плагины",
+    "plugins.title": "★ Плагины",
     "plugins.external.group": "Установленные ELF-плагины",
     "plugins.external.group.sub": "Обнаружены в /data/lumen/plugins",
     "plugins.external.unavailable": "Список плагинов недоступен",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "Ничего не запускать при загрузке",
     "plugins.boot_off.sub": "Пригодится, если плагин мешает запуску консоли",
     "plugins.browse.sub": "Плагины и payload'ы в каталоге",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP: /data/lumen/payloads или /data/etaHEN/plugins",
     "music.title": "Музыка в играх",
     "music.sub": "Spotify на PS5, даже во время игры",
     "music.state.getting": "загрузка…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "Порт 9021. Любой в вашей tailnet сможет запускать код на консоли.",
     "tailscale.logout": "Выйти",
     "tailscale.logout.sub": "Удаляет ключи Tailscale этой консоли",
-    "tailscale.credit": "Узел Tailscale из ps5upload от phantomptr (GPL-3.0)"
+    "tailscale.credit": "Узел Tailscale из ps5upload от phantomptr (GPL-3.0)",
+    "plugins.running": "Запущен",
+    "plugins.stopped": "Остановлен",
+    "plugins.at_boot": "Запускается при старте",
+    "plugins.none": "Файлов .plugin пока нет. Игровые плагины — ниже.",
+    "plugins.store": "Скачать плагины",
+    "plugins.store.sub": "Бесплатные плагины и моды с открытым кодом",
+    "plugins.store.intro": "Каждый скачивается из релиза автора. Только то, чего Lumen ещё не умеет.",
+    "plugins.store.by_fmt": "Автор: %s · %s",
+    "plugins.store.getting": "Загрузка…",
+    "plugins.store.failed": "Не удалось скачать, попробуйте ещё раз",
+    "plugins.store.installed_fmt": "Установлен %s",
+    "plugins.store.get": "Скачать",
+    "plugins.store.update": "Обновить"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Не удалось записать кэш каталога Payload",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "На этой консоли оттуда нечего переносить.",
     "notify.music.ready": "Плеер Spotify готов. Откройте «Музыка в играх», чтобы запустить его.",
     "notify.music.failed": "Не удалось скачать плеер Spotify.",
-    "notify.tailscale.failed": "Не удалось войти в Tailscale. Сначала включите его."
+    "notify.tailscale.failed": "Не удалось войти в Tailscale. Сначала включите его.",
+    "notify.store.plugin_ready": "%s установлен.",
+    "notify.store.plugin_failed": "Не удалось скачать %s. Проверьте подключение и попробуйте ещё раз.",
+    "notify.store.busy": "Ещё идёт другая загрузка."
   }
 }

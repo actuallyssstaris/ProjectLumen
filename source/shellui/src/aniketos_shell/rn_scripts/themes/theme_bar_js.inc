@@ -13,7 +13,7 @@
  * keepRef).
  *
  * Changed for Lumen:
- * - the power menu's choice goes to ShellUI as ANIKETOS:theme|power|<what>
+ * - the power menu's choice goes to ShellUI as LUMEN:theme|power|<what>
  *   (ThemeActions::Power, which only logs it until it is enabled);
  * - the labels come from the console language (T.layout.strings);
  * - our HEN button stays in the bar (home_inject_js.inc draws it from the

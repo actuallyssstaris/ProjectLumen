@@ -300,8 +300,8 @@
     "cheats.on_off": "เปิด/ปิด",
     "cheats.enable_fmt": "เปิด/ปิด %s สำหรับ %s",
     "cheats.group.unnamed": "แหล่งที่มา",
-    "plugins.link": "ปลั๊กอินระบบ",
-    "plugins.link.sub": "ทำงานเบื้องหลัง เช่น kstuff และ ShadowMountPlus",
+    "plugins.link": "ปลั๊กอิน",
+    "plugins.link.sub": "ไฟล์ .plugin และปลั๊กอินเกม (.sprx, .prx)",
     "sprx.link": "ปลั๊กอินเกม",
     "sprx.link.sub": "โหลดเข้าเกมตอนเริ่มเกม (.sprx, .prx)",
     "sprx.title": "★ ปลั๊กอินเกม",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "ทุกเกม",
     "sprx.menu.empty_fmt": "ไม่มีปลั๊กอิน: วางไฟล์ .sprx, .prx หรือ .elf ไว้ใน %s",
     "sprx.menu.next_start": "การเปลี่ยนแปลงปลั๊กอินจะมีผลเมื่อเริ่มเกมครั้งถัดไป",
-    "plugins.title": "★ ปลั๊กอินระบบ",
+    "plugins.title": "★ ปลั๊กอิน",
     "plugins.external.group": "ปลั๊กอิน ELF ที่ติดตั้ง",
     "plugins.external.group.sub": "ตรวจพบใน /data/lumen/plugins",
     "plugins.external.unavailable": "ไม่สามารถแสดงรายการปลั๊กอินได้",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "ไม่เริ่มอะไรตอนบูต",
     "plugins.boot_off.sub": "มีประโยชน์ถ้าปลั๊กอินทำให้เครื่องเริ่มไม่ได้",
     "plugins.browse.sub": "หาปลั๊กอินและเพย์โหลดในแค็ตตาล็อก",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP: /data/lumen/payloads หรือ /data/etaHEN/plugins",
     "music.title": "ฟังเพลงระหว่างเล่นเกม",
     "music.sub": "ฟัง Spotify บน PS5 แม้ระหว่างเล่นเกม",
     "music.state.getting": "กำลังดาวน์โหลด…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "พอร์ต 9021 ทุกเครื่องใน tailnet รันโค้ดบนเครื่องได้",
     "tailscale.logout": "ออกจากระบบ",
     "tailscale.logout.sub": "ลบคีย์ Tailscale ของเครื่องนี้",
-    "tailscale.credit": "โหนด Tailscale จาก ps5upload โดย phantomptr (GPL-3.0)"
+    "tailscale.credit": "โหนด Tailscale จาก ps5upload โดย phantomptr (GPL-3.0)",
+    "plugins.running": "กำลังทำงาน",
+    "plugins.stopped": "หยุดอยู่",
+    "plugins.at_boot": "เริ่มตอนเปิดเครื่อง",
+    "plugins.none": "ยังไม่มีไฟล์ .plugin ปลั๊กอินเกมอยู่ด้านล่าง",
+    "plugins.store": "รับปลั๊กอิน",
+    "plugins.store.sub": "ปลั๊กอินและม็อดเกมโอเพนซอร์สฟรี",
+    "plugins.store.intro": "ทุกตัวดาวน์โหลดจากรีลีสของผู้สร้างโดยตรง มีเฉพาะสิ่งที่ Lumen ยังไม่มี",
+    "plugins.store.by_fmt": "โดย %s · %s",
+    "plugins.store.getting": "กำลังดาวน์โหลด…",
+    "plugins.store.failed": "ดาวน์โหลดไม่สำเร็จ ลองอีกครั้ง",
+    "plugins.store.installed_fmt": "ติดตั้งแล้ว %s",
+    "plugins.store.get": "รับ",
+    "plugins.store.update": "อัปเดต"
   },
   "notifications": {
     "payload_center.error.catalog_io": "ไม่สามารถเขียนแคชแคตตาล็อก Payload ได้",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "ไม่มีอะไรให้นำเข้าจากที่นั่นในเครื่องนี้",
     "notify.music.ready": "เครื่องเล่น Spotify พร้อมแล้ว เปิด ฟังเพลงระหว่างเล่นเกม เพื่อเริ่ม",
     "notify.music.failed": "ดาวน์โหลดเครื่องเล่น Spotify ไม่ได้",
-    "notify.tailscale.failed": "ลงชื่อเข้า Tailscale ไม่ได้ เปิดใช้ก่อน"
+    "notify.tailscale.failed": "ลงชื่อเข้า Tailscale ไม่ได้ เปิดใช้ก่อน",
+    "notify.store.plugin_ready": "ติดตั้ง %s แล้ว",
+    "notify.store.plugin_failed": "ดาวน์โหลด %s ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "notify.store.busy": "ยังมีการดาวน์โหลดอื่นทำงานอยู่"
   }
 }

@@ -36,6 +36,7 @@ extern "C" {
 #include "lumen_tools/app_store.hpp"
 #include "lumen_tools/game_patches.hpp"
 #include "lumen_tools/music.hpp"
+#include "lumen_tools/plugin_store.hpp"
 #include "lumen_tools/tailscale.hpp"
 #include "lumen_tools/mods.hpp"
 #include "payload_center/payload_center_install.hpp"
@@ -645,6 +646,14 @@ void handleIPC(clientArgs *client, std::string &inputStr,
       else if (command == "logout")
         done = lumen::tailscale::logout();
       body = lumen::tailscale::status_json();
+    } else if (tool == "plugstore") {
+      if (command == "get")
+        done = lumen::plugin_store::get(argument);
+      else if (command == "remove")
+        done = lumen::plugin_store::remove(argument);
+      else
+        done = command == "list";
+      body = lumen::plugin_store::list_json();
     } else if (tool == "music") {
       done = command == "get" ? lumen::music::get() : command == "status";
       body = lumen::music::status_json();

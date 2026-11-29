@@ -20,10 +20,12 @@ const SEGS = [['installed', 'box'], ['games', 'pad'], ['autostart', 'sparkles'],
 
 let root, seg, body, cur = 'installed', items = null, master = true, seq = 0;
 
+export const isPlugin = (p) => /\.plugin$/i.test(p.name || '');
+
 export const payloads = {
   items: () => items || [],
   master: () => master,
-  set(list) { items = list; render(); },
+  set(list) { items = list.filter((p) => !isPlugin(p)); render(); },
   byId: (id) => (items || []).find((p) => p.id === id),
   replace(item) {
     if (!item || !items) return;
@@ -149,8 +151,9 @@ async function load(quiet) {
   try {
     const d = await get('/payloads');
     if (mine !== seq) return;
-    const same = items && body.firstChild && JSON.stringify(d.items || []) === JSON.stringify(items) && master === (d.autostart_enabled !== false);
-    items = d.items || [];
+    const list = (d.items || []).filter((p) => !isPlugin(p)); // .plugin files live in the Plugins tab
+    const same = items && body.firstChild && JSON.stringify(list) === JSON.stringify(items) && master === (d.autostart_enabled !== false);
+    items = list;
     master = d.autostart_enabled !== false;
     if (!same) render(); // unchanged: keep the drawn rows, nothing flickers
   } catch (e) {

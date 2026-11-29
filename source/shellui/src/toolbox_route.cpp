@@ -145,6 +145,8 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::Music;
   } else if (is_tailscale_resource(in.resource)) {
     out.page = Page::Tailscale;
+  } else if (is_plugin_store_resource(in.resource)) {
+    out.page = Page::PluginStore;
   } else {
     out.page = Page::None;
   }

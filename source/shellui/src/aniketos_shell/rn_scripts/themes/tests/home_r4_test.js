@@ -62,11 +62,11 @@ function boot(values, layout) {
 console.log = ((print) => (m) => {
   const line = String(m);
   LOGS.push(line);
-  if (!/^ANIKETOS/.test(line)) print(line);
+  if (!/^LUMEN/.test(line)) print(line);
 })(console.log);
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const events = (name) => LOGS.filter((l) => l.indexOf('ANIKETOS:theme|' + name + '|') === 0)
-  .map((l) => JSON.parse(l.slice(('ANIKETOS:theme|' + name + '|').length)));
+const events = (name) => LOGS.filter((l) => l.indexOf('LUMEN:theme|' + name + '|') === 0)
+  .map((l) => JSON.parse(l.slice(('LUMEN:theme|' + name + '|').length)));
 
 const LAYOUT = { dir: '/user/data/lumen/covers/', files: [], folderIcons: [], folders: [],
                  defaultIcon: '', order: { game: [], media: [] }, covers: {}, backgrounds: {},

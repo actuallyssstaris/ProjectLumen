@@ -300,8 +300,8 @@
     "cheats.on_off": "On/Off",
     "cheats.enable_fmt": "Enable/disable %s for %s",
     "cheats.group.unnamed": "Source",
-    "plugins.link": "System plugins",
-    "plugins.link.sub": "Run in the background, like kstuff and ShadowMountPlus",
+    "plugins.link": "Plugins",
+    "plugins.link.sub": ".plugin files and game plugins (.sprx, .prx)",
     "sprx.link": "Game plugins",
     "sprx.link.sub": "Loaded into one game when it starts (.sprx, .prx)",
     "sprx.title": "★ Game plugins",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "all games",
     "sprx.menu.empty_fmt": "No plugins: put .sprx, .prx or .elf files in %s",
     "sprx.menu.next_start": "Plugin changes apply the next time the game starts.",
-    "plugins.title": "★ System plugins",
+    "plugins.title": "★ Plugins",
     "plugins.external.group": "Installed ELF plugins",
     "plugins.external.group.sub": "Discovered in /data/lumen/plugins",
     "plugins.external.unavailable": "Plugin inventory is unavailable",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "Don't start any at boot",
     "plugins.boot_off.sub": "Handy if a plugin stops the console from starting",
     "plugins.browse.sub": "Find plugins and payloads in the catalog",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP: /data/lumen/payloads or /data/etaHEN/plugins",
     "music.title": "Music during games",
     "music.sub": "Spotify on your PS5, even while you play",
     "music.state.getting": "downloading…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "Port 9021. Anyone on your tailnet can run code on the console.",
     "tailscale.logout": "Sign out",
     "tailscale.logout.sub": "Forgets this console's Tailscale keys",
-    "tailscale.credit": "Tailscale node from ps5upload by phantomptr (GPL-3.0)"
+    "tailscale.credit": "Tailscale node from ps5upload by phantomptr (GPL-3.0)",
+    "plugins.running": "Running",
+    "plugins.stopped": "Stopped",
+    "plugins.at_boot": "Starts at boot",
+    "plugins.none": "No .plugin files yet. Game plugins are listed below.",
+    "plugins.store": "Get plugins",
+    "plugins.store.sub": "Free open-source plugins and game mods",
+    "plugins.store.intro": "Each one comes from its author's own release. Only things Lumen doesn't already do.",
+    "plugins.store.by_fmt": "By %s · %s",
+    "plugins.store.getting": "Downloading…",
+    "plugins.store.failed": "Download failed, try again",
+    "plugins.store.installed_fmt": "Installed %s",
+    "plugins.store.get": "Get",
+    "plugins.store.update": "Update"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Could not write the payload catalog cache",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "Nothing to import from there on this console.",
     "notify.music.ready": "The Spotify player is ready. Open Music during games to start it.",
     "notify.music.failed": "The Spotify player could not be downloaded.",
-    "notify.tailscale.failed": "Tailscale could not sign in. Turn it on first."
+    "notify.tailscale.failed": "Tailscale could not sign in. Turn it on first.",
+    "notify.store.plugin_ready": "%s is installed.",
+    "notify.store.plugin_failed": "%s couldn't be downloaded. Check the connection and try again.",
+    "notify.store.busy": "Another download is still running."
   }
 }

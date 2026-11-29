@@ -92,7 +92,7 @@ function mocks() {
    still print */
 const LOGS = [];
 const printLog = console.log;
-console.log = (m) => { const line = String(m); LOGS.push(line); if (!/^ANIKETOS/.test(line)) printLog(line); };
+console.log = (m) => { const line = String(m); LOGS.push(line); if (!/^LUMEN/.test(line)) printLog(line); };
 function boot(values, layout, opts) {
   opts = opts || {};
   for (const k of ['__aniketosThemeRT', '__aniketosTheme', '__aniketos', '__aniketosConfig',
@@ -227,7 +227,7 @@ const pending = [];
       /* X opens it */
       const tile = M.jsxRuntime.jsx('Tile', { experience: { id: 'AKFLD0001' }, onItemPress: () => () => {} });
       t.quiet(() => tile.props.onItemPress()());
-      assert.ok(t.logs.some((l) => l === 'ANIKETOS:theme|folder|open=Shooters'), 'open event');
+      assert.ok(t.logs.some((l) => l === 'LUMEN:theme|folder|open=Shooters'), 'open event');
       /* the root gets the front layer, the strip draws the folder's games */
       const root = t.quiet(() => M.jsxRuntime.jsx('View', { style: t.T.roots[0], children: [] }));
       const layer = root.props.children[root.props.children.length - 1];
@@ -250,11 +250,11 @@ const pending = [];
       return menuMod.fetchExperienceOptionsByTitleId('AKFLD0001').then((items) => {
         assert.deepStrictEqual(items.map((i) => i.id), ['MENU_ID_ANIKETOS_FOLDER_RENAME', 'MENU_ID_ANIKETOS_FOLDER_DELETE']);
         assert.strictEqual(items[0].actionUrl, 'OnionHEN?ThemeFolderRename');
-        assert.ok(t.logs.some((l) => l === 'ANIKETOS:theme|folder|menu=Shooters n=0'), 'menu event');
+        assert.ok(t.logs.some((l) => l === 'LUMEN:theme|folder|menu=Shooters n=0'), 'menu event');
         return menuMod.fetchExperienceOptionsByTitleId('PPSA00001');
       }).then((items) => {
         assert.strictEqual(items[0].id, 'MENU_ID_APPLICATION_DELETE', 'a game keeps its native menu');
-        assert.ok(t.logs.some((l) => l === 'ANIKETOS:theme|folder|game=PPSA00001 space=game in=-'), 'game event');
+        assert.ok(t.logs.some((l) => l === 'LUMEN:theme|folder|game=PPSA00001 space=game in=-'), 'game event');
         /* a strand keeping a folder game as selected gets the folder */
         const strand = t.quiet(() => M.jsxRuntime.jsx('Strand', { selectedItem: 'PPSA00002', data: res.items.map((r) => ({ id: r.titleId })),
                                                                    renderItem() {}, keyExtractor() {} }));
@@ -421,7 +421,7 @@ const pending = [];
   const items = allEls.find((e) => e.type === menuParts.OptionsMenuPS).props.contextItems;
   assert.deepStrictEqual(items.map((i) => i.key), ['ak-power-rest', 'ak-power-restart', 'ak-power-off']);
   t.quiet(() => items[1].props.onPress());
-  assert.ok(t.logs.includes('ANIKETOS:theme|power|restart'), 'power press sends the event');
+  assert.ok(t.logs.includes('LUMEN:theme|power|restart'), 'power press sends the event');
   assert.ok(allEls.some((e) => e.key === 'ak-bar-pad'), 'controller');
   /* the battery parser (Zhi's padFind) */
   const f = t.T.padFind({ results: [{ type: 'controller', battery: { level: 7, charging: false } }] }, 0, {});
@@ -523,7 +523,7 @@ const pending = [];
   t.feed(menuMod, 12);
   pending.push(acc.getItems(1).then(() => menuMod.fetchExperienceOptionsByTitleId('PPSA00009')).then((items) => {
     assert.strictEqual(items[0].id, 'MENU_ID_APPLICATION_DELETE', 'the menu as the Home gave it');
-    assert.ok(t.logs.some((l) => l === 'ANIKETOS:theme|folder|game=PPSA00009 space=media in=-'), 'media space');
+    assert.ok(t.logs.some((l) => l === 'LUMEN:theme|folder|game=PPSA00009 space=media in=-'), 'media space');
     console.log('ok: no folders yet: the Options menu sends the Media space');
   }));
 }

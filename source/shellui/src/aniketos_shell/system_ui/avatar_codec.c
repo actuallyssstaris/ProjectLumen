@@ -114,7 +114,7 @@ static int meta_matches(const char *cache, long long source_size,
   count = fscanf(file, "%31s %lld %lld %d %d %d", tag, &size, &mtime, &x, &y,
                  &side);
   fclose(file);
-  if (count < 3 || strcmp(tag, "aniketos-avatar") != 0 ||
+  if (count < 3 || strcmp(tag, "lumen-avatar") != 0 ||
       size != source_size || mtime != source_mtime)
     return 0;
   /* made with the same crop, or both without one */
@@ -304,9 +304,9 @@ static int write_meta(const char *source, const char *cache,
     return -1;
   const int length =
       has_crop(crop)
-          ? snprintf(text, sizeof(text), "aniketos-avatar %lld %lld %d %d %d\n",
+          ? snprintf(text, sizeof(text), "lumen-avatar %lld %lld %d %d %d\n",
                      size, mtime, crop->x, crop->y, crop->side)
-          : snprintf(text, sizeof(text), "aniketos-avatar %lld %lld\n", size,
+          : snprintf(text, sizeof(text), "lumen-avatar %lld %lld\n", size,
                      mtime);
   return save_file(meta_path, text, (size_t)length) ? 0 : -1;
 }

@@ -300,8 +300,8 @@
     "cheats.on_off": "Attiva/Disattiva",
     "cheats.enable_fmt": "Per %s, attiva/disattiva %s",
     "cheats.group.unnamed": "Origine",
-    "plugins.link": "Plugin di sistema",
-    "plugins.link.sub": "Girano in background, come kstuff e ShadowMountPlus",
+    "plugins.link": "Plugin",
+    "plugins.link.sub": "File .plugin e plugin dei giochi (.sprx, .prx)",
     "sprx.link": "Plugin dei giochi",
     "sprx.link.sub": "Caricati in un gioco all'avvio (.sprx, .prx)",
     "sprx.title": "★ Plugin dei giochi",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "tutti i giochi",
     "sprx.menu.empty_fmt": "Nessun plugin: metti file .sprx, .prx o .elf in %s",
     "sprx.menu.next_start": "Le modifiche ai plugin valgono dal prossimo avvio del gioco.",
-    "plugins.title": "★ Plugin di sistema",
+    "plugins.title": "★ Plugin",
     "plugins.external.group": "Plugin ELF installati",
     "plugins.external.group.sub": "Rilevati in /data/lumen/plugins",
     "plugins.external.unavailable": "L'elenco dei plugin non è disponibile",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "Non avviarne nessuno all'accensione",
     "plugins.boot_off.sub": "Utile se un plugin blocca l'avvio della console",
     "plugins.browse.sub": "Trova plugin e payload nel catalogo",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP: /data/lumen/payloads o /data/etaHEN/plugins",
     "music.title": "Musica in gioco",
     "music.sub": "Spotify sulla PS5, anche mentre giochi",
     "music.state.getting": "download in corso…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "Porta 9021. Chiunque nel tuo tailnet può eseguire codice sulla console.",
     "tailscale.logout": "Esci",
     "tailscale.logout.sub": "Cancella le chiavi Tailscale di questa console",
-    "tailscale.credit": "Nodo Tailscale da ps5upload di phantomptr (GPL-3.0)"
+    "tailscale.credit": "Nodo Tailscale da ps5upload di phantomptr (GPL-3.0)",
+    "plugins.running": "In esecuzione",
+    "plugins.stopped": "Fermo",
+    "plugins.at_boot": "Parte all'avvio",
+    "plugins.none": "Ancora nessun file .plugin. I plugin dei giochi sono qui sotto.",
+    "plugins.store": "Scarica plugin",
+    "plugins.store.sub": "Plugin e mod per giochi gratuiti e open source",
+    "plugins.store.intro": "Ognuno arriva dalla release del suo autore. Solo cose che Lumen non fa già.",
+    "plugins.store.by_fmt": "Di %s · %s",
+    "plugins.store.getting": "Download in corso…",
+    "plugins.store.failed": "Download non riuscito, riprova",
+    "plugins.store.installed_fmt": "Installato %s",
+    "plugins.store.get": "Scarica",
+    "plugins.store.update": "Aggiorna"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Impossibile scrivere la cache del catalogo dei payload",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "Su questa console non c'è nulla da importare da lì.",
     "notify.music.ready": "Il lettore Spotify è pronto. Apri Musica in gioco per avviarlo.",
     "notify.music.failed": "Impossibile scaricare il lettore Spotify.",
-    "notify.tailscale.failed": "Accesso a Tailscale non riuscito. Attivalo prima."
+    "notify.tailscale.failed": "Accesso a Tailscale non riuscito. Attivalo prima.",
+    "notify.store.plugin_ready": "%s è installato.",
+    "notify.store.plugin_failed": "Impossibile scaricare %s. Controlla la connessione e riprova.",
+    "notify.store.busy": "C'è ancora un altro download in corso."
   }
 }

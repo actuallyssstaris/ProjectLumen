@@ -814,7 +814,7 @@ function sweety(L, p) {
   return { W, H, font: 23, kids, sweety: true, rowsY: top, row: rowH, tops };
 }
 
-// Modern Lumen (shell_menu/modern_layout.hpp): a 640 x 1032 card, "ANIKETOS" and the PS5 tag, round area tabs, big rows
+// Modern Lumen (shell_menu/modern_layout.hpp): a 640 x 1032 card, "LUMEN" and the PS5 tag, round area tabs, big rows
 // of 88 with a glowing outline, the menu's colour rising from the bottom, five quick tiles and the site's address.
 // The TV's Now tab (running game, payload progress) has no data here: the open page is drawn under its area's tab.
 const MD_AREAS = ['console', 'controller', 'home', 'system_look', 'overlays', 'keyboard', 'debug', 'menu_look', 'settings'];
@@ -828,7 +828,7 @@ function modern(L, p) {
   const ring = (y) => (L.light ? 'color-mix(in srgb,var(--r) 85%,#000)' : `color-mix(in srgb,var(--r) ${Math.round(90 * (1 - clamp(mdFade(y / H) * 1.2, 0, 1)))}%,#fff)`);
   kids.push(box(u, 'md-card', 0, 0, W, H), box(u, 'md-fade', 0, 0, W, H),
     h('div', { class: 'hd md-brand', style: { left: 0, top: u(50 - 27), width: u(W), height: u(36), gap: u(6) } },
-      h('span', { text: 'ANIKETOS' }), h('span', { class: 'pg', style: { width: u(64), height: u(64), margin: `0 ${u(-2)}` } }, ps5Tag())),
+      h('span', { text: 'LUMEN' }), h('span', { class: 'pg', style: { width: u(64), height: u(64), margin: `0 ${u(-2)}` } }, ps5Tag())),
     box(u, 'md-line', P + 24, 70, W - 2 * P - 48, 1.5), box(u, 'md-line', P + 24, 994, W - 2 * P - 48, 1.5),
     txt(u, 'c md-foot', P, 1020 - 19, W - 2 * P, 24, 'https://goodfeelings.cc'));
   const open = MD_AREAS.indexOf(String(p.page).split('.')[0]) + 1, n = MD_AREAS.length + 1, step = (W - 2 * P) / 6;

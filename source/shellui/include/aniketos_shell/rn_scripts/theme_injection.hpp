@@ -15,7 +15,7 @@ namespace ThemeInjection {
 
 /* The url the theme scripts are evaluated under, and what the shared
    pending marker holds while they go in. */
-constexpr const char kScriptUrl[] = "aniketos-theme.js";
+constexpr const char kScriptUrl[] = "lumen-theme.js";
 
 /* script_injector.cpp's EvalScript call: false with *error on a failure. */
 using Eval = bool (*)(MonoObject *executor, const char *source, const char *url,
@@ -33,7 +33,7 @@ void Install(const char *pending);
 bool Inject(MonoObject *executor, const std::string &app, Eval eval,
             const char *prelude);
 
-/* True for "ANIKETOS:theme|..." lines, which it handles (any JS thread). */
+/* True for "LUMEN:theme|..." lines, which it handles (any JS thread). */
 bool HandleConsole(const std::string &text);
 
 /* The HEN reloads this app itself (title id): not a restart after a fall. */

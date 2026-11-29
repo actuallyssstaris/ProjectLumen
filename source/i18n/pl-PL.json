@@ -300,8 +300,8 @@
     "cheats.on_off": "Wł./Wył.",
     "cheats.enable_fmt": "Dla %s: włącz/wyłącz %s",
     "cheats.group.unnamed": "Źródło",
-    "plugins.link": "Wtyczki systemowe",
-    "plugins.link.sub": "Działają w tle, jak kstuff i ShadowMountPlus",
+    "plugins.link": "Wtyczki",
+    "plugins.link.sub": "Pliki .plugin i wtyczki do gier (.sprx, .prx)",
     "sprx.link": "Wtyczki do gier",
     "sprx.link.sub": "Wczytywane do gry przy jej starcie (.sprx, .prx)",
     "sprx.title": "★ Wtyczki do gier",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "wszystkie gry",
     "sprx.menu.empty_fmt": "Brak wtyczek: umieść pliki .sprx, .prx lub .elf w %s",
     "sprx.menu.next_start": "Zmiany wtyczek zadziałają przy następnym uruchomieniu gry.",
-    "plugins.title": "★ Wtyczki systemowe",
+    "plugins.title": "★ Wtyczki",
     "plugins.external.group": "Zainstalowane wtyczki ELF",
     "plugins.external.group.sub": "Wykryte w /data/lumen/plugins",
     "plugins.external.unavailable": "Lista wtyczek jest niedostępna",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "Nie uruchamiaj żadnych przy starcie",
     "plugins.boot_off.sub": "Przydatne, gdy wtyczka blokuje start konsoli",
     "plugins.browse.sub": "Znajdź wtyczki i payloady w katalogu",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP: /data/lumen/payloads lub /data/etaHEN/plugins",
     "music.title": "Muzyka w grach",
     "music.sub": "Spotify na PS5, nawet podczas gry",
     "music.state.getting": "pobieranie…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "Port 9021. Każdy w Twojej sieci tailnet może uruchamiać kod na konsoli.",
     "tailscale.logout": "Wyloguj",
     "tailscale.logout.sub": "Usuwa klucze Tailscale tej konsoli",
-    "tailscale.credit": "Węzeł Tailscale z ps5upload od phantomptr (GPL-3.0)"
+    "tailscale.credit": "Węzeł Tailscale z ps5upload od phantomptr (GPL-3.0)",
+    "plugins.running": "Działa",
+    "plugins.stopped": "Zatrzymana",
+    "plugins.at_boot": "Uruchamia się przy starcie",
+    "plugins.none": "Nie ma jeszcze plików .plugin. Wtyczki do gier są niżej.",
+    "plugins.store": "Pobierz wtyczki",
+    "plugins.store.sub": "Darmowe wtyczki i mody do gier z otwartym kodem",
+    "plugins.store.intro": "Każda pochodzi z wydania jej autora. Tylko to, czego Lumen jeszcze nie robi.",
+    "plugins.store.by_fmt": "Autor: %s · %s",
+    "plugins.store.getting": "Pobieranie…",
+    "plugins.store.failed": "Pobieranie nie powiodło się, spróbuj ponownie",
+    "plugins.store.installed_fmt": "Zainstalowano %s",
+    "plugins.store.get": "Pobierz",
+    "plugins.store.update": "Aktualizuj"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Nie można zapisać pamięci podręcznej katalogu payloadów",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "Na tej konsoli nie ma stamtąd nic do przeniesienia.",
     "notify.music.ready": "Odtwarzacz Spotify jest gotowy. Otwórz Muzykę w grach, aby go uruchomić.",
     "notify.music.failed": "Nie udało się pobrać odtwarzacza Spotify.",
-    "notify.tailscale.failed": "Nie udało się zalogować do Tailscale. Najpierw go włącz."
+    "notify.tailscale.failed": "Nie udało się zalogować do Tailscale. Najpierw go włącz.",
+    "notify.store.plugin_ready": "%s jest zainstalowany.",
+    "notify.store.plugin_failed": "Nie udało się pobrać %s. Sprawdź połączenie i spróbuj ponownie.",
+    "notify.store.busy": "Trwa jeszcze inne pobieranie."
   }
 }

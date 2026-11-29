@@ -4,6 +4,7 @@
 #include "settings_page_refresh.hpp"
 #include "shellui_payload_state.hpp"
 #include "shellui_payloads.hpp"
+#include "toolbox_helpers.hpp"
 #include "shellui_state.hpp"
 #include "toolbox_i18n.hpp"
 #include "toolbox_route.hpp"
@@ -203,6 +204,8 @@ std::vector<InstalledRow> installed_rows() {
   std::vector<InstalledRow> rows;
   rows.reserve(g_ui.payloads_list.size());
   for (const auto &entry : g_ui.payloads_list) {
+    if (toolbox::is_plugin_file(entry.name))
+      continue;
     const MetaView meta = meta_view(entry.shellui_path);
     InstalledRow row;
     row.entry = &entry;
@@ -313,7 +316,7 @@ bool autostart_model(ps5ui::Node &model) {
             toolbox_i18n::tr("payload_center.add_payload.sub"));
   std::vector<const PayloadEntry *> enabled;
   for (const auto &entry : g_ui.payloads_list)
-    if (marker_present(entry))
+    if (marker_present(entry) && !toolbox::is_plugin_file(entry.name))
       enabled.push_back(&entry);
 
   const bool moving = std::any_of(enabled.begin(), enabled.end(),
@@ -350,7 +353,7 @@ bool add_payload_model(ps5ui::Node &model) {
                    toolbox_i18n::tr("payload_center.add_payload"));
   int available = 0;
   for (const auto &entry : g_ui.payloads_list) {
-    if (marker_present(entry))
+    if (marker_present(entry) || toolbox::is_plugin_file(entry.name))
       continue;
     ++available;
     page.button("id_pldc_add_pick_" + entry.id, display_name(entry));

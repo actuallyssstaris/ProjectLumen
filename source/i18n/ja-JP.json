@@ -300,8 +300,8 @@
     "cheats.on_off": "オン/オフ",
     "cheats.enable_fmt": "%s の %s を有効/無効",
     "cheats.group.unnamed": "ソース",
-    "plugins.link": "システムプラグイン",
-    "plugins.link.sub": "kstuffやShadowMountPlusのように裏で動作します",
+    "plugins.link": "プラグイン",
+    "plugins.link.sub": ".plugin ファイルとゲーム用プラグイン（.sprx、.prx）",
     "sprx.link": "ゲームプラグイン",
     "sprx.link.sub": "ゲームの起動時に読み込まれます（.sprx、.prx）",
     "sprx.title": "★ ゲームプラグイン",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "すべてのゲーム",
     "sprx.menu.empty_fmt": "プラグインがありません: .sprx、.prx、.elf ファイルを %s に置いてください",
     "sprx.menu.next_start": "プラグインの変更は次にゲームを起動したときに反映されます。",
-    "plugins.title": "★ システムプラグイン",
+    "plugins.title": "★ プラグイン",
     "plugins.external.group": "インストール済み ELF プラグイン",
     "plugins.external.group.sub": "/data/lumen/plugins から検出",
     "plugins.external.unavailable": "プラグインの一覧を取得できません",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "起動時には何も開始しない",
     "plugins.boot_off.sub": "プラグインのせいで起動できないときに",
     "plugins.browse.sub": "カタログでプラグインとペイロードを探す",
-    "plugins.path": "FTP: /data/etaHEN/plugins",
+    "plugins.path": "FTP：/data/lumen/payloads または /data/etaHEN/plugins",
     "music.title": "ゲーム中の音楽",
     "music.sub": "PS5でSpotify、プレイ中も流れます",
     "music.state.getting": "ダウンロード中…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "ポート9021。tailnet内の誰でも本体でコードを実行できます。",
     "tailscale.logout": "サインアウト",
     "tailscale.logout.sub": "この本体のTailscaleキーを削除します",
-    "tailscale.credit": "Tailscaleノードはphantomptr作ps5uploadより（GPL-3.0）"
+    "tailscale.credit": "Tailscaleノードはphantomptr作ps5uploadより（GPL-3.0）",
+    "plugins.running": "実行中",
+    "plugins.stopped": "停止中",
+    "plugins.at_boot": "起動時に開始",
+    "plugins.none": ".plugin ファイルはまだありません。ゲーム用プラグインは下にあります。",
+    "plugins.store": "プラグインを入手",
+    "plugins.store.sub": "無料のオープンソースのプラグインとゲーム MOD",
+    "plugins.store.intro": "どれも作者が公開したリリースから直接入手します。Lumen にない機能だけを載せています。",
+    "plugins.store.by_fmt": "作者：%s · %s",
+    "plugins.store.getting": "ダウンロード中…",
+    "plugins.store.failed": "ダウンロードに失敗しました。もう一度お試しください",
+    "plugins.store.installed_fmt": "インストール済み %s",
+    "plugins.store.get": "入手",
+    "plugins.store.update": "更新"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Payload カタログのキャッシュを書き込めませんでした",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "この本体には引き継げるデータがありません。",
     "notify.music.ready": "Spotifyプレーヤーの準備ができました。「ゲーム中の音楽」から開始できます。",
     "notify.music.failed": "Spotifyプレーヤーをダウンロードできませんでした。",
-    "notify.tailscale.failed": "Tailscaleにサインインできませんでした。先にオンにしてください。"
+    "notify.tailscale.failed": "Tailscaleにサインインできませんでした。先にオンにしてください。",
+    "notify.store.plugin_ready": "%s をインストールしました。",
+    "notify.store.plugin_failed": "%s をダウンロードできませんでした。接続を確認して、もう一度お試しください。",
+    "notify.store.busy": "別のダウンロードがまだ進行中です。"
   }
 }

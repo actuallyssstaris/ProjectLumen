@@ -14,6 +14,9 @@
 #include "ipc.hpp"
 #include "shellui_payload_state.hpp"
 #include "shellui_payloads.hpp"
+#include "toolbox_helpers.hpp"
+
+#include <algorithm>
 #include "toolbox_i18n.hpp"
 #include "x5guard/diag.hpp"
 
@@ -165,6 +168,11 @@ void open_menu(MonoObject *scene) {
   s_switch_value = internet;
   s_listing = PackageFiles::Find();
   s_payloads = shellui_scan_payloads();
+  s_payloads.erase(std::remove_if(s_payloads.begin(), s_payloads.end(),
+                                  [](const PayloadEntry &e) {
+                                    return toolbox::is_plugin_file(e.name);
+                                  }),
+                   s_payloads.end());
   LOG_INFO("[HOMEMENU] %zu places, %zu packages, %zu payloads",
            s_listing.places.size(), s_listing.packages.size(),
            s_payloads.size());

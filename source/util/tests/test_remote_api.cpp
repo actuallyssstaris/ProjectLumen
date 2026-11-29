@@ -73,6 +73,8 @@ int test_upload_names() {
   TEST_ASSERT_TRUE(rules::upload_name(".elf").empty());
   TEST_ASSERT_TRUE(rules::upload_name("%20.elf").empty());
   TEST_ASSERT_TRUE(rules::upload_name("payload.bin").empty());
+  TEST_ASSERT_TRUE(rules::upload_name("Trainer.plugin") == "trainer.plugin");
+  TEST_ASSERT_TRUE(rules::upload_name(".plugin").empty());
   TEST_ASSERT_TRUE(rules::upload_name("elfldr.elf").empty());
   TEST_ASSERT_TRUE(rules::upload_name("ps5-ELFLDR-v2.elf").empty());
   TEST_ASSERT_TRUE(rules::upload_name("p0123456789abcdef.elf").empty()); /* staging */

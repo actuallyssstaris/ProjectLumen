@@ -300,8 +300,8 @@
     "cheats.on_off": "開/關",
     "cheats.enable_fmt": "為 %s 啟用/停用 %s",
     "cheats.group.unnamed": "來源",
-    "plugins.link": "系統外掛",
-    "plugins.link.sub": "在背景執行，例如 kstuff 和 ShadowMountPlus",
+    "plugins.link": "外掛程式",
+    "plugins.link.sub": ".plugin 檔案與遊戲外掛（.sprx、.prx）",
     "sprx.link": "遊戲外掛",
     "sprx.link.sub": "在遊戲啟動時載入 (.sprx, .prx)",
     "sprx.title": "★ 遊戲外掛",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "所有遊戲",
     "sprx.menu.empty_fmt": "沒有外掛：請將 .sprx、.prx 或 .elf 檔案放入 %s",
     "sprx.menu.next_start": "外掛變更會在下次啟動遊戲時生效。",
-    "plugins.title": "★ 系統外掛",
+    "plugins.title": "★ 外掛程式",
     "plugins.external.group": "已安裝的 ELF 插件",
     "plugins.external.group.sub": "從 /data/lumen/plugins 發現的插件",
     "plugins.external.unavailable": "暫時無法讀取插件清單",
@@ -1703,7 +1703,7 @@
     "plugins.boot_off": "開機時不啟動任何外掛",
     "plugins.boot_off.sub": "外掛導致主機無法啟動時很有用",
     "plugins.browse.sub": "在目錄中尋找外掛和載荷",
-    "plugins.path": "FTP：/data/etaHEN/plugins",
+    "plugins.path": "FTP：/data/lumen/payloads 或 /data/etaHEN/plugins",
     "music.title": "遊戲中聽音樂",
     "music.sub": "在 PS5 上聽 Spotify，玩遊戲時也行",
     "music.state.getting": "下載中…",
@@ -1737,7 +1737,20 @@
     "tailscale.payloads.sub": "連接埠 9021，你的 tailnet 中的任何裝置都能在主機上執行程式碼。",
     "tailscale.logout": "登出",
     "tailscale.logout.sub": "刪除這台主機的 Tailscale 金鑰",
-    "tailscale.credit": "Tailscale 節點來自 phantomptr 的 ps5upload（GPL-3.0）"
+    "tailscale.credit": "Tailscale 節點來自 phantomptr 的 ps5upload（GPL-3.0）",
+    "plugins.running": "執行中",
+    "plugins.stopped": "已停止",
+    "plugins.at_boot": "開機時啟動",
+    "plugins.none": "還沒有 .plugin 檔案。遊戲外掛在下方。",
+    "plugins.store": "取得外掛",
+    "plugins.store.sub": "免費開源的外掛與遊戲模組",
+    "plugins.store.intro": "每一項都直接來自作者發布的版本，只收錄 Lumen 本身還沒有的功能。",
+    "plugins.store.by_fmt": "作者：%s · %s",
+    "plugins.store.getting": "下載中…",
+    "plugins.store.failed": "下載失敗，請再試一次",
+    "plugins.store.installed_fmt": "已安裝 %s",
+    "plugins.store.get": "取得",
+    "plugins.store.update": "更新"
   },
   "notifications": {
     "payload_center.error.catalog_io": "無法寫入 Payload 目錄快取",
@@ -2027,6 +2040,9 @@
     "notify.welcome.none": "這台主機上沒有可匯入的內容。",
     "notify.music.ready": "Spotify 播放器已就緒，在「遊戲中聽音樂」中啟動。",
     "notify.music.failed": "無法下載 Spotify 播放器。",
-    "notify.tailscale.failed": "Tailscale 登入失敗，請先開啟。"
+    "notify.tailscale.failed": "Tailscale 登入失敗，請先開啟。",
+    "notify.store.plugin_ready": "%s 已安裝。",
+    "notify.store.plugin_failed": "無法下載 %s。請檢查連線後再試一次。",
+    "notify.store.busy": "另一個下載仍在進行。"
   }
 }

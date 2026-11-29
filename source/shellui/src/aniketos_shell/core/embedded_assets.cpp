@@ -173,7 +173,7 @@ void HoldAniketosIcon() {
 }
 
 const char *AniketosIconPath() {
-  static EmbeddedImage stock = {"aniketos_icon.png", aniketos_icon_png_start,
+  static EmbeddedImage stock = {"lumen_icon.png", aniketos_icon_png_start,
                                 aniketos_icon_png_end};
   static std::atomic<bool> stock_checked{false};
   if (g_settings.logo_color_enabled) {

@@ -948,7 +948,7 @@ std::vector<TabView> Tabs(bool visible_only) {
     TabView view;
     view.slot = slot;
     view.limit = limit_of_slot(slot);
-    view.space = "aniketos-" + tab.id;
+    view.space = "lumen-" + tab.id;
     view.id = tab.id;
     view.name = tab.name;
     view.icon = tab.icon;

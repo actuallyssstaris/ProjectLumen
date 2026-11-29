@@ -61,11 +61,11 @@ function boot(cfg) {
 console.log = ((print) => (m) => {
   const line = String(m);
   LOGS.push(line);
-  if (!/^ANIKETOS/.test(line)) print(line);
+  if (!/^LUMEN/.test(line)) print(line);
 })(console.log);
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const events = (name) => LOGS.filter((l) => l.indexOf('ANIKETOS:theme|' + name + '|') === 0)
-  .map((l) => JSON.parse(l.slice(('ANIKETOS:theme|' + name + '|').length)));
+const events = (name) => LOGS.filter((l) => l.indexOf('LUMEN:theme|' + name + '|') === 0)
+  .map((l) => JSON.parse(l.slice(('LUMEN:theme|' + name + '|').length)));
 const layoutLines = (from) => LOGS.slice(from).filter((l) => /\|layout\|/.test(l)).join(' ');
 
 // the bundle's Cached list (module 59 shape): findBy on the prototype, findById through it

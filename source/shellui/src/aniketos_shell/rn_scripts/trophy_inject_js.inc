@@ -12,7 +12,7 @@
  *
  * The "all trophies" choices are confirmed with the app's own Alert. Unlock
  * and Lock go to the native side as console lines
- * ("ANIKETOS:trophy|op|type|id|user|trophy"), which makes the change with
+ * ("LUMEN:trophy|op|type|id|user|trophy"), which makes the change with
  * the system's trophy calls; the app hears of it through its usual title
  * update and redraws.
  *
@@ -23,7 +23,7 @@ R"JS((function () {
   globalThis.__aniketosTrophyOn = true;
   var A = { React: null, rn: null, accessor: null };
   function log(message) {
-    try { console.log('ANIKETOS trophy ' + message); } catch (e) {}
+    try { console.log('LUMEN trophy ' + message); } catch (e) {}
   }
   /* x5Guard diagnostics (diag_prelude_js.inc): every shape looked for */
   var diag = (globalThis.__aniketosDiag || function () {
@@ -32,7 +32,7 @@ R"JS((function () {
     return f;
   })('TrophyTools');
   function send(parts) {
-    try { console.log('ANIKETOS:trophy|' + parts.join('|')); } catch (e) {}
+    try { console.log('LUMEN:trophy|' + parts.join('|')); } catch (e) {}
   }
 
   /* ---- the modules we need, by shape --------------------------------- */

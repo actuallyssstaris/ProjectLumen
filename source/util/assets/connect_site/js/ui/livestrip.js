@@ -1,4 +1,4 @@
-// Header strip under "ANIKETOS": the key live readings on every tab, fed by the SSE `telemetry` event (store 'live').
+// Header strip under "LUMEN": the key live readings on every tab, fed by the SSE `telemetry` event (store 'live').
 import { h } from './dom.js';
 import { t, fmtBytes, fmtPct } from '../i18n.js';
 import { lineIcon } from './icons.js';

@@ -25,8 +25,8 @@ R"JS((function () {
   var HOME = cfg.app === 'home';
   function log(message) {
     try {
-      console.log(message.charAt(0) === ':' ? 'ANIKETOS' + message
-                                           : 'ANIKETOS ' + message);
+      console.log(message.charAt(0) === ':' ? 'LUMEN' + message
+                                           : 'LUMEN ' + message);
     } catch (e) {}
   }
   /* x5Guard diagnostics (diag_prelude_js.inc): every shape looked for */

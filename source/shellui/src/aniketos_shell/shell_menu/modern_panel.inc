@@ -613,7 +613,7 @@ void measure_brand() {
   const float units = pixels * kReferenceWidth / s_viewport_width / s_layout->Scale();
   s_layout->Brand(*s_kit, units);
   LOG_INFO("[ANIVSH:MODERN] brand width %.1f units (estimate %.1f)", units,
-           Kit::TextWidth("ANIKETOS", 27, Kit::kMedium));
+           Kit::TextWidth("LUMEN", 27, Kit::kMedium));
 }
 
 void Tick() {

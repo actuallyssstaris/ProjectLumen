@@ -97,16 +97,20 @@ inline std::string decoded_file_name(std::string_view raw) {
    elfldr (autostart skips those, and a loader belongs to the HEN). */
 inline std::string upload_name(std::string_view raw) {
   const std::string name = decoded_file_name(raw);
-  if (name.size() < 5 || name.size() > onion::payload_catalog::kMaxNameLength ||
-      onion::payload_catalog::ascii_lower(name.substr(name.size() - 4)) != ".elf")
+  if (name.size() < 5 || name.size() > onion::payload_catalog::kMaxNameLength)
     return {};
-  const std::string stem = name.substr(0, name.size() - 4);
+  const std::string lower = onion::payload_catalog::ascii_lower(name);
+  const bool plugin = lower.size() > 7 && lower.compare(lower.size() - 7, 7, ".plugin") == 0;
+  if (!plugin && lower.compare(lower.size() - 4, 4, ".elf") != 0)
+    return {};
+  const std::string ext = plugin ? ".plugin" : ".elf";
+  const std::string stem = name.substr(0, name.size() - ext.size());
   if (stem.empty() || onion::payload_catalog::trim(stem).empty())
     return {};
   const std::string slug = onion::payload_catalog::slug(stem);
   if (valid_id(slug) || !onion::payload_catalog::autostart_allowed(slug))
     return {};
-  return slug + ".elf";
+  return slug + ext;
 }
 
 /* A file for the plugin folders: the decoded name as the daemon takes it

@@ -405,7 +405,7 @@ R"JS((function () {
   /* Lumen's own rows are never removed, whatever the theme asks */
   function ours(id) {
     return typeof id === 'string' &&
-           (/^MENU_ID_(ANIKETOS|CHEATS)/.test(id) || id === 'MENU_ID_TROPHY_UNLOCK_ALL');
+           (/^MENU_ID_(LUMEN|CHEATS)/.test(id) || id === 'MENU_ID_TROPHY_UNLOCK_ALL');
   }
   var MENU_NAMES = { update: ['MENU_ID_CHECK_PATCH'], sync: ['MENU_ID_SAVE_DATA_MANAGEMENT_PS5_AUTO'],
     upload: ['MENU_ID_SAVE_DATA_MANAGEMENT_PS4_MANUAL', 'MENU_ID_SAVE_DATA_MANAGEMENT_PS5_MANUAL'],

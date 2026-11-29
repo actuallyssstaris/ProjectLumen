@@ -751,7 +751,7 @@ static int test_shell_menu_section_roundtrip(void) {
 
   onion::Settings in{};
   TEST_ASSERT_TRUE(!in.home_osd_enabled);    /* home-screen OSD is off */
-  TEST_ASSERT_EQ_INT(5, in.vsh_menu_theme);  /* Apparition skin */
+  TEST_ASSERT_EQ_INT(7, in.vsh_menu_theme);  /* Modern Lumen */
   TEST_ASSERT_TRUE(!in.vsh_global_theme_enabled); /* no theme until one is picked */
   TEST_ASSERT_TRUE(in.x5guard_dns);          /* built-in DNS is on */
   in.home_osd_enabled = true;

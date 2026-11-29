@@ -3,7 +3,7 @@
  * capture all scripts share. A script asks for its reporter with
  *   var diag = (globalThis.__aniketosDiag || <a no-op>)('HomeScript');
  * diag(what, ok, detail) reports one shape the script looked for, once per
- * app start, as "ANIKETOS:diag|<component>|<what>|<1|0>|<detail>", which
+ * app start, as "LUMEN:diag|<component>|<what>|<1|0>|<detail>", which
  * the native side hands to X5Guard::Diag::Note. A shape reported missing
  * and found later is reported again as found; nothing else repeats, so a
  * call per render costs a lookup. Detail: ASCII, at most 120 characters,
@@ -47,7 +47,7 @@ R"JS(if (typeof globalThis === 'undefined')
       if (seen[what] === 1 || seen[what] === v) return;
       seen[what] = v;
       try {
-        console.log('ANIKETOS:diag|' + component + '|' + what + '|' + v + '|' +
+        console.log('LUMEN:diag|' + component + '|' + what + '|' + v + '|' +
                     String(detail === undefined ? '' : detail)
                         .replace(/[^ -~]/g, '?').slice(0, 120));
       } catch (e) {}

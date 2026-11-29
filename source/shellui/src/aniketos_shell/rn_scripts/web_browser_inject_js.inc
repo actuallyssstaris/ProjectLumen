@@ -23,7 +23,7 @@ R"JS((function () {
   var NO_PANEL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0,
                    opacity: 0 };
   function log(message) {
-    try { console.log('ANIKETOS web ' + message); } catch (e) {}
+    try { console.log('LUMEN web ' + message); } catch (e) {}
   }
   /* x5Guard diagnostics (diag_prelude_js.inc): every shape looked for */
   var diag = (globalThis.__aniketosDiag || function () {
@@ -243,7 +243,7 @@ R"JS((function () {
   }
   function send(op, card) {
     try {
-      console.log('ANIKETOS:web|' + JSON.stringify({
+      console.log('LUMEN:web|' + JSON.stringify({
         op: op, url: pageUrl(card), title: card.state.title || '' }));
     } catch (e) { log('send: ' + e); }
   }

@@ -29,7 +29,7 @@
  *   T.front(key, make)          an element of ours over the Home (the home
  *                               module draws them in the root's last child)
  *   T.measure(id, props)        props that report the element's box
- *   T.say(event, detail)        ANIKETOS:theme|<event>|<detail>
+ *   T.say(event, detail)        LUMEN:theme|<event>|<detail>
  *   T.FocusLayer, T.useLink, T.rnps, T.Icon  found by shape
  *   round 4: T.sayJson(event, object), T.measureInst(inst, cb), T.boxes
  *   (the last boxes sent; channel 'boxes' on each report)
@@ -80,14 +80,14 @@ R"JS((function () {
     return String(text).replace(/[^ -~]/g, '?').slice(0, max);
   }
   function say(kind, text) {
-    try { console.log('ANIKETOS:theme|' + kind + '|' + ascii(text, 300)); }
+    try { console.log('LUMEN:theme|' + kind + '|' + ascii(text, 300)); }
     catch (e) {}
   }
   T.say = function (event, detail) { say(event, detail); };
   /* round 4: an event whose detail is a JSON object, kept ASCII (\u escapes) */
   T.sayJson = function (event, o) {
     try {
-      console.log('ANIKETOS:theme|' + event + '|' + JSON.stringify(o).replace(/[\u007f-\uffff]/g,
+      console.log('LUMEN:theme|' + event + '|' + JSON.stringify(o).replace(/[\u007f-\uffff]/g,
         function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }));
     } catch (e) {}
   };
@@ -645,7 +645,7 @@ R"JS((function () {
       var off = [];
       for (var k in T.off) if (T.off[k]) off.push(k);
       try {
-        console.log('ANIKETOS:theme|alive|app=' + T.app + ' name=' +
+        console.log('LUMEN:theme|alive|app=' + T.app + ' name=' +
                     ascii(T.name, 40).replace(/ /g, '_') +
                     ' done=' + ascii(S.doneList.join(','), 400) +
                     ' errors=' + T.errors + ' off=' + off.join(','));

@@ -1,7 +1,5 @@
-// Plugins = only ELF/PRX/SPRX things: ELF plugins (crit daemon), game plugins (SPRX manager list) and the
-// per-game plugin folders. Upload: Lumen .elf -> POST /plugins, a game's .prx/.sprx/.elf -> POST /sprx
-// (X-Title-Id = a title id from GET /apps or "all");
-// both answer the item, the lists follow via SSE changed{plugins|sprx} (docs/remote-api.md, S2).
+// Plugins: .plugin files (run like payloads, through /payloads), game plugins (.sprx/.prx) and the
+// per-game plugin folders. Upload: .plugin -> POST /payloads, a game's .prx/.sprx/.elf -> POST /sprx.
 import { h, icon, clear, row, switchEl, setSwitch, skeletonRows, errorState, empty, debounce } from '../../ui/dom.js';
 import { t, fmtBytes, fmtPct } from '../../i18n.js';
 import { sectionLabel, helpNote, thumb } from '../../ui/kit.js';
@@ -18,7 +16,8 @@ let host = null, plugins = null, sprx = null, folders = null, card = null, input
 
 const base = (p) => String(p || '').split('/').pop();
 
-function status(p) { return [p.version && 'v' + p.version, p.running ? t('common.running') : t('plugins.stopped'), p.autostart ? t('payloads.seg.autostart') : null].filter(Boolean).join(' · '); }
+function status(p) { return [p.running ? t('common.running') : t('plugins.stopped'), p.autostart ? t('payloads.seg.autostart') : null, p.size != null && fmtBytes(p.size)].filter(Boolean).join(' · '); }
+const onlyPlugins = (d) => (d.items || []).filter((p) => /\.plugin$/i.test(p.name || ''));
 
 // Every plugin/SPRX action answers the fresh list.
 const fresh = (list, kind) => { if (Array.isArray(list)) { if (kind === 'sprx') sprx = list; else plugins = list; } paint(); };
@@ -34,28 +33,26 @@ async function fileMenu(f) {
 async function runSwitch(p, next, sw) {
   setSwitch(sw, next);
   try {
-    fresh(await withApproval(() => post(`/plugins/${enc(p.id)}/${next ? 'start' : 'stop'}`)));
+    await withApproval(() => post(`/payloads/${enc(p.id)}/${next ? 'run' : 'stop'}`), next ? t('payloads.reason.run') : undefined);
     toast(t(next ? 'payloads.started' : 'payloads.stopped', { name: p.name }), 'ok');
+    setTimeout(load, 1500);
   } catch (e) { setSwitch(sw, !next); toastErr(e); }
 }
 
 async function pluginMenu(p) {
   const v = await actionSheet({ title: p.name, text: status(p), items: [
     { label: p.autostart ? t('plugins.no_auto') : t('payloads.auto'), icon: 'sparkles', value: 'auto' },
-    p.running ? { label: t('logs.reload'), icon: 'refresh', value: 'reload' } : null,
-    { label: t('plugins.delete'), icon: 'trash', value: 'delete', danger: true },
+    p.removable ? { label: t('plugins.delete'), icon: 'trash', value: 'delete', danger: true } : null,
   ] });
   try {
     if (v === 'auto') {
       p.autostart = !p.autostart;
       paint();
-      try { fresh(await withApproval(() => patch(`/plugins/${enc(p.id)}`, { autostart: p.autostart }))); } catch (e) { p.autostart = !p.autostart; paint(); throw e; }
-    } else if (v === 'reload') {
-      fresh(await withApproval(() => post(`/plugins/${enc(p.id)}/reload`)));
-      toast(t('plugins.reloaded', { name: p.name }), 'ok');
+      try { fresh(onlyPlugins(await withApproval(() => patch(`/payloads/${enc(p.id)}`, { autostart: p.autostart }), t('payloads.reason.autostart')))); } catch (e) { p.autostart = !p.autostart; paint(); throw e; }
     } else if (v === 'delete') {
       if (!(await confirmSheet({ title: t('payloads.delete.title', { name: p.name }), text: t('plugins.delete.text'), ok: t('common.delete'), danger: true }))) return;
-      fresh(await withApproval(() => del(`/plugins/${enc(p.id)}`)));
+      await withApproval(() => del(`/payloads/${enc(p.id)}`));
+      load();
       toast(t('payloads.deleted', { name: p.name }), 'ok');
     }
   } catch (e) { toastErr(e); }
@@ -81,7 +78,7 @@ async function sprxMenu(s) {
 // "Add a plugin": the game sheet first (title from GET /apps, or all games, or an Lumen ELF plugin), then
 // the file. The server makes the title's folder; we only send the title id as X-Title-Id, never a path.
 
-const HEN = '#hen'; // pseudo target: an Lumen ELF plugin (POST /plugins), not tied to a game
+const HEN = '#hen'; // pseudo target: a .plugin file (POST /payloads), not tied to a game
 const MB16 = 16 * 1024 * 1024;
 let apps = null, target = null; // GET /apps items (once per page load); chosen target for the file input
 
@@ -89,7 +86,7 @@ const targetText = (id) => { const a = (apps || []).find((x) => x.title_id === i
 
 // A tap on a row calls choose(title) synchronously, inside the tap, so choose may open the file dialog (user gesture).
 function gameSheet(file, choose) {
-  const hen = !file || /\.elf$/i.test(file.name);
+  const hen = !file || /\.plugin$/i.test(file.name);
   const list = h('div', { class: 'list' }), games = h('div', null);
   let close, q = '';
   const done = (id) => { close(); choose(id); };
@@ -130,7 +127,7 @@ function gameSheet(file, choose) {
 function openPicker() {
   gameSheet(null, (id) => {
     target = id;
-    input.accept = id === HEN ? '.elf' : '.elf,.prx,.sprx';
+    input.accept = id === HEN ? '.plugin' : '.elf,.prx,.sprx';
     input.click();
   });
 }
@@ -145,8 +142,9 @@ function idle() {
   for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
   drop.addEventListener('drop', (e) => {
     const f = e.dataTransfer.files[0];
-    if (f && /\.(s?prx|elf)$/i.test(f.name)) gameSheet(f, (id) => pick(f, id));
-    else if (f) toast(chooseType(['prx', 'sprx', 'elf']), 'err', 4200);
+    if (f && /\.plugin$/i.test(f.name)) pick(f, HEN);
+    else if (f && /\.(s?prx|elf)$/i.test(f.name)) gameSheet(f, (id) => pick(f, id));
+    else if (f) toast(chooseType(['plugin', 'prx', 'sprx', 'elf']), 'err', 4200);
   });
   card.removeAttribute('data-busy');
   clear(card, drop, input);
@@ -154,7 +152,7 @@ function idle() {
 
 async function pick(file, id) {
   const hen = id === HEN;
-  const bad = await checkElf(file, hen ? ['elf'] : ['elf', 'prx', 'sprx']);
+  const bad = hen ? (/\.plugin$/i.test(file.name) && file.size > 0 ? '' : chooseType(['plugin'])) : await checkElf(file, ['elf', 'prx', 'sprx']);
   if (bad || (!hen && /\.s?prx$/i.test(file.name) && file.size > MB16)) { toast(bad || t('plugins.prx_max', { max: '16\u00a0' + t('units.MB') }), 'err', 4200); return; }
   send(file, !hen, hen ? '' : id);
 }
@@ -169,10 +167,10 @@ async function send(file, game, title, replace) {
     h('div', { class: 'acts' }, h('button', { class: 'btn ghost sm', type: 'button', onclick: () => upload.current && upload.current.abort() }, icon('x'), t('common.cancel')))), input);
   try {
     const head = { ...(game ? { 'X-Title-Id': title } : {}), ...(replace ? { 'X-Replace': '1' } : {}) };
-    const item = await upload(game ? '/sprx' : '/plugins', file, head, (f) => { bar.style.transform = `scaleX(${f})`; pct.textContent = fmtPct(f); });
+    const item = await upload(game ? '/sprx' : '/payloads', file, head, (f) => { bar.style.transform = `scaleX(${f})`; pct.textContent = fmtPct(f); });
     toast(t(item && item.replaced ? 'plugins.replaced' : 'plugins.added', { name: file.name }), 'ok');
     idle();
-    setTimeout(load, game ? 0 : 1200); // the daemon's folder watcher needs a moment for ELF plugins
+    load();
   } catch (e) {
     idle();
     if (e.code === 'approval_required') {
@@ -185,7 +183,7 @@ async function send(file, game, title, replace) {
 
 function uploadCard() {
   if (!card) {
-    input = h('input', { id: 'plugin-file', type: 'file', accept: '.elf,.prx,.sprx', class: 'sr', onchange: () => { const f = input.files[0]; input.value = ''; if (f && target) pick(f, target); } });
+    input = h('input', { id: 'plugin-file', type: 'file', accept: '.plugin,.elf,.prx,.sprx', class: 'sr', onchange: () => { const f = input.files[0]; input.value = ''; if (f && target) pick(f, target); } });
     card = h('div', { class: 'upcard' });
     idle();
   }
@@ -200,7 +198,7 @@ function paint() {
     sectionLabel(t('plugins.elf') + ' · ' + pl.length),
     pl.length ? h('div', { class: 'list' }, pl.map((p) => row({ ic: 'plug', t: p.name || p.id, s: status(p), tap: () => pluginMenu(p),
       end: switchEl(p.running, (next, sw) => runSwitch(p, next, sw), t('payloads.run.aria', { name: p.name })) })))
-      : h('div', { class: 'list' }, empty('plug', t('plugins.elf.empty'), t('plugins.elf.empty.text', { folder: '/data/lumen/plugins' }))),
+      : h('div', { class: 'list' }, empty('plug', t('plugins.elf.empty'), t('plugins.elf.empty.text', { folder: '/data/lumen/payloads' }))),
     sectionLabel(t('plugins.game') + ' · ' + sp.length),
     sp.length ? h('div', { class: 'list' }, sp.map((s) => row({ ic: 'pad', t: base(s.path), tap: () => sprxMenu(s),
       s: (s.titles && s.titles.length ? s.titles.join(', ') : t('plugins.all_games')) + (s.loaded ? ' · ' + t('plugins.loaded') : '') + (s.source ? ' · ' + s.source : ''),
@@ -218,7 +216,9 @@ async function load() {
   if (!plugins) clear(host, uploadCard(), skeletonRows(4));
   try {
     let fd;
-    [plugins, sprx, fd] = await Promise.all([get('/plugins'), get('/sprx'), get('/sprx/folders')]);
+    let pd;
+    [pd, sprx, fd] = await Promise.all([get('/payloads'), get('/sprx'), get('/sprx/folders')]);
+    plugins = onlyPlugins(pd);
     folders = fd.items || [];
     paint();
     if (!apps && folders.some((f) => f.title !== 'all')) get('/apps').then((d) => { apps = apps || d.items || []; paint(); }, () => {}); // game names for the folder rows
@@ -226,7 +226,7 @@ async function load() {
 }
 
 const refetch = debounce(() => { if (host && host.isConnected) load(); }, 400);
-on('changed', (d) => { if (d.domain === 'plugins' || d.domain === 'sprx') refetch(); });
+on('changed', (d) => { if (d.domain === 'payloads' || d.domain === 'sprx') refetch(); });
 
 export function pluginsView(el) {
   host = el;

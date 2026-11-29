@@ -22,7 +22,7 @@ const char *InjectedScript();
 /* {"rev":N,"tiles":[...]}, valid JSON and valid plain-ASCII JavaScript. */
 std::string HomeState();
 
-/* A line of the browser's script (any thread): the JSON after "ANIKETOS:web|". */
+/* A line of the browser's script (any thread): the JSON after "LUMEN:web|". */
 void HandleScriptMessage(const std::string &message);
 
 void Tick();
