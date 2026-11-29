@@ -300,10 +300,10 @@
     "cheats.on_off": "Ein/Aus",
     "cheats.enable_fmt": "Für %s: %s ein-/ausschalten",
     "cheats.group.unnamed": "Quelle",
-    "plugins.link": "Plugins",
-    "plugins.link.sub": "Installierte Plugins verwalten",
+    "plugins.link": "System-Plugins",
+    "plugins.link.sub": "Laufen im Hintergrund, wie kstuff und ShadowMountPlus",
     "sprx.link": "Spiel-Plugins",
-    "sprx.link.sub": "Plugins (.sprx, .prx, .elf) für jedes Spiel",
+    "sprx.link.sub": "Werden beim Start in ein Spiel geladen (.sprx, .prx)",
     "sprx.title": "★ Spiel-Plugins",
     "sprx.status.started": "Beim letzten Start gestartet",
     "sprx.status.running": "Lief beim letzten Start bereits",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "alle Spiele",
     "sprx.menu.empty_fmt": "Keine Plugins: Lege .sprx-, .prx- oder .elf-Dateien in %s ab",
     "sprx.menu.next_start": "Plugin-Änderungen gelten ab dem nächsten Start des Spiels.",
-    "plugins.title": "★ Lumen-Plugins",
+    "plugins.title": "★ System-Plugins",
     "plugins.external.group": "Installierte ELF-Plugins",
     "plugins.external.group.sub": "Gefunden in /data/lumen/plugins",
     "plugins.external.unavailable": "Plugin-Liste ist nicht verfügbar",
@@ -1685,7 +1685,25 @@
     "patches.sub": "Höhere FPS und Auflösung. Bleibt aus, bis du es startest.",
     "mods.engine.boot": "Mit der Konsole starten",
     "group.homebrew": "Homebrew",
-    "group.homebrew.sub": "Payloads, Plugins und Apps"
+    "group.homebrew.sub": "Payloads, Plugins und Apps",
+    "welcome.import.none": "Auf dieser Konsole nicht gefunden",
+    "setup.title": "Lumen einrichten",
+    "setup.sub": "Cheats, Spiel-Patches, Remote Play und mehr",
+    "setup.intro": "Wähle aus, was du nutzen willst. Alles lässt sich später in der Toolbox ändern.",
+    "setup.cheats.sub": "Cheats für deine Spiele laden",
+    "setup.remote_play.sub": "Spiele deine PS5 vom Handy oder PC aus",
+    "setup.web.sub": "Lumen im Browser auf Handy oder PC verwalten",
+    "setup.done": "Fertig",
+    "setup.done.sub": "Zur Toolbox",
+    "plugins.tools": "Verwalten",
+    "plugins.tools.sub": "Plugins starten, stoppen und neue holen",
+    "plugins.count_fmt": "%d installiert · %d aktiv · %d beim Start",
+    "plugins.start_all": "Alle starten",
+    "plugins.stop_all": "Alle stoppen",
+    "plugins.boot_off": "Keine beim Start laden",
+    "plugins.boot_off.sub": "Hilfreich, wenn ein Plugin den Start blockiert",
+    "plugins.browse.sub": "Plugins und Payloads im Katalog finden",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Der Payload-Katalog-Cache konnte nicht geschrieben werden",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "Mod konnte nicht umgeschaltet werden.",
     "notify.welcome.restart": "Starte die Konsole neu, um den Import abzuschließen.",
     "notify.welcome.failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal.",
-    "notify.welcome.done": "Fertig. Öffne die Toolbox erneut, um loszulegen."
+    "notify.welcome.done": "Fertig. Die Einrichtung findest du jederzeit unter Einstellungen.",
+    "notify.welcome.none": "Dort gibt es auf dieser Konsole nichts zu übernehmen."
   }
 }

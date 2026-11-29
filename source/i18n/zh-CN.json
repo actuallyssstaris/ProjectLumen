@@ -300,10 +300,10 @@
     "cheats.on_off": "开/关",
     "cheats.enable_fmt": "为 %s 启用/禁用 %s",
     "cheats.group.unnamed": "来源",
-    "plugins.link": "插件",
-    "plugins.link.sub": "管理已安装的插件",
+    "plugins.link": "系统插件",
+    "plugins.link.sub": "在后台运行，例如 kstuff 和 ShadowMountPlus",
     "sprx.link": "游戏插件",
-    "sprx.link.sub": "每个游戏的插件（.sprx、.prx、.elf）",
+    "sprx.link.sub": "在游戏启动时载入 (.sprx, .prx)",
     "sprx.title": "★ 游戏插件",
     "sprx.status.started": "上次启动时已启动",
     "sprx.status.running": "上次启动时已在运行",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "所有游戏",
     "sprx.menu.empty_fmt": "没有插件：请将 .sprx、.prx 或 .elf 文件放入 %s",
     "sprx.menu.next_start": "插件更改将在下次启动游戏时生效。",
-    "plugins.title": "★ Lumen 插件",
+    "plugins.title": "★ 系统插件",
     "plugins.external.group": "已安装的 ELF 插件",
     "plugins.external.group.sub": "从 /data/lumen/plugins 发现的插件",
     "plugins.external.unavailable": "暂时无法读取插件清单",
@@ -1685,7 +1685,25 @@
     "patches.sub": "提升帧率和分辨率，手动启动前不会生效。",
     "mods.engine.boot": "随主机启动",
     "group.homebrew": "自制软件",
-    "group.homebrew.sub": "载荷、插件和应用"
+    "group.homebrew.sub": "载荷、插件和应用",
+    "welcome.import.none": "这台主机上没有",
+    "setup.title": "设置 Lumen",
+    "setup.sub": "金手指、游戏补丁、远程游玩等",
+    "setup.intro": "选择你想用的功能，之后都可以在 Toolbox 里修改。",
+    "setup.cheats.sub": "为你的游戏下载金手指",
+    "setup.remote_play.sub": "用手机或电脑玩 PS5",
+    "setup.web.sub": "在手机或电脑浏览器中管理 Lumen",
+    "setup.done": "完成",
+    "setup.done.sub": "进入 Toolbox",
+    "plugins.tools": "管理",
+    "plugins.tools.sub": "启动、停止和获取更多插件",
+    "plugins.count_fmt": "已安装 %d · 运行中 %d · 开机启动 %d",
+    "plugins.start_all": "全部启动",
+    "plugins.stop_all": "全部停止",
+    "plugins.boot_off": "开机时不启动任何插件",
+    "plugins.boot_off.sub": "插件导致主机无法启动时很有用",
+    "plugins.browse.sub": "在目录中查找插件和载荷",
+    "plugins.path": "FTP：/data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "无法写入 Payload 目录缓存",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "无法切换该模组。",
     "notify.welcome.restart": "重启主机即可完成迁移。",
     "notify.welcome.failed": "无法保存你的选择，请重试。",
-    "notify.welcome.done": "设置完成，请重新打开 Toolbox。"
+    "notify.welcome.done": "设置完成，之后可在偏好设置中再次打开。",
+    "notify.welcome.none": "这台主机上没有可导入的内容。"
   }
 }

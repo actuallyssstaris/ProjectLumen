@@ -300,10 +300,10 @@
     "cheats.on_off": "Wł./Wył.",
     "cheats.enable_fmt": "Dla %s: włącz/wyłącz %s",
     "cheats.group.unnamed": "Źródło",
-    "plugins.link": "Wtyczki",
-    "plugins.link.sub": "Zarządzaj zainstalowanymi wtyczkami",
+    "plugins.link": "Wtyczki systemowe",
+    "plugins.link.sub": "Działają w tle, jak kstuff i ShadowMountPlus",
     "sprx.link": "Wtyczki do gier",
-    "sprx.link.sub": "Wtyczki (.sprx, .prx, .elf) dla każdej gry",
+    "sprx.link.sub": "Wczytywane do gry przy jej starcie (.sprx, .prx)",
     "sprx.title": "★ Wtyczki do gier",
     "sprx.status.started": "Uruchomiono przy ostatnim uruchomieniu",
     "sprx.status.running": "Już działał przy ostatnim uruchomieniu",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "wszystkie gry",
     "sprx.menu.empty_fmt": "Brak wtyczek: umieść pliki .sprx, .prx lub .elf w %s",
     "sprx.menu.next_start": "Zmiany wtyczek zadziałają przy następnym uruchomieniu gry.",
-    "plugins.title": "★ Wtyczki Lumen",
+    "plugins.title": "★ Wtyczki systemowe",
     "plugins.external.group": "Zainstalowane wtyczki ELF",
     "plugins.external.group.sub": "Wykryte w /data/lumen/plugins",
     "plugins.external.unavailable": "Lista wtyczek jest niedostępna",
@@ -1685,7 +1685,25 @@
     "patches.sub": "Więcej FPS i wyższa rozdzielczość. Wyłączone, dopóki nie uruchomisz.",
     "mods.engine.boot": "Uruchamiaj razem z konsolą",
     "group.homebrew": "Homebrew",
-    "group.homebrew.sub": "Payloady, wtyczki i aplikacje"
+    "group.homebrew.sub": "Payloady, wtyczki i aplikacje",
+    "welcome.import.none": "Nie znaleziono na tej konsoli",
+    "setup.title": "Konfiguracja Lumen",
+    "setup.sub": "Kody, łatki, Remote Play i więcej",
+    "setup.intro": "Wybierz, z czego chcesz korzystać. Wszystko zmienisz później w Toolbox.",
+    "setup.cheats.sub": "Pobierz kody do swoich gier",
+    "setup.remote_play.sub": "Graj na PS5 z telefonu lub komputera",
+    "setup.web.sub": "Zarządzaj Lumen z przeglądarki w telefonie lub komputerze",
+    "setup.done": "Gotowe",
+    "setup.done.sub": "Przejdź do Toolbox",
+    "plugins.tools": "Zarządzaj",
+    "plugins.tools.sub": "Uruchamiaj, zatrzymuj i pobieraj wtyczki",
+    "plugins.count_fmt": "Zainstalowane: %d · działa: %d · przy starcie: %d",
+    "plugins.start_all": "Uruchom wszystkie",
+    "plugins.stop_all": "Zatrzymaj wszystkie",
+    "plugins.boot_off": "Nie uruchamiaj żadnych przy starcie",
+    "plugins.boot_off.sub": "Przydatne, gdy wtyczka blokuje start konsoli",
+    "plugins.browse.sub": "Znajdź wtyczki i payloady w katalogu",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Nie można zapisać pamięci podręcznej katalogu payloadów",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "Nie udało się przełączyć moda.",
     "notify.welcome.restart": "Uruchom ponownie konsolę, aby dokończyć przenoszenie.",
     "notify.welcome.failed": "Nie udało się zapisać wyboru. Spróbuj ponownie.",
-    "notify.welcome.done": "Gotowe. Otwórz Toolbox ponownie, aby zacząć."
+    "notify.welcome.done": "Gotowe. Konfigurację otworzysz ponownie w Preferencjach.",
+    "notify.welcome.none": "Na tej konsoli nie ma stamtąd nic do przeniesienia."
   }
 }

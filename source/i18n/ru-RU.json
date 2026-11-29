@@ -300,10 +300,10 @@
     "cheats.on_off": "Вкл./выкл.",
     "cheats.enable_fmt": "Для %s: вкл./выкл. %s",
     "cheats.group.unnamed": "Источник",
-    "plugins.link": "Плагины",
-    "plugins.link.sub": "Управление установленными плагинами",
+    "plugins.link": "Системные плагины",
+    "plugins.link.sub": "Работают в фоне, как kstuff и ShadowMountPlus",
     "sprx.link": "Плагины для игр",
-    "sprx.link.sub": "Плагины (.sprx, .prx, .elf) для каждой игры",
+    "sprx.link.sub": "Загружаются в игру при её запуске (.sprx, .prx)",
     "sprx.title": "★ Плагины для игр",
     "sprx.status.started": "Запущен при последнем запуске",
     "sprx.status.running": "Уже работал при последнем запуске",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "все игры",
     "sprx.menu.empty_fmt": "Нет плагинов: положите файлы .sprx, .prx или .elf в %s",
     "sprx.menu.next_start": "Изменения плагинов вступят в силу при следующем запуске игры.",
-    "plugins.title": "★ Плагины Lumen",
+    "plugins.title": "★ Системные плагины",
     "plugins.external.group": "Установленные ELF-плагины",
     "plugins.external.group.sub": "Обнаружены в /data/lumen/plugins",
     "plugins.external.unavailable": "Список плагинов недоступен",
@@ -1685,7 +1685,25 @@
     "patches.sub": "Больше FPS и выше разрешение. Выключено, пока вы не запустите.",
     "mods.engine.boot": "Запускать вместе с консолью",
     "group.homebrew": "Homebrew",
-    "group.homebrew.sub": "Payload'ы, плагины и приложения"
+    "group.homebrew.sub": "Payload'ы, плагины и приложения",
+    "welcome.import.none": "На этой консоли не найдено",
+    "setup.title": "Настройка Lumen",
+    "setup.sub": "Читы, патчи, Remote Play и другое",
+    "setup.intro": "Выберите, чем хотите пользоваться. Всё это можно изменить позже в Toolbox.",
+    "setup.cheats.sub": "Скачайте читы для своих игр",
+    "setup.remote_play.sub": "Играйте на PS5 с телефона или ПК",
+    "setup.web.sub": "Управляйте Lumen из браузера на телефоне или ПК",
+    "setup.done": "Готово",
+    "setup.done.sub": "Перейти в Toolbox",
+    "plugins.tools": "Управление",
+    "plugins.tools.sub": "Запуск, остановка и новые плагины",
+    "plugins.count_fmt": "Установлено: %d · работает: %d · при запуске: %d",
+    "plugins.start_all": "Запустить все",
+    "plugins.stop_all": "Остановить все",
+    "plugins.boot_off": "Ничего не запускать при загрузке",
+    "plugins.boot_off.sub": "Пригодится, если плагин мешает запуску консоли",
+    "plugins.browse.sub": "Плагины и payload'ы в каталоге",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Не удалось записать кэш каталога Payload",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "Не удалось переключить мод.",
     "notify.welcome.restart": "Перезапустите консоль, чтобы завершить перенос.",
     "notify.welcome.failed": "Не удалось сохранить выбор. Попробуйте ещё раз.",
-    "notify.welcome.done": "Готово. Откройте Toolbox снова, чтобы начать."
+    "notify.welcome.done": "Готово. Настройку можно открыть снова в разделе «Параметры».",
+    "notify.welcome.none": "На этой консоли оттуда нечего переносить."
   }
 }

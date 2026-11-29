@@ -55,6 +55,7 @@ enum class Page : unsigned char {
   Arcade,             /**< Arcade (arcade.xml) */
   Mods,               /**< Mods (mods.xml) */
   Patches,            /**< Patches (patches.xml) */
+  Setup,              /**< First-run setup (setup.xml) */
 };
 
 struct ResourceNames {
@@ -129,7 +130,8 @@ constexpr bool restores_parent_on_pop(Page page) {
          page == Page::Monitor || page == Page::Network ||
          page == Page::DevCenter || page == Page::Library ||
          page == Page::Apps || page == Page::Arcade ||
-         page == Page::Mods || page == Page::Patches;
+         page == Page::Mods || page == Page::Patches ||
+         page == Page::Setup;
 }
 
 enum class PayloadCenterPage : unsigned char {
@@ -292,6 +294,13 @@ inline bool is_mods_resource(std::string_view resource) {
   std::string_view relative;
   return settings_plugins_relative(resource, &relative) &&
          relative == "mods.xml";
+}
+
+/** Setup: setup.xml. */
+inline bool is_setup_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "setup.xml";
 }
 
 /** Patches: patches.xml. */

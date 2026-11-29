@@ -10,3 +10,10 @@ bool Done();
 void GenerateXml(std::string &xml);
 
 } // namespace WelcomePage
+
+/* Step two of first-run setup (setup.xml); also opened from Preferences. */
+namespace SetupPage {
+
+void GenerateXml(std::string &xml);
+
+} // namespace SetupPage

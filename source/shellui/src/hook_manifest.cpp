@@ -27,6 +27,7 @@
 #include "aniketos_shell/toolbox/library_page.hpp"
 #include "aniketos_shell/toolbox/apps_page.hpp"
 #include "aniketos_shell/toolbox/mods_page.hpp"
+#include "aniketos_shell/toolbox/welcome_page.hpp"
 #include "aniketos_shell/system_ui/pin_lock.hpp"
 #include "x5guard/diag.hpp"
 #include <onion/platform.h>
@@ -195,6 +196,9 @@ bool toolbox_render_page(const toolbox::RouteResult &route,
     break;
   case toolbox::Page::Mods:
     ModsPage::GenerateXml(xml);
+    break;
+  case toolbox::Page::Setup:
+    SetupPage::GenerateXml(xml);
     break;
   case toolbox::Page::Patches:
     PatchesPage::GenerateXml(xml);

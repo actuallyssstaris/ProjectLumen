@@ -625,6 +625,33 @@ static bool plugins_model(ps5ui::Node &model) {
 
   ps5ui::Page page("id_plugins", toolbox_i18n::tr("plugins.title"));
 
+  /* The same tools as the Payload Manager: counts, bulk actions, the catalog
+     and where the files go. */
+  std::vector<PluginInventoryItem> listed;
+  IPC_Client::getInstance(false).ListPlugins(listed);
+  int running = 0, at_boot = 0;
+  for (const auto &p : listed) {
+    running += p.running ? 1 : 0;
+    at_boot += p.auto_start ? 1 : 0;
+  }
+  page.group(
+      "id_plugins_tools", toolbox_i18n::tr("plugins.tools"),
+      [&](ps5ui::Group &g) {
+        g.label("id_plugins_count",
+                toolbox_i18n::format("plugins.count_fmt",
+                                     static_cast<int>(listed.size()), running,
+                                     at_boot))
+            .button("id_plugins_refresh", toolbox_i18n::tr("payload_center.refresh"))
+            .button("id_plugins_start_all", toolbox_i18n::tr("plugins.start_all"))
+            .button("id_plugins_stop_all", toolbox_i18n::tr("plugins.stop_all"))
+            .button("id_plugins_boot_off", toolbox_i18n::tr("plugins.boot_off"),
+                    toolbox_i18n::tr("plugins.boot_off.sub"))
+            .link("id_plugins_browse", toolbox_i18n::tr("payload_center.browse"),
+                  "pldc_browse.xml", toolbox_i18n::tr("plugins.browse.sub"))
+            .label("id_plugins_path", toolbox_i18n::tr("plugins.path"));
+      },
+      toolbox_i18n::tr("plugins.tools.sub"), std::nullopt, "id_plugins_refresh");
+
   /* The same model supplies initial XML and updates to existing elements. */
   for (const auto &d : kRegistry) {
     const char *status = d.sub_key;
@@ -892,8 +919,6 @@ void append_toolbox_game_group(ps5ui::Group& g) {
               kIconDownload, ps5ui::Style::None,
               toolbox_i18n::tr("cheats.repo.download.confirm"),
               toolbox_i18n::tr("cheats.repo.download.confirm_phrase"))
-      .link("id_mods", toolbox_i18n::tr("mods.title"), "mods.xml",
-            toolbox_i18n::tr("mods.sub"), kIconGame)
       .link("id_patches", toolbox_i18n::tr("patches.title"), "patches.xml",
             toolbox_i18n::tr("patches.sub"), kIconGame);
 }
@@ -1181,6 +1206,8 @@ void append_toolbox_system_group(ps5ui::Group& g) {
 }
 
 void append_toolbox_preferences_group(ps5ui::Group& g) {
+  g.link("id_setup", toolbox_i18n::tr("setup.title"), "setup.xml",
+         toolbox_i18n::tr("setup.sub"));
   g.list("id_start_opt", toolbox_i18n::tr("startup.open_after_load"),
          [](ps5ui::ListBuilder& L) {
            L.item("id_start_opt_none", toolbox_i18n::tr("startup.none"), "0")

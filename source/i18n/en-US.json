@@ -300,10 +300,10 @@
     "cheats.on_off": "On/Off",
     "cheats.enable_fmt": "Enable/disable %s for %s",
     "cheats.group.unnamed": "Source",
-    "plugins.link": "Plugins",
-    "plugins.link.sub": "Manage installed plugins",
+    "plugins.link": "System plugins",
+    "plugins.link.sub": "Run in the background, like kstuff and ShadowMountPlus",
     "sprx.link": "Game plugins",
-    "sprx.link.sub": "Plugins (.sprx, .prx, .elf) for each game",
+    "sprx.link.sub": "Loaded into one game when it starts (.sprx, .prx)",
     "sprx.title": "★ Game plugins",
     "sprx.status.started": "Started at the last start",
     "sprx.status.running": "Was already running at the last start",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "all games",
     "sprx.menu.empty_fmt": "No plugins: put .sprx, .prx or .elf files in %s",
     "sprx.menu.next_start": "Plugin changes apply the next time the game starts.",
-    "plugins.title": "★ Lumen Plugins",
+    "plugins.title": "★ System plugins",
     "plugins.external.group": "Installed ELF plugins",
     "plugins.external.group.sub": "Discovered in /data/lumen/plugins",
     "plugins.external.unavailable": "Plugin inventory is unavailable",
@@ -1685,7 +1685,25 @@
     "patches.sub": "Unlock higher FPS and resolution. Off until you start it.",
     "mods.engine.boot": "Start with the console",
     "group.homebrew": "Homebrew",
-    "group.homebrew.sub": "Payloads, plugins and apps"
+    "group.homebrew.sub": "Payloads, plugins and apps",
+    "welcome.import.none": "Not found on this console",
+    "setup.title": "Set up Lumen",
+    "setup.sub": "Cheats, game patches, Remote Play and more",
+    "setup.intro": "Pick what you want to use. Everything here can be changed later in the Toolbox.",
+    "setup.cheats.sub": "Download cheats for your games",
+    "setup.remote_play.sub": "Play your PS5 from a phone or PC",
+    "setup.web.sub": "Manage Lumen from a browser on your phone or PC",
+    "setup.done": "Done",
+    "setup.done.sub": "Go to the Toolbox",
+    "plugins.tools": "Manage",
+    "plugins.tools.sub": "Start, stop and get more plugins",
+    "plugins.count_fmt": "%d installed · %d running · %d at boot",
+    "plugins.start_all": "Start all",
+    "plugins.stop_all": "Stop all",
+    "plugins.boot_off": "Don't start any at boot",
+    "plugins.boot_off.sub": "Handy if a plugin stops the console from starting",
+    "plugins.browse.sub": "Find plugins and payloads in the catalog",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Could not write the payload catalog cache",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "That mod could not be switched.",
     "notify.welcome.restart": "Restart the console to finish importing.",
     "notify.welcome.failed": "Your choice could not be saved. Try again.",
-    "notify.welcome.done": "All set. Open the Toolbox again to start."
+    "notify.welcome.done": "All set. You can open setup again from Preferences.",
+    "notify.welcome.none": "Nothing to import from there on this console."
   }
 }

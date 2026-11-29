@@ -300,10 +300,10 @@
     "cheats.on_off": "켜기/끄기",
     "cheats.enable_fmt": "%s의 %s 사용/해제",
     "cheats.group.unnamed": "소스",
-    "plugins.link": "플러그인",
-    "plugins.link.sub": "설치된 플러그인 관리",
+    "plugins.link": "시스템 플러그인",
+    "plugins.link.sub": "kstuff, ShadowMountPlus처럼 백그라운드에서 실행됩니다",
     "sprx.link": "게임 플러그인",
-    "sprx.link.sub": "게임별 플러그인(.sprx, .prx, .elf)",
+    "sprx.link.sub": "게임을 시작할 때 불러옵니다 (.sprx, .prx)",
     "sprx.title": "★ 게임 플러그인",
     "sprx.status.started": "마지막 시작 시 실행됨",
     "sprx.status.running": "마지막 시작 시 이미 실행 중",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "모든 게임",
     "sprx.menu.empty_fmt": "플러그인 없음: .sprx, .prx 또는 .elf 파일을 %s에 넣으세요",
     "sprx.menu.next_start": "플러그인 변경 사항은 다음 게임 시작 시 적용됩니다.",
-    "plugins.title": "★ Lumen 플러그인",
+    "plugins.title": "★ 시스템 플러그인",
     "plugins.external.group": "설치된 ELF 플러그인",
     "plugins.external.group.sub": "/data/lumen/plugins에서 발견됨",
     "plugins.external.unavailable": "플러그인 목록을 사용할 수 없습니다",
@@ -1685,7 +1685,25 @@
     "patches.sub": "더 높은 FPS와 해상도. 직접 시작하기 전까지는 꺼져 있습니다.",
     "mods.engine.boot": "콘솔 시작 시 실행",
     "group.homebrew": "홈브루",
-    "group.homebrew.sub": "페이로드, 플러그인, 앱"
+    "group.homebrew.sub": "페이로드, 플러그인, 앱",
+    "welcome.import.none": "이 콘솔에 없습니다",
+    "setup.title": "Lumen 설정",
+    "setup.sub": "치트, 게임 패치, 리모트 플레이 등",
+    "setup.intro": "사용할 기능을 고르세요. 나중에 Toolbox에서 언제든 바꿀 수 있습니다.",
+    "setup.cheats.sub": "게임용 치트 다운로드",
+    "setup.remote_play.sub": "휴대폰이나 PC에서 PS5 플레이",
+    "setup.web.sub": "휴대폰이나 PC 브라우저에서 Lumen 관리",
+    "setup.done": "완료",
+    "setup.done.sub": "Toolbox로 이동",
+    "plugins.tools": "관리",
+    "plugins.tools.sub": "플러그인 시작, 중지, 추가",
+    "plugins.count_fmt": "설치됨 %d · 실행 중 %d · 부팅 시 %d",
+    "plugins.start_all": "모두 시작",
+    "plugins.stop_all": "모두 중지",
+    "plugins.boot_off": "부팅 시 아무것도 실행 안 함",
+    "plugins.boot_off.sub": "플러그인 때문에 시작이 안 될 때 유용합니다",
+    "plugins.browse.sub": "카탈로그에서 플러그인과 페이로드 찾기",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Payload 카탈로그 캐시를 쓸 수 없습니다",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "이 모드를 전환하지 못했습니다.",
     "notify.welcome.restart": "가져오기를 마치려면 콘솔을 다시 시작하세요.",
     "notify.welcome.failed": "선택을 저장하지 못했습니다. 다시 시도하세요.",
-    "notify.welcome.done": "준비가 끝났습니다. Toolbox를 다시 열어 시작하세요."
+    "notify.welcome.done": "준비가 끝났습니다. 설정은 환경설정에서 다시 열 수 있습니다.",
+    "notify.welcome.none": "이 콘솔에는 가져올 데이터가 없습니다."
   }
 }

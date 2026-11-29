@@ -300,10 +300,10 @@
     "cheats.on_off": "開/關",
     "cheats.enable_fmt": "為 %s 啟用/停用 %s",
     "cheats.group.unnamed": "來源",
-    "plugins.link": "插件",
-    "plugins.link.sub": "管理已安裝的外掛",
+    "plugins.link": "系統外掛",
+    "plugins.link.sub": "在背景執行，例如 kstuff 和 ShadowMountPlus",
     "sprx.link": "遊戲外掛",
-    "sprx.link.sub": "每款遊戲的外掛（.sprx、.prx、.elf）",
+    "sprx.link.sub": "在遊戲啟動時載入 (.sprx, .prx)",
     "sprx.title": "★ 遊戲外掛",
     "sprx.status.started": "上次啟動時已啟動",
     "sprx.status.running": "上次啟動時已在執行",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "所有遊戲",
     "sprx.menu.empty_fmt": "沒有外掛：請將 .sprx、.prx 或 .elf 檔案放入 %s",
     "sprx.menu.next_start": "外掛變更會在下次啟動遊戲時生效。",
-    "plugins.title": "★ Lumen 插件",
+    "plugins.title": "★ 系統外掛",
     "plugins.external.group": "已安裝的 ELF 插件",
     "plugins.external.group.sub": "從 /data/lumen/plugins 發現的插件",
     "plugins.external.unavailable": "暫時無法讀取插件清單",
@@ -1685,7 +1685,25 @@
     "patches.sub": "提升幀率和解析度，手動啟動前不會生效。",
     "mods.engine.boot": "隨主機啟動",
     "group.homebrew": "自製軟體",
-    "group.homebrew.sub": "載荷、外掛和應用程式"
+    "group.homebrew.sub": "載荷、外掛和應用程式",
+    "welcome.import.none": "這台主機上沒有",
+    "setup.title": "設定 Lumen",
+    "setup.sub": "金手指、遊戲修補、遠端遊玩等",
+    "setup.intro": "選擇你想用的功能，之後都可以在 Toolbox 裡修改。",
+    "setup.cheats.sub": "為你的遊戲下載金手指",
+    "setup.remote_play.sub": "用手機或電腦玩 PS5",
+    "setup.web.sub": "在手機或電腦瀏覽器中管理 Lumen",
+    "setup.done": "完成",
+    "setup.done.sub": "進入 Toolbox",
+    "plugins.tools": "管理",
+    "plugins.tools.sub": "啟動、停止和取得更多外掛",
+    "plugins.count_fmt": "已安裝 %d · 執行中 %d · 開機啟動 %d",
+    "plugins.start_all": "全部啟動",
+    "plugins.stop_all": "全部停止",
+    "plugins.boot_off": "開機時不啟動任何外掛",
+    "plugins.boot_off.sub": "外掛導致主機無法啟動時很有用",
+    "plugins.browse.sub": "在目錄中尋找外掛和載荷",
+    "plugins.path": "FTP：/data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "無法寫入 Payload 目錄快取",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "無法切換該模組。",
     "notify.welcome.restart": "重新啟動主機即可完成轉移。",
     "notify.welcome.failed": "無法儲存你的選擇，請再試一次。",
-    "notify.welcome.done": "設定完成，請重新開啟 Toolbox。"
+    "notify.welcome.done": "設定完成，之後可在偏好設定中再次開啟。",
+    "notify.welcome.none": "這台主機上沒有可匯入的內容。"
   }
 }

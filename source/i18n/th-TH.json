@@ -300,10 +300,10 @@
     "cheats.on_off": "เปิด/ปิด",
     "cheats.enable_fmt": "เปิด/ปิด %s สำหรับ %s",
     "cheats.group.unnamed": "แหล่งที่มา",
-    "plugins.link": "ปลั๊กอิน",
-    "plugins.link.sub": "จัดการปลั๊กอินที่ติดตั้งแล้ว",
+    "plugins.link": "ปลั๊กอินระบบ",
+    "plugins.link.sub": "ทำงานเบื้องหลัง เช่น kstuff และ ShadowMountPlus",
     "sprx.link": "ปลั๊กอินเกม",
-    "sprx.link.sub": "ปลั๊กอิน (.sprx, .prx, .elf) สำหรับแต่ละเกม",
+    "sprx.link.sub": "โหลดเข้าเกมตอนเริ่มเกม (.sprx, .prx)",
     "sprx.title": "★ ปลั๊กอินเกม",
     "sprx.status.started": "เริ่มทำงานแล้วเมื่อเริ่มครั้งล่าสุด",
     "sprx.status.running": "ทำงานอยู่แล้วเมื่อเริ่มครั้งล่าสุด",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "ทุกเกม",
     "sprx.menu.empty_fmt": "ไม่มีปลั๊กอิน: วางไฟล์ .sprx, .prx หรือ .elf ไว้ใน %s",
     "sprx.menu.next_start": "การเปลี่ยนแปลงปลั๊กอินจะมีผลเมื่อเริ่มเกมครั้งถัดไป",
-    "plugins.title": "★ ปลั๊กอิน Lumen",
+    "plugins.title": "★ ปลั๊กอินระบบ",
     "plugins.external.group": "ปลั๊กอิน ELF ที่ติดตั้ง",
     "plugins.external.group.sub": "ตรวจพบใน /data/lumen/plugins",
     "plugins.external.unavailable": "ไม่สามารถแสดงรายการปลั๊กอินได้",
@@ -1685,7 +1685,25 @@
     "patches.sub": "ปลดล็อก FPS และความละเอียดที่สูงขึ้น ปิดอยู่จนกว่าคุณจะเริ่ม",
     "mods.engine.boot": "เริ่มพร้อมเครื่อง",
     "group.homebrew": "โฮมบรูว์",
-    "group.homebrew.sub": "เพย์โหลด ปลั๊กอิน และแอป"
+    "group.homebrew.sub": "เพย์โหลด ปลั๊กอิน และแอป",
+    "welcome.import.none": "ไม่พบในเครื่องนี้",
+    "setup.title": "ตั้งค่า Lumen",
+    "setup.sub": "สูตรโกง แพตช์เกม รีโมตเพลย์ และอื่นๆ",
+    "setup.intro": "เลือกสิ่งที่อยากใช้ เปลี่ยนได้ทุกอย่างภายหลังใน Toolbox",
+    "setup.cheats.sub": "ดาวน์โหลดสูตรโกงสำหรับเกมของคุณ",
+    "setup.remote_play.sub": "เล่น PS5 จากมือถือหรือพีซี",
+    "setup.web.sub": "จัดการ Lumen ผ่านเบราว์เซอร์บนมือถือหรือพีซี",
+    "setup.done": "เสร็จสิ้น",
+    "setup.done.sub": "ไปที่ Toolbox",
+    "plugins.tools": "จัดการ",
+    "plugins.tools.sub": "เริ่ม หยุด และหาปลั๊กอินเพิ่ม",
+    "plugins.count_fmt": "ติดตั้งแล้ว %d · กำลังทำงาน %d · เริ่มตอนบูต %d",
+    "plugins.start_all": "เริ่มทั้งหมด",
+    "plugins.stop_all": "หยุดทั้งหมด",
+    "plugins.boot_off": "ไม่เริ่มอะไรตอนบูต",
+    "plugins.boot_off.sub": "มีประโยชน์ถ้าปลั๊กอินทำให้เครื่องเริ่มไม่ได้",
+    "plugins.browse.sub": "หาปลั๊กอินและเพย์โหลดในแค็ตตาล็อก",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "ไม่สามารถเขียนแคชแคตตาล็อก Payload ได้",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "สลับม็อดนี้ไม่ได้",
     "notify.welcome.restart": "รีสตาร์ทเครื่องเพื่อนำเข้าให้เสร็จ",
     "notify.welcome.failed": "บันทึกตัวเลือกไม่ได้ ลองอีกครั้ง",
-    "notify.welcome.done": "เรียบร้อยแล้ว เปิด Toolbox อีกครั้งเพื่อเริ่มใช้งาน"
+    "notify.welcome.done": "เรียบร้อยแล้ว เปิดการตั้งค่าอีกครั้งได้จากค่ากำหนด",
+    "notify.welcome.none": "ไม่มีอะไรให้นำเข้าจากที่นั่นในเครื่องนี้"
   }
 }

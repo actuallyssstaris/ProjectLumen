@@ -300,10 +300,10 @@
     "cheats.on_off": "تشغيل/إيقاف",
     "cheats.enable_fmt": "تفعيل/تعطيل %s لـ %s",
     "cheats.group.unnamed": "المصدر",
-    "plugins.link": "الإضافات",
-    "plugins.link.sub": "إدارة الإضافات المثبتة",
+    "plugins.link": "إضافات النظام",
+    "plugins.link.sub": "تعمل في الخلفية، مثل kstuff وShadowMountPlus",
     "sprx.link": "إضافات الألعاب",
-    "sprx.link.sub": "إضافات (.sprx و.prx و.elf) لكل لعبة",
+    "sprx.link.sub": "تُحمّل في اللعبة عند تشغيلها (.sprx, .prx)",
     "sprx.title": "★ إضافات الألعاب",
     "sprx.status.started": "تم التشغيل عند آخر تشغيل",
     "sprx.status.running": "كانت تعمل بالفعل عند آخر تشغيل",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "كل الألعاب",
     "sprx.menu.empty_fmt": "لا توجد إضافات: ضع ملفات .sprx أو .prx أو .elf في %s",
     "sprx.menu.next_start": "تسري تغييرات الإضافات عند بدء اللعبة في المرة القادمة.",
-    "plugins.title": "★ إضافات Lumen",
+    "plugins.title": "★ إضافات النظام",
     "plugins.external.group": "إضافات ELF المثبتة",
     "plugins.external.group.sub": "تم اكتشافها في /data/lumen/plugins",
     "plugins.external.unavailable": "قائمة الإضافات غير متاحة",
@@ -1685,7 +1685,25 @@
     "patches.sub": "إطارات ودقة أعلى. يبقى متوقفًا حتى تشغّله.",
     "mods.engine.boot": "التشغيل مع الجهاز",
     "group.homebrew": "البرامج المنزلية",
-    "group.homebrew.sub": "الحمولات والإضافات والتطبيقات"
+    "group.homebrew.sub": "الحمولات والإضافات والتطبيقات",
+    "welcome.import.none": "غير موجود على هذا الجهاز",
+    "setup.title": "إعداد Lumen",
+    "setup.sub": "الغش وتصحيحات الألعاب واللعب عن بُعد والمزيد",
+    "setup.intro": "اختر ما تريد استخدامه. يمكنك تغيير كل شيء لاحقًا من Toolbox.",
+    "setup.cheats.sub": "نزّل رموز الغش لألعابك",
+    "setup.remote_play.sub": "العب على PS5 من الهاتف أو الكمبيوتر",
+    "setup.web.sub": "أدر Lumen من متصفح الهاتف أو الكمبيوتر",
+    "setup.done": "تم",
+    "setup.done.sub": "الانتقال إلى Toolbox",
+    "plugins.tools": "إدارة",
+    "plugins.tools.sub": "تشغيل الإضافات وإيقافها والحصول على المزيد",
+    "plugins.count_fmt": "مثبتة %d · تعمل %d · عند الإقلاع %d",
+    "plugins.start_all": "تشغيل الكل",
+    "plugins.stop_all": "إيقاف الكل",
+    "plugins.boot_off": "عدم تشغيل أي منها عند الإقلاع",
+    "plugins.boot_off.sub": "مفيد إذا منعت إضافةٌ الجهازَ من التشغيل",
+    "plugins.browse.sub": "ابحث عن الإضافات والحمولات في الفهرس",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "تعذّرت كتابة ذاكرة التخزين المؤقت لكتالوج الحمولات",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "تعذر تبديل هذا التعديل.",
     "notify.welcome.restart": "أعد تشغيل الجهاز لإتمام الاستيراد.",
     "notify.welcome.failed": "تعذّر حفظ اختيارك. حاول مرة أخرى.",
-    "notify.welcome.done": "كل شيء جاهز. افتح Toolbox مجددًا للبدء."
+    "notify.welcome.done": "كل شيء جاهز. يمكنك فتح الإعداد مجددًا من التفضيلات.",
+    "notify.welcome.none": "لا يوجد ما يُستورد من هناك على هذا الجهاز."
   }
 }

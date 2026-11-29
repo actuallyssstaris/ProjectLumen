@@ -300,10 +300,10 @@
     "cheats.on_off": "オン/オフ",
     "cheats.enable_fmt": "%s の %s を有効/無効",
     "cheats.group.unnamed": "ソース",
-    "plugins.link": "プラグイン",
-    "plugins.link.sub": "インストール済みプラグインを管理",
+    "plugins.link": "システムプラグイン",
+    "plugins.link.sub": "kstuffやShadowMountPlusのように裏で動作します",
     "sprx.link": "ゲームプラグイン",
-    "sprx.link.sub": "ゲームごとのプラグイン（.sprx、.prx、.elf）",
+    "sprx.link.sub": "ゲームの起動時に読み込まれます（.sprx、.prx）",
     "sprx.title": "★ ゲームプラグイン",
     "sprx.status.started": "前回の起動時に開始済み",
     "sprx.status.running": "前回の起動時にすでに実行中",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "すべてのゲーム",
     "sprx.menu.empty_fmt": "プラグインがありません: .sprx、.prx、.elf ファイルを %s に置いてください",
     "sprx.menu.next_start": "プラグインの変更は次にゲームを起動したときに反映されます。",
-    "plugins.title": "★ Lumen プラグイン",
+    "plugins.title": "★ システムプラグイン",
     "plugins.external.group": "インストール済み ELF プラグイン",
     "plugins.external.group.sub": "/data/lumen/plugins から検出",
     "plugins.external.unavailable": "プラグインの一覧を取得できません",
@@ -1685,7 +1685,25 @@
     "patches.sub": "FPSと解像度を引き上げます。起動するまでは無効です。",
     "mods.engine.boot": "本体の起動時に開始",
     "group.homebrew": "自作ソフト",
-    "group.homebrew.sub": "ペイロード、プラグイン、アプリ"
+    "group.homebrew.sub": "ペイロード、プラグイン、アプリ",
+    "welcome.import.none": "この本体にはありません",
+    "setup.title": "Lumenのセットアップ",
+    "setup.sub": "チート、ゲームパッチ、リモートプレイなど",
+    "setup.intro": "使いたいものを選んでください。あとからToolboxでいつでも変更できます。",
+    "setup.cheats.sub": "ゲーム用のチートをダウンロード",
+    "setup.remote_play.sub": "スマホやPCからPS5で遊ぶ",
+    "setup.web.sub": "スマホやPCのブラウザからLumenを操作",
+    "setup.done": "完了",
+    "setup.done.sub": "Toolboxへ",
+    "plugins.tools": "管理",
+    "plugins.tools.sub": "プラグインの開始・停止・追加",
+    "plugins.count_fmt": "インストール済み %d · 実行中 %d · 起動時 %d",
+    "plugins.start_all": "すべて開始",
+    "plugins.stop_all": "すべて停止",
+    "plugins.boot_off": "起動時には何も開始しない",
+    "plugins.boot_off.sub": "プラグインのせいで起動できないときに",
+    "plugins.browse.sub": "カタログでプラグインとペイロードを探す",
+    "plugins.path": "FTP: /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Payload カタログのキャッシュを書き込めませんでした",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "このModを切り替えられませんでした。",
     "notify.welcome.restart": "引き継ぎを完了するには本体を再起動してください。",
     "notify.welcome.failed": "選択を保存できませんでした。もう一度お試しください。",
-    "notify.welcome.done": "準備ができました。もう一度Toolboxを開いてください。"
+    "notify.welcome.done": "準備ができました。セットアップは設定からいつでも開けます。",
+    "notify.welcome.none": "この本体には引き継げるデータがありません。"
   }
 }

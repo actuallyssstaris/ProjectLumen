@@ -139,6 +139,8 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::Mods;
   } else if (is_patches_resource(in.resource)) {
     out.page = Page::Patches;
+  } else if (is_setup_resource(in.resource)) {
+    out.page = Page::Setup;
   } else {
     out.page = Page::None;
   }

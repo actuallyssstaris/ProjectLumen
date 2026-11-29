@@ -6,6 +6,11 @@
 #include "plugin_progress.hpp"
 #include "plugin_sprx_pages.hpp"
 #include "toolbox_i18n.hpp"
+#include "settings_page_refresh.hpp"
+
+#include <onion/ipc_client.hpp>
+
+#include <vector>
 
 namespace {
 
@@ -55,6 +60,48 @@ OnPressResult external_plugin_control(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
+/* Bulk actions from the Plugins page tools group. */
+template <typename Fn> OnPressResult for_each_plugin(OnPressContext &ctx, Fn fn) {
+  ctx.dirty = false;
+  IPC_Client &client = IPC_Client::getInstance(false);
+  std::vector<PluginInventoryItem> plugins;
+  if (!client.ListPlugins(plugins)) {
+    notify("%s", toolbox_i18n::tr("plugins.external.unavailable").c_str());
+    return OnPressResult::Consumed;
+  }
+  for (const PluginInventoryItem &p : plugins)
+    fn(client, p);
+  onion::shellui::settings::refresh(ctx.instance);
+  return OnPressResult::Consumed;
+}
+
+OnPressResult plugins_refresh(OnPressContext &ctx) {
+  ctx.dirty = false;
+  onion::shellui::settings::refresh(ctx.instance);
+  return OnPressResult::Consumed;
+}
+
+OnPressResult plugins_start_all(OnPressContext &ctx) {
+  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
+    if (!p.running)
+      c.StartPlugin(p.plugin_id);
+  });
+}
+
+OnPressResult plugins_stop_all(OnPressContext &ctx) {
+  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
+    if (p.running)
+      c.StopPlugin(p.plugin_id);
+  });
+}
+
+OnPressResult plugins_boot_off(OnPressContext &ctx) {
+  return for_each_plugin(ctx, [](IPC_Client &c, const PluginInventoryItem &p) {
+    if (p.auto_start)
+      c.SetPluginAutoStart(p.plugin_id, false);
+  });
+}
+
 } // namespace
 
 /*
@@ -67,6 +114,10 @@ static const OnPressExactEntry kPluginsExact[] = {
     {"id_plugin_kstuff_autoload", onpress_kstuff_autoload},
     {"id_plugin_delete_kstuff", onpress_delete_kstuff},
     {"id_plugin_shadowmount_autoload", onpress_shadowmount_autoload},
+    {"id_plugins_refresh", plugins_refresh},
+    {"id_plugins_start_all", plugins_start_all},
+    {"id_plugins_stop_all", plugins_stop_all},
+    {"id_plugins_boot_off", plugins_boot_off},
 };
 
 static const OnPressPrefixEntry kPluginsPrefix[] = {

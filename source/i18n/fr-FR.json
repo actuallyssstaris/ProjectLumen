@@ -300,10 +300,10 @@
     "cheats.on_off": "Activé/Désactivé",
     "cheats.enable_fmt": "Pour %s, activer/désactiver %s",
     "cheats.group.unnamed": "Source",
-    "plugins.link": "Plugins",
-    "plugins.link.sub": "Gérer les plugins installés",
+    "plugins.link": "Plugins système",
+    "plugins.link.sub": "Tournent en arrière-plan, comme kstuff et ShadowMountPlus",
     "sprx.link": "Plugins de jeux",
-    "sprx.link.sub": "Plugins (.sprx, .prx, .elf) pour chaque jeu",
+    "sprx.link.sub": "Chargés dans un jeu à son lancement (.sprx, .prx)",
     "sprx.title": "★ Plugins de jeux",
     "sprx.status.started": "Démarré au dernier lancement",
     "sprx.status.running": "Déjà en cours au dernier lancement",
@@ -322,7 +322,7 @@
     "sprx.menu.all_games": "tous les jeux",
     "sprx.menu.empty_fmt": "Aucun plugin : placez des fichiers .sprx, .prx ou .elf dans %s",
     "sprx.menu.next_start": "Les changements de plugins s'appliquent au prochain lancement du jeu.",
-    "plugins.title": "★ Plugins Lumen",
+    "plugins.title": "★ Plugins système",
     "plugins.external.group": "Plugins ELF installés",
     "plugins.external.group.sub": "Découverts dans /data/lumen/plugins",
     "plugins.external.unavailable": "L'inventaire des plugins est indisponible",
@@ -1685,7 +1685,25 @@
     "patches.sub": "Débloque FPS et résolution. Désactivé tant que vous ne le lancez pas.",
     "mods.engine.boot": "Lancer au démarrage de la console",
     "group.homebrew": "Homebrew",
-    "group.homebrew.sub": "Payloads, plugins et apps"
+    "group.homebrew.sub": "Payloads, plugins et apps",
+    "welcome.import.none": "Introuvable sur cette console",
+    "setup.title": "Configurer Lumen",
+    "setup.sub": "Codes de triche, patchs, Remote Play et plus",
+    "setup.intro": "Choisissez ce que vous voulez utiliser. Tout reste modifiable plus tard dans la Toolbox.",
+    "setup.cheats.sub": "Téléchargez des codes pour vos jeux",
+    "setup.remote_play.sub": "Jouez à votre PS5 depuis un téléphone ou un PC",
+    "setup.web.sub": "Gérez Lumen depuis le navigateur de votre téléphone ou PC",
+    "setup.done": "Terminé",
+    "setup.done.sub": "Aller à la Toolbox",
+    "plugins.tools": "Gérer",
+    "plugins.tools.sub": "Lancer, arrêter et trouver d'autres plugins",
+    "plugins.count_fmt": "%d installés · %d actifs · %d au démarrage",
+    "plugins.start_all": "Tout lancer",
+    "plugins.stop_all": "Tout arrêter",
+    "plugins.boot_off": "N'en lancer aucun au démarrage",
+    "plugins.boot_off.sub": "Pratique si un plugin empêche la console de démarrer",
+    "plugins.browse.sub": "Trouvez plugins et payloads dans le catalogue",
+    "plugins.path": "FTP : /data/etaHEN/plugins"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Impossible d’écrire le cache du catalogue de payloads",
@@ -1971,6 +1989,7 @@
     "notify.mods.toggle_failed": "Impossible de changer l'état de ce mod.",
     "notify.welcome.restart": "Redémarrez la console pour lancer l'import.",
     "notify.welcome.failed": "Impossible d'enregistrer votre choix. Réessayez.",
-    "notify.welcome.done": "C'est prêt. Rouvrez la Toolbox pour commencer."
+    "notify.welcome.done": "C'est prêt. Vous pouvez relancer la configuration depuis Préférences.",
+    "notify.welcome.none": "Rien à importer depuis là sur cette console."
   }
 }
