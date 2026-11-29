@@ -12,7 +12,7 @@ import { get, ApiError, errorText } from '../../../api.js';
 import { store } from '../../../store.js';
 import { go } from '../../../router.js';
 
-export const CREDIT = 'ZhiThemes by Zhi - modified for AniketosHEN'; // never translated
+export const CREDIT = 'ZhiThemes by Zhi - modified for Lumen'; // never translated
 export const ZHI_URL = 'https://github.com/itsRealZhi/ZhiThemes';
 
 // ★ after a label: an Lumen addition that ZhiThemes does not have.

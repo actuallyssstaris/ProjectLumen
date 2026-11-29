@@ -105,7 +105,7 @@ bool write_tile(const char *id, const char *name, const std::string &deeplink) {
   const std::string json = onion_cjson::print_owned(param);
 
   static const char kEboot[] = "Lumen home-screen tile: opens the browser\n";
-  const web::SiteFile *icon = web::site_find(web::kSiteFiles, "icons/icon-512.png");
+  const web::SiteFile *icon = web::site_find(web::kSiteFiles, "/icons/icon-512.png");
   bool ok = write_file(dir + "/sce_sys/param.json", json.data(), json.size()) &&
             write_file(dir + "/eboot.bin", kEboot, sizeof(kEboot) - 1);
   if (ok && icon)
@@ -117,7 +117,7 @@ bool write_tile(const char *id, const char *name, const std::string &deeplink) {
 
 /* Opens setup once ShadowMountPlus has put its tile on the home screen. */
 void *open_setup(void *) {
-  const std::string registered = std::string("/user/app/") + kSetupId;
+  const std::string registered = std::string("/user/app/") + kSetupId + "/mount.lnk";
   for (int i = 0; i < 120 && !(web::bridge_connected() && exists(registered)); ++i)
     sleep(2);
   sleep(3);

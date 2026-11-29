@@ -19,7 +19,7 @@
 
 namespace AkThemes {
 
-const char kCredit[] = "ZhiThemes by Zhi - modified for AniketosHEN";
+const char kCredit[] = "ZhiThemes by Zhi - modified for Lumen";
 const char kZhiUrl[] = "https://github.com/itsRealZhi/ZhiThemes";
 
 namespace {

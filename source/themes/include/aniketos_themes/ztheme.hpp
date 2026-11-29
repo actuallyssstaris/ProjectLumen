@@ -56,7 +56,7 @@ struct Theme {
 };
 
 constexpr size_t kMaxThemeFile = 2u << 20;
-extern const char kCredit[];   /* "ZhiThemes by Zhi - modified for AniketosHEN" */
+extern const char kCredit[];   /* "ZhiThemes by Zhi - modified for Lumen" */
 extern const char kZhiUrl[];   /* "https://github.com/itsRealZhi/ZhiThemes" */
 
 bool Parse(std::string_view text, Theme *out, ParseReport *report, std::string *error);
