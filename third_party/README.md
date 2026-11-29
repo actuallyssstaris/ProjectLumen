@@ -20,6 +20,10 @@ component.
 | [`sha1/`](sha1/) | Vendored header (Steve Reid's SHA-1, via libhijacker) | NID hashing in libhijacker | public domain |
 | [`tweetnacl/`](tweetnacl/) | Vendored source, TweetNaCl 20140427, unmodified | Ed25519 signature check of a staged update in the unpacker | public domain |
 | [`stb/`](stb/) | Vendored headers, stb_image 2.30, stb_image_resize2 2.50 | GIF decoding and resizing for avatar fitting | MIT or public domain |
+| [`tailnet/`](tailnet/) | Vendored source from ps5upload, unmodified (see [UPSTREAM](tailnet/UPSTREAM)) | The Tailscale node in util (Network > Tailscale) | GPL-3.0-or-later |
+| [`lwip/`](lwip/) | Vendored source, lwIP 2.2.1, only the files tailnet builds | TCP/IP inside the Tailscale node | BSD-3-Clause |
+| [`bearssl/`](bearssl/) | Vendored source, as shipped with ps5upload | TLS for the Tailscale node | MIT |
+| [`monocypher/`](monocypher/) | Vendored source, Monocypher 4.0.2 | X25519 and ChaCha20-Poly1305 for the Tailscale node | BSD-2-Clause or CC0-1.0 |
 
 Third-party code that lives under `source/` because it is built as one of the
 project's static libraries or is a single header:

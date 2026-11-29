@@ -71,6 +71,12 @@ const ExactValueEntry kExactValues[] = {
      +[]() -> std::string { return bool_str(g_settings.update_auto_check); }},
     {"id_update_dev",
      +[]() -> std::string { return bool_str(g_settings.update_dev); }},
+    {"id_ts_enabled",
+     +[]() -> std::string { return bool_str(g_settings.tailscale_enabled); }},
+    {"id_ts_ftp",
+     +[]() -> std::string { return bool_str(g_settings.tailscale_ftp); }},
+    {"id_ts_payloads",
+     +[]() -> std::string { return bool_str(g_settings.tailscale_payloads); }},
     {"id_pldc_post_autostart",
      +[]() -> std::string {
        return bool_str(

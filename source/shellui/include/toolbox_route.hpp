@@ -56,6 +56,8 @@ enum class Page : unsigned char {
   Mods,               /**< Mods (mods.xml) */
   Patches,            /**< Patches (patches.xml) */
   Setup,              /**< First-run setup (setup.xml) */
+  Music,              /**< Music during games (music.xml) */
+  Tailscale,          /**< Tailscale (tailscale.xml) */
 };
 
 struct ResourceNames {
@@ -131,7 +133,8 @@ constexpr bool restores_parent_on_pop(Page page) {
          page == Page::DevCenter || page == Page::Library ||
          page == Page::Apps || page == Page::Arcade ||
          page == Page::Mods || page == Page::Patches ||
-         page == Page::Setup;
+         page == Page::Setup || page == Page::Music ||
+         page == Page::Tailscale;
 }
 
 enum class PayloadCenterPage : unsigned char {
@@ -294,6 +297,20 @@ inline bool is_mods_resource(std::string_view resource) {
   std::string_view relative;
   return settings_plugins_relative(resource, &relative) &&
          relative == "mods.xml";
+}
+
+/** Tailscale: tailscale.xml. */
+inline bool is_tailscale_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "tailscale.xml";
+}
+
+/** Music: music.xml. */
+inline bool is_music_resource(std::string_view resource) {
+  std::string_view relative;
+  return settings_plugins_relative(resource, &relative) &&
+         relative == "music.xml";
 }
 
 /** Setup: setup.xml. */

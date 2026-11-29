@@ -1,0 +1,5 @@
+tailnet/   https://github.com/phantomptr/ps5upload  c2562ecba76c4279986a4e5d73d977eefaf8a978  (tailnet/)
+lwip/      https://github.com/lwip-tcpip/lwip  77dcd25a72509eb83f72b033d219b1d40cd8eb95  (lwIP 2.2.1, the files tailnet builds)
+bearssl/   from ps5upload third_party/bearssl at the commit above
+monocypher/ https://github.com/phantomptr/ava1  ed06b8c90805bf4dbb23d7d4b45e6008f92b17a4  (Monocypher 4.0.2)
+Copied unchanged. Lumen code that uses them lives in source/util/source/tailnet/.

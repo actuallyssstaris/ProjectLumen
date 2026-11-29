@@ -920,7 +920,9 @@ void append_toolbox_game_group(ps5ui::Group& g) {
               toolbox_i18n::tr("cheats.repo.download.confirm"),
               toolbox_i18n::tr("cheats.repo.download.confirm_phrase"))
       .link("id_patches", toolbox_i18n::tr("patches.title"), "patches.xml",
-            toolbox_i18n::tr("patches.sub"), kIconGame);
+            toolbox_i18n::tr("patches.sub"), kIconGame)
+      .link("id_music", toolbox_i18n::tr("music.title"), "music.xml",
+            toolbox_i18n::tr("music.sub"), kIconGame);
 }
 
 void append_toolbox_network_group(ps5ui::Group& g) {
@@ -1450,6 +1452,8 @@ void generate_toolbox_xml(std::string& new_xml) {
           [](ps5ui::Group& g) {
             g.link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
                    toolbox_i18n::tr("connect.sub"), kIconNetwork);
+            g.link("id_tailscale", toolbox_i18n::tr("tailscale.title"),
+                   "tailscale.xml", toolbox_i18n::tr("tailscale.sub"), kIconNetwork);
             g.link("id_net_tools", toolbox_i18n::tr("net.title"),
                    "network_tools.xml", toolbox_i18n::tr("net.sub"), kIconNetwork);
             append_toolbox_network_group(g);

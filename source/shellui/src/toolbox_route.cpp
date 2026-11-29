@@ -141,6 +141,10 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::Patches;
   } else if (is_setup_resource(in.resource)) {
     out.page = Page::Setup;
+  } else if (is_music_resource(in.resource)) {
+    out.page = Page::Music;
+  } else if (is_tailscale_resource(in.resource)) {
+    out.page = Page::Tailscale;
   } else {
     out.page = Page::None;
   }

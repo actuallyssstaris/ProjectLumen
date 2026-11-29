@@ -719,6 +719,11 @@ bool apply_parser(IniParser *parser, Settings *out) {
           : parse_bool(ini_get(parser, "update.auto_check"),
                        out->update_auto_check);
   out->update_dev = parse_bool(ini_get(parser, "update.dev"), out->update_dev);
+  out->tailscale_enabled =
+      parse_bool(ini_get(parser, "tailscale.enabled"), out->tailscale_enabled);
+  out->tailscale_ftp = parse_bool(ini_get(parser, "tailscale.ftp"), out->tailscale_ftp);
+  out->tailscale_payloads =
+      parse_bool(ini_get(parser, "tailscale.payloads"), out->tailscale_payloads);
   apply_shell_menu_section(parser, out);
   return true;
 }
@@ -921,6 +926,14 @@ std::string settings_serialize(const Settings &in) {
   b += "auto_check=" + bool_text(in.update_auto_check) + "\n";
   b += "# dev=true follows the build of the latest commit.\n";
   b += "dev=" + bool_text(in.update_dev) + "\n";
+  b += "\n";
+  b += "[tailscale]\n";
+  b += "# enabled puts the console on your Tailscale network (Remote Play, web UI).\n";
+  b += "# ftp and payloads also open FTP and payload sending over it.\n";
+  b += "# Available values: true, false\n";
+  b += "enabled=" + bool_text(in.tailscale_enabled) + "\n";
+  b += "ftp=" + bool_text(in.tailscale_ftp) + "\n";
+  b += "payloads=" + bool_text(in.tailscale_payloads) + "\n";
   b += "\n";
   b += "[kstuff]\n";
   b += "# autoload loads kstuff when " ONION_DIST_NAME " starts.\n";

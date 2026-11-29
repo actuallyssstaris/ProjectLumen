@@ -40,6 +40,7 @@ extern "C" {
 #include <sys/syscall.h>
 #include <unistd.h>
 #include <dirent.h>
+#include "lumen_tools/tailscale.hpp"
 #include <string>
 
 typedef struct app_info {
@@ -107,6 +108,12 @@ bool LoadSettings() {
     connect_server_apply(s.connect_server_enabled, s.connect_server_port,
                          s.connect_server_pin, s.connect_server_trust_all,
                          s.connect_server_hostname, s.connect_server_device_days);
+    /* Toolbox > Network > Tailscale: the web UI goes on the tailnet only
+       while it is on and has a PIN. */
+    lumen::tailscale::apply(s.tailscale_enabled, s.tailscale_ftp,
+                            s.tailscale_payloads,
+                            s.connect_server_enabled ? s.connect_server_port : 0,
+                            !s.connect_server_pin.empty());
     /* Toolbox > x5Guard > Built-in DNS: start or stop the DNS server. */
     x5guard_dns_apply(s.x5guard_dns);
     /* Toolbox > System & Hardware > Bluetooth headphones: start or stop it. */

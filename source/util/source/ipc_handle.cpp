@@ -35,6 +35,8 @@ extern "C" {
 #include "lumen_tools/dev_tools.hpp"
 #include "lumen_tools/app_store.hpp"
 #include "lumen_tools/game_patches.hpp"
+#include "lumen_tools/music.hpp"
+#include "lumen_tools/tailscale.hpp"
 #include "lumen_tools/mods.hpp"
 #include "payload_center/payload_center_install.hpp"
 #include "connect/bridge.hpp"
@@ -636,6 +638,16 @@ void handleIPC(clientArgs *client, std::string &inputStr,
       else if (command == "apply")
         done = lumen::mods::apply(argument);
       body = lumen::mods::list_json();
+    } else if (tool == "tailscale") {
+      done = true;
+      if (command == "login")
+        done = lumen::tailscale::login(argument);
+      else if (command == "logout")
+        done = lumen::tailscale::logout();
+      body = lumen::tailscale::status_json();
+    } else if (tool == "music") {
+      done = command == "get" ? lumen::music::get() : command == "status";
+      body = lumen::music::status_json();
     } else if (tool == "patches") {
       if (command == "activate")
         done = lumen::game_patches::activate() >= 0;

@@ -61,8 +61,12 @@ std::string setup_xml() {
             toolbox_i18n::tr("setup.cheats.sub"))
       .link("id_setup_patches", toolbox_i18n::tr("patches.title"),
             "patches.xml", toolbox_i18n::tr("patches.sub"))
+      .link("id_setup_music", toolbox_i18n::tr("music.title"), "music.xml",
+            toolbox_i18n::tr("music.sub"))
       .link("id_setup_remote_play", toolbox_i18n::tr("remote_play.title"),
             "remote_play.xml", toolbox_i18n::tr("setup.remote_play.sub"))
+      .link("id_setup_tailscale", toolbox_i18n::tr("tailscale.title"),
+            "tailscale.xml", toolbox_i18n::tr("tailscale.sub"))
       .link("id_setup_web", toolbox_i18n::tr("connect.title"), "connect.xml",
             toolbox_i18n::tr("setup.web.sub"))
       .button("id_setup_done", toolbox_i18n::tr("setup.done"),

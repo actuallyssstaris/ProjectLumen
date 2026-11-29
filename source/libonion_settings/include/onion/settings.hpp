@@ -315,6 +315,13 @@ struct Settings {
   // Dev channel: the build of the latest commit instead of the latest release.
   bool update_dev = false;
 
+  // [tailscale]
+  // Puts the console on your Tailscale network. Remote Play and the web UI
+  // are reachable over it; FTP and sending payloads only when turned on.
+  bool tailscale_enabled = false;
+  bool tailscale_ftp = false;
+  bool tailscale_payloads = false;
+
   // [toolbox]
   // 0 = system (default), 1 = zh-Hans, 2 = en, 3 = ar, 4 = zh-Hant,
   // 5 = ja, 6 = fr, 7 = de, 8 = ko, 9 = es, 10 = pt-BR, 11 = it,
