@@ -854,7 +854,7 @@
     "clock.month.long.list": "一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月",
     "clock.weekday.short.list": "日|月|火|水|木|金|土",
     "clock.weekday.long.list": "日曜日|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日",
-    "home_menu.toolbox": "HEN ツールボックス",
+    "home_menu.toolbox": "Lumen ツールボックス",
     "home_menu.packages": "★ パッケージをインストール",
     "home_menu.packages.title": "インストール元",
     "home_menu.packages.none": "%s に PKG ファイルがありません",
@@ -1696,7 +1696,7 @@
     "setup.done": "完了",
     "setup.done.sub": "Toolboxへ",
     "plugins.tools": "管理",
-    "plugins.tools.sub": "プラグインの開始・停止・追加",
+    "plugins.tools.sub": "プラグインの停止と追加入手",
     "plugins.count_fmt": "インストール済み %d · 実行中 %d · 起動時 %d",
     "plugins.start_all": "すべて開始",
     "plugins.stop_all": "すべて停止",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "ダウンロードに失敗しました。もう一度お試しください",
     "plugins.store.installed_fmt": "インストール済み %s",
     "plugins.store.get": "入手",
-    "plugins.store.update": "更新"
+    "plugins.store.update": "更新",
+    "home_menu.plugins": "★ プラグイン",
+    "home_menu.plugins.none": "%s に .plugin ファイルはありません",
+    "plugins.store.orbiskate.sub": "EA サーバーなしで skate. をオフラインでプレイ",
+    "plugins.store.turbo5.sub": "ゲーム速度を変更",
+    "plugins.store.infinity_base.sub": "仮想ベース：スマホでフィギュアを選択"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Payload カタログのキャッシュを書き込めませんでした",

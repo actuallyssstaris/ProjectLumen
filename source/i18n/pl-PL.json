@@ -854,7 +854,7 @@
     "clock.month.long.list": "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia",
     "clock.weekday.short.list": "nie|pon|wto|śro|czw|pią|sob",
     "clock.weekday.long.list": "niedziela|poniedziałek|wtorek|środa|czwartek|piątek|sobota",
-    "home_menu.toolbox": "HEN Toolbox",
+    "home_menu.toolbox": "Toolbox Lumen",
     "home_menu.packages": "★ Zainstaluj pakiety",
     "home_menu.packages.title": "Skąd zainstalować",
     "home_menu.packages.none": "Brak plików PKG w %s",
@@ -1696,7 +1696,7 @@
     "setup.done": "Gotowe",
     "setup.done.sub": "Przejdź do Toolbox",
     "plugins.tools": "Zarządzaj",
-    "plugins.tools.sub": "Uruchamiaj, zatrzymuj i pobieraj wtyczki",
+    "plugins.tools.sub": "Zatrzymaj wtyczki i pobierz kolejne",
     "plugins.count_fmt": "Zainstalowane: %d · działa: %d · przy starcie: %d",
     "plugins.start_all": "Uruchom wszystkie",
     "plugins.stop_all": "Zatrzymaj wszystkie",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "Pobieranie nie powiodło się, spróbuj ponownie",
     "plugins.store.installed_fmt": "Zainstalowano %s",
     "plugins.store.get": "Pobierz",
-    "plugins.store.update": "Aktualizuj"
+    "plugins.store.update": "Aktualizuj",
+    "home_menu.plugins": "★ Wtyczki",
+    "home_menu.plugins.none": "Brak plików .plugin w %s",
+    "plugins.store.orbiskate.sub": "Graj w skate. offline, bez serwerów EA",
+    "plugins.store.turbo5.sub": "Zmień szybkość gry",
+    "plugins.store.infinity_base.sub": "Wirtualna baza: wybieraj figurki z telefonu"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Nie można zapisać pamięci podręcznej katalogu payloadów",

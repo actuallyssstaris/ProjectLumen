@@ -854,7 +854,7 @@
     "clock.month.long.list": "janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro",
     "clock.weekday.short.list": "dom|seg|ter|qua|qui|sex|sáb",
     "clock.weekday.long.list": "domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado",
-    "home_menu.toolbox": "HEN Toolbox",
+    "home_menu.toolbox": "Caixa de ferramentas do Lumen",
     "home_menu.packages": "★ Instalar pacotes",
     "home_menu.packages.title": "Instalar de",
     "home_menu.packages.none": "Nenhum arquivo PKG em %s",
@@ -1696,7 +1696,7 @@
     "setup.done": "Concluir",
     "setup.done.sub": "Ir para a Toolbox",
     "plugins.tools": "Gerenciar",
-    "plugins.tools.sub": "Inicie, pare e encontre mais plugins",
+    "plugins.tools.sub": "Parar plugins e baixar outros",
     "plugins.count_fmt": "%d instalados · %d ativos · %d na inicialização",
     "plugins.start_all": "Iniciar todos",
     "plugins.stop_all": "Parar todos",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "O download falhou, tente de novo",
     "plugins.store.installed_fmt": "Instalado %s",
     "plugins.store.get": "Baixar",
-    "plugins.store.update": "Atualizar"
+    "plugins.store.update": "Atualizar",
+    "home_menu.plugins": "★ Plugins",
+    "home_menu.plugins.none": "Nenhum arquivo .plugin em %s",
+    "plugins.store.orbiskate.sub": "Jogue skate. offline, sem os servidores da EA",
+    "plugins.store.turbo5.sub": "Mude a velocidade do jogo",
+    "plugins.store.infinity_base.sub": "Base virtual: escolha bonecos pelo celular"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Não foi possível gravar o cache do catálogo de payloads",

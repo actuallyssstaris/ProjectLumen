@@ -652,8 +652,6 @@ static bool plugins_model(ps5ui::Node &model) {
                 toolbox_i18n::format("plugins.count_fmt",
                                      static_cast<int>(listed.size()), running,
                                      at_boot))
-            .button("id_plugins_refresh", toolbox_i18n::tr("payload_center.refresh"))
-            .button("id_plugins_start_all", toolbox_i18n::tr("plugins.start_all"))
             .button("id_plugins_stop_all", toolbox_i18n::tr("plugins.stop_all"))
             .button("id_plugins_boot_off", toolbox_i18n::tr("plugins.boot_off"),
                     toolbox_i18n::tr("plugins.boot_off.sub"))
@@ -661,7 +659,7 @@ static bool plugins_model(ps5ui::Node &model) {
                   "plugin_store.xml", toolbox_i18n::tr("plugins.store.sub"))
             .label("id_plugins_path", toolbox_i18n::tr("plugins.path"));
       },
-      toolbox_i18n::tr("plugins.tools.sub"), std::nullopt, "id_plugins_refresh");
+      toolbox_i18n::tr("plugins.tools.sub"), std::nullopt, "id_plugins_stop_all");
 
   for (const PayloadEntry *entry : listed) {
     const bool on = shellui_payload_is_running(entry->tid.c_str());

@@ -854,7 +854,7 @@
     "clock.month.long.list": "일월|이월|삼월|사월|오월|유월|칠월|팔월|구월|시월|십일월|십이월",
     "clock.weekday.short.list": "일|월|화|수|목|금|토",
     "clock.weekday.long.list": "일요일|월요일|화요일|수요일|목요일|금요일|토요일",
-    "home_menu.toolbox": "HEN 툴박스",
+    "home_menu.toolbox": "Lumen 툴박스",
     "home_menu.packages": "★ 패키지 설치",
     "home_menu.packages.title": "설치할 위치",
     "home_menu.packages.none": "%s에 PKG 파일이 없습니다",
@@ -1696,7 +1696,7 @@
     "setup.done": "완료",
     "setup.done.sub": "Toolbox로 이동",
     "plugins.tools": "관리",
-    "plugins.tools.sub": "플러그인 시작, 중지, 추가",
+    "plugins.tools.sub": "플러그인 중지 및 더 받기",
     "plugins.count_fmt": "설치됨 %d · 실행 중 %d · 부팅 시 %d",
     "plugins.start_all": "모두 시작",
     "plugins.stop_all": "모두 중지",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "다운로드하지 못했습니다. 다시 시도하세요",
     "plugins.store.installed_fmt": "설치됨 %s",
     "plugins.store.get": "받기",
-    "plugins.store.update": "업데이트"
+    "plugins.store.update": "업데이트",
+    "home_menu.plugins": "★ 플러그인",
+    "home_menu.plugins.none": "%s에 .plugin 파일이 없습니다",
+    "plugins.store.orbiskate.sub": "EA 서버 없이 skate.를 오프라인으로 플레이",
+    "plugins.store.turbo5.sub": "게임 속도 변경",
+    "plugins.store.infinity_base.sub": "가상 베이스: 휴대폰에서 피규어 선택"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Payload 카탈로그 캐시를 쓸 수 없습니다",

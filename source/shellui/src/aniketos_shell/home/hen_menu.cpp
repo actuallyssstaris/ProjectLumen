@@ -40,7 +40,7 @@ namespace {
 using SystemDialogs::MenuEntry;
 
 /* What a row of the menu is. */
-enum class Row { Toolbox, Packages, Payloads, Cheats, Internet, Unload };
+enum class Row { Toolbox, Packages, Payloads, Plugins, Cheats, Internet, Unload };
 
 constexpr const char *kUnloadIcon = "cxml://ui3/iconid_no_operation_allowed";
 constexpr const char *kPackageIcon =
@@ -52,6 +52,7 @@ constexpr const char *kPayloadIcon =
 constexpr const char *kCheatsIcon =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_cheats.png";
 constexpr const char *kPayloadId = "payload:";
+constexpr const char *kPluginId = "plugin:";
 
 /* What Request hands to Tick: a weak handle to the scene, 0 for Home's. */
 constexpr int64_t kNoRequest = -1;
@@ -73,6 +74,7 @@ PackageFiles::Listing s_listing;
    stops it. A payload row's id is kPayloadId and its number in
    s_payloads. */
 std::vector<PayloadEntry> s_payloads;
+std::vector<PayloadEntry> s_plugins; /* .plugin files */
 /* The menu's rows as they stand now, and what each of them is. */
 std::vector<Row> s_rows;
 int s_internet_row = -1;
@@ -135,6 +137,25 @@ MenuEntry payloads_row() {
   return payloads;
 }
 
+MenuEntry plugins_row() {
+  MenuEntry plugins{tr("home_menu.plugins"), kPayloadIcon};
+  for (size_t number = 0; number < s_plugins.size(); ++number) {
+    const PayloadEntry &plugin = s_plugins[number];
+    const bool running = shellui_payload_is_running(plugin.tid.c_str());
+    MenuEntry row{
+        plugin.name + "  ·  " +
+            tr(running ? "payload.status.running" : "payload.status.stopped"),
+        kPayloadIcon};
+    row.id = kPluginId + std::to_string(number);
+    plugins.children.push_back(row);
+  }
+  if (plugins.children.empty())
+    plugins.children.push_back(
+        nothing_row("home_menu.plugins.none", "/data/etaHEN/plugins"));
+  plugins.children.front().header = tr("home_menu.payloads.title");
+  return plugins;
+}
+
 std::vector<MenuEntry> build_rows() {
   std::vector<MenuEntry> entries;
   s_rows.clear();
@@ -144,6 +165,8 @@ std::vector<MenuEntry> build_rows() {
   s_rows.push_back(Row::Packages);
   entries.push_back(payloads_row());
   s_rows.push_back(Row::Payloads);
+  entries.push_back(plugins_row());
+  s_rows.push_back(Row::Plugins);
   if (s_scene_handle) { /* opened from the Control Center */
     entries.push_back({tr("home_menu.cheats"), kCheatsIcon});
     s_rows.push_back(Row::Cheats);
@@ -167,12 +190,10 @@ void open_menu(MonoObject *scene) {
   s_switch_shown = internet_known;
   s_switch_value = internet;
   s_listing = PackageFiles::Find();
-  s_payloads = shellui_scan_payloads();
-  s_payloads.erase(std::remove_if(s_payloads.begin(), s_payloads.end(),
-                                  [](const PayloadEntry &e) {
-                                    return toolbox::is_plugin_file(e.name);
-                                  }),
-                   s_payloads.end());
+  s_payloads.clear();
+  s_plugins.clear();
+  for (PayloadEntry &e : shellui_scan_payloads())
+    (toolbox::is_plugin_file(e.name) ? s_plugins : s_payloads).push_back(std::move(e));
   LOG_INFO("[HOMEMENU] %zu places, %zu packages, %zu payloads",
            s_listing.places.size(), s_listing.packages.size(),
            s_payloads.size());
@@ -207,10 +228,10 @@ void follow_internet_switch() {
   }
 }
 
-void toggle_payload(int number) {
-  if (number < 0 || static_cast<size_t>(number) >= s_payloads.size())
+void toggle_payload(const std::vector<PayloadEntry> &list, int number) {
+  if (number < 0 || static_cast<size_t>(number) >= list.size())
     return;
-  const PayloadEntry payload = s_payloads[static_cast<size_t>(number)];
+  const PayloadEntry payload = list[static_cast<size_t>(number)];
   close_menu();
   const bool stopped = shellui_payload_stop(payload);
   if (!stopped)
@@ -234,8 +255,11 @@ void handle_submenu_choice() {
   if (!s_menu_up || !SystemDialogs::PollPopupSubmenu(&chosen))
     return;
   const size_t payload_id = std::strlen(kPayloadId);
+  const size_t plugin_id = std::strlen(kPluginId);
   if (chosen.compare(0, payload_id, kPayloadId) == 0)
-    toggle_payload(std::atoi(chosen.c_str() + payload_id));
+    toggle_payload(s_payloads, std::atoi(chosen.c_str() + payload_id));
+  else if (chosen.compare(0, plugin_id, kPluginId) == 0)
+    toggle_payload(s_plugins, std::atoi(chosen.c_str() + plugin_id));
   else
     install_package(std::atoi(chosen.c_str()));
 }
@@ -265,6 +289,7 @@ void handle_row_choice(MonoObject *scene) {
     break;
   case Row::Packages:
   case Row::Payloads:
+  case Row::Plugins:
     break; /* submenu rows: PUI opens their rows beside the menu */
   case Row::Cheats:
     close_menu();

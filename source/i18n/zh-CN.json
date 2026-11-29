@@ -854,7 +854,7 @@
     "clock.month.long.list": "一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月",
     "clock.weekday.short.list": "周日|周一|周二|周三|周四|周五|周六",
     "clock.weekday.long.list": "星期日|星期一|星期二|星期三|星期四|星期五|星期六",
-    "home_menu.toolbox": "HEN 工具箱",
+    "home_menu.toolbox": "Lumen 工具箱",
     "home_menu.packages": "★ 安装软件包",
     "home_menu.packages.title": "安装来源",
     "home_menu.packages.none": "%s 中没有 PKG 文件",
@@ -1696,7 +1696,7 @@
     "setup.done": "完成",
     "setup.done.sub": "进入 Toolbox",
     "plugins.tools": "管理",
-    "plugins.tools.sub": "启动、停止和获取更多插件",
+    "plugins.tools.sub": "停止插件并获取更多",
     "plugins.count_fmt": "已安装 %d · 运行中 %d · 开机启动 %d",
     "plugins.start_all": "全部启动",
     "plugins.stop_all": "全部停止",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "下载失败，请重试",
     "plugins.store.installed_fmt": "已安装 %s",
     "plugins.store.get": "获取",
-    "plugins.store.update": "更新"
+    "plugins.store.update": "更新",
+    "home_menu.plugins": "★ 插件",
+    "home_menu.plugins.none": "%s 中没有 .plugin 文件",
+    "plugins.store.orbiskate.sub": "无需 EA 服务器离线游玩 skate.",
+    "plugins.store.turbo5.sub": "调整游戏速度",
+    "plugins.store.infinity_base.sub": "虚拟底座：用手机选择人偶"
   },
   "notifications": {
     "payload_center.error.catalog_io": "无法写入 Payload 目录缓存",

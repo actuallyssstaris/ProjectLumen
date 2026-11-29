@@ -27,8 +27,6 @@ std::string list() {
 bool page_model(ps5ui::Node &model) {
   ps5ui::Page page("id_plugin_store", toolbox_i18n::tr("plugins.store"));
   page.root_restorable(false);
-  page.label("id_pstore_intro", toolbox_i18n::tr("plugins.store.intro"),
-             ps5ui::Style::Center);
   onion_cjson::Root root(list());
   const cJSON *items =
       root ? cJSON_GetObjectItemCaseSensitive(root.get(), "items") : nullptr;
@@ -37,14 +35,9 @@ bool page_model(ps5ui::Node &model) {
     const std::string id = str(item, "id");
     const std::string state = str(item, "state");
     const std::string version = str(item, "version");
-    const std::string title = str(item, "title");
     const bool installed =
         cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(item, "installed"));
-    std::string sub = toolbox_i18n::format(
-        "plugins.store.by_fmt", str(item, "author").c_str(),
-        str(item, "license").c_str());
-    if (!title.empty())
-      sub += " · " + title;
+    std::string sub = toolbox_i18n::tr(("plugins.store." + id + ".sub").c_str());
     if (state == "running")
       sub += std::string(" · ") + toolbox_i18n::tr("plugins.store.getting");
     else if (state == "error")
@@ -53,7 +46,7 @@ bool page_model(ps5ui::Node &model) {
       sub += " · " + toolbox_i18n::format("plugins.store.installed_fmt",
                                           version.empty() ? "?" : version.c_str());
     page.button(kPrefix + id,
-                str(item, "name") + " · " +
+                str(item, "name") + " · " + str(item, "game") + " · " +
                     toolbox_i18n::tr(installed ? "plugins.store.update"
                                                : "plugins.store.get"),
                 sub);

@@ -854,7 +854,7 @@
     "clock.month.long.list": "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря",
     "clock.weekday.short.list": "вс|пн|вт|ср|чт|пт|сб",
     "clock.weekday.long.list": "воскресенье|понедельник|вторник|среда|четверг|пятница|суббота",
-    "home_menu.toolbox": "Инструменты HEN",
+    "home_menu.toolbox": "Toolbox Lumen",
     "home_menu.packages": "★ Установить пакеты",
     "home_menu.packages.title": "Установить из",
     "home_menu.packages.none": "В %s нет файлов PKG",
@@ -1696,7 +1696,7 @@
     "setup.done": "Готово",
     "setup.done.sub": "Перейти в Toolbox",
     "plugins.tools": "Управление",
-    "plugins.tools.sub": "Запуск, остановка и новые плагины",
+    "plugins.tools.sub": "Остановить плагины и скачать новые",
     "plugins.count_fmt": "Установлено: %d · работает: %d · при запуске: %d",
     "plugins.start_all": "Запустить все",
     "plugins.stop_all": "Остановить все",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "Не удалось скачать, попробуйте ещё раз",
     "plugins.store.installed_fmt": "Установлен %s",
     "plugins.store.get": "Скачать",
-    "plugins.store.update": "Обновить"
+    "plugins.store.update": "Обновить",
+    "home_menu.plugins": "★ Плагины",
+    "home_menu.plugins.none": "Нет файлов .plugin в %s",
+    "plugins.store.orbiskate.sub": "Играть в skate. офлайн, без серверов EA",
+    "plugins.store.turbo5.sub": "Меняет скорость игры",
+    "plugins.store.infinity_base.sub": "Виртуальная база: фигурки выбираются с телефона"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Не удалось записать кэш каталога Payload",

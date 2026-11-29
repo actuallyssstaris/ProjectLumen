@@ -854,7 +854,7 @@
     "clock.month.long.list": "يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر",
     "clock.weekday.short.list": "أحد|اثن|ثلا|أرب|خمي|جمع|سبت",
     "clock.weekday.long.list": "الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت",
-    "home_menu.toolbox": "صندوق أدوات HEN",
+    "home_menu.toolbox": "صندوق أدوات Lumen",
     "home_menu.packages": "★ تثبيت الحزم",
     "home_menu.packages.title": "التثبيت من",
     "home_menu.packages.none": "لا توجد ملفات PKG في %s",
@@ -1696,7 +1696,7 @@
     "setup.done": "تم",
     "setup.done.sub": "الانتقال إلى Toolbox",
     "plugins.tools": "إدارة",
-    "plugins.tools.sub": "تشغيل الإضافات وإيقافها والحصول على المزيد",
+    "plugins.tools.sub": "إيقاف الإضافات والحصول على المزيد",
     "plugins.count_fmt": "مثبتة %d · تعمل %d · عند الإقلاع %d",
     "plugins.start_all": "تشغيل الكل",
     "plugins.stop_all": "إيقاف الكل",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "فشل التنزيل، حاول مرة أخرى",
     "plugins.store.installed_fmt": "مثبّت %s",
     "plugins.store.get": "تنزيل",
-    "plugins.store.update": "تحديث"
+    "plugins.store.update": "تحديث",
+    "home_menu.plugins": "★ الإضافات",
+    "home_menu.plugins.none": "لا توجد ملفات ‎.plugin في %s",
+    "plugins.store.orbiskate.sub": "العب skate. دون اتصال وبدون خوادم EA",
+    "plugins.store.turbo5.sub": "تغيير سرعة اللعبة",
+    "plugins.store.infinity_base.sub": "قاعدة افتراضية: اختر المجسمات من هاتفك"
   },
   "notifications": {
     "payload_center.error.catalog_io": "تعذّرت كتابة ذاكرة التخزين المؤقت لكتالوج الحمولات",

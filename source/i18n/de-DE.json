@@ -854,7 +854,7 @@
     "clock.month.long.list": "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember",
     "clock.weekday.short.list": "So|Mo|Di|Mi|Do|Fr|Sa",
     "clock.weekday.long.list": "Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag",
-    "home_menu.toolbox": "HEN Toolbox",
+    "home_menu.toolbox": "Lumen-Toolbox",
     "home_menu.packages": "★ Pakete installieren",
     "home_menu.packages.title": "Installieren von",
     "home_menu.packages.none": "Keine PKG-Dateien in %s",
@@ -1696,7 +1696,7 @@
     "setup.done": "Fertig",
     "setup.done.sub": "Zur Toolbox",
     "plugins.tools": "Verwalten",
-    "plugins.tools.sub": "Plugins starten, stoppen und neue holen",
+    "plugins.tools.sub": "Plugins stoppen und weitere holen",
     "plugins.count_fmt": "%d installiert · %d aktiv · %d beim Start",
     "plugins.start_all": "Alle starten",
     "plugins.stop_all": "Alle stoppen",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "Download fehlgeschlagen, bitte erneut versuchen",
     "plugins.store.installed_fmt": "Installiert %s",
     "plugins.store.get": "Holen",
-    "plugins.store.update": "Aktualisieren"
+    "plugins.store.update": "Aktualisieren",
+    "home_menu.plugins": "★ Plugins",
+    "home_menu.plugins.none": "Keine .plugin-Dateien in %s",
+    "plugins.store.orbiskate.sub": "skate. offline spielen, ohne EA-Server",
+    "plugins.store.turbo5.sub": "Spielgeschwindigkeit ändern",
+    "plugins.store.infinity_base.sub": "Virtuelle Basis: Figuren am Handy wählen"
   },
   "notifications": {
     "payload_center.error.catalog_io": "Der Payload-Katalog-Cache konnte nicht geschrieben werden",

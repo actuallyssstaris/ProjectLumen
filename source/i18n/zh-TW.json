@@ -854,7 +854,7 @@
     "clock.month.long.list": "一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月",
     "clock.weekday.short.list": "週日|週一|週二|週三|週四|週五|週六",
     "clock.weekday.long.list": "星期日|星期一|星期二|星期三|星期四|星期五|星期六",
-    "home_menu.toolbox": "HEN 工具箱",
+    "home_menu.toolbox": "Lumen 工具箱",
     "home_menu.packages": "★ 安裝套件",
     "home_menu.packages.title": "安裝來源",
     "home_menu.packages.none": "%s 中沒有 PKG 檔案",
@@ -1696,7 +1696,7 @@
     "setup.done": "完成",
     "setup.done.sub": "進入 Toolbox",
     "plugins.tools": "管理",
-    "plugins.tools.sub": "啟動、停止和取得更多外掛",
+    "plugins.tools.sub": "停止外掛並取得更多",
     "plugins.count_fmt": "已安裝 %d · 執行中 %d · 開機啟動 %d",
     "plugins.start_all": "全部啟動",
     "plugins.stop_all": "全部停止",
@@ -1750,7 +1750,12 @@
     "plugins.store.failed": "下載失敗，請再試一次",
     "plugins.store.installed_fmt": "已安裝 %s",
     "plugins.store.get": "取得",
-    "plugins.store.update": "更新"
+    "plugins.store.update": "更新",
+    "home_menu.plugins": "★ 外掛程式",
+    "home_menu.plugins.none": "%s 中沒有 .plugin 檔案",
+    "plugins.store.orbiskate.sub": "無需 EA 伺服器離線遊玩 skate.",
+    "plugins.store.turbo5.sub": "調整遊戲速度",
+    "plugins.store.infinity_base.sub": "虛擬底座：用手機選擇公仔"
   },
   "notifications": {
     "payload_center.error.catalog_io": "無法寫入 Payload 目錄快取",

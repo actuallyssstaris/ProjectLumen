@@ -31,19 +31,20 @@ struct Item {
   const char *asset;   /* exact asset name, or a suffix starting with '.' */
   const char *file;    /* saved as */
   const char *title;   /* game plugins: the game's title id */
+  const char *game;    /* the game's name */
 };
 
 /* Only what Lumen does not already do itself. */
 constexpr Item kItems[] = {
     {"orbiskate", "OrbiSkate", "interverti", "GPL-3.0",
      "https://git.lbxmb.fr/api/v1/repos/interverti/orbiskate/releases/latest",
-     "orbiskate.prx", "orbiskate.prx", "CUSA37423"},
+     "orbiskate.prx", "orbiskate.prx", "CUSA37423", "skate."},
     {"turbo5", "4Turbo5", "juncd2", "MIT",
      "https://api.github.com/repos/juncd2/4Turbo5/releases/latest",
-     "DMC5_turbo.prx", "DMC5_turbo.prx", "CUSA08216"},
+     "DMC5_turbo.prx", "DMC5_turbo.prx", "CUSA08216", "Devil May Cry 5"},
     {"infinity_base", "Infinity Base", "Kwarz-git", "MIT",
      "https://api.github.com/repos/Kwarz-git/infinity-base-ps4/releases/latest",
-     "infinity_base_en.prx", "infinity_base_en.prx", "CUSA01705"},
+     "infinity_base_en.prx", "infinity_base_en.prx", "CUSA01705", "Disney Infinity 3.0"},
 };
 
 constexpr const char *kGameRoot = "/data/lumen/pluginloader";
@@ -227,6 +228,7 @@ std::string list_json() {
     cJSON_AddStringToObject(o, "license", item.license);
     cJSON_AddStringToObject(o, "kind", item.title ? "game" : "plugin");
     cJSON_AddStringToObject(o, "title", item.title ? item.title : "");
+    cJSON_AddStringToObject(o, "game", item.game ? item.game : "");
     cJSON_AddBoolToObject(o, "installed", access(path_of(item).c_str(), F_OK) == 0);
     cJSON_AddStringToObject(o, "version", read_version(item).c_str());
     cJSON_AddStringToObject(o, "state", state.state.c_str());
