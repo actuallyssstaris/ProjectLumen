@@ -60,7 +60,7 @@ OnPressResult external_plugin_control(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
-/* Bulk actions from the Plugins page tools group. */
+/* Runs an action on every plugin. */
 template <typename Fn> OnPressResult for_each_plugin(OnPressContext &ctx, Fn fn) {
   ctx.dirty = false;
   IPC_Client &client = IPC_Client::getInstance(false);

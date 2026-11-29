@@ -30,7 +30,7 @@ constexpr const char *kRelease =
     "https://api.github.com/repos/stupiditytries/librespot-ps5/releases/latest";
 constexpr const char *kZipPath = "/data/lumen/tmp/music.zip";
 constexpr const char *kVersionPath = "/data/lumen/music.version";
-/* The release zip carries both; Kabuki has to run first. */
+/* Both ELFs come in the release zip. */
 constexpr const char *kFiles[] = {"kabuki-ps5.elf", "librespot-ps5.elf"};
 constexpr size_t kMaxZip = 64 * 1024 * 1024;
 
@@ -52,7 +52,7 @@ bool fetch(const std::string &url, size_t limit, FILE *file, std::string *text) 
   request.url = url.c_str();
   request.timeout_ms = 180000;
   request.max_body_bytes = limit;
-  request.user_agent = "Lumen"; // GitHub's API refuses requests without one
+  request.user_agent = "Lumen"; // GitHub needs a user agent
   Ps5HttpTransport http;
   return http.perform(request, [&](const void *data, size_t size) {
            if (file)
@@ -76,7 +76,7 @@ std::string sha256(const void *data, size_t size) {
   return out;
 }
 
-/* "<hash>  <name>" lines from SHA256SUMS.txt. */
+/* Reads SHA256SUMS.txt. */
 std::string expected_hash(const std::string &sums, const char *name) {
   std::istringstream lines(sums);
   std::string hash, file;
@@ -86,7 +86,7 @@ std::string expected_hash(const std::string &sums, const char *name) {
   return {};
 }
 
-/* Takes the two ELFs out of the zip, each checked against the release sums. */
+/* Extracts both ELFs and checks their hashes. */
 bool install(const std::string &sums, std::string *error) {
   mz_zip_archive zip{};
   if (!mz_zip_reader_init_file(&zip, kZipPath, 0)) {

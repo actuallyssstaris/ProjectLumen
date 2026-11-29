@@ -246,7 +246,7 @@ ParseResult parse_manifest(std::string_view body) {
   }
   manifest.size = size;
 
-  // An empty summary is fine: releases before 0.1.1 shipped one.
+  // Older releases have an empty summary.
   if (manifest.summary.size() > kMaxSummaryLength ||
       !printable_text(manifest.summary)) {
     result.error = "summary";

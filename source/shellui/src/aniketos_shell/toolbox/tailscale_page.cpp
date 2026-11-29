@@ -1,6 +1,4 @@
-/* Network > Tailscale (tailscale.xml). The node runs in util; this page only
- * shows it and changes its settings. The web UI draws the same page, which is
- * the easy place to paste a sign-in key. */
+/* Shows the Tailscale node that runs in util. */
 #include "aniketos_shell/toolbox/tailscale_page.hpp"
 
 #include "ipc.hpp"
@@ -35,7 +33,7 @@ Status read_status() {
   return st;
 }
 
-/* tn_state_name values to the words people read. */
+/* Turns a node state into a label. */
 const char *state_key(const std::string &state) {
   if (state == "running")
     return "tailscale.state.connected";

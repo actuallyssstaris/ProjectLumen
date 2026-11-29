@@ -108,8 +108,7 @@ bool LoadSettings() {
     connect_server_apply(s.connect_server_enabled, s.connect_server_port,
                          s.connect_server_pin, s.connect_server_trust_all,
                          s.connect_server_hostname, s.connect_server_device_days);
-    /* Toolbox > Network > Tailscale: the web UI goes on the tailnet only
-       while it is on and has a PIN. */
+    /* Toolbox > Network > Tailscale: start or stop the node. */
     lumen::tailscale::apply(s.tailscale_enabled, s.tailscale_ftp,
                             s.tailscale_payloads,
                             s.connect_server_enabled ? s.connect_server_port : 0,

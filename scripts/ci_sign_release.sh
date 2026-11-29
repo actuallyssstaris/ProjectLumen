@@ -13,7 +13,7 @@ url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/lumen.elf"
 python3 - "$version" "$tag" "$url" "$channel" > out/update.json <<'PY'
 import hashlib, json, sys, time
 version, tag, url, channel = sys.argv[1:]
-# The console refuses an empty summary: use the commit subject.
+# Use the commit subject as the summary.
 import subprocess
 summary = subprocess.run(["git", "log", "-1", "--format=%s"], capture_output=True, text=True).stdout.strip()
 summary = "".join(c for c in summary if c.isprintable())[:300] or ("Lumen " + version)

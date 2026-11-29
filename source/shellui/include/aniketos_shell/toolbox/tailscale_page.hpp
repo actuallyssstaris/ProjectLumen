@@ -1,4 +1,4 @@
-/* Network > Tailscale (tailscale.xml). */
+/* The Tailscale page. */
 #pragma once
 
 #include <string>

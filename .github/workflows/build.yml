@@ -32,9 +32,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: docker build --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t lumen-build .
-      # Off a tag: <next patch>-dev.<commits since the tag>.<sha>, so a dev
-      # build sorts above the last release, below the next one, and newer
-      # dev builds sort higher. The dev channel compares this exact string.
+      # Dev builds are named next-patch-dev.commits.sha so newer ones sort higher.
       - name: version
         run: |
           if [[ "$GITHUB_REF" != refs/tags/v* ]]; then

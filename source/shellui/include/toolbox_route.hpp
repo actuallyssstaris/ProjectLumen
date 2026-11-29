@@ -55,9 +55,9 @@ enum class Page : unsigned char {
   Arcade,             /**< Arcade (arcade.xml) */
   Mods,               /**< Mods (mods.xml) */
   Patches,            /**< Patches (patches.xml) */
-  Setup,              /**< First-run setup (setup.xml) */
-  Music,              /**< Music during games (music.xml) */
-  Tailscale,          /**< Tailscale (tailscale.xml) */
+  Setup,              /**< setup.xml */
+  Music,              /**< music.xml */
+  Tailscale,          /**< tailscale.xml */
 };
 
 struct ResourceNames {

@@ -29,7 +29,7 @@ bool touch(const char *path) {
   return true;
 }
 
-/* An import row is always shown; it says so when there is nothing to take. */
+/* Always shows the import row, even with nothing to import. */
 void import_button(ps5ui::Page &page, const char *id, const char *title,
                    const char *source) {
   page.button(id, toolbox_i18n::tr(title),
@@ -37,8 +37,7 @@ void import_button(ps5ui::Page &page, const char *id, const char *title,
                                               : "welcome.import.none"));
 }
 
-/* Settings builds the Toolbox root from its root list id, so the Welcome
-   page keeps it (as the PIN lock page does). Any other id crashes ShellUI. */
+/* Any root id other than id_debug_settings crashes ShellUI. */
 std::string welcome_xml() {
   ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("welcome.title"));
   page.root_focus("id_welcome_fresh");
@@ -51,7 +50,7 @@ std::string welcome_xml() {
   return page.build();
 }
 
-/* Step two: each row opens the page that sets that feature up. */
+/* Each row opens the page for that feature. */
 std::string setup_xml() {
   ps5ui::Page page("id_setup_page", toolbox_i18n::tr("setup.title"));
   page.root_restorable(false).root_focus("id_setup_done");

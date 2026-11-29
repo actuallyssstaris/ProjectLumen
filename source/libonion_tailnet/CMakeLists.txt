@@ -1,6 +1,4 @@
-# The Tailscale node from ps5upload (third_party/tailnet) with the libraries
-# it needs, as one static library. The code is upstream's, unchanged, so it is
-# built with upstream's defines and its warnings are not ours to fix.
+# The Tailscale node from ps5upload, built unchanged with its libraries.
 cmake_minimum_required(VERSION 3.20)
 set(basename "onion_tailnet")
 project(${basename} C)
@@ -19,8 +17,7 @@ add_library(${PROJECT_NAME} STATIC
   ${TAILNET_SRCS} ${BEARSSL_SRCS} ${LWIP_SRCS} "${TP}/monocypher/monocypher.c")
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}")
 
-# No /dev/urandom on the console: tailnet seeds BearSSL from kern.arandom.
-# lwIP asserts abort(), which would take util down with them.
+# The console has no /dev/urandom, and lwIP asserts would kill util.
 target_compile_definitions(${PROJECT_NAME} PRIVATE
   _DEFAULT_SOURCE BR_USE_URANDOM=0 BR_USE_GETENTROPY=0 LWIP_NOASSERT)
 set(CMAKE_C_FLAGS "${ONION_PS5_TARGET_FLAGS_MARCH} -fPIC -fstack-protector-all -O2 -w")

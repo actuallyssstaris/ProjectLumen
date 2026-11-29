@@ -11,7 +11,7 @@ void GenerateXml(std::string &xml);
 
 } // namespace WelcomePage
 
-/* Step two of first-run setup (setup.xml); also opened from Preferences. */
+/* The setup page shown after Welcome. */
 namespace SetupPage {
 
 void GenerateXml(std::string &xml);

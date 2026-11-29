@@ -1,5 +1,4 @@
-/* Music during games (music.xml): gets, starts and stops librespot-ps5 and
- * Kabuki. */
+/* The Music during games page. */
 #pragma once
 
 #include <string>

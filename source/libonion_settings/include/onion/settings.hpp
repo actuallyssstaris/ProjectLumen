@@ -316,8 +316,7 @@ struct Settings {
   bool update_dev = false;
 
   // [tailscale]
-  // Puts the console on your Tailscale network. Remote Play and the web UI
-  // are reachable over it; FTP and sending payloads only when turned on.
+  // Puts the console on your Tailscale network.
   bool tailscale_enabled = false;
   bool tailscale_ftp = false;
   bool tailscale_payloads = false;

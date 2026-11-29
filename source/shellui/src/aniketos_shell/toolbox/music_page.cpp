@@ -1,6 +1,4 @@
-/* Music during games: librespot-ps5 plays Spotify Connect over games and
- * Kabuki (L3 + R3) controls it. Both are stupiditytries' payloads, GPL-3.0,
- * downloaded only when asked for. */
+/* Starts and stops the Spotify player and Kabuki. */
 #include "aniketos_shell/toolbox/music_page.hpp"
 
 #include "aniketos_shell/hardware/firmware_version.hpp"
@@ -91,7 +89,7 @@ bool page_model(ps5ui::Node &model) {
   return true;
 }
 
-/* librespot-ps5 refuses to start without Kabuki, so it waits for it. */
+/* The player needs Kabuki running first. */
 void *start_player_later(void *) {
   for (int i = 0; i < 20; ++i) {
     PayloadEntry kabuki;
@@ -143,8 +141,7 @@ OnPressResult id_music_stop(OnPressContext &ctx) {
   return OnPressResult::Consumed;
 }
 
-/* Kabuki is enabled first so it gets the higher priority and loads first;
-   the player also waits a few seconds after it. */
+/* Kabuki is set first so it starts before the player. */
 OnPressResult id_music_boot(OnPressContext &ctx) {
   ctx.dirty = false;
   PayloadEntry kabuki, player;

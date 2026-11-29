@@ -29,12 +29,12 @@ struct Config {
   }
 };
 
-std::mutex s_mutex;   /* the node and the config */
+std::mutex s_mutex;
 tn_ctx *s_ctx = nullptr;
 Config s_config;
-std::string s_auth_key; /* only until the node has registered */
+std::string s_auth_key;
 
-std::mutex s_msg_mutex; /* the event callback runs on the node's threads */
+std::mutex s_msg_mutex;
 std::string s_error;
 
 void on_event(void *, const tn_event *ev) {
@@ -61,7 +61,7 @@ void stop_locked() {
   LOG_INFO("tailscale: stopped");
 }
 
-/* The allow-list: nothing else on the console answers the tailnet. */
+/* Only these ports answer on the tailnet. */
 uint32_t serve_list(const Config &c, tn_serve *out) {
   uint32_t n = 0;
   out[n++] = {kTcp, 9295, 0, 0}; /* Remote Play session */
@@ -154,7 +154,7 @@ bool login(const std::string &auth_key) {
   s_auth_key = auth_key;
   stop_locked();
   if (auth_key.empty())
-    clear_state_dir(); /* a new node, so control hands out a fresh login link */
+    clear_state_dir(); /* a new node gets a new login link */
   const bool ok = start_locked();
   s_auth_key.clear();
   return ok;
