@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "無法開始下載。",
     "notify.mods.engine_missing": "請先下載引擎。",
     "notify.mods.toggle_failed": "無法切換該模組。",
-    "notify.welcome.restart": "重新啟動主機即可完成轉移。"
+    "notify.welcome.restart": "重新啟動主機即可完成轉移。",
+    "notify.welcome.failed": "無法儲存你的選擇，請再試一次。"
   }
 }

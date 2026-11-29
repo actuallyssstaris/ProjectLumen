@@ -175,9 +175,31 @@ int link_tree(const std::string &from, const std::string &to) {
   return count;
 }
 
+/* Drops engine files whose source in Lumen's folder is gone. */
+void prune_tree(const std::string &from, const std::string &to) {
+  DIR *dir = opendir(to.c_str());
+  if (!dir)
+    return;
+  while (const dirent *e = readdir(dir)) {
+    const std::string name = e->d_name;
+    if (name == "." || name == "..")
+      continue;
+    const std::string src = from + "/" + name, dst = to + "/" + name;
+    struct stat st {};
+    if (stat(dst.c_str(), &st) != 0)
+      continue;
+    if (S_ISDIR(st.st_mode))
+      prune_tree(src, dst);
+    else if (access(src.c_str(), F_OK) != 0)
+      unlink(dst.c_str());
+  }
+  closedir(dir);
+}
+
 } // namespace
 
 int activate() {
+  prune_tree(kPatchRoot, kEngineRoot);
   const int count = link_tree(kPatchRoot, kEngineRoot);
   LOG_INFO("patches: %d files handed to the engine", count);
   return count;

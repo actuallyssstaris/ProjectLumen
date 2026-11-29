@@ -50,7 +50,8 @@ OnPressResult finish(OnPressContext &ctx, const char *marker) {
     touch(marker);
     notify("notify.welcome.restart");
   }
-  touch(kDone);
+  if (!touch(kDone))
+    notify("notify.welcome.failed");
   onion::shellui::settings::refresh(ctx.instance);
   return OnPressResult::Consumed;
 }

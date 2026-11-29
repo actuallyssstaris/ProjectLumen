@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "The download could not start.",
     "notify.mods.engine_missing": "Download the engine first.",
     "notify.mods.toggle_failed": "That mod could not be switched.",
-    "notify.welcome.restart": "Restart the console to finish importing."
+    "notify.welcome.restart": "Restart the console to finish importing.",
+    "notify.welcome.failed": "Your choice could not be saved. Try again."
   }
 }

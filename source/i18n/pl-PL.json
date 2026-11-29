@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "Nie udało się rozpocząć pobierania.",
     "notify.mods.engine_missing": "Najpierw pobierz silnik.",
     "notify.mods.toggle_failed": "Nie udało się przełączyć moda.",
-    "notify.welcome.restart": "Uruchom ponownie konsolę, aby dokończyć przenoszenie."
+    "notify.welcome.restart": "Uruchom ponownie konsolę, aby dokończyć przenoszenie.",
+    "notify.welcome.failed": "Nie udało się zapisać wyboru. Spróbuj ponownie."
   }
 }

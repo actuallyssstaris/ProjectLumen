@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "Não foi possível iniciar o download.",
     "notify.mods.engine_missing": "Baixe o motor primeiro.",
     "notify.mods.toggle_failed": "Não foi possível alternar esse mod.",
-    "notify.welcome.restart": "Reinicie o console para concluir a importação."
+    "notify.welcome.restart": "Reinicie o console para concluir a importação.",
+    "notify.welcome.failed": "Não foi possível salvar sua escolha. Tente de novo."
   }
 }

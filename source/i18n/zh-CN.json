@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "无法开始下载。",
     "notify.mods.engine_missing": "请先下载引擎。",
     "notify.mods.toggle_failed": "无法切换该模组。",
-    "notify.welcome.restart": "重启主机即可完成迁移。"
+    "notify.welcome.restart": "重启主机即可完成迁移。",
+    "notify.welcome.failed": "无法保存你的选择，请重试。"
   }
 }

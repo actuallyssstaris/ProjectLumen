@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "Download konnte nicht starten.",
     "notify.mods.engine_missing": "Lade zuerst die Engine herunter.",
     "notify.mods.toggle_failed": "Mod konnte nicht umgeschaltet werden.",
-    "notify.welcome.restart": "Starte die Konsole neu, um den Import abzuschließen."
+    "notify.welcome.restart": "Starte die Konsole neu, um den Import abzuschließen.",
+    "notify.welcome.failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal."
   }
 }

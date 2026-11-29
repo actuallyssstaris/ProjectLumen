@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "เริ่มดาวน์โหลดไม่ได้",
     "notify.mods.engine_missing": "ดาวน์โหลดเอนจินก่อน",
     "notify.mods.toggle_failed": "สลับม็อดนี้ไม่ได้",
-    "notify.welcome.restart": "รีสตาร์ทเครื่องเพื่อนำเข้าให้เสร็จ"
+    "notify.welcome.restart": "รีสตาร์ทเครื่องเพื่อนำเข้าให้เสร็จ",
+    "notify.welcome.failed": "บันทึกตัวเลือกไม่ได้ ลองอีกครั้ง"
   }
 }

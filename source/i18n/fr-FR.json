@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "Le téléchargement n'a pas pu démarrer.",
     "notify.mods.engine_missing": "Téléchargez d'abord le moteur.",
     "notify.mods.toggle_failed": "Impossible de changer l'état de ce mod.",
-    "notify.welcome.restart": "Redémarrez la console pour lancer l'import."
+    "notify.welcome.restart": "Redémarrez la console pour lancer l'import.",
+    "notify.welcome.failed": "Impossible d'enregistrer votre choix. Réessayez."
   }
 }

@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "ダウンロードを開始できませんでした。",
     "notify.mods.engine_missing": "先にエンジンをダウンロードしてください。",
     "notify.mods.toggle_failed": "このModを切り替えられませんでした。",
-    "notify.welcome.restart": "引き継ぎを完了するには本体を再起動してください。"
+    "notify.welcome.restart": "引き継ぎを完了するには本体を再起動してください。",
+    "notify.welcome.failed": "選択を保存できませんでした。もう一度お試しください。"
   }
 }

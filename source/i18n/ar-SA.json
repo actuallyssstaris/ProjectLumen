@@ -1969,6 +1969,7 @@
     "notify.mods.engine_failed": "تعذر بدء التنزيل.",
     "notify.mods.engine_missing": "نزّل المحرك أولًا.",
     "notify.mods.toggle_failed": "تعذر تبديل هذا التعديل.",
-    "notify.welcome.restart": "أعد تشغيل الجهاز لإتمام الاستيراد."
+    "notify.welcome.restart": "أعد تشغيل الجهاز لإتمام الاستيراد.",
+    "notify.welcome.failed": "تعذّر حفظ اختيارك. حاول مرة أخرى."
   }
 }
