@@ -99,7 +99,7 @@ std::string log_tail_json(const std::string &which, int lines) {
 
 } // namespace lumen::dev_tools
 
-#include "connect/api/api_common.hpp"
+#include "../connect/api/api_common.hpp"
 #include "remote_apps.hpp"
 
 #include <dirent.h>

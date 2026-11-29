@@ -51,16 +51,10 @@ WORKDIR /workspace
 COPY . /workspace
 
 RUN find /workspace -type f \( -name "*.sh" -o -name "*.bash" \) -print0 | xargs -0 -r sed -i 's/\r$//' && \
-    git -C /workspace submodule update --init --recursive && \
-    git clone --depth 1 https://github.com/ps5-payload-dev/sdk.git /tmp/ps5-payload-sdk-src && \
-    export LLVM_CONFIG=/usr/lib/llvm-18/bin/llvm-config && \
-    export PATH=/usr/lib/llvm-18/bin:${PATH} && \
-    make -C /tmp/ps5-payload-sdk-src DESTDIR=/opt/ps5-payload-sdk install && \
-    cd /tmp/ps5-payload-sdk-src && \
-    export LLVM_CONFIG=/usr/lib/llvm-18/bin/llvm-config && \
-    ./libcxx.sh && \
-    cd /workspace && \
-    rm -rf /tmp/ps5-payload-sdk-src
+    (git -C /workspace submodule update --init || true) && \
+    # Prebuilt SDK with its pacbrew packages (libcurl, CA bundle and more).
+    curl -fsSL https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/v0.41.1/ps5-payload-dev.tar.gz \
+      | tar xz -C /
 
 # Keystone engine for host unit tests. The wheel ships libkeystone.so inside
 # the python package; expose it under /usr/local/lib where the tests Makefile
