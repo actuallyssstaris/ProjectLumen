@@ -10,7 +10,7 @@
  * LUMEN_ALLOW_UNSIGNED_UPDATES is set. cmake/AniketosOptions.cmake
  * reads this line. */
 #define ONION_UPDATE_PRODUCTION_PUBKEY_HEX                                     \
-  "0000000000000000000000000000000000000000000000000000000000000000"
+  "f77fe9b64cd9ae8322e19f69b82458aa7046a339200536e208902eaab40fb8de"
 
 /* Test builds pass their own key with -DLUMEN_UPDATE_PUBKEY=<hex>. */
 #ifndef ONION_UPDATE_PUBKEY_HEX
