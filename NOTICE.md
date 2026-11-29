@@ -334,6 +334,6 @@ Changes made by Lumen, from 2026-11-28:
 
 - Distribution name, data folder (`/data/lumen`), payload name (`lumen.elf`), logo and icons replaced. The x5Guard name is no longer shown to users; its code and credits are unchanged.
 - Updates and the payload catalog read from `LUMEN_REPO`, signed with Lumen's own key.
-- kstuff 1.15-dr-test3 (fPKG on 12.00-13.60) embedded in place of kstuff-lite 1.11.
+- kstuff 1.15-dr-test5 (fPKG on 1.00-13.60) embedded in place of kstuff-lite 1.11.
 - etaHEN `.plugin` files load from etaHEN's folders. An opt-in etaHEN-compatible IPC socket is available.
 - Build inputs pinned in `BUILD-INPUTS.json`. Forgejo CI added.

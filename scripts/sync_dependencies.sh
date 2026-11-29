@@ -18,14 +18,14 @@ STUB_MISSING=0
 INIT_SUBMODULES=0
 FORCE_DOWNLOAD=0
 
-# kstuff 1.15-dr-test3: fpkg build, fpkg on 12.00-13.60. Vendored in
+# kstuff 1.15-dr-test5: fpkg build, fpkg on 1.00-13.60. Vendored in
 # third_party/kstuff/ because it has no public release. KSTUFF_ELF points at another local file to try a
 # different build; it must still match KSTUFF_SHA256.
-KSTUFF_VERSION="1.15-dr-test3"
+KSTUFF_VERSION="1.15-dr-test5"
 KSTUFF_ELF="${KSTUFF_ELF:-${TP}/kstuff/kstuff.elf}"
 KSTUFF_URL=""
 # Pinned: a file that changed after review is refused, not embedded.
-KSTUFF_SHA256="6c3758c2cc84e3aa7e3c41952371fd04e641647d46d03f8d4bea2ab77c16ecf5"
+KSTUFF_SHA256="73896cfec12647d883e14eb246d59b5420b84eb097d4c345f0a269481cc17692"
 KSTUFF_SOURCE_DIR="${TP}/kstuff-lite"
 # Real release blob is hundreds of KB+; stubs are tiny markers.
 KSTUFF_MIN_BYTES=65536
