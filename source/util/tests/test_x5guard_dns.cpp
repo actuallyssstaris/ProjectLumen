@@ -348,7 +348,7 @@ int test_decisions() {
   TEST_ASSERT_TRUE(action("feature.api.playstation.com", 1) == Action::Forward);
   TEST_ASSERT_TRUE(action("stun.eu.playstation.net", 1) == Action::Forward);
   /* other names, other classes */
-  TEST_ASSERT_TRUE(action("git.etawen.dev", 1) == Action::Forward);
+  TEST_ASSERT_TRUE(action("github.com", 1) == Action::Forward);
   TEST_ASSERT_TRUE(action("notplaystation.net", 1) == Action::Forward);
   TEST_ASSERT_TRUE(action("ps5.np.playstation.net", 1, 3) == Action::Forward);
   return 0;

@@ -20,8 +20,8 @@ using onion::cheats::sync::SyncStatus;
 
 /* The internet check asks Lumen's own update host. The speed test reads
    25 MB from Cloudflare's public test endpoint. */
-constexpr const char *kCheckUrl = "https://git.etawen.dev/";
-constexpr const char *kCheckHost = "git.etawen.dev";
+constexpr const char *kCheckUrl = "https://github.com/";
+constexpr const char *kCheckHost = "github.com";
 constexpr const char *kSpeedUrl = "https://speed.cloudflare.com/__down?bytes=25000000";
 constexpr const char *kSpeedHost = "speed.cloudflare.com";
 constexpr size_t kSpeedBytes = 25000000;

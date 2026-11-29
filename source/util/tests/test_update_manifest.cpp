@@ -20,7 +20,7 @@ std::string manifest_json(const std::string &version = "0.05a",
                           const std::string &tag = "v0.05a",
                           const std::string &channel = "stable",
                           const std::string &url =
-                              "https://git.etawen.dev/Alex0/AniketosHEN/"
+                              "https://github.com/Alex0/AniketosHEN/"
                               "releases/download/v0.05a/lumen.elf",
                           const std::string &hash = kHash,
                           int size = 1024,
@@ -49,7 +49,7 @@ int test_accepts_valid_manifest(void) {
 // Releases are signed: a manifest without sig (0.04t) is not offered.
 int test_manifest_signature(void) {
   const std::string url =
-      "https://git.etawen.dev/Alex0/AniketosHEN/releases/download/v0.05a/"
+      "https://github.com/Alex0/AniketosHEN/releases/download/v0.05a/"
       "lumen.elf";
   auto parsed = onion::update::parse_manifest(manifest_json(
       "0.05a", "v0.05a", "stable", url, kHash, 1024, "A new build", ""));
@@ -114,7 +114,7 @@ int test_rejects_bad_manifest(void) {
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
-                                      "http://git.etawen.dev/x/AniketosHEN.elf"))
+                                      "http://github.com/x/AniketosHEN.elf"))
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
@@ -122,39 +122,38 @@ int test_rejects_bad_manifest(void) {
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
-                                      "https://git.etawen.dev/x/AniketosHEN.bin"))
+                                      "https://github.com/x/AniketosHEN.bin"))
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
-                                      "https://git.etawen.dev/x/AniketosHEN.elf",
+                                      "https://github.com/x/AniketosHEN.elf",
                                       "abc"))
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
-                                      "https://git.etawen.dev/x/AniketosHEN.elf",
+                                      "https://github.com/x/AniketosHEN.elf",
                                       kHash, 0))
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         manifest_json("0.05a", "v0.05a", "stable",
-                                      "https://git.etawen.dev/x/AniketosHEN.elf",
+                                      "https://github.com/x/AniketosHEN.elf",
                                       kHash, 1,
                                       std::string(301, 'a')))
                         .ok);
   TEST_ASSERT_TRUE(!onion::update::parse_manifest(
                         std::string(onion::update::kMaxManifestBytes + 1, ' '))
                         .ok);
-  // The old GitHub hosts and look-alikes of the Forgejo host are refused.
+  // Other hosts and look-alikes of the GitHub host are refused.
   const char *const refused[] = {
-      "https://github.com/xS3Cx/AniketosHEN/releases/download/v0.05a/A.elf",
       "https://objects.githubusercontent.com/x/AniketosHEN.elf",
-      "https://git.etawen.dev.evil.example/x/AniketosHEN.elf",
-      "https://evil.git.etawen.dev/x/AniketosHEN.elf",
-      "https://git.etawen.dev@evil.example/x/AniketosHEN.elf",
+      "https://github.com.evil.example/x/AniketosHEN.elf",
+      "https://evil.github.com/x/AniketosHEN.elf",
+      "https://github.com@evil.example/x/AniketosHEN.elf",
   };
   for (const char *url : refused)
     TEST_ASSERT_TRUE(!onion::update::valid_manifest_url(url));
   TEST_ASSERT_TRUE(onion::update::valid_manifest_url(
-      "https://GIT.etawen.dev:443/Alex0/AniketosHEN/releases/download/v1/A.elf"));
+      "https://GITHUB.com:443/Alex0/AniketosHEN/releases/download/v1/A.elf"));
   return 0;
 }
 
@@ -181,7 +180,7 @@ std::string replace_all(std::string text, const std::string &from,
 }
 
 // forgejo_releases_latest.json is a verbatim GET /api/v1/repos/earthonion/
-// garlic-savemgr/releases/latest from git.etawen.dev (one .elf asset).
+// garlic-savemgr/releases/latest from github.com (one .elf asset).
 int test_latest_release(void) {
   const std::string real = read_fixture("forgejo_releases_latest.json");
   TEST_ASSERT_TRUE(!real.empty());
@@ -190,7 +189,7 @@ int test_latest_release(void) {
   TEST_ASSERT_STREQ("not_found", found.error.c_str());
   // The real asset URL passes the same host check the ELF download uses.
   TEST_ASSERT_TRUE(onion::update::valid_manifest_url(
-      "https://git.etawen.dev/earthonion/garlic-savemgr/releases/download/"
+      "https://github.com/earthonion/garlic-savemgr/releases/download/"
       "v1.15-beta14/garlic-savemgr.elf"));
 
   // The same release with its asset named update.json (size stays real
@@ -200,7 +199,7 @@ int test_latest_release(void) {
   with_manifest = replace_all(with_manifest, "\"size\":1746968", "\"size\":412");
   found = onion::update::parse_latest_release(with_manifest);
   TEST_ASSERT_TRUE(found.ok);
-  TEST_ASSERT_STREQ("https://git.etawen.dev/earthonion/garlic-savemgr/releases/"
+  TEST_ASSERT_STREQ("https://github.com/earthonion/garlic-savemgr/releases/"
                     "download/v1.15-beta14/update.json",
                     found.manifest_url.c_str());
 
@@ -212,7 +211,7 @@ int test_latest_release(void) {
 
   // An update.json asset served from another host is refused.
   found = onion::update::parse_latest_release(replace_all(
-      with_manifest, "https://git.etawen.dev/earthonion",
+      with_manifest, "https://github.com/earthonion",
       "https://evil.example/earthonion"));
   TEST_ASSERT_TRUE(!found.ok);
   TEST_ASSERT_STREQ("url", found.error.c_str());
@@ -249,7 +248,7 @@ int test_channel_and_paths(void) {
   TEST_ASSERT_TRUE(!onion::update::valid_channel("beta"));
   TEST_ASSERT_TRUE(!onion::update::valid_channel("nightly"));
   TEST_ASSERT_TRUE(onion::update::latest_release_url("stable") ==
-                   "https://git.etawen.dev/api/v1/repos/test/lumen/"
+                   "https://api.github.com/repos/test/lumen/"
                    "releases/latest");
   TEST_ASSERT_TRUE(onion::update::update_host_url(
       onion::update::latest_release_url("stable")));

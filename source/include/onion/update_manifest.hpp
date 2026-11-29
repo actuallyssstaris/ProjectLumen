@@ -17,11 +17,12 @@ inline constexpr std::size_t kMaxPublishedAtLength = 40;
 
 inline constexpr std::string_view kStableChannel = "stable";
 
-// Releases live on Forgejo, which has no /releases/latest/download/<file>:
-// the API names the latest release and its update.json asset.
+// Releases live on GitHub. The API names the latest release and its
+// update.json asset.
 // Both come from <onion/distribution.h>; an empty ONION_DIST_REPO turns the
 // update check off.
 inline constexpr std::string_view kUpdateHost = ONION_DIST_FORGE_HOST;
+inline constexpr std::string_view kUpdateApiHost = ONION_DIST_API_HOST;
 inline constexpr std::string_view kLatestReleaseUrl = ONION_DIST_RELEASES_API;
 inline constexpr bool kUpdatesConfigured = sizeof(ONION_DIST_REPO) > 1;
 inline constexpr std::string_view kManifestAssetName = "update.json";

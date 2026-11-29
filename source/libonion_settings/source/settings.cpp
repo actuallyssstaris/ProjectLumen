@@ -914,7 +914,7 @@ std::string settings_serialize(const Settings &in) {
   b += "autostart_enabled=" + bool_text(in.payload_autostart_enabled) + "\n";
   b += "\n";
   b += "[update]\n";
-  b += "# auto_check checks git.etawen.dev for a newer " ONION_DIST_NAME " build at boot.\n";
+  b += "# auto_check checks GitHub for a newer " ONION_DIST_NAME " build at boot.\n";
   b += "# Downloads are always started manually from the Toolbox.\n";
   b += "# Available values: true, false\n";
   b += "auto_check=" + bool_text(in.update_auto_check) + "\n";

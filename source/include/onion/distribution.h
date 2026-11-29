@@ -37,17 +37,16 @@
  * LUMEN_REPO environment variable (scripts/build.sh). Left empty, the build
  * checks for no updates and ships no built-in catalog. */
 #ifndef ONION_DIST_FORGE_HOST
-#define ONION_DIST_FORGE_HOST "git.etawen.dev"
+#define ONION_DIST_FORGE_HOST "github.com"
 #endif
 #ifndef ONION_DIST_REPO
 #define ONION_DIST_REPO ""
 #endif
+#define ONION_DIST_API_HOST "api.github.com"
 #define ONION_DIST_RELEASES_API                                                \
-  "https://" ONION_DIST_FORGE_HOST "/api/v1/repos/" ONION_DIST_REPO            \
-  "/releases/latest"
+  "https://" ONION_DIST_API_HOST "/repos/" ONION_DIST_REPO "/releases/latest"
 #define ONION_DIST_CATALOG_URL                                                 \
-  "https://" ONION_DIST_FORGE_HOST "/" ONION_DIST_REPO                         \
-  "/raw/branch/main/payloads.json"
+  "https://raw.githubusercontent.com/" ONION_DIST_REPO "/main/payloads.json"
 
 /* Persistent data roots. /data is the elevated view; /user/data is the
  * SceShellUI sandbox view of the same storage. */

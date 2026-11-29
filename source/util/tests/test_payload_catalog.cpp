@@ -83,7 +83,7 @@ static int test_builtin_forgejo(void) {
   const std::string icons =
       resolve_url(kBuiltinSourceUrl, result.catalog.icons_url);
   TEST_ASSERT_STREQ(
-      "https://git.etawen.dev/test/lumen/raw/branch/main/icons.json",
+      "https://raw.githubusercontent.com/test/lumen/main/icons.json",
       icons.c_str());
   // A sources file saved with the old GitHub built-in moves to Forgejo.
   SourcesFile loaded;
@@ -107,7 +107,7 @@ static int test_sources_roundtrip(void) {
   TEST_ASSERT_STREQ("Lumen Payloads",
                     sources.sources.front().name.c_str());
   TEST_ASSERT_STREQ(
-      "https://git.etawen.dev/test/lumen/raw/branch/main/payloads.json",
+      "https://raw.githubusercontent.com/test/lumen/main/payloads.json",
       sources.sources.front().url.c_str());
   TEST_ASSERT_TRUE(sources.sources.front().builtin);
   TEST_ASSERT_TRUE(add_source(&sources, "Mine", "https://example.com/c.json"));

@@ -111,7 +111,8 @@ bool update_host_url(std::string_view url) {
   return onion::payload_catalog::is_https_url(url) &&
          onion::payload_catalog::valid_url(url) &&
          url.size() <= onion::payload_catalog::kMaxUrlLength &&
-         onion::payload_catalog::ascii_lower(host_of(url)) == kUpdateHost;
+         (onion::payload_catalog::ascii_lower(host_of(url)) == kUpdateHost ||
+          onion::payload_catalog::ascii_lower(host_of(url)) == kUpdateApiHost);
 }
 
 bool valid_manifest_url(std::string_view url) {

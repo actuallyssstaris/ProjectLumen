@@ -310,7 +310,7 @@ struct Settings {
   bool payload_autostart_enabled = true;
 
   // [update]
-  // Check git.etawen.dev for a newer build at boot. Downloads are only ever manual.
+  // Check GitHub for a newer build at boot. Downloads are only ever manual.
   bool update_auto_check = true;
 
   // [toolbox]

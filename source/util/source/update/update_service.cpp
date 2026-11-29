@@ -105,11 +105,12 @@ bool cancel_thunk(void *user) {
   return service && service->cancellation_requested();
 }
 
-// Every update request stays on kUpdateHost: Forgejo serves the API, the
-// update.json asset and the ELF itself without redirects.
+// Requests start on GitHub. Release files redirect to githubusercontent, so
+// redirects are followed. The ELF is still checked against the signed hash.
 void pin_update_host(onion::cheats::sync::HttpRequest *request) {
-  request->host_allow = kUpdateHost.data(); // a NUL-terminated literal
-  request->follow_redirects = false;
+  request->host_allow = nullptr;
+  request->follow_redirects = true;
+  request->user_agent = "Lumen"; // GitHub's API refuses requests without one
 }
 
 bool fetch_text(std::string_view url, std::size_t limit, std::string *body,

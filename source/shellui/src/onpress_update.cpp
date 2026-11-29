@@ -16,7 +16,7 @@ extern "C" int sceSystemServiceRequestReboot(void);
 
 namespace {
 
-/* One release channel: the latest release on git.etawen.dev. */
+/* One release channel: the latest release on GitHub. */
 std::string selected_channel() { return "stable"; }
 
 bool enabled(const std::string &value) {

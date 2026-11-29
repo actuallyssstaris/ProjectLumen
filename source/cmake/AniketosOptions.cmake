@@ -14,10 +14,10 @@ if(LUMEN_ISSUES_URL)
 	endif()
 	add_compile_definitions(ONION_DIST_ISSUES_URL="${LUMEN_ISSUES_URL}")
 endif()
-# Lumen's repository on git.etawen.dev, as owner/name. The update check and
+# Lumen's repository on GitHub, as owner/name. The update check and
 # the built-in payload catalog read from it (<onion/distribution.h>). Empty
 # builds without update checks.
-set(LUMEN_REPO "ssstaris/ProjectLumen" CACHE STRING
+set(LUMEN_REPO "actuallyssstaris/ProjectLumen" CACHE STRING
 	"owner/name of the Lumen repository that publishes releases and payloads.json")
 if(LUMEN_REPO)
 	if(NOT LUMEN_REPO MATCHES "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
