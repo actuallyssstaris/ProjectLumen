@@ -66,7 +66,7 @@ template <typename Fn> OnPressResult for_each_plugin(OnPressContext &ctx, Fn fn)
   IPC_Client &client = IPC_Client::getInstance(false);
   std::vector<PluginInventoryItem> plugins;
   if (!client.ListPlugins(plugins)) {
-    notify("%s", toolbox_i18n::tr("plugins.external.unavailable").c_str());
+    notify("%s", toolbox_i18n::tr("plugins.external.unavailable"));
     return OnPressResult::Consumed;
   }
   for (const PluginInventoryItem &p : plugins)
