@@ -32,13 +32,22 @@ jobs:
         with:
           fetch-depth: 0
       - run: docker build --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t lumen-build .
-      # Off a tag, name the build after the last release and the commit.
-      # The dev channel compares this exact string.
+      # Off a tag: <next patch>-dev.<commits since the tag>.<sha>, so a dev
+      # build sorts above the last release, below the next one, and newer
+      # dev builds sort higher. The dev channel compares this exact string.
       - name: version
         run: |
           if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            base=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)
-            echo "LUMEN_VERSION=${base#v}-dev.${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+            tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+            if [[ -n "$tag" ]]; then
+              count=$(git rev-list --count "$tag..HEAD")
+            else
+              tag=v0.0.0
+              count=$(git rev-list --count HEAD)
+            fi
+            IFS=. read -r major minor patch <<< "${tag#v}"
+            patch=${patch%%[!0-9]*}
+            echo "LUMEN_VERSION=$major.$minor.$((patch + 1))-dev.$count.${GITHUB_SHA::7}" >> "$GITHUB_ENV"
           fi
       - run: docker run --rm -e LUMEN_VERSION -v "$PWD:/workspace" lumen-build
       - run: echo "${LUMEN_VERSION:-}" > build/bin/version.txt
