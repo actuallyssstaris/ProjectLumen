@@ -96,7 +96,7 @@ bool page_model(ps5ui::Node &model) {
     const App &app = apps[i];
     std::string sub = app.category + " · " + app.version;
     if (app.installed)
-      sub += " · " + toolbox_i18n::tr("apps.is_installed");
+      sub += std::string(" · ") + toolbox_i18n::tr("apps.is_installed");
     page.button(kPrefix + std::to_string(i),
                 (app.featured ? "★ " : "") + app.name, sub);
   }

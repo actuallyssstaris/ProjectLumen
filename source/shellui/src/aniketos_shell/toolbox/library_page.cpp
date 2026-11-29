@@ -10,9 +10,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
-#include <onion/lnc.h>
+#include "external_symbols.hpp"
 #include <string>
 #include <vector>
+
+extern "C" int sceUserServiceGetForegroundUser(int *uid);
 
 namespace {
 
@@ -110,8 +112,9 @@ OnPressResult id_lib_app(OnPressContext &ctx) {
   int user = -1;
   if (id.empty() || sceUserServiceGetForegroundUser(&user) != 0 || user < 0)
     return OnPressResult::Consumed;
-  LncAppParam param{sizeof(LncAppParam), user, 0, 0, Flag_None};
-  if (static_cast<int>(sceLncUtilLaunchApp(id.c_str(), nullptr, &param)) < 0)
+  LncAppParam param{sizeof(LncAppParam), static_cast<uint32_t>(user), 0, 0, Flag_None};
+  if (!sceLncUtilLaunchApp_dyn ||
+      static_cast<int>(sceLncUtilLaunchApp_dyn(id.c_str(), nullptr, &param)) < 0)
     notify("notify.lib.launch_failed");
   return OnPressResult::Consumed;
 }

@@ -1,0 +1,15 @@
+{
+  "name": "Lumen",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "builder",
+  "updateRemoteUserUID": true,
+  "containerEnv": {
+    "PS5_PAYLOAD_SDK": "/opt/ps5-payload-sdk",
+    "LLVM_CONFIG": "/usr/lib/llvm-18/bin/llvm-config"
+  },
+  "overrideCommand": true,
+  "postAttachCommand": "echo 'Build: ./scripts/build.sh --jobs 8   Output: build/bin/lumen.elf'"
+}

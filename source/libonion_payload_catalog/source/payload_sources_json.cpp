@@ -75,7 +75,7 @@ bool atomic_write(const char *path, const std::string &body) {
 SourcesFile default_sources() {
   SourcesFile out;
   out.sources.push_back({std::string(kBuiltinSourceName),
-                         std::string(kBuiltinSourceUrl), true});
+                         std::string(kBuiltinSourceUrl), true, {}});
   return out;
 }
 
@@ -282,7 +282,7 @@ bool add_source(SourcesFile *sources, std::string_view name, std::string_view ur
   if (clean_name.empty())
     clean_name = clean_url;
   clean_name = clean_name.substr(0, kMaxNameLength);
-  sources->sources.push_back({std::move(clean_name), clean_url, false});
+  sources->sources.push_back({std::move(clean_name), clean_url, false, {}});
   return true;
 }
 
