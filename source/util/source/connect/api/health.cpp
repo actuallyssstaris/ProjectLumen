@@ -51,5 +51,6 @@ void web::register_api_routes() {
   register_files();
   register_memdbg();
   register_themes(); /* Themes */
+  register_onboarding();
   start_live_events();
 }

@@ -1,0 +1,59 @@
+/* First-run setup (#/welcome): full screen, no app chrome. */
+html.onboarding header.top,html.onboarding nav.bar,html.onboarding #fstats,html.onboarding #banner{display:none}
+html.onboarding main{min-height:100svh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(80rem 40rem at 50% -10%,rgba(57,152,254,.28),transparent 70%),
+             radial-gradient(50rem 30rem at 110% 110%,rgba(120,80,255,.16),transparent 70%),var(--bg)}
+html.onboarding #views{width:100%}
+
+.ob{max-width:44rem;margin:0 auto;padding:3rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.ob-dots{display:flex;gap:.5rem}
+.ob-dots i{width:.5rem;height:.5rem;border-radius:1rem;background:var(--muted);transition:width .3s,background .3s}
+.ob-dots i.on{width:1.75rem;background:#3998fe}
+.ob-dots i.done{background:#3998fe;opacity:.5}
+
+.ob-card{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.25rem;
+  padding:2.5rem 2rem;border-radius:1.75rem;background:color-mix(in srgb,var(--card) 86%,transparent);
+  border:1px solid color-mix(in srgb,#3998fe 22%,transparent);
+  box-shadow:0 1.5rem 4rem rgba(0,0,0,.35);animation:ob-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ob-in{from{opacity:0;transform:translateY(1rem) scale(.98)}to{opacity:1;transform:none}}
+
+.ob-mark{width:6rem;height:6rem;border-radius:1.5rem;display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(57,152,254,.4),0 .75rem 2.5rem rgba(57,152,254,.35)}
+.ob-mark img{width:100%;height:100%}
+.ob-mark.big{background:#3998fe;color:#fff;border-radius:50%}
+.ob-mark.big .i{width:3rem;height:3rem}
+.ob-title{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(2rem,4vw,2.75rem);line-height:1.1;letter-spacing:.01em}
+.ob-text{margin:0;max-width:32rem;color:var(--muted-fg);font-size:1.125rem;text-wrap:pretty}
+.ob-go{min-width:14rem;min-height:3.25rem;font-size:1.125rem;border-radius:2rem;background:#3998fe;color:#fff}
+.ob-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.ob-list{width:100%;display:flex;flex-direction:column;gap:.75rem}
+.ob-pick,.ob-feat{width:100%;display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border-radius:1.125rem;
+  background:var(--card-2);border:2px solid transparent;color:var(--fg);text-align:start;font:inherit;cursor:pointer;
+  transition:border-color .2s,background .2s,transform .15s}
+.ob-pick:focus-visible,.ob-feat:focus-visible{outline:none;transform:scale(1.02);border-color:#fff}
+.ob-pick.on,.ob-feat.on{border-color:#3998fe;background:color-mix(in srgb,#3998fe 14%,var(--card-2))}
+.ob-pick:disabled{opacity:.45;cursor:default}
+.ob-pick .tx,.ob-feat .tx{flex:1;display:flex;flex-direction:column;gap:.125rem}
+.ob-pick .t,.ob-feat .t{font-weight:700;font-size:1.0625rem}
+.ob-pick .s,.ob-feat .s{color:var(--muted-fg);font-size:.9375rem}
+.ob-radio{width:1.375rem;height:1.375rem;border-radius:50%;border:2px solid var(--muted-fg);flex-shrink:0;transition:border .2s}
+.ob-pick.on .ob-radio{border:.4rem solid #3998fe}
+
+.ob-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.75rem}
+.ob-feat .ic{width:2.75rem;height:2.75rem;border-radius:.875rem;display:grid;place-items:center;flex-shrink:0;background:var(--tonal)}
+.ob-feat.on .ic{background:#3998fe;color:#fff}
+.ob-check{width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;flex-shrink:0;border:2px solid var(--muted-fg)}
+.ob-feat.on .ob-check{background:#3998fe;border-color:#3998fe;color:#fff}
+.ob-check .i{width:1rem;height:1rem}
+
+.ob-spin{width:3.5rem;height:3.5rem;border-radius:50%;border:4px solid var(--muted);border-top-color:#3998fe;animation:ob-spin 1s linear infinite}
+@keyframes ob-spin{to{transform:rotate(360deg)}}
+.ob-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.625rem;width:100%;max-width:24rem;text-align:start}
+.ob-steps li{display:flex;align-items:center;gap:.75rem;color:var(--muted-fg)}
+.ob-steps li i{width:1.125rem;height:1.125rem;border-radius:50%;border:2px solid var(--muted);border-top-color:#3998fe;animation:ob-spin 1s linear infinite}
+.ob-steps li.done{color:var(--fg)}
+.ob-steps li.done .i{color:#3998fe}
+.ob-steps li.fail .i{color:#ff5a5a}
+
+@media (prefers-reduced-motion:reduce){.ob-card,.ob-spin,.ob-steps li i{animation:none}}

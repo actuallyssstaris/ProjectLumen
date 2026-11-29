@@ -17,8 +17,13 @@ import toolbox from './tabs/toolbox.js';
 import shellmenu from './tabs/shellmenu.js';
 import logs from './tabs/logs.js';
 import files from './tabs/files.js';
+import welcome from './tabs/welcome.js';
+import { simple } from './ui/mode.js';
 
-const TABS = [consoleTab, payloads, toolbox, shellmenu, files, logs];
+const ALL = [consoleTab, payloads, toolbox, shellmenu, files, logs];
+// On the PS5 itself: only what the Toolbox does not already do.
+const TABS = simple ? ALL.filter((x) => ['console', 'payloads', 'files'].includes(x.id)) : ALL;
+const ROUTES = [...TABS, welcome];
 const views = new Map();
 let active = null;
 
@@ -87,7 +92,7 @@ let shown = '';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 function show(r, dir) {
-  const tab = TABS.find((x) => x.id === r.tab) || TABS[0];
+  const tab = ROUTES.find((x) => x.id === r.tab) || TABS[0];
   if (shown) scrolls.set(shown, window.scrollY);
   shown = [tab.id, ...r.rest].join('/');
   for (const a of document.querySelectorAll('[data-t]')) {
@@ -103,7 +108,7 @@ function show(r, dir) {
     // Every tab but Console carries the same Home particles as a light band
     // under the title: Files stops above its storage band, Logs keeps a shorter
     // one so the log stays easy to read.
-    if (tab.id !== 'console') {
+    if (tab.id !== 'console' && !tab.hidden) {
       if (tab.id === 'files') mountTabParticles(el, { above: '.fm-usage' });
       else if (tab.id === 'logs') mountTabParticles(el, { short: true });
       else mountTabParticles(el);
@@ -117,7 +122,7 @@ function show(r, dir) {
     el.style.setProperty('--view-x', (previous >= 0 && next < previous ? -14 : 14) + 'px');
     el.classList.add('on');
     active = tab;
-    document.title = t('tab.' + tab.id) + ' · Lumen';
+    document.title = tab.hidden ? 'Lumen' : t('tab.' + tab.id) + ' · Lumen';
   }
   placeIndicators(tab.id);
   tab.route(r.rest, dir);

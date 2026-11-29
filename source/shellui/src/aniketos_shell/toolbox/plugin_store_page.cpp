@@ -14,6 +14,10 @@ namespace {
 
 constexpr const char *kPrefix = "id_pstore_";
 
+std::string str(const cJSON *item, const char *key) {
+  return onion_cjson::string_item(item, key, "");
+}
+
 std::string list() {
   std::string json;
   IPC_Client::getInstance(true).LumenTool("plugstore", "list", "", json);
@@ -30,15 +34,15 @@ bool page_model(ps5ui::Node &model) {
       root ? cJSON_GetObjectItemCaseSensitive(root.get(), "items") : nullptr;
   const cJSON *item = nullptr;
   cJSON_ArrayForEach(item, items) {
-    const std::string id = onion_cjson::string_item(item, "id", "");
-    const std::string state = onion_cjson::string_item(item, "state", "");
-    const std::string version = onion_cjson::string_item(item, "version", "");
-    const std::string title = onion_cjson::string_item(item, "title", "");
+    const std::string id = str(item, "id");
+    const std::string state = str(item, "state");
+    const std::string version = str(item, "version");
+    const std::string title = str(item, "title");
     const bool installed =
         cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(item, "installed"));
     std::string sub = toolbox_i18n::format(
-        "plugins.store.by_fmt", onion_cjson::string_item(item, "author", "").c_str(),
-        onion_cjson::string_item(item, "license", "").c_str());
+        "plugins.store.by_fmt", str(item, "author").c_str(),
+        str(item, "license").c_str());
     if (!title.empty())
       sub += " · " + title;
     if (state == "running")
@@ -49,7 +53,7 @@ bool page_model(ps5ui::Node &model) {
       sub += " · " + toolbox_i18n::format("plugins.store.installed_fmt",
                                           version.empty() ? "?" : version.c_str());
     page.button(kPrefix + id,
-                onion_cjson::string_item(item, "name", "") + " · " +
+                str(item, "name") + " · " +
                     toolbox_i18n::tr(installed ? "plugins.store.update"
                                                : "plugins.store.get"),
                 sub);

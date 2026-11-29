@@ -257,7 +257,11 @@ void sse_wake_all();
 /* ---- http_server.cpp ------------------------------------------------------ */
 
 /* Starts the listener; 0 or an errno (EADDRINUSE = port busy). */
-int server_start(int port);
+/* local_only: 127.0.0.1, for the console's own browser. */
+int server_start(int port, bool local_only = false);
+/* The key the home-screen tiles add to their link (?lk=): it lets the
+   console's own browser in without a PIN. */
+const std::string &local_key();
 /* Closes the listener and every connection; false if the accept thread did not
    end within ~1.5 s. */
 bool server_stop();

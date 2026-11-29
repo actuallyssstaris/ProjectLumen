@@ -26,6 +26,7 @@ struct Status {
   State state = State::Off;
   int port = 0;      // port of the running/attempted server
   bool live = false; // the listener runs
+  bool local = false; // the listener only answers the console itself
   time_t started = 0;
 } status;
 
@@ -55,14 +56,13 @@ void apply_server(bool enabled, int port, const std::string &pin, bool trust_all
     if (enabled)
       LOG_WARN("[connect] port %d not allowed; server stays off", port);
     enabled = false;
+    port = 5055;
   }
-  // Failed = a stop timed out with live still set: stop again, then restart
-  if (status.live && enabled && port == status.port && status.state == State::Running)
+  /* Off still serves the console's own browser, for the home-screen tiles. */
+  const bool local = !enabled;
+  if (status.live && port == status.port && local == status.local &&
+      status.state != State::Failed)
     return; // already serving
-  if (!status.live && !enabled) {
-    status.state = State::Off;
-    return;
-  }
   if (status.live) {
     if (!web::server_stop()) { // accept thread still busy; keep its state
       LOG_WARN("[connect] server thread did not stop in time");
@@ -74,22 +74,22 @@ void apply_server(bool enabled, int port, const std::string &pin, bool trust_all
   status.state = State::Off;
   status.port = port;
   status.started = 0;
-  if (!enabled)
-    return;
+  status.local = local;
 
   register_routes_once();
-  const int err = web::server_start(port);
+  const int err = web::server_start(port, local);
   if (err != 0) {
-    status.state = err == EADDRINUSE ? State::PortBusy : State::Failed;
+    if (!local)
+      status.state = err == EADDRINUSE ? State::PortBusy : State::Failed;
     LOG_WARN("[connect] port %d: start failed (errno %d)", port, err);
     return;
   }
   web::site_reset_page_loads();
   status.live = true;
-  status.state = State::Running;
+  status.state = local ? State::Off : State::Running;
   status.started = time(nullptr);
-  LOG_INFO("[connect] server listening on port %d%s", port,
-           web::pin_set() ? " (PIN on)" : "");
+  LOG_INFO("[connect] server listening on port %d%s%s", port,
+           local ? " (this console only)" : "", web::pin_set() ? " (PIN on)" : "");
 }
 
 } // namespace

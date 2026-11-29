@@ -25,6 +25,7 @@ import { memdbgView, memdbgRow } from './console/memdbg.js';
 import { themesView, themesRow, themesEnter, themesLeave } from './console/themes.js'; /* Themes */
 import { hero } from './console/hero.js';
 import { consolesRow } from '../ui/consoles.js';
+import { onPs5, fullView, setFullView } from '../ui/mode.js';
 import { platformGlyph } from '../ui/platform.js';
 import { gradeIcon } from '../ui/ps5icons.js';
 import { shellView, shellRows, loadPages, cachedPage } from './shellmenu.js';
@@ -277,6 +278,8 @@ function devicePart(hl, s) {
   return h('div', { class: 'list' },
     themeRow(),
     languageRow(),
+    onPs5 ? row({ ic: 'layers', t: t('mode.full'), s: t('mode.full.sub'), tap: () => setFullView(!fullView),
+      end: h('span', { class: 'v', text: t(fullView ? 'common.on' : 'common.off') }) }) : null,
     isStandalone() ? null : row({ ic: 'phone', t: t('install.title'), s: t('install.row.sub'), tap: openInstall, end: icon('chev', 'i chev') }),
     hl.pin && s.authed ? row({ ic: 'logout', t: t('console.about.lock'), s: t('console.about.lock.sub'), end: icon('chev', 'i chev'), tap: async () => {
       try { await del('/session'); } catch { /* the lock shows anyway */ }

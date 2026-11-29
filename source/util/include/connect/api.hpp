@@ -31,5 +31,6 @@ void register_files();     /* /files: the web file manager */
 void register_memdbg();    /* /memdbg: the Memory Debugger (source/memdbg) */
 /* Themes: /themes, ZhiThemes by Zhi - modified for Lumen (themes*.cpp) */
 void register_themes();
+void register_onboarding(); /* /onboarding: first-run setup */
 
 } // namespace web::api

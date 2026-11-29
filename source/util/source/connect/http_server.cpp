@@ -9,7 +9,10 @@
 #include <arpa/inet.h>
 #include <cerrno>
 #include <chrono>
+#include <cstdio>
 #include <cstring>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <iterator>
 #include <netinet/in.h>
 #include <poll.h>
@@ -130,6 +133,43 @@ void send_error(Conn &c, int status, const char *code) {
   send_response(c, req, res, false);
 }
 
+} // namespace
+
+const std::string &local_key() {
+  static const std::string key = [] {
+    constexpr const char *kPath = "/data/lumen/web.key";
+    char buf[40] = {};
+    if (FILE *f = std::fopen(kPath, "r")) {
+      const size_t n = std::fread(buf, 1, 32, f);
+      std::fclose(f);
+      if (n == 32)
+        return std::string(buf, 32);
+    }
+    unsigned char raw[16] = {};
+    const int fd = open("/dev/urandom", O_RDONLY);
+    const bool got = fd >= 0 && read(fd, raw, sizeof(raw)) == static_cast<ssize_t>(sizeof(raw));
+    if (fd >= 0)
+      close(fd);
+    if (!got)
+      return std::string();
+    std::string out;
+    static const char kHex[] = "0123456789abcdef";
+    for (unsigned char c : raw) {
+      out.push_back(kHex[c >> 4]);
+      out.push_back(kHex[c & 15]);
+    }
+    mkdir("/data/lumen", 0777);
+    if (FILE *f = std::fopen(kPath, "w")) {
+      std::fputs(out.c_str(), f);
+      std::fclose(f);
+    }
+    return out;
+  }();
+  return key;
+}
+
+namespace {
+
 void fill_session(Request &req) {
   const auto cookie = req.headers.find("cookie");
   const std::string token = cookie == req.headers.end() ? "" : cookie_value(cookie->second, "aks");
@@ -138,6 +178,18 @@ void fill_session(Request &req) {
   req.session_id = known ? token : "";
   req.authed = known || !sessions().pin_set();
   req.approved = req.approved || (req.authed && sessions().trust_all());
+  /* The console's own browser, opened by a home-screen tile with its key. */
+  if (req.client_ip == "127.0.0.1") {
+    const auto q = req.query.find("lk");
+    const std::string lk = q != req.query.end() ? q->second
+                           : cookie == req.headers.end()
+                               ? std::string()
+                               : cookie_value(cookie->second, "lk");
+    if (!lk.empty() && lk == local_key()) {
+      req.authed = true;
+      req.approved = true;
+    }
+  }
   const std::string device_token =
       cookie == req.headers.end() ? "" : cookie_value(cookie->second, "akd");
   DeviceTable::Device device;
@@ -407,7 +459,7 @@ bool read_body(Request &req, void *buf, size_t n, size_t *got) {
   return true;
 }
 
-int server_start(int port) {
+int server_start(int port, bool local_only) {
   std::lock_guard<std::mutex> g(server.mu);
   if (server.accept_live)
     return EBUSY;
@@ -418,7 +470,7 @@ int server_start(int port) {
   setsockopt(ls, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
   sockaddr_in addr{};
   addr.sin_family = AF_INET;
-  addr.sin_addr.s_addr = htonl(INADDR_ANY);
+  addr.sin_addr.s_addr = htonl(local_only ? INADDR_LOOPBACK : INADDR_ANY);
   addr.sin_port = htons(static_cast<uint16_t>(port));
   if (bind(ls, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) != 0 || listen(ls, 16) != 0) {
     const int err = errno;

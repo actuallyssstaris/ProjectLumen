@@ -7,6 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <script>/* theme before first paint; js/theme.js takes over */try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("ak.booted")==="1")document.documentElement.dataset.booted="1"}catch(e){}</script>
+<script>/* a home-screen tile's key and the PS5 flag: kept, then taken out of the address */try{var q=new URLSearchParams(location.search),k=q.get("lk");if(k)document.cookie="lk="+encodeURIComponent(k)+"; path=/; max-age=31536000; SameSite=Strict";if(q.get("ps5")==="1")sessionStorage.setItem("ak.ps5","1");if(k||q.has("ps5"))history.replaceState(null,"",location.pathname+location.hash);if(location.hash.indexOf("#/welcome")===0)document.documentElement.classList.add("onboarding")}catch(e){}</script>
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a)return;e.preventDefault();if(!window.__akReady){try{sessionStorage.setItem("ak.pending",a.getAttribute("href"))}catch(_){}}},true);</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,6 +30,7 @@
 <link rel="stylesheet" href="/css/trophies.css">
 <link rel="stylesheet" href="/css/themes.css"><!-- Themes -->
 <link rel="stylesheet" href="/css/themes-editor.css"><!-- Themes r2: the editor -->
+<link rel="stylesheet" href="/css/welcome.css">
 <link rel="modulepreload" href="/js/api.js">
 <link rel="modulepreload" href="/js/ui/dom.js">
 <title>Lumen</title>

@@ -41,6 +41,7 @@ extern "C" {
 #include <unistd.h>
 #include <dirent.h>
 #include "lumen_tools/tailscale.hpp"
+#include "lumen_tools/onboarding.hpp"
 #include <string>
 
 typedef struct app_info {
@@ -177,6 +178,7 @@ int main(void) {
     onion_log_sync();
 
     LoadSettings();
+    lumen::onboarding::start(); /* the Setup or the Lumen home-screen tile */
 
     start_ip_thread();
     pthread_create(&ipc_server, NULL, IPC_loop, NULL);

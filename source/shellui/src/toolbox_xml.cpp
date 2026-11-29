@@ -1419,10 +1419,6 @@ void append_toolbox_credits_group(ps5ui::Group& g) {
 } // namespace
 
 void generate_toolbox_xml(std::string& new_xml) {
-  if (!WelcomePage::Done()) {
-    WelcomePage::GenerateXml(new_xml);
-    return;
-  }
   ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("root.title"));
   page.root_focus("id_hen_update");
 
