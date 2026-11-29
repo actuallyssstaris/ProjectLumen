@@ -54,7 +54,7 @@ Plugins, payloads, cheats and tools in the PS5's own settings, with almost nothi
 2. Send `lumen.elf` to elfldr on port 9021.
 3. Open **Settings → Lumen Toolbox**.
 
-Firmware 4.03 to 13.60. 13.60 is the main target. Everything lives in `/data/lumen`.
+Firmware 1.00 to 13.60. 13.60 is the main target. Everything lives in `/data/lumen`.
 
 Lumen won't start next to another HEN. Restart the console first.
 

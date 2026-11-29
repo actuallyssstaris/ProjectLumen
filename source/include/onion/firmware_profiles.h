@@ -21,6 +21,28 @@ typedef struct {
 } onion_fw_profile;
 
 static const onion_fw_profile kOnionFirmwareProfiles[] = {
+    {0x01000000u, ONION_FW_UNTESTED, true}, /* 1.00 */
+    {0x01010000u, ONION_FW_UNTESTED, true}, /* 1.01 */
+    {0x01020000u, ONION_FW_UNTESTED, true}, /* 1.02 */
+    {0x01050000u, ONION_FW_UNTESTED, true}, /* 1.05 */
+    {0x01100000u, ONION_FW_UNTESTED, true}, /* 1.10 */
+    {0x01110000u, ONION_FW_UNTESTED, true}, /* 1.11 */
+    {0x01120000u, ONION_FW_UNTESTED, true}, /* 1.12 */
+    {0x01130000u, ONION_FW_UNTESTED, true}, /* 1.13 */
+    {0x01140000u, ONION_FW_UNTESTED, true}, /* 1.14 */
+    {0x02000000u, ONION_FW_UNTESTED, true}, /* 2.00 */
+    {0x02200000u, ONION_FW_UNTESTED, true}, /* 2.20 */
+    {0x02250000u, ONION_FW_UNTESTED, true}, /* 2.25 */
+    {0x02260000u, ONION_FW_UNTESTED, true}, /* 2.26 */
+    {0x02300000u, ONION_FW_UNTESTED, true}, /* 2.30 */
+    {0x02500000u, ONION_FW_UNTESTED, true}, /* 2.50 */
+    {0x02700000u, ONION_FW_UNTESTED, true}, /* 2.70 */
+    {0x03000000u, ONION_FW_UNTESTED, true}, /* 3.00 */
+    {0x03100000u, ONION_FW_UNTESTED, true}, /* 3.10 */
+    {0x03200000u, ONION_FW_UNTESTED, true}, /* 3.20 */
+    {0x03210000u, ONION_FW_UNTESTED, true}, /* 3.21 */
+    {0x04000000u, ONION_FW_UNTESTED, true}, /* 4.00 */
+    {0x04020000u, ONION_FW_UNTESTED, true}, /* 4.02 */
     {0x04030000u, ONION_FW_UNTESTED, true}, /* 4.03 */
     {0x04500000u, ONION_FW_UNTESTED, true}, /* 4.50 */
     {0x04510000u, ONION_FW_UNTESTED, true}, /* 4.51 */

@@ -222,7 +222,7 @@ static bool launch_kstuff(LaunchContext *context, uint32_t firmware_version,
   char probe[100] = {0};
   /* Whoever loaded it (the exploit chain, a previous start, a kstuff
      payload), a running kstuff is ready for what needs it. */
-  if (firmware_version >= 0x3000000 && kstuff_already_running()) {
+  if (kstuff_already_running()) {
     LOG_WARN("kstuff already running / mprotect OK -- skip launch");
     bootstrap_step("kstuff skipped: already running");
     onion_ready_signal(ONION_READY_KSTUFF);
@@ -236,10 +236,6 @@ static bool launch_kstuff(LaunchContext *context, uint32_t firmware_version,
     return false;
   }
 
-  if (firmware_version < 0x3000000) {
-    onion_ready_signal(ONION_READY_KSTUFF);
-    return false;
-  }
 
   if (kstuff_already_running()) {
     LOG_WARN("kstuff already running / mprotect OK -- skip launch");
