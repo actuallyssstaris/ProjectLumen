@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: docker build --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t lumen-build .
       - run: docker run --rm -v "$PWD:/workspace" lumen-build
       - name: size check
