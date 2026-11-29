@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Scarica prima il motore.",
     "notify.mods.toggle_failed": "Impossibile cambiare questa mod.",
     "notify.welcome.restart": "Riavvia la console per completare l'importazione.",
-    "notify.welcome.failed": "Impossibile salvare la scelta. Riprova."
+    "notify.welcome.failed": "Impossibile salvare la scelta. Riprova.",
+    "notify.welcome.done": "Fatto. Riapri la Toolbox per iniziare."
   }
 }

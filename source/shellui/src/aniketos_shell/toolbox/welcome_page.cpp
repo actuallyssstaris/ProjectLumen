@@ -2,7 +2,6 @@
 
 #include "onpress.hpp"
 #include "ps5_settings_ui.hpp"
-#include "settings_page_refresh.hpp"
 #include "toolbox_i18n.hpp"
 
 #include <onion/distribution.h>
@@ -27,9 +26,11 @@ bool touch(const char *path) {
   return true;
 }
 
-bool page_model(ps5ui::Node &model) {
-  ps5ui::Page page("id_welcome_page", toolbox_i18n::tr("welcome.title"));
-  page.root_restorable(false).root_focus("id_welcome_fresh");
+/* Settings builds the Toolbox root from its root list id, so the Welcome
+   page keeps it (as the PIN lock page does). Any other id crashes ShellUI. */
+std::string page_xml() {
+  ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("welcome.title"));
+  page.root_focus("id_welcome_fresh");
   page.label("id_welcome_intro", toolbox_i18n::tr("welcome.intro"),
              ps5ui::Style::Center);
   if (exists("/user/data/AniketosHEN"))
@@ -40,8 +41,7 @@ bool page_model(ps5ui::Node &model) {
                 toolbox_i18n::tr("welcome.import.sub"));
   page.button("id_welcome_fresh", toolbox_i18n::tr("welcome.fresh"),
               toolbox_i18n::tr("welcome.fresh.sub"));
-  model = page.root();
-  return true;
+  return page.build();
 }
 
 OnPressResult finish(OnPressContext &ctx, const char *marker) {
@@ -52,7 +52,8 @@ OnPressResult finish(OnPressContext &ctx, const char *marker) {
   }
   if (!touch(kDone))
     notify("notify.welcome.failed");
-  onion::shellui::settings::refresh(ctx.instance);
+  else if (!marker)
+    notify("notify.welcome.done");
   return OnPressResult::Consumed;
 }
 
@@ -88,10 +89,6 @@ bool Done() {
   return exists(kDone);
 }
 
-void GenerateXml(std::string &xml) {
-  ps5ui::Node model;
-  page_model(model);
-  xml = onion::shellui::settings::publish(model, page_model);
-}
+void GenerateXml(std::string &xml) { xml = page_xml(); }
 
 } // namespace WelcomePage

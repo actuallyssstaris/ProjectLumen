@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Baixe o motor primeiro.",
     "notify.mods.toggle_failed": "Não foi possível alternar esse mod.",
     "notify.welcome.restart": "Reinicie o console para concluir a importação.",
-    "notify.welcome.failed": "Não foi possível salvar sua escolha. Tente de novo."
+    "notify.welcome.failed": "Não foi possível salvar sua escolha. Tente de novo.",
+    "notify.welcome.done": "Pronto. Abra a Toolbox de novo para começar."
   }
 }

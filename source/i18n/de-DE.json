@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Lade zuerst die Engine herunter.",
     "notify.mods.toggle_failed": "Mod konnte nicht umgeschaltet werden.",
     "notify.welcome.restart": "Starte die Konsole neu, um den Import abzuschließen.",
-    "notify.welcome.failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal."
+    "notify.welcome.failed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "notify.welcome.done": "Fertig. Öffne die Toolbox erneut, um loszulegen."
   }
 }

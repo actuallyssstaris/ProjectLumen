@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "請先下載引擎。",
     "notify.mods.toggle_failed": "無法切換該模組。",
     "notify.welcome.restart": "重新啟動主機即可完成轉移。",
-    "notify.welcome.failed": "無法儲存你的選擇，請再試一次。"
+    "notify.welcome.failed": "無法儲存你的選擇，請再試一次。",
+    "notify.welcome.done": "設定完成，請重新開啟 Toolbox。"
   }
 }

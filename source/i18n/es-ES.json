@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Descarga primero el motor.",
     "notify.mods.toggle_failed": "No se pudo cambiar ese mod.",
     "notify.welcome.restart": "Reinicia la consola para completar la importación.",
-    "notify.welcome.failed": "No se pudo guardar tu elección. Inténtalo de nuevo."
+    "notify.welcome.failed": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+    "notify.welcome.done": "Listo. Vuelve a abrir la Toolbox para empezar."
   }
 }

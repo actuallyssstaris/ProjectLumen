@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "ดาวน์โหลดเอนจินก่อน",
     "notify.mods.toggle_failed": "สลับม็อดนี้ไม่ได้",
     "notify.welcome.restart": "รีสตาร์ทเครื่องเพื่อนำเข้าให้เสร็จ",
-    "notify.welcome.failed": "บันทึกตัวเลือกไม่ได้ ลองอีกครั้ง"
+    "notify.welcome.failed": "บันทึกตัวเลือกไม่ได้ ลองอีกครั้ง",
+    "notify.welcome.done": "เรียบร้อยแล้ว เปิด Toolbox อีกครั้งเพื่อเริ่มใช้งาน"
   }
 }

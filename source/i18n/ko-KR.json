@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "먼저 엔진을 다운로드하세요.",
     "notify.mods.toggle_failed": "이 모드를 전환하지 못했습니다.",
     "notify.welcome.restart": "가져오기를 마치려면 콘솔을 다시 시작하세요.",
-    "notify.welcome.failed": "선택을 저장하지 못했습니다. 다시 시도하세요."
+    "notify.welcome.failed": "선택을 저장하지 못했습니다. 다시 시도하세요.",
+    "notify.welcome.done": "준비가 끝났습니다. Toolbox를 다시 열어 시작하세요."
   }
 }

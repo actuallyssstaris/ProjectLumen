@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Сначала скачайте движок.",
     "notify.mods.toggle_failed": "Не удалось переключить мод.",
     "notify.welcome.restart": "Перезапустите консоль, чтобы завершить перенос.",
-    "notify.welcome.failed": "Не удалось сохранить выбор. Попробуйте ещё раз."
+    "notify.welcome.failed": "Не удалось сохранить выбор. Попробуйте ещё раз.",
+    "notify.welcome.done": "Готово. Откройте Toolbox снова, чтобы начать."
   }
 }

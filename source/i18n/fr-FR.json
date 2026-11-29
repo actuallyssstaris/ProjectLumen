@@ -1970,6 +1970,7 @@
     "notify.mods.engine_missing": "Téléchargez d'abord le moteur.",
     "notify.mods.toggle_failed": "Impossible de changer l'état de ce mod.",
     "notify.welcome.restart": "Redémarrez la console pour lancer l'import.",
-    "notify.welcome.failed": "Impossible d'enregistrer votre choix. Réessayez."
+    "notify.welcome.failed": "Impossible d'enregistrer votre choix. Réessayez.",
+    "notify.welcome.done": "C'est prêt. Rouvrez la Toolbox pour commencer."
   }
 }
