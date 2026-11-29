@@ -1,5 +1,6 @@
 #include "aniketos_shell/toolbox/mods_page.hpp"
 
+#include "game_icon.hpp"
 #include "ipc.hpp"
 #include "onion_cjson.hpp"
 #include "onpress.hpp"
@@ -10,6 +11,7 @@
 #include "toolbox_i18n.hpp"
 
 #include <cstdlib>
+#include <unistd.h>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -17,7 +19,7 @@
 
 namespace {
 
-/* The engine is downloaded only when someone wants mods. */
+/* The patch engine is downloaded only when someone wants patches. */
 constexpr const char *kEngineUrl =
     "https://github.com/illusionyy/ps-patch-system/releases/download/"
     "38108724867/patch-bundle-loader-prospero.elf";
@@ -51,6 +53,13 @@ std::string engine_state(const char *file) {
              : toolbox_i18n::tr("mods.engine.stopped");
 }
 
+/* Off by default: the engine only starts at boot once this is turned on. */
+bool engine_at_boot() {
+  PayloadEntry entry;
+  return find_payload(kEngineFile, &entry) &&
+         access((entry.shellui_path + ".auto_start").c_str(), F_OK) == 0;
+}
+
 void add_engine(ps5ui::Group &g) {
   g.label("id_mods_engine_state",
           toolbox_i18n::format("mods.engine.state_fmt", engine_state(kEngineFile).c_str()))
@@ -59,11 +68,22 @@ void add_engine(ps5ui::Group &g) {
       .button("id_mods_engine_start", toolbox_i18n::tr("mods.engine.start"))
       .button("id_mods_engine_stop", toolbox_i18n::tr("mods.engine.stop"),
               toolbox_i18n::tr("mods.engine.stop.sub"))
+      .button("id_mods_engine_boot", toolbox_i18n::tr("mods.engine.boot"),
+              toolbox_i18n::tr(engine_at_boot() ? "mods.on" : "mods.off"))
       .button("id_download_patches", toolbox_i18n::tr("patches.download"),
               toolbox_i18n::tr("patches.download.sub"))
       .button("id_mods_neo_get", toolbox_i18n::tr("mods.neo.get"),
               toolbox_i18n::format("mods.engine.state_fmt",
                                    engine_state(kNeoFile).c_str()));
+}
+
+bool patches_model(ps5ui::Node &model) {
+  ps5ui::Page page("id_patches_page", toolbox_i18n::tr("patches.title"));
+  page.root_restorable(false);
+  page.group("id_patches_engine", toolbox_i18n::tr("mods.engine"), add_engine,
+             toolbox_i18n::tr("mods.engine.sub"));
+  model = page.root();
+  return true;
 }
 
 bool page_model(ps5ui::Node &model) {
@@ -75,8 +95,6 @@ bool page_model(ps5ui::Node &model) {
 
   ps5ui::Page page("id_mods_page", toolbox_i18n::tr("mods.title"));
   page.root_restorable(false);
-  page.group("id_mods_engine", toolbox_i18n::tr("mods.engine"), add_engine,
-             toolbox_i18n::tr("mods.engine.sub"));
 
   std::vector<std::string> keys;
   if (!cJSON_IsArray(games) || cJSON_GetArraySize(games) == 0)
@@ -85,7 +103,9 @@ bool page_model(ps5ui::Node &model) {
   cJSON_ArrayForEach(game, games) {
     const std::string titleid = onion_cjson::string_item(game, "id", "");
     const cJSON *mods = cJSON_GetObjectItemCaseSensitive(game, "mods");
-    page.label("id_mods_game_" + titleid, "★ " + titleid);
+    const std::string icon = game_icon_or(titleid, "");
+    page.label("id_mods_game_" + titleid, titleid, ps5ui::Style::None,
+               icon.empty() ? std::nullopt : std::optional<std::string>(icon));
     const cJSON *mod = nullptr;
     cJSON_ArrayForEach(mod, mods) {
       const std::string id = onion_cjson::string_item(mod, "id", "");
@@ -138,6 +158,8 @@ OnPressResult id_mods_engine_start(OnPressContext &ctx) {
     notify("notify.mods.engine_missing");
     return OnPressResult::Consumed;
   }
+  std::string json;
+  IPC_Client::getInstance(true).LumenTool("patches", "activate", "", json);
   if (!shellui_payload_is_running(engine.tid.c_str()))
     shellui_payload_start(engine);
   if (find_payload(kNeoFile, &neo) && !shellui_payload_is_running(neo.tid.c_str()))
@@ -153,6 +175,18 @@ OnPressResult id_mods_engine_stop(OnPressContext &ctx) {
     shellui_payload_stop(entry);
   if (find_payload(kEngineFile, &entry))
     shellui_payload_stop(entry);
+  onion::shellui::settings::refresh(ctx.instance);
+  return OnPressResult::Consumed;
+}
+
+OnPressResult id_mods_engine_boot(OnPressContext &ctx) {
+  ctx.dirty = false;
+  PayloadEntry entry;
+  if (!find_payload(kEngineFile, &entry)) {
+    notify("notify.mods.engine_missing");
+    return OnPressResult::Consumed;
+  }
+  shellui_payload_set_autostart(entry, !engine_at_boot());
   onion::shellui::settings::refresh(ctx.instance);
   return OnPressResult::Consumed;
 }
@@ -180,6 +214,7 @@ const OnPressExactEntry kExact[] = {
     {"id_mods_neo_get", id_mods_neo_get},
     {"id_mods_engine_start", id_mods_engine_start},
     {"id_mods_engine_stop", id_mods_engine_stop},
+    {"id_mods_engine_boot", id_mods_engine_boot},
 };
 
 const OnPressPrefixEntry kPrefix[] = {{kTogglePrefix, id_mods_toggle}};
@@ -205,3 +240,13 @@ void GenerateXml(std::string &xml) {
 }
 
 } // namespace ModsPage
+
+namespace PatchesPage {
+
+void GenerateXml(std::string &xml) {
+  ps5ui::Node model;
+  patches_model(model);
+  xml = onion::shellui::settings::publish(model, patches_model);
+}
+
+} // namespace PatchesPage

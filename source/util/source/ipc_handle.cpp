@@ -637,7 +637,10 @@ void handleIPC(clientArgs *client, std::string &inputStr,
         done = lumen::mods::apply(argument);
       body = lumen::mods::list_json();
     } else if (tool == "patches") {
-      done = command == "sync" ? lumen::game_patches::sync() : command == "status";
+      if (command == "activate")
+        done = lumen::game_patches::activate() >= 0;
+      else
+        done = command == "sync" ? lumen::game_patches::sync() : command == "status";
       body = lumen::game_patches::status_json();
     } else if (tool == "apps") {
       if (command == "list") {

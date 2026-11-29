@@ -69,6 +69,8 @@ const ExactValueEntry kExactValues[] = {
      }},
     {"id_update_auto_check",
      +[]() -> std::string { return bool_str(g_settings.update_auto_check); }},
+    {"id_update_dev",
+     +[]() -> std::string { return bool_str(g_settings.update_dev); }},
     {"id_pldc_post_autostart",
      +[]() -> std::string {
        return bool_str(

@@ -74,6 +74,7 @@ OnPressResult dispatch_toolbox_press(toolbox::OnPressDomain domain,
     run_prefix(onpress_library_prefix);
     run_exact(onpress_mods_exact);
     run_prefix(onpress_mods_prefix);
+    run_exact(onpress_welcome_exact);
     break;
   case toolbox::OnPressDomain::Payloads:
   case toolbox::OnPressDomain::PayloadConfig:

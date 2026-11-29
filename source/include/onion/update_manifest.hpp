@@ -16,6 +16,7 @@ inline constexpr std::size_t kMaxSummaryLength = 300;
 inline constexpr std::size_t kMaxPublishedAtLength = 40;
 
 inline constexpr std::string_view kStableChannel = "stable";
+inline constexpr std::string_view kDevChannel = "dev";
 
 // Releases live on GitHub. The API names the latest release and its
 // update.json asset.
@@ -24,6 +25,7 @@ inline constexpr std::string_view kStableChannel = "stable";
 inline constexpr std::string_view kUpdateHost = ONION_DIST_FORGE_HOST;
 inline constexpr std::string_view kUpdateApiHost = ONION_DIST_API_HOST;
 inline constexpr std::string_view kLatestReleaseUrl = ONION_DIST_RELEASES_API;
+inline constexpr std::string_view kDevReleaseUrl = ONION_DIST_DEV_RELEASE_API;
 inline constexpr bool kUpdatesConfigured = sizeof(ONION_DIST_REPO) > 1;
 inline constexpr std::string_view kManifestAssetName = "update.json";
 inline constexpr std::size_t kMaxReleaseBytes = 256 * 1024;

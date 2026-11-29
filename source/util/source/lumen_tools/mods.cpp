@@ -19,12 +19,10 @@ namespace lumen::mods {
 namespace {
 
 constexpr const char *kRoot = "/data/lumen/mods";
-constexpr const char *kBackup = "/data/lumen/mods/.backup";
 /* GoldHEN's AFR plugin reads replacement files for PS4 games from here. */
 constexpr const char *kAfrRoot = "/data/GoldHEN/AFR";
 /* PS5 games: staged for the file loader, not read by anything yet. */
 constexpr const char *kStageRoot = "/data/lumen/mods/.active";
-constexpr const char *kPatchRoot = "/data/user/patches";
 constexpr size_t kMaxText = 4 * 1024 * 1024;
 
 std::mutex s_mutex;
@@ -52,10 +50,6 @@ bool is_dir(const std::string &path) {
   return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-bool is_file(const std::string &path) {
-  struct stat st {};
-  return stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
-}
 
 std::vector<std::string> entries(const std::string &dir, bool dirs) {
   std::vector<std::string> out;
@@ -175,65 +169,11 @@ void stage_files(const std::string &titleid, const std::vector<std::string> &on)
   write_text(manifest, staged);
 }
 
-/* The Metadata blocks of a patch file. */
-std::string metadata_blocks(const std::string &xml) {
-  std::string out;
-  for (size_t at = 0; (at = xml.find("<Metadata", at)) != std::string::npos;) {
-    const size_t end = xml.find("</Metadata>", at);
-    if (end == std::string::npos)
-      break;
-    out += "    " + xml.substr(at, end + 11 - at) + "\n";
-    at = end + 11;
-  }
-  return out;
-}
-
-/* Merges the enabled patch mods into ps-patch-system's file for the game.
-   The file that was there first is kept and put back when no mod needs it. */
-void merge_patches(const std::string &titleid, const std::vector<std::string> &on) {
-  const bool ps4 = titleid.compare(0, 4, "CUSA") == 0;
-  const std::string dir = std::string(kPatchRoot) + (ps4 ? "/xml_orbis" : "/xml_prospero");
-  const std::string target = dir + "/" + titleid + ".xml";
-  const std::string backup = std::string(kBackup) + "/" + titleid + ".xml";
-  const std::string marker = std::string(kBackup) + "/" + titleid + ".lumen";
-
-  std::string blocks;
-  for (const std::string &mod : on)
-    blocks += metadata_blocks(
-        read_text(std::string(kRoot) + "/" + titleid + "/" + mod + "/patch.xml"));
-
-  const bool merged_before = is_file(marker);
-  if (blocks.empty()) {
-    if (merged_before) {
-      if (is_file(backup))
-        rename(backup.c_str(), target.c_str());
-      else
-        unlink(target.c_str());
-      unlink(marker.c_str());
-    }
-    return;
-  }
-
-  mkdirs(kBackup);
-  mkdirs(dir);
-  if (!merged_before && is_file(target))
-    place(target, backup);
-  std::string base = is_file(backup) ? read_text(backup) : std::string{};
-  if (base.find("</Patch>") == std::string::npos)
-    base = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Patch>\n    <TitleID>\n"
-           "        <ID>" + titleid + "</ID>\n    </TitleID>\n</Patch>\n";
-  const size_t close = base.rfind("</Patch>");
-  base.insert(close, "    <!-- Lumen mods -->\n" + blocks);
-  if (write_text(target, base))
-    write_text(marker, "1");
-}
-
 bool apply_locked(const std::string &titleid) {
   if (!valid_title(titleid))
     return false;
   const std::vector<std::string> on = enabled(titleid);
   stage_files(titleid, on);
-  merge_patches(titleid, on);
   LOG_INFO("mods: applied %s with %zu mods", titleid.c_str(), on.size());
   return true;
 }
@@ -267,7 +207,6 @@ std::string list_json() {
       cJSON_AddStringToObject(item, "author", field("author", "").c_str());
       cJSON_AddStringToObject(item, "about", field("about", "").c_str());
       cJSON_AddBoolToObject(item, "files", is_dir(dir + "/files"));
-      cJSON_AddBoolToObject(item, "patch", is_file(dir + "/patch.xml"));
       cJSON_AddBoolToObject(item, "enabled",
                             std::find(on.begin(), on.end(), mod) != on.end());
       cJSON_AddItemToArray(mods, item);

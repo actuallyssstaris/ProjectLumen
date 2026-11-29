@@ -14,6 +14,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <unistd.h>
 
 namespace {
 
@@ -24,13 +25,25 @@ bool config_loads(const char *path, void *) {
 
 } // namespace
 
+static bool chosen(const char *name) {
+  char path[256];
+  std::snprintf(path, sizeof(path), "%s/%s", ONION_DIST_DATA_ROOT, name);
+  /* One import per choice: the marker is used up here. */
+  return access(path, F_OK) == 0 && unlink(path) == 0;
+}
+
 void bootstrap_migrate_legacy_data(void) {
+  /* Imports only run when the user picked them on the Welcome page. */
+  if (chosen("import_aniketos")) {
   /* AniketosHEN has the same layout, so copy it first if it is there */
   const OnionMigrateOptions aniketos = {"/data/AniketosHEN", ONION_DIST_DATA_ROOT,
                                         config_loads, nullptr, 0};
   const onion_migrate_status first = onion_migrate_legacy_root(&aniketos, nullptr);
   if (first != ONION_MIGRATE_NO_LEGACY)
     LOG_INFO("AniketosHEN import: %s", onion_migrate_status_name(first));
+  }
+  if (!chosen("import_onionhen"))
+    return;
 
   /* A first import can copy thousands of cheat files. Say so up front: a
      start that looked stuck is what got the payload sent again. */

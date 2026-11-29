@@ -718,6 +718,7 @@ bool apply_parser(IniParser *parser, Settings *out) {
           ? true
           : parse_bool(ini_get(parser, "update.auto_check"),
                        out->update_auto_check);
+  out->update_dev = parse_bool(ini_get(parser, "update.dev"), out->update_dev);
   apply_shell_menu_section(parser, out);
   return true;
 }
@@ -918,6 +919,8 @@ std::string settings_serialize(const Settings &in) {
   b += "# Downloads are always started manually from the Toolbox.\n";
   b += "# Available values: true, false\n";
   b += "auto_check=" + bool_text(in.update_auto_check) + "\n";
+  b += "# dev=true follows the build of the latest commit.\n";
+  b += "dev=" + bool_text(in.update_dev) + "\n";
   b += "\n";
   b += "[kstuff]\n";
   b += "# autoload loads kstuff when " ONION_DIST_NAME " starts.\n";

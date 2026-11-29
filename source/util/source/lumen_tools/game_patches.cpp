@@ -9,6 +9,7 @@
 #include <miniz.h>
 
 #include <atomic>
+#include <dirent.h>
 #include <cstdio>
 #include <mutex>
 #include <pthread.h>
@@ -26,8 +27,9 @@ using onion::cheats::sync::SyncStatus;
 constexpr const char *kBundle =
     "https://github.com/illusionyy/PS-Game-Patch/releases/latest/download/patch1.zip";
 constexpr const char *kZipPath = "/data/lumen/tmp/patch1.zip";
-/* ps-patch-system reads xml_orbis, xml_prospero and the rest from here. */
-constexpr const char *kPatchRoot = "/data/user/patches";
+/* Lumen keeps the patches here. activate() hands them to ps-patch-system. */
+constexpr const char *kPatchRoot = "/data/lumen/patches";
+constexpr const char *kEngineRoot = "/data/user/patches";
 constexpr size_t kMaxZip = 64 * 1024 * 1024;
 
 struct State {
@@ -140,6 +142,45 @@ std::string status_json() {
   cJSON_AddNumberToObject(out, "written", copy.written);
   cJSON_AddStringToObject(out, "error", copy.error.c_str());
   return onion_cjson::print_owned(out);
+}
+
+} // namespace lumen::game_patches
+
+namespace lumen::game_patches {
+namespace {
+
+int link_tree(const std::string &from, const std::string &to) {
+  int count = 0;
+  DIR *dir = opendir(from.c_str());
+  if (!dir)
+    return 0;
+  mkdirs(to);
+  while (const dirent *e = readdir(dir)) {
+    const std::string name = e->d_name;
+    if (name == "." || name == "..")
+      continue;
+    const std::string src = from + "/" + name, dst = to + "/" + name;
+    struct stat st {};
+    if (stat(src.c_str(), &st) != 0)
+      continue;
+    if (S_ISDIR(st.st_mode)) {
+      count += link_tree(src, dst);
+    } else {
+      unlink(dst.c_str());
+      if (link(src.c_str(), dst.c_str()) == 0)
+        ++count;
+    }
+  }
+  closedir(dir);
+  return count;
+}
+
+} // namespace
+
+int activate() {
+  const int count = link_tree(kPatchRoot, kEngineRoot);
+  LOG_INFO("patches: %d files handed to the engine", count);
+  return count;
 }
 
 } // namespace lumen::game_patches

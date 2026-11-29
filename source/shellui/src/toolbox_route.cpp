@@ -137,6 +137,8 @@ RouteResult resolve_resource(const RouteInput &in) {
     out.page = Page::Arcade;
   } else if (is_mods_resource(in.resource)) {
     out.page = Page::Mods;
+  } else if (is_patches_resource(in.resource)) {
+    out.page = Page::Patches;
   } else {
     out.page = Page::None;
   }

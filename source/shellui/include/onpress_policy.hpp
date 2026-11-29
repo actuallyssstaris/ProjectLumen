@@ -91,6 +91,7 @@ constexpr OnPressDomain onpress_domain_for_page(Page page) {
   case Page::Apps:
   case Page::Arcade:
   case Page::Mods:
+  case Page::Patches:
     return OnPressDomain::Root;
   case Page::None:
   case Page::SuperuserPass:

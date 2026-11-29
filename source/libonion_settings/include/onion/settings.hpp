@@ -299,11 +299,11 @@ struct Settings {
 
   // [kstuff]
   // Load the embedded/override kstuff payload when Lumen starts.
-  bool kstuff_autoload = false;
+  bool kstuff_autoload = true;
 
   // [shadowmount]
   // Load ShadowMountPlus before kstuff when Lumen starts.
-  bool shadowmount_autoload = false;
+  bool shadowmount_autoload = true;
 
   // [payload_center]
   // Start payloads whose .auto_start marker exists when Lumen starts.
@@ -312,6 +312,8 @@ struct Settings {
   // [update]
   // Check GitHub for a newer build at boot. Downloads are only ever manual.
   bool update_auto_check = true;
+  // Dev channel: the build of the latest commit instead of the latest release.
+  bool update_dev = false;
 
   // [toolbox]
   // 0 = system (default), 1 = zh-Hans, 2 = en, 3 = ar, 4 = zh-Hant,

@@ -39,6 +39,8 @@ extern "C" {
 #include <sys/_pthreadtypes.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <dirent.h>
+#include <string>
 
 typedef struct app_info {
     uint32_t app_id;
@@ -114,6 +116,20 @@ bool LoadSettings() {
     return true;
 }
 
+/* Catalogs are fetched fresh on every Lumen start. */
+static void clear_payload_cache(void) {
+    const char *dir = "/data/lumen/payload_center/cache";
+    if (DIR *d = opendir(dir)) {
+        while (const struct dirent *e = readdir(d)) {
+            if (e->d_name[0] == '.')
+                continue;
+            const std::string path = std::string(dir) + "/" + e->d_name;
+            unlink(path.c_str());
+        }
+        closedir(d);
+    }
+}
+
 int main(void) {
     /* Raw elfldr uploads default to "payload.elf"; publish our stable name. */
     (void)syscall(SYS_thr_set_name, -1, "onion_util.elf");
@@ -128,6 +144,7 @@ int main(void) {
     onion_notify_set_send(reinterpret_cast<onion_notify_send_fn>(
         sceKernelSendNotificationRequest));
     LOG_INFO("util daemon entered");
+    clear_payload_cache();
 
     if (setjmp(g_catch_buf) == 0)
         LOG_DEBUG("jump has been set");

@@ -51,12 +51,11 @@ std::string_view host_of(std::string_view url) {
 } // namespace
 
 bool valid_channel(std::string_view channel) {
-  return channel == kStableChannel;
+  return channel == kStableChannel || channel == kDevChannel;
 }
 
 std::string_view latest_release_url(std::string_view channel) {
-  (void)channel;
-  return kLatestReleaseUrl;
+  return channel == kDevChannel ? kDevReleaseUrl : kLatestReleaseUrl;
 }
 
 std::string normalize_version(std::string_view version) {
@@ -264,6 +263,10 @@ ParseResult load_manifest_text(std::string_view body) {
 }
 
 bool manifest_newer(std::string_view installed, const Manifest &manifest) {
+  // A dev build is newer whenever it is a different commit.
+  if (manifest.channel == kDevChannel)
+    return !manifest.version.empty() &&
+           normalize_version(manifest.version) != normalize_version(installed);
   if (development_version(installed) || !valid_version(manifest.version))
     return false;
   return onion::payload_catalog::compare_versions(manifest.version, "",

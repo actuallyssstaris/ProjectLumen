@@ -63,7 +63,7 @@ static int test_defaults_and_serialize_keys(void) {
   TEST_ASSERT_TRUE(text.find("mirror=auto") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("memory_backend") == std::string::npos);
   TEST_ASSERT_TRUE(text.find("[kstuff]\n") != std::string::npos);
-  TEST_ASSERT_TRUE(text.find("autoload=false") != std::string::npos);
+  TEST_ASSERT_TRUE(text.find("autoload=true") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("[payload_center]\n") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("autostart_enabled=true") != std::string::npos);
   TEST_ASSERT_TRUE(text.find("[update]\n") != std::string::npos);
@@ -596,7 +596,7 @@ static int test_update_check_migrates_on(void) {
 
 /* A config from after the change ([payload_center] present) without the
    keys gets the new default, off. */
-static int test_autoload_off_in_new_config(void) {
+static int test_autoload_on_in_new_config(void) {
   std::string path = temp_ini_path();
   TEST_ASSERT_TRUE(!path.empty());
   FILE *f = fopen(path.c_str(), "w");
@@ -605,8 +605,8 @@ static int test_autoload_off_in_new_config(void) {
   fclose(f);
   onion::Settings out{};
   TEST_ASSERT_TRUE(onion::settings_load_file(path.c_str(), &out));
-  TEST_ASSERT_TRUE(!out.kstuff_autoload);
-  TEST_ASSERT_TRUE(!out.shadowmount_autoload);
+  TEST_ASSERT_TRUE(out.kstuff_autoload);
+  TEST_ASSERT_TRUE(out.shadowmount_autoload);
   unlink(path.c_str());
   return 0;
 }
@@ -840,8 +840,8 @@ extern "C" int test_settings_suite(void) {
                              test_v0_0_10_config_keeps_kstuff_autoload);
   failures += onion_test_run("settings_update_check_migrates_on",
                              test_update_check_migrates_on);
-  failures += onion_test_run("settings_autoload_off_in_new_config",
-                             test_autoload_off_in_new_config);
+  failures += onion_test_run("settings_autoload_on_in_new_config",
+                             test_autoload_on_in_new_config);
   failures += onion_test_run("settings_clamp_fan_threshold",
                              test_clamp_fan_threshold);
   failures += onion_test_run("settings_shell_menu_section",

@@ -32,7 +32,16 @@ jobs:
         with:
           fetch-depth: 0
       - run: docker build --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t lumen-build .
-      - run: docker run --rm -v "$PWD:/workspace" lumen-build
+      # Off a tag, name the build after the last release and the commit.
+      # The dev channel compares this exact string.
+      - name: version
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            base=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)
+            echo "LUMEN_VERSION=${base#v}-dev.${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+      - run: docker run --rm -e LUMEN_VERSION -v "$PWD:/workspace" lumen-build
+      - run: echo "${LUMEN_VERSION:-}" > build/bin/version.txt
       - name: size check
         run: |
           size=$(stat -c %s build/bin/lumen.elf)
@@ -41,7 +50,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: lumen-elf
-          path: build/bin/lumen.elf
+          path: |
+            build/bin/lumen.elf
+            build/bin/version.txt
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -58,28 +69,7 @@ jobs:
       - name: sign
         env:
           HEN_SIGNING_KEY: ${{ secrets.HEN_SIGNING_KEY }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          version="${TAG#v}"
-          key="$RUNNER_TEMP/release.pem"
-          umask 077
-          printf '%s\n' "$HEN_SIGNING_KEY" > "$key"
-          pub=$(grep -oE '"[0-9a-f]{64}"' source/include/onion/update_key.h | head -n1 | tr -d '"')
-          python3 tools/sign_update.py --expect-pubkey "$pub" out/lumen.elf "$version" "$key" > out/signed.json
-          rm -f "$key"
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/lumen.elf"
-          python3 - "$version" "$TAG" "$url" <<'PY' > out/update.json
-          import hashlib, json, os, sys, time
-          version, tag, url = sys.argv[1:]
-          elf = open("out/lumen.elf", "rb").read()
-          sig = json.load(open("out/signed.json"))["sig"]
-          json.dump({"version": version, "tag": tag, "channel": "stable",
-                     "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                     "url": url, "sha256": hashlib.sha256(elf).hexdigest(),
-                     "size": len(elf), "summary": "", "sig": sig}, sys.stdout, indent=2)
-          PY
-          (cd out && sha256sum lumen.elf > lumen.elf.sha256)
+        run: bash scripts/ci_sign_release.sh "${GITHUB_REF_NAME#v}" "$GITHUB_REF_NAME" stable
       - uses: softprops/action-gh-release@v2
         with:
           files: |
@@ -87,3 +77,29 @@ jobs:
             out/lumen.elf.sha256
             out/update.json
           generate_release_notes: true
+
+  # The dev channel: the build of the latest commit on main.
+  dev:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lumen-elf
+          path: out
+      - name: sign
+        env:
+          HEN_SIGNING_KEY: ${{ secrets.HEN_SIGNING_KEY }}
+        run: bash scripts/ci_sign_release.sh "$(cat out/version.txt)" dev dev
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete dev --cleanup-tag -y || true
+          gh release create dev --prerelease --target "$GITHUB_SHA" \
+            --title "dev" --notes "Build of ${GITHUB_SHA::7}." \
+            out/lumen.elf out/lumen.elf.sha256 out/update.json

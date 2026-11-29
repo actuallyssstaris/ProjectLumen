@@ -52,6 +52,12 @@ OnPressResult auto_check(OnPressContext &ctx) {
   return OnPressResult::Handled;
 }
 
+OnPressResult dev_channel(OnPressContext &ctx) {
+  g_settings.update_dev = enabled(ctx.value);
+  ctx.reload_util = true;
+  return OnPressResult::Handled;
+}
+
 OnPressResult check_now(OnPressContext &ctx) {
   ctx.dirty = false;
   start_update_job(false);
@@ -83,6 +89,7 @@ OnPressResult delete_update(OnPressContext &ctx) {
 
 const OnPressExactEntry kExact[] = {
     {"id_update_auto_check", auto_check},
+    {"id_update_dev", dev_channel},
     {"id_update_check", check_now},
     {"id_update_download", download_update},
     {"id_update_reboot", reboot_to_apply},

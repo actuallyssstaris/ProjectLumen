@@ -189,7 +189,9 @@ bool hen_update_options_model(ps5ui::Node &model) {
   page.toggle("id_update_auto_check",
               toolbox_i18n::tr("hen_update.auto_check"),
               g_settings.update_auto_check,
-              toolbox_i18n::tr("hen_update.auto_check.sub"));
+              toolbox_i18n::tr("hen_update.auto_check.sub"))
+      .toggle("id_update_dev", toolbox_i18n::tr("hen_update.dev"),
+              g_settings.update_dev, toolbox_i18n::tr("hen_update.dev.sub"));
   model = page.root();
   return true;
 }

@@ -9,6 +9,7 @@
  * Pickers (lists, text fields) sit on pages of their own, as PS5 Settings
  * does, and never change shape while open.
  */
+#include "game_icon.hpp"
 #include "kbm_toolbox_internal.hpp"
 
 #include "ps5_settings_ui.hpp"
@@ -134,7 +135,7 @@ ps5ui::Node main_page() {
               : "kbm.game.own";
     }
     page.link("id_kbmnav-" + g.id, g.name, "kbm-" + g.id + ".xml",
-              format(k, g.id.c_str()), kIconGame);
+              format(k, g.id.c_str()), game_icon_or(g.id, kIconGame));
   }
   return page.root();
 }

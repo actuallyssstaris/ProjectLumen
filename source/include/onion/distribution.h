@@ -45,6 +45,8 @@
 #define ONION_DIST_API_HOST "api.github.com"
 #define ONION_DIST_RELEASES_API                                                \
   "https://" ONION_DIST_API_HOST "/repos/" ONION_DIST_REPO "/releases/latest"
+#define ONION_DIST_DEV_RELEASE_API                                             \
+  "https://" ONION_DIST_API_HOST "/repos/" ONION_DIST_REPO "/releases/tags/dev"
 #define ONION_DIST_CATALOG_URL                                                 \
   "https://raw.githubusercontent.com/" ONION_DIST_REPO "/main/payloads.json"
 

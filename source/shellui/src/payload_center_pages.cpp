@@ -517,10 +517,7 @@ void generate_center_xml(std::string &xml) {
 bool included_model(ps5ui::Node &model) {
   ps5ui::Page page("id_pldc_included",
                    toolbox_i18n::tr("payload_center.included.title"));
-  page.label("id_pldc_included_about",
-             toolbox_i18n::tr("payload_center.included.about"),
-             ps5ui::Style::Center)
-      .toggle("id_plugin_kstuff_autoload",
+  page.toggle("id_plugin_kstuff_autoload",
               toolbox_i18n::tr("kstuff.autoload"), g_settings.kstuff_autoload,
               toolbox_i18n::tr("kstuff.autoload.sub"))
       .toggle("id_plugin_shadowmount_autoload",

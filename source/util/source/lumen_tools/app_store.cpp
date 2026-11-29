@@ -9,6 +9,7 @@
 #include <openssl/evp.h>
 
 #include <atomic>
+#include <ctime>
 #include <cstdio>
 #include <mutex>
 #include <pthread.h>
@@ -28,6 +29,8 @@ constexpr const char *kApi = "https://prosperostore.net/api/v1";
 constexpr const char *kAppsRoot = "/data/homebrew";
 constexpr const char *kTemp = "/data/lumen/tmp";
 constexpr size_t kMaxIndex = 4 * 1024 * 1024;
+/* Keeps the reply to ShellUI small. */
+constexpr int kMaxListed = 60;
 constexpr size_t kMaxApp = 2ull * 1024 * 1024 * 1024;
 
 /* Picked from ProsperoStore's most downloaded apps. Shown first. */
@@ -238,10 +241,26 @@ void *install_worker(void *raw) {
 } // namespace
 
 std::string list_json() {
-  std::string text;
+  /* The catalog is kept for 30 minutes so the page opens fast. */
+  static std::mutex s_cache_mutex;
+  static std::string s_index;
+  static time_t s_fetched = 0;
   cJSON *out = cJSON_CreateObject();
   cJSON *list = cJSON_AddArrayToObject(out, "apps");
-  if (!fetch_text(std::string(kApi) + "/index.json", kMaxIndex, &text)) {
+  std::string text;
+  {
+    std::lock_guard<std::mutex> lock(s_cache_mutex);
+    const time_t now = time(nullptr);
+    if (s_index.empty() || now - s_fetched > 1800) {
+      std::string fresh;
+      if (fetch_text(std::string(kApi) + "/index.json", kMaxIndex, &fresh)) {
+        s_index = std::move(fresh);
+        s_fetched = now;
+      }
+    }
+    text = s_index;
+  }
+  if (text.empty()) {
     cJSON_AddStringToObject(out, "error", "network");
     return onion_cjson::print_owned(out);
   }
@@ -283,7 +302,8 @@ std::string list_json() {
     for (const char *wanted : kFeatured)
       featured = featured || id == wanted;
     if (usable(app) && !featured)
-      add(app, false);
+      if (cJSON_GetArraySize(list) < kMaxListed)
+        add(app, false);
   }
   return onion_cjson::print_owned(out);
 }

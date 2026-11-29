@@ -71,7 +71,8 @@ std::string hex_digest(const std::uint8_t *digest) {
 }
 
 std::string channel_from_setting() {
-  return std::string(kStableChannel);
+  return std::string(g_settings.snapshot().update_dev ? kDevChannel
+                                                      : kStableChannel);
 }
 
 bool valid_update_elf(const std::uint8_t *header, std::size_t size) {

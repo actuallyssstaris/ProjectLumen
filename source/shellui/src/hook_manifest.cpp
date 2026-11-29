@@ -196,6 +196,9 @@ bool toolbox_render_page(const toolbox::RouteResult &route,
   case toolbox::Page::Mods:
     ModsPage::GenerateXml(xml);
     break;
+  case toolbox::Page::Patches:
+    PatchesPage::GenerateXml(xml);
+    break;
   default:
     return false;
   }

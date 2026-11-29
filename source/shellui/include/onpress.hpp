@@ -87,6 +87,7 @@ const OnPressExactEntry *onpress_store_exact(size_t *count);
 const OnPressPrefixEntry *onpress_library_prefix(size_t *count);
 const OnPressExactEntry *onpress_mods_exact(size_t *count);
 const OnPressPrefixEntry *onpress_mods_prefix(size_t *count);
+const OnPressExactEntry *onpress_welcome_exact(size_t *count);
 
 /** Enable/disable a payload's .auto_start marker. Enabling appends it last;
  * disabling never stops a running payload. */

@@ -5,6 +5,7 @@
  */
 
 #include <onion/distribution.h>
+#include "aniketos_shell/toolbox/welcome_page.hpp"
 #include "hooked_funcs.hpp"
 #include "account_activator.h"
 #include "defs.h"
@@ -388,13 +389,7 @@ std::vector<PayloadEntry> shellui_scan_payloads() {
       "/usb2/onionhen/payloads",
       "/usb3/" ONION_DIST_LEGACY_DIR_NAME "/payloads",
       "/usb3/onionhen/payloads",
-      /* etaHEN plugin folders */
-      "/user/data/etaHEN/plugins",
       "/user/data/etaHEN/payloads",
-      "/usb0/etaHEN/plugins",
-      "/usb1/etaHEN/plugins",
-      "/usb2/etaHEN/plugins",
-      "/usb3/etaHEN/plugins",
   };
 
   std::vector<PayloadEntry> list;
@@ -900,7 +895,9 @@ void append_toolbox_game_group(ps5ui::Group& g) {
               toolbox_i18n::tr("cheats.repo.download.confirm"),
               toolbox_i18n::tr("cheats.repo.download.confirm_phrase"))
       .link("id_mods", toolbox_i18n::tr("mods.title"), "mods.xml",
-            toolbox_i18n::tr("mods.sub"), kIconGame);
+            toolbox_i18n::tr("mods.sub"), kIconGame)
+      .link("id_patches", toolbox_i18n::tr("patches.title"), "patches.xml",
+            toolbox_i18n::tr("patches.sub"), kIconGame);
 }
 
 void append_toolbox_network_group(ps5ui::Group& g) {
@@ -1391,43 +1388,49 @@ void append_toolbox_credits_group(ps5ui::Group& g) {
 } // namespace
 
 void generate_toolbox_xml(std::string& new_xml) {
+  if (!WelcomePage::Done()) {
+    WelcomePage::GenerateXml(new_xml);
+    return;
+  }
   ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("root.title"));
   page.root_focus("id_hen_update");
 
   page.link("id_hen_update", toolbox_i18n::tr("hen_update.entry"),
             "hen_update.xml", toolbox_i18n::tr("hen_update.sub"), kIconUpdate)
-      .link("id_payload_manager", toolbox_i18n::tr("payload_center.title"),
-            "pldc_center.xml", toolbox_i18n::tr("payload_manager.sub"),
-            kIconPlugins)
-      .link("id_plugins", toolbox_i18n::tr("plugins.link"), "plugins.xml",
-            toolbox_i18n::tr("plugins.link.sub"), kIconPlugins)
-      .link("id_library", toolbox_i18n::tr("lib.title"), "library.xml",
-            toolbox_i18n::tr("lib.sub"), kIconGame)
-      .link("id_apps", toolbox_i18n::tr("apps.title"), "apps.xml",
-            toolbox_i18n::tr("apps.sub"), kIconDownload)
-      .link("id_arcade", toolbox_i18n::tr("arcade.title"), "arcade.xml",
-            toolbox_i18n::tr("arcade.sub"), kIconGame)
-      .link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
-            toolbox_i18n::tr("connect.sub"), kIconNetwork)
       .group(
           "id_group_pkg", toolbox_i18n::tr("group.pkg"),
           [](ps5ui::Group& g) { append_toolbox_pkg_group(g); },
           toolbox_i18n::tr("group.pkg.sub"), kIconPkg,
           "id_game_package_installer")
       .group(
+          "id_group_homebrew", toolbox_i18n::tr("group.homebrew"),
+          [](ps5ui::Group& g) {
+            g.link("id_payload_manager", toolbox_i18n::tr("payload_center.title"),
+                   "pldc_center.xml", toolbox_i18n::tr("payload_manager.sub"),
+                   kIconPlugins)
+                .link("id_plugins", toolbox_i18n::tr("plugins.link"),
+                      "plugins.xml", toolbox_i18n::tr("plugins.link.sub"),
+                      kIconPlugins)
+                .link("id_apps", toolbox_i18n::tr("apps.title"), "apps.xml",
+                      toolbox_i18n::tr("apps.sub"), kIconDownload);
+          },
+          toolbox_i18n::tr("group.homebrew.sub"), kIconPlugins,
+          "id_payload_manager")
+      .group(
           "id_group_game", toolbox_i18n::tr("group.game"),
           [](ps5ui::Group& g) { append_toolbox_game_group(g); },
           toolbox_i18n::tr("group.game.sub"), kIconGame, "id_cheats")
-        .group(
+      .group(
           "id_group_network", toolbox_i18n::tr("group.network"),
           [](ps5ui::Group& g) {
-            append_toolbox_network_group(g);
-            append_toolbox_account_group(g);
+            g.link("id_connect", toolbox_i18n::tr("connect.title"), "connect.xml",
+                   toolbox_i18n::tr("connect.sub"), kIconNetwork);
             g.link("id_net_tools", toolbox_i18n::tr("net.title"),
                    "network_tools.xml", toolbox_i18n::tr("net.sub"), kIconNetwork);
+            append_toolbox_network_group(g);
+            append_toolbox_account_group(g);
           },
-          toolbox_i18n::tr("group.network.sub"), kIconAccount,
-          "id_remote_play")
+          toolbox_i18n::tr("group.network.sub"), kIconAccount, "id_connect")
       .group(
           "id_group_x5guard", toolbox_i18n::tr("x5guard.title"),
           [](ps5ui::Group& g) { append_toolbox_x5guard_group(g); },
@@ -1440,7 +1443,15 @@ void generate_toolbox_xml(std::string& new_xml) {
           "id_overlay_opts")
       .group(
           "id_group_system", toolbox_i18n::tr("group.system"),
-          [](ps5ui::Group& g) { append_toolbox_system_group(g); },
+          [](ps5ui::Group& g) {
+            append_toolbox_system_group(g);
+            // Debug tools sit at the end of System: few people need them.
+            g.group(
+                "id_group_debug", toolbox_i18n::tr("group.debug"),
+                [](ps5ui::Group& d) { append_toolbox_debug_group(d); },
+                toolbox_i18n::tr("group.debug.sub"), kIconDebug,
+                "id_app_jailbreak_enabled");
+          },
           toolbox_i18n::tr("group.system.sub"), kIconSettings,
           "id_group_fan")
       .group(
@@ -1449,19 +1460,12 @@ void generate_toolbox_xml(std::string& new_xml) {
           toolbox_i18n::tr("group.preferences.sub"), kIconShortcuts,
           "id_start_opt")
       .group(
-          "id_group_debug", toolbox_i18n::tr("group.debug"),
-          [](ps5ui::Group& g) { append_toolbox_debug_group(g); },
-          toolbox_i18n::tr("group.debug.sub"), kIconDebug,
-          "id_app_jailbreak_enabled")
-      .group(
           "id_onionhen_credit_options", toolbox_i18n::tr("group.about"),
-          [](ps5ui::Group& g) { append_toolbox_about_group(g); },
+          [](ps5ui::Group& g) {
+            append_toolbox_about_group(g);
+            append_toolbox_credits_group(g);
+          },
           toolbox_i18n::tr("group.about.sub"), kIconAbout, std::nullopt,
-          ps5ui::Style::Center)
-      .group(
-          "id_group_credits", toolbox_i18n::tr("about.credits"),
-          [](ps5ui::Group& g) { append_toolbox_credits_group(g); },
-          toolbox_i18n::tr("about.credits.sub"), kIconThanks, std::nullopt,
           ps5ui::Style::Center);
 
   new_xml = page.build();
