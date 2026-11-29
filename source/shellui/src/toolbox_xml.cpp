@@ -852,8 +852,6 @@ constexpr const char* kIconHardDrive =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_hardrive.png";
 constexpr const char* kIconDiscLicense =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_disc_license.png";
-constexpr const char* kIconThanks =
-    ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_thanks.png";
 constexpr const char* kIconProject =
     ONION_DIST_USER_DATA_ROOT "/assets/icon_xml_project.png";
 constexpr const char* kIconUpdate =
