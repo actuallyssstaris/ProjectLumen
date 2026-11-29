@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: deps
         run: |
           sudo apt-get update
@@ -31,8 +29,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - run: docker build -t lumen-build .
       - run: docker run --rm -v "$PWD:/workspace" lumen-build
       - name: size check
